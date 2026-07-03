@@ -1,11 +1,10 @@
-from datetime import timezone
-
 import pandas as pd
 
 from src.pipeline.validator import validate_dataframe
 
 
 def test_valid_dataframe_passes():
+
     df = pd.DataFrame(
         {
             "timestamp": pd.to_datetime(
@@ -25,15 +24,16 @@ def test_valid_dataframe_passes():
 
     report = validate_dataframe(df)
 
-    assert report["is_valid"] is True
-    assert report["rows"] == 2
-    assert report["duplicate_timestamps"] == 0
-    assert report["ohlc_errors"] == 0
-    assert report["timestamp_sorted"] is True
-    assert report["timestamp_utc"] is True
+    assert report.is_valid
+    assert report.rows == 2
+    assert report.duplicate_timestamps == 0
+    assert report.ohlc_errors == 0
+    assert report.timestamp_sorted
+    assert report.timestamp_utc
 
 
 def test_duplicate_timestamp_fails():
+
     df = pd.DataFrame(
         {
             "timestamp": pd.to_datetime(
@@ -52,11 +52,12 @@ def test_duplicate_timestamp_fails():
 
     report = validate_dataframe(df)
 
-    assert report["is_valid"] is False
-    assert report["duplicate_timestamps"] == 1
+    assert not report.is_valid
+    assert report.duplicate_timestamps == 1
 
 
 def test_invalid_ohlc_fails():
+
     df = pd.DataFrame(
         {
             "timestamp": pd.to_datetime(
@@ -72,11 +73,12 @@ def test_invalid_ohlc_fails():
 
     report = validate_dataframe(df)
 
-    assert report["is_valid"] is False
-    assert report["ohlc_errors"] == 1
+    assert not report.is_valid
+    assert report.ohlc_errors == 1
 
 
 def test_unsorted_timestamp_fails():
+
     df = pd.DataFrame(
         {
             "timestamp": pd.to_datetime(
@@ -95,5 +97,5 @@ def test_unsorted_timestamp_fails():
 
     report = validate_dataframe(df)
 
-    assert report["is_valid"] is False
-    assert report["timestamp_sorted"] is False
+    assert not report.is_valid
+    assert not report.timestamp_sorted
