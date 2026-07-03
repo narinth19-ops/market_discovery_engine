@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pandas as pd
+from scipy.stats import ttest_1samp
 
 from src.research.base import ResearchHypothesis, ensure_research_dataset
 from src.research.dataset import ResearchDataset
@@ -50,13 +51,29 @@ class BreakoutSignalResearch(ResearchHypothesis):
 
         returns = result_frame["outcome_value"].dropna()
 
+        if len(returns) < 2:
+            statistic = 0.0
+            p_value = 1.0
+            significant = False
+            notes = "Not enough breakout observations for statistical test."
+        else:
+            test = ttest_1samp(
+                returns,
+                popmean=0.0,
+                alternative="greater",
+            )
+            statistic = float(test.statistic)
+            p_value = float(test.pvalue)
+            significant = bool(p_value < 0.05)
+            notes = "One-sample t-test: breakout forward return mean > 0."
+
         return ResearchResult(
             hypothesis=self.name,
             sample_size=len(returns),
-            statistic=float(returns.mean()),
-            p_value=1.0,
-            significant=False,
-            notes="Previous-high breakout forward return research.",
+            statistic=statistic,
+            p_value=p_value,
+            significant=significant,
+            notes=notes,
             mean=float(returns.mean()),
             median=float(returns.median()),
             std=float(returns.std()),
