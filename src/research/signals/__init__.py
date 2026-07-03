@@ -4,6 +4,7 @@ from src.research.signals.models import (
     SignalEvent,
     SignalObservation,
 )
+from src.research.signals.outcomes import ForwardOutcomeGenerator
 from src.research.signals.registry import SignalGeneratorRegistry
 
 __all__ = [
@@ -12,4 +13,5 @@ __all__ = [
     "SignalObservation",
     "SignalGenerator",
     "SignalGeneratorRegistry",
+    "ForwardOutcomeGenerator",
 ]
