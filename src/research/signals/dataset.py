@@ -1,41 +1,38 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
 
 import pandas as pd
 
+from src.research.dataset import ResearchDataset
 from src.research.signals.models import SignalObservation
 
 
 @dataclass(frozen=True)
-class SignalObservationDataset:
-    """
-    Dataset wrapper for signal observations.
-
-    Provides a DataFrame representation so signal research can reuse
-    the existing statistics and reporting layers.
-    """
-
+class SignalObservationDataset(ResearchDataset):
     observations: list[SignalObservation]
 
+    def __len__(self) -> int:
+        return len(self.observations)
+
     def to_frame(self) -> pd.DataFrame:
-        records: list[dict[str, Any]] = []
-
-        for observation in self.observations:
-            event_metadata = observation.event.metadata or {}
-            outcome_metadata = observation.outcome.metadata or {}
-
-            records.append(
+        return pd.DataFrame(
+            [
                 {
                     "timestamp": observation.event.timestamp,
                     "signal_name": observation.event.signal_name,
                     "direction": observation.event.direction,
                     "outcome_value": observation.outcome.value,
                     "horizon": observation.outcome.horizon,
-                    "event_metadata": event_metadata,
-                    "outcome_metadata": outcome_metadata,
+                    "event_metadata": observation.event.metadata,
+                    "outcome_metadata": observation.outcome.metadata,
                 }
-            )
+                for observation in self.observations
+            ]
+        )
 
-        return pd.DataFrame.from_records(records)
+    def as_dataframe(self) -> pd.DataFrame:
+        return self.to_frame()
+
+    def to_dataframe(self) -> pd.DataFrame:
+        return self.to_frame()
