@@ -25,21 +25,11 @@ class MarketDataRepository:
         source: str | None = None,
     ) -> pd.DataFrame:
         query = """
-            SELECT
-                symbol,
-                timeframe,
-                timestamp,
-                open,
-                high,
-                low,
-                close,
-                volume,
-                source
+            SELECT symbol, timeframe, timestamp, open, high, low, close, volume, source
             FROM price_bar
             WHERE symbol = ?
             AND timeframe = ?
         """
-
         params = [symbol, timeframe]
 
         if start is not None:
@@ -59,17 +49,47 @@ class MarketDataRepository:
         return self.con.execute(query, params).fetchdf()
 
     def list_datasets(self) -> pd.DataFrame:
-        return self.con.sql(
-            """
+        return self.con.sql("""
+            SELECT symbol, timeframe, source, timezone, first_bar, last_bar, row_count
+            FROM dataset
+            ORDER BY symbol, timeframe, source
+        """).fetchdf()
+
+    def list_symbols(self) -> list[str]:
+        rows = self.con.sql("""
+            SELECT DISTINCT symbol
+            FROM price_bar
+            ORDER BY symbol
+        """).fetchall()
+        return [row[0] for row in rows]
+
+    def list_timeframes(self, symbol: str | None = None) -> list[str]:
+        if symbol is None:
+            rows = self.con.sql("""
+                SELECT DISTINCT timeframe
+                FROM price_bar
+                ORDER BY timeframe
+            """).fetchall()
+        else:
+            rows = self.con.execute("""
+                SELECT DISTINCT timeframe
+                FROM price_bar
+                WHERE symbol = ?
+                ORDER BY timeframe
+            """, [symbol]).fetchall()
+
+        return [row[0] for row in rows]
+
+    def dataset_summary(self) -> pd.DataFrame:
+        return self.con.sql("""
             SELECT
                 symbol,
                 timeframe,
                 source,
-                timezone,
-                first_bar,
-                last_bar,
-                row_count
-            FROM dataset
+                COUNT(*) AS rows,
+                MIN(timestamp) AS first_bar,
+                MAX(timestamp) AS last_bar
+            FROM price_bar
+            GROUP BY symbol, timeframe, source
             ORDER BY symbol, timeframe, source
-            """
-        ).fetchdf()
+        """).fetchdf()

@@ -12,49 +12,52 @@ def update_dataset_catalog(
     if df.empty:
         raise ValueError("Cannot catalog empty dataframe")
 
-    symbol = df["symbol"].iloc[0]
-    timeframe = df["timeframe"].iloc[0]
-    source = df["source"].iloc[0]
-    first_bar = df["timestamp"].min()
-    last_bar = df["timestamp"].max()
-    row_count = len(df)
-
-    con.execute(
-        """
-        DELETE FROM dataset
-        WHERE symbol = ?
-        AND timeframe = ?
-        AND source = ?
-        """,
-        [symbol, timeframe, source],
-    )
-
-    next_id = con.sql(
-        "SELECT COALESCE(MAX(dataset_id), 0) + 1 FROM dataset"
-    ).fetchone()[0]
-
-    con.execute(
-        """
-        INSERT INTO dataset (
-            dataset_id,
-            symbol,
-            timeframe,
-            source,
-            timezone,
-            first_bar,
-            last_bar,
-            row_count
+    grouped = (
+        df.groupby(["symbol", "timeframe", "source"], as_index=False)
+        .agg(
+            first_bar=("timestamp", "min"),
+            last_bar=("timestamp", "max"),
+            row_count=("timestamp", "count"),
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-        [
-            next_id,
-            symbol,
-            timeframe,
-            source,
-            timezone,
-            first_bar,
-            last_bar,
-            row_count,
-        ],
     )
+
+    for row in grouped.itertuples(index=False):
+        con.execute(
+            """
+            DELETE FROM dataset
+            WHERE symbol = ?
+            AND timeframe = ?
+            AND source = ?
+            """,
+            [row.symbol, row.timeframe, row.source],
+        )
+
+        next_id = con.sql(
+            "SELECT COALESCE(MAX(dataset_id), 0) + 1 FROM dataset"
+        ).fetchone()[0]
+
+        con.execute(
+            """
+            INSERT INTO dataset (
+                dataset_id,
+                symbol,
+                timeframe,
+                source,
+                timezone,
+                first_bar,
+                last_bar,
+                row_count
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            [
+                next_id,
+                row.symbol,
+                row.timeframe,
+                row.source,
+                timezone,
+                row.first_bar,
+                row.last_bar,
+                int(row.row_count),
+            ],
+        )

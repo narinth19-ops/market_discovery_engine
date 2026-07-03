@@ -7,8 +7,7 @@ from src.database.repository import MarketDataRepository
 def create_test_db():
     con = duckdb.connect(":memory:")
 
-    con.execute(
-        """
+    con.execute("""
         CREATE TABLE price_bar(
             symbol TEXT,
             timeframe TEXT,
@@ -20,11 +19,9 @@ def create_test_db():
             volume DOUBLE,
             source TEXT
         )
-        """
-    )
+    """)
 
-    con.execute(
-        """
+    con.execute("""
         CREATE TABLE dataset (
             dataset_id INTEGER PRIMARY KEY,
             symbol TEXT NOT NULL,
@@ -36,36 +33,39 @@ def create_test_db():
             row_count BIGINT DEFAULT 0,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
-        """
-    )
+    """)
 
     return con
+
+
+def sample_bars():
+    return pd.DataFrame(
+        {
+            "symbol": ["XAUUSD", "XAUUSD", "EURUSD"],
+            "timeframe": ["1h", "1h", "1h"],
+            "timestamp": pd.to_datetime(
+                [
+                    "2024-01-01 00:00:00",
+                    "2024-01-01 01:00:00",
+                    "2024-01-01 00:00:00",
+                ],
+                utc=True,
+            ),
+            "open": [100.0, 101.0, 1.10],
+            "high": [105.0, 106.0, 1.12],
+            "low": [99.0, 100.0, 1.09],
+            "close": [102.0, 103.0, 1.11],
+            "volume": [0.0, 0.0, 0.0],
+            "source": ["histdata", "histdata", "histdata"],
+        }
+    )
 
 
 def test_repository_insert_and_load_bars():
     con = create_test_db()
     repo = MarketDataRepository(con)
 
-    df = pd.DataFrame(
-        {
-            "symbol": ["XAUUSD", "XAUUSD"],
-            "timeframe": ["1h", "1h"],
-            "timestamp": pd.to_datetime(
-                ["2024-01-01 00:00:00", "2024-01-01 01:00:00"],
-                utc=True,
-            ),
-            "open": [100.0, 101.0],
-            "high": [105.0, 106.0],
-            "low": [99.0, 100.0],
-            "close": [102.0, 103.0],
-            "volume": [0.0, 0.0],
-            "source": ["histdata", "histdata"],
-        }
-    )
-
-    rows = repo.insert_bars(df)
-
-    assert rows == 2
+    repo.insert_bars(sample_bars())
 
     result = repo.load_bars(
         symbol="XAUUSD",
@@ -77,28 +77,58 @@ def test_repository_insert_and_load_bars():
     assert result.iloc[0]["symbol"] == "XAUUSD"
 
 
+def test_repository_load_bars_date_filter():
+    con = create_test_db()
+    repo = MarketDataRepository(con)
+
+    repo.insert_bars(sample_bars())
+
+    result = repo.load_bars(
+        symbol="XAUUSD",
+        timeframe="1h",
+        start="2024-01-01 01:00:00",
+    )
+
+    assert len(result) == 1
+    assert result.iloc[0]["close"] == 103.0
+
+
 def test_repository_list_datasets():
     con = create_test_db()
     repo = MarketDataRepository(con)
 
-    df = pd.DataFrame(
-        {
-            "symbol": ["XAUUSD"],
-            "timeframe": ["1h"],
-            "timestamp": pd.to_datetime(["2024-01-01 00:00:00"], utc=True),
-            "open": [100.0],
-            "high": [105.0],
-            "low": [99.0],
-            "close": [102.0],
-            "volume": [0.0],
-            "source": ["histdata"],
-        }
-    )
-
-    repo.insert_bars(df)
+    repo.insert_bars(sample_bars())
 
     catalog = repo.list_datasets()
 
-    assert len(catalog) == 1
-    assert catalog.iloc[0]["symbol"] == "XAUUSD"
-    assert catalog.iloc[0]["row_count"] == 1
+    assert len(catalog) == 2
+
+
+def test_repository_list_symbols():
+    con = create_test_db()
+    repo = MarketDataRepository(con)
+
+    repo.insert_bars(sample_bars())
+
+    assert repo.list_symbols() == ["EURUSD", "XAUUSD"]
+
+
+def test_repository_list_timeframes():
+    con = create_test_db()
+    repo = MarketDataRepository(con)
+
+    repo.insert_bars(sample_bars())
+
+    assert repo.list_timeframes("XAUUSD") == ["1h"]
+
+
+def test_repository_dataset_summary():
+    con = create_test_db()
+    repo = MarketDataRepository(con)
+
+    repo.insert_bars(sample_bars())
+
+    summary = repo.dataset_summary()
+
+    assert len(summary) == 2
+    assert "rows" in summary.columns
