@@ -11,5 +11,17 @@ class TrueRangeFeature(Feature):
     def name(self) -> str:
         return "true_range"
 
+    @property
+    def inputs(self) -> list[str]:
+        return ["high", "low", "close"]
+
+    @property
+    def outputs(self) -> list[str]:
+        return ["true_range"]
+
+    @property
+    def description(self) -> str:
+        return "True Range."
+
     def transform(self, df: pd.DataFrame) -> pd.DataFrame:
         return add_true_range(df)

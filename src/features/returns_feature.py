@@ -11,5 +11,17 @@ class ReturnsFeature(Feature):
     def name(self) -> str:
         return "returns"
 
+    @property
+    def inputs(self) -> list[str]:
+        return ["close"]
+
+    @property
+    def outputs(self) -> list[str]:
+        return ["return", "log_return"]
+
+    @property
+    def description(self) -> str:
+        return "Simple return and logarithmic return."
+
     def transform(self, df: pd.DataFrame) -> pd.DataFrame:
         return add_returns(df)
