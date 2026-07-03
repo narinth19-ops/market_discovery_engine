@@ -6,6 +6,7 @@ import pandas as pd
 import yaml
 
 from src.features.base import Feature
+from src.features.errors import FeatureDependencyError
 from src.features.registry import create_feature
 
 
@@ -29,10 +30,27 @@ class FeaturePipeline:
 
         return cls.from_names(names)
 
+    def _validate_inputs(
+        self,
+        df: pd.DataFrame,
+        feature: Feature,
+    ) -> None:
+        missing = [
+            col for col in feature.inputs
+            if col not in df.columns
+        ]
+
+        if missing:
+            raise FeatureDependencyError(
+                f"{feature.name} requires columns {feature.inputs}. "
+                f"Missing columns: {missing}"
+            )
+
     def transform(self, df: pd.DataFrame) -> pd.DataFrame:
         out = df.copy()
 
         for feature in self.features:
+            self._validate_inputs(out, feature)
             out = feature.transform(out)
 
         return out
