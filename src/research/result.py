@@ -16,3 +16,8 @@ class ResearchResult:
     significant: bool
 
     notes: str = ""
+
+    mean: float | None = None
+    median: float | None = None
+    std: float | None = None
+    win_rate: float | None = None
