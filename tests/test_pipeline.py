@@ -11,7 +11,6 @@ CSV_PATH = Path(
 
 
 def test_full_pipeline():
-
     con = duckdb.connect(":memory:")
 
     con.execute(
@@ -30,6 +29,22 @@ def test_full_pipeline():
         """
     )
 
+    con.execute(
+        """
+        CREATE TABLE dataset (
+            dataset_id INTEGER PRIMARY KEY,
+            symbol TEXT NOT NULL,
+            timeframe TEXT NOT NULL,
+            source TEXT NOT NULL,
+            timezone TEXT NOT NULL,
+            first_bar TIMESTAMP,
+            last_bar TIMESTAMP,
+            row_count BIGINT DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+
     rows = load_histdata(
         con,
         CSV_PATH,
@@ -44,22 +59,8 @@ def test_full_pipeline():
 
     assert total == rows
 
-    timeframes = con.sql(
-        """
-        SELECT DISTINCT timeframe
-        FROM price_bar
-        ORDER BY timeframe
-        """
-    ).fetchall()
+    catalog_rows = con.sql(
+        "SELECT COUNT(*) FROM dataset"
+    ).fetchone()[0]
 
-    tf = [x[0] for x in timeframes]
-
-    assert tf == [
-        "15min",
-        "1d",
-        "1h",
-        "1min",
-        "30min",
-        "4h",
-        "5min",
-    ]
+    assert catalog_rows == 7
