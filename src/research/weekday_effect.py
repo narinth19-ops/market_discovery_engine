@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import pandas as pd
 
+from src.research.base import ensure_research_dataset
+from src.research.dataset import ResearchDataset
 from src.research.group_comparison import GroupComparisonResearch
 from src.research.result import ResearchResult
 
@@ -16,12 +18,16 @@ class WeekdayEffectResearch(GroupComparisonResearch):
             group_b="Friday",
         )
 
-    def run(self, df: pd.DataFrame) -> ResearchResult:
-        data = df.copy()
+    def run(self, data: pd.DataFrame | ResearchDataset) -> ResearchResult:
+        dataset = ensure_research_dataset(data)
+        frame = dataset.to_dataframe()
 
-        if "timestamp" not in data.columns:
+        if "timestamp" not in frame.columns:
             raise ValueError("timestamp column is required")
 
-        data["weekday"] = pd.to_datetime(data["timestamp"]).dt.day_name()
+        research_data = frame.copy()
+        research_data["weekday"] = pd.to_datetime(
+            research_data["timestamp"]
+        ).dt.day_name()
 
-        return super().run(data)
+        return super().run(research_data)

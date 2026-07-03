@@ -5,7 +5,8 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from src.research.base import ResearchHypothesis
+from src.research.base import ResearchHypothesis, ensure_research_dataset
+from src.research.dataset import ResearchDataset
 from src.research.registry import create_research
 
 
@@ -25,5 +26,6 @@ class ResearchPipeline:
 
         return cls.from_names(config["research"])
 
-    def run(self, df: pd.DataFrame):
-        return [research.run(df) for research in self.researches]
+    def run(self, data: pd.DataFrame | ResearchDataset):
+        dataset = ensure_research_dataset(data)
+        return [research.run(dataset) for research in self.researches]

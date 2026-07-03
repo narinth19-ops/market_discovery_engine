@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import pandas as pd
 
-from src.research.base import ResearchHypothesis
+from src.research.base import ResearchHypothesis, ensure_research_dataset
+from src.research.dataset import ResearchDataset
 from src.research.result import ResearchResult
-from src.statistics.ttest import TTest
 from src.statistics.effect_size import EffectSize
+from src.statistics.ttest import TTest
 
 
 class GroupComparisonResearch(ResearchHypothesis):
@@ -27,22 +28,23 @@ class GroupComparisonResearch(ResearchHypothesis):
     def name(self) -> str:
         return self._name
 
-    def run(self, df: pd.DataFrame) -> ResearchResult:
-        data = df.copy()
+    def run(self, data: pd.DataFrame | ResearchDataset) -> ResearchResult:
+        dataset = ensure_research_dataset(data)
+        frame = dataset.to_dataframe()
 
-        if self.group_column not in data.columns:
+        if self.group_column not in frame.columns:
             raise ValueError(f"{self.group_column} column is required")
 
-        if self.value_column not in data.columns:
+        if self.value_column not in frame.columns:
             raise ValueError(f"{self.value_column} column is required")
 
-        sample_a = data.loc[
-            data[self.group_column] == self.group_a,
+        sample_a = frame.loc[
+            frame[self.group_column] == self.group_a,
             self.value_column,
         ].dropna()
 
-        sample_b = data.loc[
-            data[self.group_column] == self.group_b,
+        sample_b = frame.loc[
+            frame[self.group_column] == self.group_b,
             self.value_column,
         ].dropna()
 

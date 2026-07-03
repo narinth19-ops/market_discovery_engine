@@ -4,7 +4,20 @@ from abc import ABC, abstractmethod
 
 import pandas as pd
 
+from src.research.dataset import DataFrameResearchDataset, ResearchDataset
 from src.research.result import ResearchResult
+
+
+def ensure_research_dataset(
+    data: pd.DataFrame | ResearchDataset,
+) -> ResearchDataset:
+    if isinstance(data, ResearchDataset):
+        return data
+
+    if isinstance(data, pd.DataFrame):
+        return DataFrameResearchDataset(data)
+
+    raise TypeError("data must be a pandas DataFrame or ResearchDataset")
 
 
 class ResearchHypothesis(ABC):
@@ -26,7 +39,7 @@ class ResearchHypothesis(ABC):
     @abstractmethod
     def run(
         self,
-        df: pd.DataFrame,
+        data: pd.DataFrame | ResearchDataset,
     ) -> ResearchResult:
         """
         Execute hypothesis.
