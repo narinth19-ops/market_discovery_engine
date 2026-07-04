@@ -10,6 +10,11 @@ from src.research.candidate.generator import Candidate, CandidateGenerator
 from src.research.candidate.ranking import CandidateRanker
 from src.research.candidate.registry import CandidateDimensionRegistry
 from src.research.candidate.runner import CandidateDiscoveryRunner
+from src.research.candidate.source import (
+    CandidateSource,
+    DiscoveryCandidateSource,
+    StaticCandidateSource,
+)
 
 __all__ = [
     "Candidate",
@@ -24,4 +29,7 @@ __all__ = [
     "CandidateGenerator",
     "CandidateRanker",
     "CandidateDimensionRegistry",
+    "CandidateSource",
+    "DiscoveryCandidateSource",
+    "StaticCandidateSource",
 ]
