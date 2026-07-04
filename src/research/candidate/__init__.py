@@ -9,6 +9,7 @@ from src.research.candidate.defaults import (
 )
 from src.research.candidate.dimension_provider import (
     CandidateDimension,
+    CandidateDimensionProvider,
     StaticCandidateDimensionProvider,
 )
 from src.research.candidate.evaluator import (
@@ -34,6 +35,8 @@ __all__ = [
     "Candidate",
     "CandidateBuilder",
     "CandidateDimension",
+    "CandidateDimensionProvider",
+    "StaticCandidateDimensionProvider",
     "CandidateDiscoveryConfig",
     "CandidateDiscoveryConfigLoader",
     "CandidateDiscoveryFactory",
@@ -46,7 +49,6 @@ __all__ = [
     "CandidateResult",
     "CandidateSource",
     "DiscoveryCandidateSource",
-    "StaticCandidateDimensionProvider",
     "StaticCandidateSource",
     "create_discovery_candidate_source",
     "create_static_candidate_source",

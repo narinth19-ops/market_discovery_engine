@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Any, Mapping
 
@@ -10,9 +11,18 @@ class CandidateDimension:
     values: list[Any]
 
 
-class StaticCandidateDimensionProvider:
+class CandidateDimensionProvider(ABC):
+    @abstractmethod
+    def get_dimensions(self) -> dict[str, list[Any]]:
+        raise NotImplementedError
+
+
+class StaticCandidateDimensionProvider(CandidateDimensionProvider):
     def __init__(self, dimensions: Mapping[str, list[Any]]) -> None:
-        self.dimensions = dict(dimensions)
+        self.dimensions = {
+            name: list(values)
+            for name, values in dimensions.items()
+        }
 
     def get_dimensions(self) -> dict[str, list[Any]]:
         return {
