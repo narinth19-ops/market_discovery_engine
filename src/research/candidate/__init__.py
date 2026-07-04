@@ -8,12 +8,14 @@ from src.research.candidate.filters import CandidateFilter
 from src.research.candidate.generator import Candidate, CandidateGenerator
 from src.research.candidate.ranking import CandidateRanker
 from src.research.candidate.registry import CandidateDimensionRegistry
+from src.research.candidate.runner import CandidateDiscoveryRunner
 
 __all__ = [
     "Candidate",
     "CandidateBuilder",
     "CandidateDiscoveryConfig",
     "CandidateDiscoveryConfigLoader",
+    "CandidateDiscoveryRunner",
     "CandidateEvaluator",
     "CandidateResult",
     "CandidateFilter",
