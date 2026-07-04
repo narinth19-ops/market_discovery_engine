@@ -1,0 +1,21 @@
+candidate_discovery:
+  include_single_dimension: false
+  max_depth: 3
+
+  dimensions:
+    session:
+      - Asia
+      - London
+      - NewYork
+
+    weekday:
+      - Monday
+      - Tuesday
+      - Wednesday
+      - Thursday
+      - Friday
+
+    atr_regime:
+      - low
+      - mid
+      - high
