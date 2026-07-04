@@ -4,6 +4,7 @@ from src.research.candidate.config import (
     CandidateDiscoveryConfigLoader,
 )
 from src.research.candidate.evaluator import CandidateEvaluator, CandidateResult
+from src.research.candidate.factory import CandidateDiscoveryFactory
 from src.research.candidate.filters import CandidateFilter
 from src.research.candidate.generator import Candidate, CandidateGenerator
 from src.research.candidate.ranking import CandidateRanker
@@ -15,6 +16,7 @@ __all__ = [
     "CandidateBuilder",
     "CandidateDiscoveryConfig",
     "CandidateDiscoveryConfigLoader",
+    "CandidateDiscoveryFactory",
     "CandidateDiscoveryRunner",
     "CandidateEvaluator",
     "CandidateResult",
