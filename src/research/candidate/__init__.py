@@ -3,10 +3,24 @@ from src.research.candidate.config import (
     CandidateDiscoveryConfig,
     CandidateDiscoveryConfigLoader,
 )
-from src.research.candidate.evaluator import CandidateEvaluator, CandidateResult
+from src.research.candidate.defaults import (
+    create_discovery_candidate_source,
+    create_static_candidate_source,
+)
+from src.research.candidate.dimension_provider import (
+    CandidateDimension,
+    StaticCandidateDimensionProvider,
+)
+from src.research.candidate.evaluator import (
+    CandidateEvaluator,
+    CandidateResult,
+)
 from src.research.candidate.factory import CandidateDiscoveryFactory
 from src.research.candidate.filters import CandidateFilter
-from src.research.candidate.generator import Candidate, CandidateGenerator
+from src.research.candidate.generator import (
+    Candidate,
+    CandidateGenerator,
+)
 from src.research.candidate.ranking import CandidateRanker
 from src.research.candidate.registry import CandidateDimensionRegistry
 from src.research.candidate.runner import CandidateDiscoveryRunner
@@ -19,17 +33,21 @@ from src.research.candidate.source import (
 __all__ = [
     "Candidate",
     "CandidateBuilder",
+    "CandidateDimension",
     "CandidateDiscoveryConfig",
     "CandidateDiscoveryConfigLoader",
     "CandidateDiscoveryFactory",
     "CandidateDiscoveryRunner",
+    "CandidateDimensionRegistry",
     "CandidateEvaluator",
-    "CandidateResult",
     "CandidateFilter",
     "CandidateGenerator",
     "CandidateRanker",
-    "CandidateDimensionRegistry",
+    "CandidateResult",
     "CandidateSource",
     "DiscoveryCandidateSource",
+    "StaticCandidateDimensionProvider",
     "StaticCandidateSource",
+    "create_discovery_candidate_source",
+    "create_static_candidate_source",
 ]
