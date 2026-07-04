@@ -44,15 +44,20 @@ class BreakoutSignalGenerator(SignalGenerator):
                 continue
 
             if row["close"] > previous_high:
+                metadata = {
+                    "breakout_level": float(previous_high),
+                }
+
+                for column in ["atr", "session", "weekday", "atr_regime"]:
+                    if column in row.index:
+                        metadata[column] = row[column]
 
                 signals.append(
                     SignalEvent(
                         timestamp=timestamp,
                         signal_name=self.name,
                         direction=1,
-                        metadata={
-                            "breakout_level": float(previous_high),
-                        },
+                        metadata=metadata,
                     )
                 )
 
