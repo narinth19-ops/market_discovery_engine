@@ -27,3 +27,48 @@ class CandidateRanker:
             ),
             reverse=True,
         )
+
+    def rank_frame(
+        self,
+        results,
+    ):
+        required = {"candidate", "profit_factor", "mean_r", "count", "test_year"}
+
+        missing = required - set(results.columns)
+
+        if missing:
+            raise ValueError(
+                f"Missing required ranking columns: {sorted(missing)}"
+            )
+
+        summary = (
+            results.groupby("candidate", dropna=False)
+            .agg(
+                years_tested=("test_year", "nunique"),
+                total_trades=("count", "sum"),
+                mean_profit_factor=("profit_factor", "mean"),
+                median_profit_factor=("profit_factor", "median"),
+                mean_r=("mean_r", "mean"),
+                profitable_years=("profit_factor", lambda s: (s > 1.0).sum()),
+            )
+            .reset_index()
+        )
+
+        summary["consistency"] = (
+            summary["profitable_years"] / summary["years_tested"]
+        )
+
+        summary["robustness_score"] = (
+            summary["mean_profit_factor"].fillna(0)
+            * summary["consistency"].fillna(0)
+            * summary["total_trades"].clip(lower=1).pow(0.5)
+        )
+
+        return summary.sort_values(
+            by=[
+                "robustness_score",
+                "mean_profit_factor",
+                "total_trades",
+            ],
+            ascending=False,
+        ).reset_index(drop=True)

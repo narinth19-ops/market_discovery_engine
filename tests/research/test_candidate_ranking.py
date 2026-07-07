@@ -73,3 +73,23 @@ def test_rank_filters_by_min_trades():
     ranked = CandidateRanker().rank(results, min_trades=10)
 
     assert [result.candidate.name for result in ranked] == ["enough"]
+
+
+def test_rank_frame_calculates_robustness_score():
+    import pandas as pd
+
+    results = pd.DataFrame(
+        {
+            "candidate": ["a", "a", "b", "b"],
+            "test_year": [2020, 2021, 2020, 2021],
+            "profit_factor": [1.2, 1.3, 2.0, 0.5],
+            "mean_r": [0.1, 0.2, 0.5, -0.2],
+            "count": [100, 100, 10, 10],
+        }
+    )
+
+    ranked = CandidateRanker().rank_frame(results)
+
+    assert "robustness_score" in ranked.columns
+    assert "consistency" in ranked.columns
+    assert ranked.iloc[0]["candidate"] == "a"
