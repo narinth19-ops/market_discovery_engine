@@ -19,3 +19,9 @@ candidate_discovery:
       - low
       - mid
       - high
+
+    breakout_strength_bucket:
+      - Q1
+      - Q2
+      - Q3
+      - Q4
