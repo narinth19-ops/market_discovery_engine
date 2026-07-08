@@ -55,6 +55,21 @@ def build_pipeline() -> SignalPipeline:
     )
 
 
+def add_candidate_filter_columns(df: pd.DataFrame) -> pd.DataFrame:
+    out = df.copy()
+
+    hour = out.index.hour
+
+    out["session"] = "Other"
+    out.loc[(hour >= 0) & (hour < 8), "session"] = "Asia"
+    out.loc[(hour >= 8) & (hour < 16), "session"] = "London"
+    out.loc[(hour >= 16) & (hour < 24), "session"] = "NewYork"
+
+    out["weekday"] = out.index.day_name()
+
+    return out
+
+
 def build_candidate_source() -> DiscoveryCandidateSource:
     config = CandidateDiscoveryConfigLoader().load(CANDIDATE_CONFIG_PATH)
 
@@ -95,17 +110,21 @@ for candidate in candidate_source.get_candidates():
         print(f"Processing {year}: {csv_path}")
 
         df = load_year_csv(csv_path)
+        df = add_candidate_filter_columns(df)
+
         pipeline = build_pipeline()
 
-        observations = pipeline.run(df).to_frame()
+        filtered_df = df.copy()
 
         for column, value in candidate.filters.items():
-            if column not in observations.columns:
+            if column not in filtered_df.columns:
                 raise KeyError(f"Missing candidate filter column: {column}")
 
-            observations = observations.loc[
-                observations[column] == value
+            filtered_df = filtered_df.loc[
+                filtered_df[column] == value
             ].copy()
+
+        observations = pipeline.run(filtered_df).to_frame()
 
         engine.process_year(
             year=year,
