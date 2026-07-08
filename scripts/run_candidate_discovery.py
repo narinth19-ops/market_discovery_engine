@@ -11,6 +11,7 @@ from src.features.atr import add_atr
 from src.research.candidate.config import CandidateDiscoveryConfigLoader
 from src.research.candidate.defaults import create_discovery_candidate_source
 from src.research.candidate.filters import CandidateFilter
+from src.research.candidate.ranking import CandidateRanker
 from src.research.signals.breakout import BreakoutSignalGenerator
 from src.research.signals.observation_builder import SignalObservationBuilder
 from src.research.signals.pipeline import SignalPipeline
@@ -22,6 +23,7 @@ DATA_ROOT = Path("data/unzipped")
 CONFIG_PATH = Path("configs/research/candidate_discovery.yaml")
 RESULTS_DIR = Path("results")
 OUTPUT_PATH = RESULTS_DIR / "candidate_discovery_walk_forward.csv"
+RANKING_OUTPUT_PATH = RESULTS_DIR / "candidate_discovery_ranking.csv"
 
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -147,10 +149,14 @@ def main() -> None:
 
     final_summary.to_csv(OUTPUT_PATH, index=False)
 
+    ranking = CandidateRanker().rank_frame(final_summary)
+    ranking.to_csv(RANKING_OUTPUT_PATH, index=False)
+
     print()
     print(final_summary.head(30).to_string(index=False))
     print()
     print(f"Saved discovery results to: {OUTPUT_PATH}")
+    print(f"Saved ranking results to: {RANKING_OUTPUT_PATH}")
 
 
 if __name__ == "__main__":
