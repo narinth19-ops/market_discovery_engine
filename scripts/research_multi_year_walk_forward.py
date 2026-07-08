@@ -7,9 +7,12 @@ sys.path.insert(0, str(PROJECT_ROOT))
 import gc
 import pandas as pd
 
-from src.features.atr import add_atr
-from src.research.candidate import Candidate
-from src.research.candidate.defaults import create_static_candidate_source
+from src.features.pipeline import FeaturePipeline
+from src.research.candidate.builder import CandidateBuilder
+from src.research.candidate.config import CandidateDiscoveryConfigLoader
+from src.research.candidate.generator import CandidateGenerator
+from src.research.candidate.registry import CandidateDimensionRegistry
+from src.research.candidate.source import DiscoveryCandidateSource
 from src.research.signals.breakout import BreakoutSignalGenerator
 from src.research.signals.observation_builder import SignalObservationBuilder
 from src.research.signals.pipeline import SignalPipeline
@@ -18,6 +21,8 @@ from src.research.walk_forward.incremental import IncrementalWalkForward
 
 DATA_ROOT = Path("data/unzipped")
 RESULTS_DIR = Path("results")
+FEATURE_CONFIG_PATH = Path("configs/features.yaml")
+CANDIDATE_CONFIG_PATH = Path("configs/research/candidate_discovery.yaml")
 OUTPUT_PATH = RESULTS_DIR / "multi_year_walk_forward_summary.csv"
 
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -29,7 +34,9 @@ def load_year_csv(path: Path) -> pd.DataFrame:
     df["timestamp"] = pd.to_datetime(df["timestamp"])
     df = df.set_index("timestamp")
 
-    df = add_atr(df, period=14)
+    feature_pipeline = FeaturePipeline.from_config(FEATURE_CONFIG_PATH)
+    df = feature_pipeline.transform(df)
+
     df["atr"] = df["atr_14"]
 
     return df
@@ -48,15 +55,24 @@ def build_pipeline() -> SignalPipeline:
     )
 
 
-def build_candidate_source():
-    candidates = [
-        Candidate(
-            name="all",
-            filters={},
-        )
-    ]
+def build_candidate_source() -> DiscoveryCandidateSource:
+    config = CandidateDiscoveryConfigLoader().load(CANDIDATE_CONFIG_PATH)
 
-    return create_static_candidate_source(candidates)
+    registry = CandidateDimensionRegistry()
+
+    for name, values in config.dimensions.items():
+        registry.register(name, values)
+
+    builder = CandidateBuilder(
+        registry=registry,
+        generator=CandidateGenerator(),
+    )
+
+    return DiscoveryCandidateSource(
+        builder=builder,
+        include_single_dimension=config.include_single_dimension,
+        max_depth=config.max_depth,
+    )
 
 
 csv_files = sorted(DATA_ROOT.glob("xauusd_*/DAT_ASCII_XAUUSD_M1_*.csv"))
@@ -67,6 +83,7 @@ if not csv_files:
     )
 
 candidate_source = build_candidate_source()
+all_summaries = []
 
 for candidate in candidate_source.get_candidates():
     print(f"Evaluating candidate: {candidate.name}")
@@ -82,14 +99,13 @@ for candidate in candidate_source.get_candidates():
 
         observations = pipeline.run(df).to_frame()
 
-        if candidate.filters:
-            for column, value in candidate.filters.items():
-                if column not in observations.columns:
-                    raise KeyError(f"Missing candidate filter column: {column}")
+        for column, value in candidate.filters.items():
+            if column not in observations.columns:
+                raise KeyError(f"Missing candidate filter column: {column}")
 
-                observations = observations.loc[
-                    observations[column] == value
-                ].copy()
+            observations = observations.loc[
+                observations[column] == value
+            ].copy()
 
         engine.process_year(
             year=year,
@@ -103,9 +119,12 @@ for candidate in candidate_source.get_candidates():
 
     summary = engine.finalize()
     summary["candidate"] = candidate.name
-
-    summary.to_csv(OUTPUT_PATH, index=False)
+    all_summaries.append(summary)
 
     print(summary.to_string(index=False))
     print()
-    print(f"Saved summary to: {OUTPUT_PATH}")
+
+final_summary = pd.concat(all_summaries, ignore_index=True)
+final_summary.to_csv(OUTPUT_PATH, index=False)
+
+print(f"Saved summary to: {OUTPUT_PATH}")
