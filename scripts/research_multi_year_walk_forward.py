@@ -67,6 +67,13 @@ def add_candidate_filter_columns(df: pd.DataFrame) -> pd.DataFrame:
 
     out["weekday"] = out.index.day_name()
 
+    q1 = out["atr_14"].quantile(1 / 3)
+    q2 = out["atr_14"].quantile(2 / 3)
+
+    out["atr_regime"] = "mid"
+    out.loc[out["atr_14"] <= q1, "atr_regime"] = "low"
+    out.loc[out["atr_14"] > q2, "atr_regime"] = "high"
+
     return out
 
 
