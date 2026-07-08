@@ -9,7 +9,7 @@ def test_breakout_strength_feature_adds_column():
         {
             "high": [100.0, 105.0, 110.0],
             "close": [102.0, 108.0, 111.0],
-            "atr": [2.0, 2.0, 4.0],
+            "atr_14": [2.0, 2.0, 4.0],
         }
     )
 
@@ -23,7 +23,7 @@ def test_breakout_strength_feature_calculates_strength_against_previous_high():
         {
             "high": [100.0, 105.0, 110.0],
             "close": [102.0, 108.0, 111.0],
-            "atr": [2.0, 2.0, 4.0],
+            "atr_14": [2.0, 2.0, 4.0],
         }
     )
 
@@ -39,7 +39,7 @@ def test_breakout_strength_feature_handles_zero_atr_as_nan():
         {
             "high": [100.0, 105.0],
             "close": [102.0, 108.0],
-            "atr": [2.0, 0.0],
+            "atr_14": [2.0, 0.0],
         }
     )
 
@@ -53,7 +53,7 @@ def test_breakout_strength_feature_does_not_mutate_original_dataframe():
         {
             "high": [100.0, 105.0],
             "close": [102.0, 108.0],
-            "atr": [2.0, 2.0],
+            "atr_14": [2.0, 2.0],
         }
     )
 

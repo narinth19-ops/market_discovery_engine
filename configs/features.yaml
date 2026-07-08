@@ -2,3 +2,5 @@ features:
   - returns
   - true_range
   - atr
+  - breakout_strength
+  - breakout_strength_bucket

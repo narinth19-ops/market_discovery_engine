@@ -17,7 +17,7 @@ class BreakoutStrengthFeature(Feature):
 
     @property
     def inputs(self) -> list[str]:
-        return ["high", "close", "atr"]
+        return ["high", "close", "atr_14"]
 
     @property
     def outputs(self) -> list[str]:
@@ -36,7 +36,7 @@ class BreakoutStrengthFeature(Feature):
         result = df.copy()
 
         previous_high = result["high"].shift(1)
-        atr = result["atr"].replace(0, pd.NA)
+        atr = result["atr_14"].replace(0, pd.NA)
 
         result["breakout_strength"] = (
             result["close"] - previous_high
