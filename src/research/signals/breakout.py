@@ -48,7 +48,14 @@ class BreakoutSignalGenerator(SignalGenerator):
                     "breakout_level": float(previous_high),
                 }
 
-                for column in ["atr", "session", "weekday", "atr_regime"]:
+                for column in [
+                    "atr",
+                    "session",
+                    "weekday",
+                    "atr_regime",
+                    "breakout_strength",
+                    "breakout_strength_bucket",
+                ]:
                     if column in row.index:
                         metadata[column] = row[column]
 

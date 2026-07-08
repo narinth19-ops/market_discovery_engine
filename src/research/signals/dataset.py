@@ -16,20 +16,33 @@ class SignalObservationDataset(ResearchDataset):
         return len(self.observations)
 
     def to_frame(self) -> pd.DataFrame:
-        return pd.DataFrame(
-            [
+        rows = []
+
+        for observation in self.observations:
+            event_metadata = observation.event.metadata or {}
+            outcome_metadata = observation.outcome.metadata or {}
+
+            row = {
+                "timestamp": observation.event.timestamp,
+                "signal_name": observation.event.signal_name,
+                "direction": observation.event.direction,
+                "outcome_value": observation.outcome.value,
+                "horizon": observation.outcome.horizon,
+                "event_metadata": observation.event.metadata,
+                "outcome_metadata": observation.outcome.metadata,
+            }
+
+            row.update(event_metadata)
+            row.update(
                 {
-                    "timestamp": observation.event.timestamp,
-                    "signal_name": observation.event.signal_name,
-                    "direction": observation.event.direction,
-                    "outcome_value": observation.outcome.value,
-                    "horizon": observation.outcome.horizon,
-                    "event_metadata": observation.event.metadata,
-                    "outcome_metadata": observation.outcome.metadata,
+                    f"outcome_{key}": value
+                    for key, value in outcome_metadata.items()
                 }
-                for observation in self.observations
-            ]
-        )
+            )
+
+            rows.append(row)
+
+        return pd.DataFrame(rows)
 
     def as_dataframe(self) -> pd.DataFrame:
         return self.to_frame()
