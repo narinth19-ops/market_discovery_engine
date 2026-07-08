@@ -4,12 +4,16 @@ from src.features.base import Feature
 from src.features.returns_feature import ReturnsFeature
 from src.features.true_range_feature import TrueRangeFeature
 from src.features.atr_feature import ATRFeature
+from src.features.breakout_strength import BreakoutStrengthFeature
+from src.features.breakout_strength_bucket import BreakoutStrengthBucketFeature
 
 
 FEATURE_REGISTRY: dict[str, type[Feature]] = {
     "returns": ReturnsFeature,
     "true_range": TrueRangeFeature,
     "atr": ATRFeature,
+    "breakout_strength": BreakoutStrengthFeature,
+    "breakout_strength_bucket": BreakoutStrengthBucketFeature,
 }
 
 
