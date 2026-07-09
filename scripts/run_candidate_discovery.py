@@ -18,6 +18,7 @@ from src.research.signals.pipeline import SignalPipeline
 from src.research.signals.enriched_pipeline import EnrichedSignalPipeline
 from src.research.signals.triple_barrier import TripleBarrierOutcomeGenerator
 from src.research.walk_forward.incremental import IncrementalWalkForward
+from src.research.observations.repository import ObservationCacheRepository
 
 DATA_ROOT = Path("data/unzipped")
 CACHE_DIR = Path("data/cache/observations")
@@ -92,35 +93,24 @@ def load_candidate_source():
     )
 
 
-def discover_cache_files() -> list[Path]:
-    cache_files = sorted(CACHE_DIR.glob("observations_*.parquet"))
-
-    if not cache_files:
+def load_observation_cache() -> dict[int, pd.DataFrame]:
+    try:
+        return ObservationCacheRepository(CACHE_DIR).load_all()
+    except FileNotFoundError as exc:
         raise FileNotFoundError(
-            f"No observation cache files found under {CACHE_DIR}. "
-            "Run: python scripts/build_observation_cache.py"
-        )
-
-    return cache_files
-
-
-def extract_year(cache_path: Path) -> int:
-    return int(cache_path.stem.split("_")[-1])
-
-
-def load_observations(cache_path: Path) -> pd.DataFrame:
-    return pd.read_parquet(cache_path)
+            f"{exc}. Run: python scripts/build_observation_cache.py"
+        ) from exc
 
 
 def main() -> None:
-    cache_files = discover_cache_files()
+    observations_by_year = load_observation_cache()
 
     candidate_source = load_candidate_source()
     candidates = candidate_source.get_candidates()
     candidate_filter = CandidateFilter()
 
     print(f"Loaded {len(candidates)} candidates")
-    print(f"Loaded {len(cache_files)} observation cache files")
+    print(f"Loaded {len(observations_by_year)} observation cache files")
 
     all_summaries = []
 
@@ -129,11 +119,8 @@ def main() -> None:
 
         engine = IncrementalWalkForward()
 
-        for cache_path in cache_files:
-            year = extract_year(cache_path)
-            print(f"  Loading cache {year}")
-
-            observations = load_observations(cache_path)
+        for year, observations in observations_by_year.items():
+            print(f"  Filtering cache {year}")
 
             filtered_observations = candidate_filter.apply(
                 observations,
@@ -145,7 +132,6 @@ def main() -> None:
                 observations=filtered_observations,
             )
 
-            del observations
             del filtered_observations
             gc.collect()
 
