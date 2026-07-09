@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import pandas as pd
 
+from src.features.base import Feature
+
 
 def add_previous_day_levels(df: pd.DataFrame) -> pd.DataFrame:
     required_columns = {"high", "low", "close", "atr"}
@@ -50,3 +52,32 @@ def add_previous_day_levels(df: pd.DataFrame) -> pd.DataFrame:
     ).astype(str)
 
     return data
+
+
+
+class PreviousDayLevelsFeature(Feature):
+    @property
+    def name(self) -> str:
+        return "previous_day_levels"
+
+    @property
+    def inputs(self) -> list[str]:
+        return ["high", "low", "close", "atr"]
+
+    @property
+    def outputs(self) -> list[str]:
+        return [
+            "previous_day_high",
+            "previous_day_low",
+            "distance_from_pdh_atr",
+            "distance_from_pdl_atr",
+            "pdh_distance_bucket",
+            "pdl_distance_bucket",
+        ]
+
+    @property
+    def description(self) -> str:
+        return "Previous day high/low levels and ATR-normalized distances."
+
+    def transform(self, df: pd.DataFrame) -> pd.DataFrame:
+        return add_previous_day_levels(df)

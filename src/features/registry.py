@@ -6,6 +6,7 @@ from src.features.true_range_feature import TrueRangeFeature
 from src.features.atr_feature import ATRFeature
 from src.features.breakout_strength import BreakoutStrengthFeature
 from src.features.breakout_strength_bucket import BreakoutStrengthBucketFeature
+from src.features.previous_day_levels import PreviousDayLevelsFeature
 
 
 FEATURE_REGISTRY: dict[str, type[Feature]] = {
@@ -14,6 +15,7 @@ FEATURE_REGISTRY: dict[str, type[Feature]] = {
     "atr": ATRFeature,
     "breakout_strength": BreakoutStrengthFeature,
     "breakout_strength_bucket": BreakoutStrengthBucketFeature,
+    "previous_day_levels": PreviousDayLevelsFeature,
 }
 
 
