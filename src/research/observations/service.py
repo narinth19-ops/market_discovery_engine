@@ -10,5 +10,9 @@ class ObservationService:
     signal_pipeline: object
 
     def build(self, feature_frame: pd.DataFrame) -> pd.DataFrame:
-        dataset = self.signal_pipeline.run(feature_frame)
-        return dataset.to_frame()
+        result = self.signal_pipeline.run(feature_frame)
+
+        if isinstance(result, pd.DataFrame):
+            return result
+
+        return result.to_frame()

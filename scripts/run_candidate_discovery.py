@@ -20,6 +20,7 @@ from src.research.signals.triple_barrier import TripleBarrierOutcomeGenerator
 from src.research.walk_forward.incremental import IncrementalWalkForward
 
 DATA_ROOT = Path("data/unzipped")
+CACHE_DIR = Path("data/cache/observations")
 CONFIG_PATH = Path("configs/research/candidate_discovery.yaml")
 RESULTS_DIR = Path("results")
 OUTPUT_PATH = RESULTS_DIR / "candidate_discovery_walk_forward.csv"
@@ -53,6 +54,16 @@ def load_year_csv(path: Path) -> pd.DataFrame:
         duplicates="drop",
     ).astype(str)
 
+    df["previous_high"] = df["high"].shift(1)
+    df["breakout_strength"] = (df["close"] - df["previous_high"]) / df["atr"]
+
+    df["breakout_strength_bucket"] = pd.qcut(
+        df["breakout_strength"],
+        q=4,
+        labels=["Q1", "Q2", "Q3", "Q4"],
+        duplicates="drop",
+    ).astype(str)
+
     return df
 
 
@@ -81,19 +92,35 @@ def load_candidate_source():
     )
 
 
-def main() -> None:
-    csv_files = sorted(DATA_ROOT.glob("xauusd_*/DAT_ASCII_XAUUSD_M1_*.csv"))
+def discover_cache_files() -> list[Path]:
+    cache_files = sorted(CACHE_DIR.glob("observations_*.parquet"))
 
-    if not csv_files:
+    if not cache_files:
         raise FileNotFoundError(
-            "No yearly XAUUSD CSV files found under data/unzipped/xauusd_*/"
+            f"No observation cache files found under {CACHE_DIR}. "
+            "Run: python scripts/build_observation_cache.py"
         )
+
+    return cache_files
+
+
+def extract_year(cache_path: Path) -> int:
+    return int(cache_path.stem.split("_")[-1])
+
+
+def load_observations(cache_path: Path) -> pd.DataFrame:
+    return pd.read_parquet(cache_path)
+
+
+def main() -> None:
+    cache_files = discover_cache_files()
 
     candidate_source = load_candidate_source()
     candidates = candidate_source.get_candidates()
     candidate_filter = CandidateFilter()
 
     print(f"Loaded {len(candidates)} candidates")
+    print(f"Loaded {len(cache_files)} observation cache files")
 
     all_summaries = []
 
@@ -102,27 +129,24 @@ def main() -> None:
 
         engine = IncrementalWalkForward()
 
-        for csv_path in csv_files:
-            year = int(csv_path.stem.split("_")[-1])
-            print(f"  Processing {year}")
+        for cache_path in cache_files:
+            year = extract_year(cache_path)
+            print(f"  Loading cache {year}")
 
-            df = load_year_csv(csv_path)
-            pipeline = build_pipeline()
+            observations = load_observations(cache_path)
 
-            observations = pipeline.run(df)
-            observations = candidate_filter.apply(
+            filtered_observations = candidate_filter.apply(
                 observations,
                 candidate.filters,
             )
 
             engine.process_year(
                 year=year,
-                observations=observations,
+                observations=filtered_observations,
             )
 
-            del df
             del observations
-            del pipeline
+            del filtered_observations
             gc.collect()
 
         summary = engine.finalize()
