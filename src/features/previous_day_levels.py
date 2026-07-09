@@ -37,4 +37,16 @@ def add_previous_day_levels(df: pd.DataFrame) -> pd.DataFrame:
         data["close"] - data["previous_day_low"]
     ) / data["atr"]
 
+    data["pdh_distance_bucket"] = pd.cut(
+        data["distance_from_pdh_atr"],
+        bins=[float("-inf"), -0.5, 0.5, float("inf")],
+        labels=["below", "near", "above"],
+    ).astype(str)
+
+    data["pdl_distance_bucket"] = pd.cut(
+        data["distance_from_pdl_atr"],
+        bins=[float("-inf"), -0.5, 0.5, float("inf")],
+        labels=["below", "near", "above"],
+    ).astype(str)
+
     return data
