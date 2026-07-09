@@ -1,0 +1,40 @@
+from __future__ import annotations
+
+import pandas as pd
+
+
+def add_previous_day_levels(df: pd.DataFrame) -> pd.DataFrame:
+    required_columns = {"high", "low", "close", "atr"}
+    missing = required_columns - set(df.columns)
+
+    if missing:
+        raise ValueError(f"Missing required columns: {sorted(missing)}")
+
+    if not isinstance(df.index, pd.DatetimeIndex):
+        raise ValueError("DataFrame index must be a DatetimeIndex")
+
+    data = df.copy()
+
+    daily_levels = data.resample("1D").agg(
+        daily_high=("high", "max"),
+        daily_low=("low", "min"),
+    )
+
+    daily_levels["previous_day_high"] = daily_levels["daily_high"].shift(1)
+    daily_levels["previous_day_low"] = daily_levels["daily_low"].shift(1)
+
+    previous_levels = daily_levels[
+        ["previous_day_high", "previous_day_low"]
+    ]
+
+    data = data.join(previous_levels, on=data.index.normalize())
+
+    data["distance_from_pdh_atr"] = (
+        data["close"] - data["previous_day_high"]
+    ) / data["atr"]
+
+    data["distance_from_pdl_atr"] = (
+        data["close"] - data["previous_day_low"]
+    ) / data["atr"]
+
+    return data
