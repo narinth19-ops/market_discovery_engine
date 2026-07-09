@@ -8,6 +8,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 import pandas as pd
 
 from src.features.atr import add_atr
+from src.features.previous_day_levels import add_previous_day_levels
 from src.research.candidate.config import CandidateDiscoveryConfigLoader
 from src.research.candidate.defaults import create_discovery_candidate_source
 from src.research.candidate.filters import CandidateFilter
@@ -48,12 +49,15 @@ def load_year_csv(path: Path) -> pd.DataFrame:
 
     df["weekday"] = df.index.day_name()
 
-    df["atr_regime"] = pd.qcut(
-        df["atr"],
-        q=3,
-        labels=["low", "medium", "high"],
-        duplicates="drop",
-    ).astype(str)
+    try:
+        df["atr_regime"] = pd.qcut(
+            df["atr"],
+            q=3,
+            labels=["low", "medium", "high"],
+            duplicates="drop",
+        ).astype(str)
+    except ValueError:
+        df["atr_regime"] = "unknown"
 
     df["previous_high"] = df["high"].shift(1)
     df["breakout_strength"] = (df["close"] - df["previous_high"]) / df["atr"]
@@ -64,6 +68,8 @@ def load_year_csv(path: Path) -> pd.DataFrame:
         labels=["Q1", "Q2", "Q3", "Q4"],
         duplicates="drop",
     ).astype(str)
+
+    df = add_previous_day_levels(df)
 
     return df
 
