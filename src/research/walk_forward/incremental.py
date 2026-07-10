@@ -30,29 +30,14 @@ class IncrementalWalkForward:
                 lambda value: self._atr_regime(value, q1, q2)
             )
 
-            base = enriched[
-                (enriched["session"] == "asia")
-                & (enriched["weekday"] == "Monday")
-            ]
+            row = self._summarize(enriched)
+            row["train_start_year"] = self.train_start_year
+            row["train_end_year"] = self.train_end_year
+            row["test_year"] = year
+            row["q1_atr"] = q1
+            row["q2_atr"] = q2
 
-            candidates = {
-                "asia_monday_all_atr": base,
-                "asia_monday_mid_atr": base[base["atr_regime"] == "mid_atr"],
-                "asia_monday_high_atr": base[base["atr_regime"] == "high_atr"],
-                "asia_monday_mid_or_high_atr": base[
-                    base["atr_regime"].isin(["mid_atr", "high_atr"])
-                ],
-            }
-
-            for name, group in candidates.items():
-                row = self._summarize(group)
-                row["candidate"] = name
-                row["train_start_year"] = self.train_start_year
-                row["train_end_year"] = self.train_end_year
-                row["test_year"] = year
-                row["q1_atr"] = q1
-                row["q2_atr"] = q2
-                self.rows.append(row)
+            self.rows.append(row)
 
         self.train_atr_values.extend(enriched["atr"].tolist())
         self.train_end_year = year

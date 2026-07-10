@@ -1,6 +1,7 @@
 import pandas as pd
 
 from src.research.walk_forward.incremental import IncrementalWalkForward
+import pytest
 
 
 def test_finalize_returns_dataframe():
@@ -69,11 +70,14 @@ def test_process_year_generates_walk_forward_rows_after_training_year():
 
     result = engine.finalize()
 
-    assert len(result) == 4
-    assert set(result["candidate"]) == {
-        "asia_monday_all_atr",
-        "asia_monday_mid_atr",
-        "asia_monday_high_atr",
-        "asia_monday_mid_or_high_atr",
-    }
+    assert len(result) == 1
+
+    row = result.iloc[0]
+
+    assert row["train_start_year"] == 2015
+    assert row["train_end_year"] == 2015
+    assert row["test_year"] == 2016
+    assert row["count"] == 3
+    assert row["mean_r"] == pytest.approx(1 / 3)
+    assert "candidate" not in result.columns
     assert set(result["test_year"]) == {2016}
