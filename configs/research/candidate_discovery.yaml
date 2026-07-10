@@ -25,3 +25,13 @@ candidate_discovery:
       - Q2
       - Q3
       - Q4
+
+    pdh_distance_bucket:
+      - below
+      - near
+      - above
+
+    pdl_distance_bucket:
+      - below
+      - near
+      - above

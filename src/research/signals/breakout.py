@@ -55,6 +55,18 @@ class BreakoutSignalGenerator(SignalGenerator):
                     "atr_regime",
                     "breakout_strength",
                     "breakout_strength_bucket",
+                    "previous_day_high",
+                    "previous_day_low",
+                    "distance_from_pdh_atr",
+                    "distance_from_pdl_atr",
+                    "pdh_distance_bucket",
+                    "pdl_distance_bucket",
+                    "previous_day_high",
+                    "previous_day_low",
+                    "distance_from_pdh_atr",
+                    "distance_from_pdl_atr",
+                    "pdh_distance_bucket",
+                    "pdl_distance_bucket",
                 ]:
                     if column in row.index:
                         metadata[column] = row[column]
