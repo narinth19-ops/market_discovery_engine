@@ -1,46 +1,42 @@
 from __future__ import annotations
 
-from typing import Protocol
+import ast
+from typing import Any
 
 import pandas as pd
 
 
-class CandidateWalkForward(Protocol):
-    def run(
-        self,
-        candidate: str,
-    ) -> pd.DataFrame:
-        ...
-
-
 class WalkForwardExpansionAdapter:
-    REQUIRED_COLUMNS = {
-        "candidate",
-    }
-
-    def __init__(
-        self,
-        walk_forward: CandidateWalkForward,
-    ) -> None:
+    def __init__(self, walk_forward: Any) -> None:
         self.walk_forward = walk_forward
 
     def run(
         self,
         candidates: pd.DataFrame,
     ) -> pd.DataFrame:
-        self._validate_candidates(candidates)
-
-        if candidates.empty:
-            return pd.DataFrame()
-
         results: list[pd.DataFrame] = []
 
-        for candidate in candidates["candidate"]:
-            result = self.walk_forward.run(
-                str(candidate)
-            )
+        for _, candidate_row in candidates.iterrows():
+            candidate_name = candidate_row["candidate"]
+            expanded_filter = candidate_row["expanded_filter"]
 
-            results.append(result)
+            if isinstance(expanded_filter, str):
+                expanded_filter = ast.literal_eval(expanded_filter)
+
+            walk_forward_result = self.walk_forward.run(
+                expanded_filter,
+            ).copy()
+
+            if "candidate" in walk_forward_result.columns:
+                walk_forward_result["candidate"] = candidate_name
+            else:
+                walk_forward_result.insert(
+                    0,
+                    "candidate",
+                    candidate_name,
+                )
+
+            results.append(walk_forward_result)
 
         if not results:
             return pd.DataFrame()
@@ -49,18 +45,3 @@ class WalkForwardExpansionAdapter:
             results,
             ignore_index=True,
         )
-
-    def _validate_candidates(
-        self,
-        candidates: pd.DataFrame,
-    ) -> None:
-        missing = (
-            self.REQUIRED_COLUMNS
-            - set(candidates.columns)
-        )
-
-        if missing:
-            raise ValueError(
-                "candidates is missing required columns: "
-                f"{sorted(missing)}"
-            )
