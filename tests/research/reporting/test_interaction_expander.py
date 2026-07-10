@@ -1,0 +1,312 @@
+from __future__ import annotations
+
+import pandas as pd
+import pytest
+
+from src.research.reporting.interaction_expander import (
+    InteractionExpander,
+    InteractionExpansionConfig,
+)
+
+
+def make_candidate_stability() -> pd.DataFrame:
+    return pd.DataFrame(
+        {
+            "candidate": [
+                "session=London",
+                "session=NewYork",
+                "weekday=Monday",
+                "weekday=Tuesday",
+                "atr_regime=high",
+                "atr_regime=mid",
+                "month=January",
+                "month=February",
+                (
+                    "session=London__weekday=Monday"
+                    "__atr_regime=high"
+                ),
+                (
+                    "session=NewYork__weekday=Tuesday"
+                    "__atr_regime=mid"
+                ),
+            ],
+            "stability_score": [
+                0.60,
+                0.55,
+                0.50,
+                0.45,
+                0.65,
+                0.40,
+                0.35,
+                0.30,
+                0.90,
+                0.80,
+            ],
+        }
+    )
+
+
+def make_three_way_summary() -> pd.DataFrame:
+    return pd.DataFrame(
+        {
+            "candidate": [
+                (
+                    "session=London__weekday=Monday"
+                    "__atr_regime=high"
+                ),
+                (
+                    "session=NewYork__weekday=Tuesday"
+                    "__atr_regime=mid"
+                ),
+            ],
+            "rank": [1, 2],
+            "stability_score": [0.90, 0.80],
+        }
+    )
+
+
+def test_expand_adds_unused_dimension_values() -> None:
+    expander = InteractionExpander(
+        InteractionExpansionConfig(
+            max_base_candidates=10,
+        )
+    )
+
+    result = expander.expand(
+        candidate_stability=make_candidate_stability(),
+        three_way_summary=make_three_way_summary(),
+    )
+
+    expected_candidates = {
+        (
+            "session=London__weekday=Monday"
+            "__atr_regime=high__month=January"
+        ),
+        (
+            "session=London__weekday=Monday"
+            "__atr_regime=high__month=February"
+        ),
+        (
+            "session=NewYork__weekday=Tuesday"
+            "__atr_regime=mid__month=January"
+        ),
+        (
+            "session=NewYork__weekday=Tuesday"
+            "__atr_regime=mid__month=February"
+        ),
+    }
+
+    assert set(result["candidate"]) == expected_candidates
+
+
+def test_expand_does_not_reuse_existing_dimensions() -> None:
+    expander = InteractionExpander()
+
+    result = expander.expand(
+        candidate_stability=make_candidate_stability(),
+        three_way_summary=make_three_way_summary(),
+    )
+
+    assert set(result["added_dimension"]) == {"month"}
+
+    assert not result["candidate"].str.contains(
+        "session=London__session="
+    ).any()
+
+    assert not result["candidate"].str.contains(
+        "weekday=Monday__weekday="
+    ).any()
+
+
+def test_expand_preserves_source_metadata() -> None:
+    expander = InteractionExpander()
+
+    result = expander.expand(
+        candidate_stability=make_candidate_stability(),
+        three_way_summary=make_three_way_summary(),
+    )
+
+    london_rows = result[
+        result["base_candidate"]
+        == "session=London__weekday=Monday__atr_regime=high"
+    ]
+
+    assert len(london_rows) == 2
+    assert set(london_rows["base_rank"]) == {1}
+    assert set(london_rows["base_stability_score"]) == {0.90}
+
+
+def test_expand_limits_number_of_base_candidates() -> None:
+    expander = InteractionExpander(
+        InteractionExpansionConfig(
+            max_base_candidates=1,
+        )
+    )
+
+    result = expander.expand(
+        candidate_stability=make_candidate_stability(),
+        three_way_summary=make_three_way_summary(),
+    )
+
+    assert set(result["base_candidate"]) == {
+        "session=London__weekday=Monday__atr_regime=high"
+    }
+
+    assert len(result) == 2
+
+
+def test_expand_ignores_non_three_way_candidates() -> None:
+    summary = pd.DataFrame(
+        {
+            "candidate": [
+                "session=London__weekday=Monday",
+                (
+                    "session=London__weekday=Monday"
+                    "__atr_regime=high"
+                ),
+            ],
+            "rank": [1, 2],
+            "stability_score": [0.95, 0.90],
+        }
+    )
+
+    expander = InteractionExpander()
+
+    result = expander.expand(
+        candidate_stability=make_candidate_stability(),
+        three_way_summary=summary,
+    )
+
+    assert set(result["base_candidate"]) == {
+        "session=London__weekday=Monday__atr_regime=high"
+    }
+
+
+def test_expand_ignores_candidates_missing_from_stability_report() -> None:
+    summary = pd.DataFrame(
+        {
+            "candidate": [
+                (
+                    "session=Asia__weekday=Friday"
+                    "__atr_regime=low"
+                ),
+            ],
+            "rank": [1],
+            "stability_score": [0.99],
+        }
+    )
+
+    expander = InteractionExpander()
+
+    result = expander.expand(
+        candidate_stability=make_candidate_stability(),
+        three_way_summary=summary,
+    )
+
+    assert result.empty
+
+
+def test_expand_returns_deterministic_column_order() -> None:
+    expander = InteractionExpander()
+
+    result = expander.expand(
+        candidate_stability=make_candidate_stability(),
+        three_way_summary=make_three_way_summary(),
+    )
+
+    assert list(result.columns) == [
+        "candidate",
+        "base_candidate",
+        "added_dimension",
+        "added_value",
+        "base_rank",
+        "base_stability_score",
+    ]
+
+
+def test_expand_returns_empty_frame_with_expected_schema() -> None:
+    expander = InteractionExpander()
+
+    summary = pd.DataFrame(
+        {
+            "candidate": [],
+            "rank": [],
+            "stability_score": [],
+        }
+    )
+
+    result = expander.expand(
+        candidate_stability=make_candidate_stability(),
+        three_way_summary=summary,
+    )
+
+    assert result.empty
+
+    assert list(result.columns) == [
+        "candidate",
+        "base_candidate",
+        "added_dimension",
+        "added_value",
+        "base_rank",
+        "base_stability_score",
+    ]
+
+
+def test_expand_rejects_missing_candidate_column() -> None:
+    expander = InteractionExpander()
+
+    with pytest.raises(
+        ValueError,
+        match="candidate_stability is missing required columns",
+    ):
+        expander.expand(
+            candidate_stability=pd.DataFrame(
+                {
+                    "stability_score": [0.8],
+                }
+            ),
+            three_way_summary=make_three_way_summary(),
+        )
+
+
+def test_expand_rejects_invalid_candidate_component() -> None:
+    stability = pd.DataFrame(
+        {
+            "candidate": [
+                "session=London",
+                "invalid-component",
+            ],
+            "stability_score": [0.8, 0.7],
+        }
+    )
+
+    expander = InteractionExpander()
+
+    with pytest.raises(
+        ValueError,
+        match="Invalid candidate component",
+    ):
+        expander.expand(
+            candidate_stability=stability,
+            three_way_summary=make_three_way_summary(),
+        )
+
+
+def test_expand_deduplicates_generated_candidates() -> None:
+    summary = pd.concat(
+        [
+            make_three_way_summary().iloc[[0]],
+            make_three_way_summary().iloc[[0]],
+        ],
+        ignore_index=True,
+    )
+
+    expander = InteractionExpander()
+
+    result = expander.expand(
+        candidate_stability=make_candidate_stability(),
+        three_way_summary=summary,
+    )
+
+    assert len(result) == 2
+    assert result["candidate"].is_unique
