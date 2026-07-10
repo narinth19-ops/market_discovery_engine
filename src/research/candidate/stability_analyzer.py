@@ -302,12 +302,25 @@ class CandidateStabilityAnalyzer:
         candidate_values: object,
     ) -> tuple[object, ...]:
         if len(self.candidate_columns) == 1:
-            return (candidate_values,)
+            if isinstance(candidate_values, tuple):
+                if len(candidate_values) != 1:
+                    raise ValueError(
+                        "Expected one group-key value "
+                        "for a single candidate column"
+                    )
+
+                return (
+                    candidate_values[0],
+                )
+
+            return (
+                candidate_values,
+            )
 
         if not isinstance(candidate_values, tuple):
             raise TypeError(
-                "Expected tuple group key for multiple candidate columns"
+                "Expected tuple group key "
+                "for multiple candidate columns"
             )
 
         return candidate_values
-

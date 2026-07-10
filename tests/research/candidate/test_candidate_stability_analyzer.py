@@ -227,3 +227,36 @@ def test_analyze_does_not_mutate_input() -> None:
         data,
         original,
     )
+
+
+def test_analyze_preserves_scalar_single_candidate_key() -> None:
+    data = pd.DataFrame(
+        {
+            "candidate": [
+                "session=London__atr_regime=high",
+                "session=London__atr_regime=high",
+            ],
+            "fold": [2021, 2022],
+            "mean_outcome": [0.10, 0.20],
+            "sample_count": [100, 100],
+        }
+    )
+
+    analyzer = CandidateStabilityAnalyzer(
+        candidate_columns=("candidate",),
+        fold_column="fold",
+        outcome_column="mean_outcome",
+        sample_count_column="sample_count",
+        expected_fold_count=2,
+        minimum_reliable_sample_count=100,
+    )
+
+    result = analyzer.analyze(data)
+
+    assert result.loc[0, "candidate"] == (
+        "session=London__atr_regime=high"
+    )
+    assert isinstance(
+        result.loc[0, "candidate"],
+        str,
+    )
