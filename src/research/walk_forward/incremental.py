@@ -16,6 +16,7 @@ class IncrementalWalkForward:
         self,
         year: int,
         observations: pd.DataFrame,
+        candidate_filter: dict[str, object] | None = None,
     ) -> None:
         enriched = self._enrich(observations)
 
@@ -30,7 +31,12 @@ class IncrementalWalkForward:
                 lambda value: self._atr_regime(value, q1, q2)
             )
 
-            row = self._summarize(enriched)
+            filtered = self._apply_candidate_filter(
+                enriched,
+                candidate_filter,
+            )
+
+            row = self._summarize(filtered)
             row["train_start_year"] = self.train_start_year
             row["train_end_year"] = self.train_end_year
             row["test_year"] = year
@@ -44,6 +50,49 @@ class IncrementalWalkForward:
 
     def finalize(self) -> pd.DataFrame:
         return pd.DataFrame(self.rows)
+
+    def _apply_candidate_filter(
+        self,
+        observations: pd.DataFrame,
+        candidate_filter: dict[str, object] | None,
+    ) -> pd.DataFrame:
+        if not candidate_filter:
+            return observations
+
+        filtered = observations
+
+        for column, value in candidate_filter.items():
+            normalized_value = self._normalize_filter_value(
+                column,
+                value,
+            )
+
+            filtered = filtered.loc[
+                filtered[column] == normalized_value
+            ]
+
+        return filtered
+
+    def _normalize_filter_value(
+        self,
+        column: str,
+        value: object,
+    ) -> object:
+        if column == "session" and isinstance(value, str):
+            return {
+                "Asia": "asia",
+                "London": "london",
+                "NewYork": "new_york",
+            }.get(value, value)
+
+        if column == "atr_regime" and isinstance(value, str):
+            return {
+                "low": "low_atr",
+                "mid": "mid_atr",
+                "high": "high_atr",
+            }.get(value, value)
+
+        return value
 
     def _enrich(self, observations: pd.DataFrame) -> pd.DataFrame:
         df = observations.copy()
