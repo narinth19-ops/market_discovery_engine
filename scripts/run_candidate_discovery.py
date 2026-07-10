@@ -13,6 +13,8 @@ from src.research.candidate.config import CandidateDiscoveryConfigLoader
 from src.research.candidate.defaults import create_discovery_candidate_source
 from src.research.candidate.filters import CandidateFilter
 from src.research.candidate.ranking import CandidateRanker
+from src.research.reporting.feature_summary import CandidateFeatureSummary
+from src.research.reporting.feature_importance import FeatureImportanceReport
 from src.research.signals.breakout import BreakoutSignalGenerator
 from src.research.signals.observation_builder import SignalObservationBuilder
 from src.research.signals.pipeline import SignalPipeline
@@ -27,6 +29,10 @@ CONFIG_PATH = Path("configs/research/candidate_discovery.yaml")
 RESULTS_DIR = Path("results")
 OUTPUT_PATH = RESULTS_DIR / "candidate_discovery_walk_forward.csv"
 RANKING_OUTPUT_PATH = RESULTS_DIR / "candidate_discovery_ranking.csv"
+FEATURE_SUMMARY_OUTPUT_PATH = RESULTS_DIR / "candidate_feature_summary.csv"
+FEATURE_IMPORTANCE_OUTPUT_PATH = (
+    RESULTS_DIR / "candidate_feature_importance.csv"
+)
 
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -168,11 +174,30 @@ def main() -> None:
     ranking = CandidateRanker().rank_frame(final_summary)
     ranking.to_csv(RANKING_OUTPUT_PATH, index=False)
 
+    feature_summary = CandidateFeatureSummary().build(final_summary)
+    feature_summary.to_csv(
+        FEATURE_SUMMARY_OUTPUT_PATH,
+        index=False,
+    )
+
+    feature_importance = FeatureImportanceReport().build(
+        feature_summary
+    )
+    feature_importance.to_csv(
+        FEATURE_IMPORTANCE_OUTPUT_PATH,
+        index=False,
+    )
+
     print()
     print(final_summary.head(30).to_string(index=False))
     print()
     print(f"Saved discovery results to: {OUTPUT_PATH}")
     print(f"Saved ranking results to: {RANKING_OUTPUT_PATH}")
+    print(f"Saved feature summary to: {FEATURE_SUMMARY_OUTPUT_PATH}")
+    print(
+        f"Saved feature importance to: "
+        f"{FEATURE_IMPORTANCE_OUTPUT_PATH}"
+    )
 
 
 if __name__ == "__main__":
