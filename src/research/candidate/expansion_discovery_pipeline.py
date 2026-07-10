@@ -1,17 +1,10 @@
 from __future__ import annotations
 
-from typing import Protocol
-
 import pandas as pd
 
-
-class WalkForwardEvaluator(Protocol):
-    def evaluate(
-        self,
-        candidates: pd.DataFrame,
-        observations: pd.DataFrame,
-    ) -> pd.DataFrame:
-        ...
+from src.research.candidate.walk_forward_expansion_adapter import (
+    WalkForwardExpansionAdapter,
+)
 
 
 class ExpansionDiscoveryPipeline:
@@ -32,23 +25,23 @@ class ExpansionDiscoveryPipeline:
 
     def __init__(
         self,
-        walk_forward_evaluator: WalkForwardEvaluator,
+        walk_forward_adapter: WalkForwardExpansionAdapter,
     ) -> None:
-        self.walk_forward_evaluator = walk_forward_evaluator
+        self.walk_forward_adapter = walk_forward_adapter
 
     def run(
         self,
         expansions: pd.DataFrame,
-        observations: pd.DataFrame,
+        observations_by_year: dict[int, pd.DataFrame],
     ) -> pd.DataFrame:
         self._validate_expansions(expansions)
 
         if expansions.empty:
             return self._empty_result()
 
-        evaluation = self.walk_forward_evaluator.evaluate(
+        evaluation = self.walk_forward_adapter.run(
             candidates=expansions,
-            observations=observations,
+            observations_by_year=observations_by_year,
         )
 
         metadata_columns = [

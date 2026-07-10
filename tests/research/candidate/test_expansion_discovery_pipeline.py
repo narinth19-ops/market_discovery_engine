@@ -7,26 +7,30 @@ from src.research.candidate.expansion_discovery_pipeline import (
 )
 
 
-class FakeWalkForwardEvaluator:
+class FakeWalkForwardExpansionAdapter:
     def __init__(self) -> None:
         self.received_candidates: pd.DataFrame | None = None
-        self.received_observations: pd.DataFrame | None = None
+        self.received_observations_by_year: (
+            dict[int, pd.DataFrame] | None
+        ) = None
 
-    def evaluate(
+    def run(
         self,
         candidates: pd.DataFrame,
-        observations: pd.DataFrame,
+        observations_by_year: dict[int, pd.DataFrame],
     ) -> pd.DataFrame:
         self.received_candidates = candidates.copy()
-        self.received_observations = observations.copy()
+        self.received_observations_by_year = (
+            observations_by_year
+        )
 
         return pd.DataFrame(
             {
                 "candidate": candidates["candidate"],
-                "test_year": [2024, 2024],
-                "count": [25, 18],
-                "mean_r": [0.30, -0.10],
-                "win_rate": [0.60, 0.44],
+                "test_year": [2024] * len(candidates),
+                "count": [25] * len(candidates),
+                "mean_r": [0.30] * len(candidates),
+                "win_rate": [0.60] * len(candidates),
             }
         )
 
@@ -47,6 +51,20 @@ def make_expansions() -> pd.DataFrame:
                     "__atr_regime=mid"
                     "__breakout_strength_bucket=Q3"
                 ),
+            ],
+            "expanded_filter": [
+                {
+                    "session": "London",
+                    "weekday": "Monday",
+                    "atr_regime": "high",
+                    "breakout_strength_bucket": "Q4",
+                },
+                {
+                    "session": "NewYork",
+                    "weekday": "Tuesday",
+                    "atr_regime": "mid",
+                    "breakout_strength_bucket": "Q3",
+                },
             ],
             "base_candidate": [
                 (
@@ -85,36 +103,50 @@ def make_observations() -> pd.DataFrame:
                 1.0,
                 -0.5,
             ],
+            "outcome_metadata": [
+                {
+                    "atr": 10.0,
+                },
+                {
+                    "atr": 11.0,
+                },
+            ],
         }
     )
 
 
-def test_run_delegates_to_walk_forward_evaluator() -> None:
-    evaluator = FakeWalkForwardEvaluator()
+def make_observations_by_year() -> dict[int, pd.DataFrame]:
+    return {
+        2024: make_observations(),
+    }
+
+
+def test_run_delegates_to_walk_forward_adapter() -> None:
+    adapter = FakeWalkForwardExpansionAdapter()
 
     pipeline = ExpansionDiscoveryPipeline(
-        walk_forward_evaluator=evaluator,
+        walk_forward_adapter=adapter,
     )
 
     expansions = make_expansions()
-    observations = make_observations()
+    observations_by_year = make_observations_by_year()
 
     result = pipeline.run(
         expansions=expansions,
-        observations=observations,
+        observations_by_year=observations_by_year,
     )
 
-    assert evaluator.received_candidates is not None
-    assert evaluator.received_observations is not None
+    assert adapter.received_candidates is not None
+    assert adapter.received_observations_by_year is not None
 
     pd.testing.assert_frame_equal(
-        evaluator.received_candidates,
+        adapter.received_candidates,
         expansions,
     )
 
-    pd.testing.assert_frame_equal(
-        evaluator.received_observations,
-        observations,
+    assert (
+        adapter.received_observations_by_year
+        is observations_by_year
     )
 
     assert len(result) == 2
@@ -124,15 +156,15 @@ def test_run_delegates_to_walk_forward_evaluator() -> None:
 
 
 def test_run_preserves_expansion_metadata() -> None:
-    evaluator = FakeWalkForwardEvaluator()
+    adapter = FakeWalkForwardExpansionAdapter()
 
     pipeline = ExpansionDiscoveryPipeline(
-        walk_forward_evaluator=evaluator,
+        walk_forward_adapter=adapter,
     )
 
     result = pipeline.run(
         expansions=make_expansions(),
-        observations=make_observations(),
+        observations_by_year=make_observations_by_year(),
     )
 
     assert list(result.columns) == [
@@ -153,10 +185,10 @@ def test_run_preserves_expansion_metadata() -> None:
 
 
 def test_run_rejects_expansions_without_candidate_column() -> None:
-    evaluator = FakeWalkForwardEvaluator()
+    adapter = FakeWalkForwardExpansionAdapter()
 
     pipeline = ExpansionDiscoveryPipeline(
-        walk_forward_evaluator=evaluator,
+        walk_forward_adapter=adapter,
     )
 
     expansions = pd.DataFrame(
@@ -170,7 +202,7 @@ def test_run_rejects_expansions_without_candidate_column() -> None:
     try:
         pipeline.run(
             expansions=expansions,
-            observations=make_observations(),
+            observations_by_year=make_observations_by_year(),
         )
     except ValueError as error:
         assert str(error) == (
@@ -184,15 +216,16 @@ def test_run_rejects_expansions_without_candidate_column() -> None:
 
 
 def test_run_returns_empty_result_for_empty_expansions() -> None:
-    evaluator = FakeWalkForwardEvaluator()
+    adapter = FakeWalkForwardExpansionAdapter()
 
     pipeline = ExpansionDiscoveryPipeline(
-        walk_forward_evaluator=evaluator,
+        walk_forward_adapter=adapter,
     )
 
     expansions = pd.DataFrame(
         columns=[
             "candidate",
+            "expanded_filter",
             "base_candidate",
             "added_dimension",
             "added_value",
@@ -201,7 +234,7 @@ def test_run_returns_empty_result_for_empty_expansions() -> None:
 
     result = pipeline.run(
         expansions=expansions,
-        observations=make_observations(),
+        observations_by_year=make_observations_by_year(),
     )
 
     assert result.empty
@@ -217,4 +250,4 @@ def test_run_returns_empty_result_for_empty_expansions() -> None:
         "win_rate",
     ]
 
-    assert evaluator.received_candidates is None
+    assert adapter.received_candidates is None
