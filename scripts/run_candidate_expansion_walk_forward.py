@@ -1,0 +1,76 @@
+from __future__ import annotations
+
+from pathlib import Path
+import sys
+
+import pandas as pd
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(
+        0,
+        str(PROJECT_ROOT),
+    )
+
+
+from src.research.candidate.walk_forward_expansion_adapter import (  # noqa: E402
+    WalkForwardExpansionAdapter,
+)
+
+
+DEFAULT_INPUT_PATH = (
+    PROJECT_ROOT
+    / "results"
+    / "candidate_expansion.csv"
+)
+
+DEFAULT_OUTPUT_PATH = (
+    PROJECT_ROOT
+    / "results"
+    / "candidate_expansion_walk_forward.csv"
+)
+
+
+def run(
+    *,
+    input_path: str | Path = DEFAULT_INPUT_PATH,
+    output_path: str | Path = DEFAULT_OUTPUT_PATH,
+    observations_by_year: dict[int, pd.DataFrame],
+) -> pd.DataFrame:
+    resolved_input = Path(input_path)
+    resolved_output = Path(output_path)
+
+    if not resolved_input.exists():
+        raise FileNotFoundError(
+            f"Input file does not exist: {resolved_input}"
+        )
+
+    if not resolved_input.is_file():
+        raise ValueError(
+            f"Input path must be a file: {resolved_input}"
+        )
+
+    candidates = pd.read_csv(
+        resolved_input
+    )
+
+    adapter = WalkForwardExpansionAdapter()
+
+    result = adapter.run(
+        candidates=candidates,
+        observations_by_year=observations_by_year,
+    )
+
+    resolved_output.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    result.to_csv(
+        resolved_output,
+        index=False,
+    )
+
+    return result
