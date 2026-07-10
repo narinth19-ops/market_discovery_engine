@@ -15,6 +15,9 @@ if str(PROJECT_ROOT) not in sys.path:
     )
 
 
+from scripts.run_candidate_discovery import (  # noqa: E402
+    load_observation_cache,
+)
 from src.research.candidate.walk_forward_expansion_adapter import (  # noqa: E402
     WalkForwardExpansionAdapter,
 )
@@ -37,7 +40,7 @@ def run(
     *,
     input_path: str | Path = DEFAULT_INPUT_PATH,
     output_path: str | Path = DEFAULT_OUTPUT_PATH,
-    observations_by_year: dict[int, pd.DataFrame],
+    observations_by_year: dict[int, pd.DataFrame] | None = None,
 ) -> pd.DataFrame:
     resolved_input = Path(input_path)
     resolved_output = Path(output_path)
@@ -51,6 +54,9 @@ def run(
         raise ValueError(
             f"Input path must be a file: {resolved_input}"
         )
+
+    if observations_by_year is None:
+        observations_by_year = load_observation_cache()
 
     candidates = pd.read_csv(
         resolved_input
@@ -74,3 +80,11 @@ def run(
     )
 
     return result
+
+
+def main() -> None:
+    run()
+
+
+if __name__ == "__main__":
+    main()

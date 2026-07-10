@@ -42,22 +42,8 @@ class SpyWalkForwardExpansionAdapter:
         )
 
 
-def test_run_reads_expansions_runs_adapter_and_writes_output(
-    tmp_path: Path,
-    monkeypatch,
-) -> None:
-    SpyWalkForwardExpansionAdapter.instances.clear()
-
-    input_path = (
-        tmp_path
-        / "candidate_expansion.csv"
-    )
-    output_path = (
-        tmp_path
-        / "candidate_expansion_walk_forward.csv"
-    )
-
-    source = pd.DataFrame(
+def make_source() -> pd.DataFrame:
+    return pd.DataFrame(
         {
             "candidate": [
                 "session=asia",
@@ -68,12 +54,9 @@ def test_run_reads_expansions_runs_adapter_and_writes_output(
         }
     )
 
-    source.to_csv(
-        input_path,
-        index=False,
-    )
 
-    observations_by_year = {
+def make_observations_by_year() -> dict[int, pd.DataFrame]:
+    return {
         2020: pd.DataFrame(
             {
                 "timestamp": [
@@ -90,6 +73,31 @@ def test_run_reads_expansions_runs_adapter_and_writes_output(
             }
         )
     }
+
+
+def test_run_reads_expansions_runs_adapter_and_writes_output(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    SpyWalkForwardExpansionAdapter.instances.clear()
+
+    input_path = (
+        tmp_path
+        / "candidate_expansion.csv"
+    )
+    output_path = (
+        tmp_path
+        / "candidate_expansion_walk_forward.csv"
+    )
+
+    source = make_source()
+
+    source.to_csv(
+        input_path,
+        index=False,
+    )
+
+    observations_by_year = make_observations_by_year()
 
     monkeypatch.setattr(
         runner,
@@ -153,3 +161,96 @@ def test_run_reads_expansions_runs_adapter_and_writes_output(
         written,
         expected,
     )
+
+
+def test_run_loads_production_observations_when_not_provided(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    SpyWalkForwardExpansionAdapter.instances.clear()
+
+    input_path = (
+        tmp_path
+        / "candidate_expansion.csv"
+    )
+    output_path = (
+        tmp_path
+        / "candidate_expansion_walk_forward.csv"
+    )
+
+    make_source().to_csv(
+        input_path,
+        index=False,
+    )
+
+    observations_by_year = make_observations_by_year()
+    loader_calls = 0
+
+    def fake_load_observation_cache() -> dict[int, pd.DataFrame]:
+        nonlocal loader_calls
+        loader_calls += 1
+        return observations_by_year
+
+    monkeypatch.setattr(
+        runner,
+        "WalkForwardExpansionAdapter",
+        SpyWalkForwardExpansionAdapter,
+    )
+    monkeypatch.setattr(
+        runner,
+        "load_observation_cache",
+        fake_load_observation_cache,
+        raising=False,
+    )
+
+    runner.run(
+        input_path=input_path,
+        output_path=output_path,
+    )
+
+    assert loader_calls == 1
+
+    adapter = (
+        SpyWalkForwardExpansionAdapter.instances[0]
+    )
+
+    assert (
+        adapter.observations_by_year
+        is observations_by_year
+    )
+
+
+def test_main_runs_with_default_paths(
+    monkeypatch,
+) -> None:
+    received: dict[str, object] = {}
+
+    def fake_run(
+        *,
+        input_path: str | Path = runner.DEFAULT_INPUT_PATH,
+        output_path: str | Path = runner.DEFAULT_OUTPUT_PATH,
+        observations_by_year: dict[int, pd.DataFrame] | None = None,
+    ) -> pd.DataFrame:
+        received["input_path"] = input_path
+        received["output_path"] = output_path
+        received["observations_by_year"] = observations_by_year
+
+        return pd.DataFrame()
+
+    monkeypatch.setattr(
+        runner,
+        "run",
+        fake_run,
+    )
+
+    runner.main()
+
+    assert (
+        received["input_path"]
+        == runner.DEFAULT_INPUT_PATH
+    )
+    assert (
+        received["output_path"]
+        == runner.DEFAULT_OUTPUT_PATH
+    )
+    assert received["observations_by_year"] is None
