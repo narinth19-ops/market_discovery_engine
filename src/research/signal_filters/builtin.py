@@ -3,6 +3,21 @@ from __future__ import annotations
 from src.research.signal_filters.atr_regime_signal_filter import (
     ATRRegimeSignalFilter,
 )
+from src.research.signal_filters.breakout_strength_signal_filter import (
+    BreakoutStrengthSignalFilter,
+)
+from src.research.signal_filters.pdh_distance_signal_filter import (
+    PDHDistanceSignalFilter,
+)
+from src.research.signal_filters.pdl_distance_signal_filter import (
+    PDLDistanceSignalFilter,
+)
+from src.research.signal_filters.session_signal_filter import (
+    SessionSignalFilter,
+)
+from src.research.signal_filters.weekday_signal_filter import (
+    WeekdaySignalFilter,
+)
 from src.research.signal_filters.registry import (
     SignalFilterRegistry,
 )
@@ -14,6 +29,31 @@ def create_default_registry() -> SignalFilterRegistry:
     registry.register(
         "atr_regime",
         ATRRegimeSignalFilter,
+    )
+
+    registry.register(
+        "session",
+        SessionSignalFilter,
+    )
+
+    registry.register(
+        "weekday",
+        WeekdaySignalFilter,
+    )
+
+    registry.register(
+        "breakout_strength",
+        BreakoutStrengthSignalFilter,
+    )
+
+    registry.register(
+        "pdh_distance",
+        PDHDistanceSignalFilter,
+    )
+
+    registry.register(
+        "pdl_distance",
+        PDLDistanceSignalFilter,
     )
 
     return registry

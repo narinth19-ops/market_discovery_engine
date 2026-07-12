@@ -3,15 +3,41 @@ from __future__ import annotations
 from src.research.signal_filters.atr_regime_signal_filter import (
     ATRRegimeSignalFilter,
 )
+from src.research.signal_filters.session_signal_filter import (
+    SessionSignalFilter,
+)
+from src.research.signal_filters.weekday_signal_filter import (
+    WeekdaySignalFilter,
+)
+from src.research.signal_filters.breakout_strength_signal_filter import (
+    BreakoutStrengthSignalFilter,
+)
+from src.research.signal_filters.pdh_distance_signal_filter import (
+    PDHDistanceSignalFilter,
+)
+from src.research.signal_filters.pdl_distance_signal_filter import (
+    PDLDistanceSignalFilter,
+)
 from src.research.signal_filters.builtin import (
     create_default_registry,
 )
 
 
-def test_default_registry_contains_atr_regime_filter() -> None:
+def test_default_registry_contains_all_signal_filters() -> None:
     registry = create_default_registry()
 
+    assert registry.resolve("atr_regime") is ATRRegimeSignalFilter
+    assert registry.resolve("session") is SessionSignalFilter
+    assert registry.resolve("weekday") is WeekdaySignalFilter
     assert (
-        registry.resolve("atr_regime")
-        is ATRRegimeSignalFilter
+        registry.resolve("breakout_strength")
+        is BreakoutStrengthSignalFilter
+    )
+    assert (
+        registry.resolve("pdh_distance")
+        is PDHDistanceSignalFilter
+    )
+    assert (
+        registry.resolve("pdl_distance")
+        is PDLDistanceSignalFilter
     )
