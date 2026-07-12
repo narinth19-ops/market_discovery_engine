@@ -216,6 +216,7 @@ def test_expand_returns_deterministic_column_order() -> None:
 
     assert list(result.columns) == [
         "candidate",
+        "expanded_filter",
         "base_candidate",
         "added_dimension",
         "added_value",
@@ -244,6 +245,7 @@ def test_expand_returns_empty_frame_with_expected_schema() -> None:
 
     assert list(result.columns) == [
         "candidate",
+        "expanded_filter",
         "base_candidate",
         "added_dimension",
         "added_value",
@@ -310,3 +312,28 @@ def test_expand_deduplicates_generated_candidates() -> None:
 
     assert len(result) == 2
     assert result["candidate"].is_unique
+
+
+def test_expand_exposes_expanded_filter_for_walk_forward_adapter() -> None:
+    expander = InteractionExpander()
+
+    result = expander.expand(
+        candidate_stability=make_candidate_stability(),
+        three_way_summary=make_three_way_summary(),
+    )
+
+    candidate = (
+        "session=London__weekday=Monday"
+        "__atr_regime=high__month=January"
+    )
+
+    row = result.loc[
+        result["candidate"] == candidate
+    ].iloc[0]
+
+    assert row["expanded_filter"] == {
+        "session": "London",
+        "weekday": "Monday",
+        "atr_regime": "high",
+        "month": "January",
+    }

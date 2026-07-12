@@ -48,6 +48,7 @@ class InteractionExpander:
 
     OUTPUT_COLUMNS = [
         "candidate",
+        "expanded_filter",
         "base_candidate",
         "added_dimension",
         "added_value",
@@ -66,25 +67,6 @@ class InteractionExpander:
         candidate_stability: pd.DataFrame,
         three_way_summary: pd.DataFrame,
     ) -> pd.DataFrame:
-        """
-        Create four-way candidates from selected three-way candidates.
-
-        Parameters
-        ----------
-        candidate_stability:
-            Candidate-level stability report. It is used both to verify
-            that a base interaction was evaluated and to discover the
-            available dimension/value universe.
-
-        three_way_summary:
-            Ranked three-way interaction summary.
-
-        Returns
-        -------
-        pd.DataFrame
-            One row per proposed four-way candidate.
-        """
-
         self._validate_inputs(
             candidate_stability=candidate_stability,
             three_way_summary=three_way_summary,
@@ -143,6 +125,7 @@ class InteractionExpander:
                     records.append(
                         {
                             "candidate": expanded_candidate,
+                            "expanded_filter": expanded_components.copy(),
                             "base_candidate": base_candidate,
                             "added_dimension": dimension,
                             "added_value": value,
@@ -153,8 +136,7 @@ class InteractionExpander:
                             "base_stability_score": (
                                 self._optional_value(
                                     row_data,
-                                    self.config
-                                    .stability_score_column,
+                                    self.config.stability_score_column,
                                 )
                             ),
                         }
@@ -226,11 +208,7 @@ class InteractionExpander:
         if self.config.rank_column in selected.columns:
             sort_columns.append(self.config.rank_column)
             ascending.append(True)
-
-        elif (
-            self.config.stability_score_column
-            in selected.columns
-        ):
+        elif self.config.stability_score_column in selected.columns:
             sort_columns.append(
                 self.config.stability_score_column
             )
@@ -322,21 +300,6 @@ class InteractionExpander:
     def parse_candidate(
         candidate: str,
     ) -> dict[str, str]:
-        """
-        Convert a serialized candidate into a dimension/value mapping.
-
-        Example
-        -------
-        session=London__weekday=Monday
-
-        becomes
-
-        {
-            "session": "London",
-            "weekday": "Monday",
-        }
-        """
-
         if not candidate:
             raise ValueError(
                 "Candidate must not be empty"
@@ -379,13 +342,6 @@ class InteractionExpander:
     def format_candidate(
         components: Mapping[str, str],
     ) -> str:
-        """
-        Serialize candidate components while preserving their order.
-
-        Existing base dimensions remain in their original order and the
-        newly added dimension is appended at the end.
-        """
-
         if not components:
             raise ValueError(
                 "Candidate components must not be empty"
