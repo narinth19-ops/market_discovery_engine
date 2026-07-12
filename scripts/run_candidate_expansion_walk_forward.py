@@ -25,8 +25,8 @@ from src.research.candidate.walk_forward_expansion_adapter import (  # noqa: E40
 from src.research.observations.repository import (  # noqa: E402
     ObservationCacheRepository,
 )
-from src.research.reporting.expanded_filter_loader import (  # noqa: E402
-    deserialize_expanded_filter,
+from src.research.reporting.expansion_candidate_dataset import (  # noqa: E402
+    ExpansionCandidateDataset,
 )
 
 
@@ -92,16 +92,9 @@ def run(
         )
         observations_by_year = repository.iter_years
 
-    candidates = pd.read_csv(
+    candidates = ExpansionCandidateDataset.read(
         resolved_input
     )
-
-    if "expanded_filter" in candidates.columns:
-        candidates["expanded_filter"] = (
-            candidates["expanded_filter"].map(
-                deserialize_expanded_filter
-            )
-        )
 
     adapter = WalkForwardExpansionAdapter()
 
