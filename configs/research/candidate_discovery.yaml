@@ -35,3 +35,10 @@ candidate_discovery:
       - below
       - near
       - above
+
+
+  signal_filters:
+    - name: atr_regime
+      params:
+        dimension: atr_regime
+        value: high
