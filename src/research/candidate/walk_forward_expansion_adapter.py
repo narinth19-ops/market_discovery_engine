@@ -1,17 +1,27 @@
 from __future__ import annotations
 
 import ast
+from collections.abc import Callable, Iterable
 
 import pandas as pd
 
-from src.research.walk_forward.incremental import IncrementalWalkForward
+from src.research.walk_forward.incremental import (
+    IncrementalWalkForward,
+)
 
 
 class WalkForwardExpansionAdapter:
     def run(
         self,
         candidates: pd.DataFrame,
-        observations_by_year: dict[int, pd.DataFrame],
+        observations_by_year: (
+            dict[int, pd.DataFrame]
+            | Iterable[tuple[int, pd.DataFrame]]
+            | Callable[
+                [],
+                Iterable[tuple[int, pd.DataFrame]],
+            ]
+        ),
     ) -> pd.DataFrame:
         results: list[pd.DataFrame] = []
 
@@ -20,18 +30,35 @@ class WalkForwardExpansionAdapter:
             expanded_filter = candidate_row["expanded_filter"]
 
             if isinstance(expanded_filter, str):
-                expanded_filter = ast.literal_eval(expanded_filter)
+                expanded_filter = ast.literal_eval(
+                    expanded_filter
+                )
 
             walk_forward = IncrementalWalkForward()
 
-            for year in sorted(observations_by_year):
+            if isinstance(observations_by_year, dict):
+                yearly_observations = sorted(
+                    observations_by_year.items()
+                )
+            elif callable(observations_by_year):
+                yearly_observations = (
+                    observations_by_year()
+                )
+            else:
+                yearly_observations = (
+                    observations_by_year
+                )
+
+            for year, observations in yearly_observations:
                 walk_forward.process_year(
                     year=year,
-                    observations=observations_by_year[year],
+                    observations=observations,
                     candidate_filter=expanded_filter,
                 )
 
-            candidate_result = walk_forward.finalize().copy()
+            candidate_result = (
+                walk_forward.finalize().copy()
+            )
 
             if candidate_result.empty:
                 continue

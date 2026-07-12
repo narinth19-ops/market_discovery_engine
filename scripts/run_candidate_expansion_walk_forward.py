@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
 from pathlib import Path
 import sys
 
@@ -16,10 +17,36 @@ if str(PROJECT_ROOT) not in sys.path:
 
 
 from scripts.run_candidate_discovery import (  # noqa: E402
-    load_observation_cache,
+    CACHE_DIR,
 )
 from src.research.candidate.walk_forward_expansion_adapter import (  # noqa: E402
     WalkForwardExpansionAdapter,
+)
+from src.research.observations.repository import (  # noqa: E402
+    ObservationCacheRepository,
+)
+
+
+ObservationSource = (
+    dict[int, pd.DataFrame]
+    | Iterable[tuple[int, pd.DataFrame]]
+    | Callable[
+        [],
+        Iterable[tuple[int, pd.DataFrame]],
+    ]
+)
+
+
+OBSERVATION_COLUMNS = (
+    "timestamp",
+    "outcome_value",
+    "atr",
+    "session",
+    "weekday",
+    "atr_regime",
+    "breakout_strength_bucket",
+    "pdh_distance_bucket",
+    "pdl_distance_bucket",
 )
 
 
@@ -40,7 +67,7 @@ def run(
     *,
     input_path: str | Path = DEFAULT_INPUT_PATH,
     output_path: str | Path = DEFAULT_OUTPUT_PATH,
-    observations_by_year: dict[int, pd.DataFrame] | None = None,
+    observations_by_year: ObservationSource | None = None,
 ) -> pd.DataFrame:
     resolved_input = Path(input_path)
     resolved_output = Path(output_path)
@@ -56,7 +83,11 @@ def run(
         )
 
     if observations_by_year is None:
-        observations_by_year = load_observation_cache()
+        repository = ObservationCacheRepository(
+            CACHE_DIR,
+            columns=OBSERVATION_COLUMNS,
+        )
+        observations_by_year = repository.iter_years
 
     candidates = pd.read_csv(
         resolved_input

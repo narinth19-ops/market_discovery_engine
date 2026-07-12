@@ -7,25 +7,8 @@ from src.research.candidate.walk_forward_expansion_adapter import (
 )
 
 
-def test_run_multiple_candidates() -> None:
-    candidates = pd.DataFrame(
-        {
-            "candidate": [
-                "session=asia",
-                "session=london",
-            ],
-            "expanded_filter": [
-                {
-                    "session": "asia",
-                },
-                {
-                    "session": "london",
-                },
-            ],
-        }
-    )
-
-    observations_by_year = {
+def make_observations_by_year() -> dict[int, pd.DataFrame]:
+    return {
         2020: pd.DataFrame(
             {
                 "timestamp": pd.to_datetime(
@@ -39,12 +22,8 @@ def test_run_multiple_candidates() -> None:
                     0.50,
                 ],
                 "outcome_metadata": [
-                    {
-                        "atr": 10.0,
-                    },
-                    {
-                        "atr": 10.0,
-                    },
+                    {"atr": 10.0},
+                    {"atr": 10.0},
                 ],
             }
         ),
@@ -61,22 +40,35 @@ def test_run_multiple_candidates() -> None:
                     -1.0,
                 ],
                 "outcome_metadata": [
-                    {
-                        "atr": 11.0,
-                    },
-                    {
-                        "atr": 12.0,
-                    },
+                    {"atr": 11.0},
+                    {"atr": 12.0},
                 ],
             }
         ),
     }
 
+
+def make_candidates() -> pd.DataFrame:
+    return pd.DataFrame(
+        {
+            "candidate": [
+                "session=asia",
+                "session=london",
+            ],
+            "expanded_filter": [
+                {"session": "asia"},
+                {"session": "london"},
+            ],
+        }
+    )
+
+
+def test_run_multiple_candidates() -> None:
     adapter = WalkForwardExpansionAdapter()
 
     result = adapter.run(
-        candidates=candidates,
-        observations_by_year=observations_by_year,
+        candidates=make_candidates(),
+        observations_by_year=make_observations_by_year(),
     )
 
     assert result["candidate"].tolist() == [
@@ -111,3 +103,73 @@ def test_run_empty_candidates_returns_empty_frame() -> None:
     )
 
     assert result.empty
+
+
+def test_run_opens_new_year_stream_for_each_candidate(
+    monkeypatch,
+) -> None:
+    import src.research.candidate.walk_forward_expansion_adapter as module
+
+    class SpyWalkForward:
+        instances: list["SpyWalkForward"] = []
+
+        def __init__(self) -> None:
+            self.processed_years: list[int] = []
+            self.__class__.instances.append(self)
+
+        def process_year(
+            self,
+            year: int,
+            observations: pd.DataFrame,
+            candidate_filter=None,
+        ) -> None:
+            self.processed_years.append(year)
+
+        def finalize(self) -> pd.DataFrame:
+            return pd.DataFrame(
+                {
+                    "test_year": [2021],
+                    "count": [1],
+                    "mean_r": [0.5],
+                }
+            )
+
+    stream_calls = 0
+    observations_by_year = make_observations_by_year()
+
+    def observation_stream_factory():
+        nonlocal stream_calls
+        stream_calls += 1
+
+        for year, observations in sorted(
+            observations_by_year.items()
+        ):
+            yield year, observations
+
+    monkeypatch.setattr(
+        module,
+        "IncrementalWalkForward",
+        SpyWalkForward,
+    )
+
+    result = module.WalkForwardExpansionAdapter().run(
+        candidates=make_candidates(),
+        observations_by_year=observation_stream_factory,
+    )
+
+    assert stream_calls == 2
+    assert len(SpyWalkForward.instances) == 2
+
+    assert (
+        SpyWalkForward.instances[0].processed_years
+        == [2020, 2021]
+    )
+    assert (
+        SpyWalkForward.instances[1].processed_years
+        == [2020, 2021]
+    )
+
+    assert result["candidate"].tolist() == [
+        "session=asia",
+        "session=london",
+    ]
