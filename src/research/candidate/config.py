@@ -10,6 +10,7 @@ import yaml
 @dataclass(frozen=True)
 class CandidateDiscoveryConfig:
     dimensions: dict[str, list[Any]]
+    signal_filters: list[dict[str, Any]]
     include_single_dimension: bool = False
     max_depth: int | None = None
 
@@ -29,6 +30,9 @@ class CandidateDiscoveryConfigLoader:
 
         return CandidateDiscoveryConfig(
             dimensions={key: list(values) for key, values in dimensions.items()},
+            signal_filters=list(
+                section.get("signal_filters", [])
+            ),
             include_single_dimension=bool(
                 section.get("include_single_dimension", False)
             ),
