@@ -20,6 +20,16 @@ from src.research.signals.observation_builder import SignalObservationBuilder
 from src.research.signals.pipeline import SignalPipeline
 from src.research.signals.enriched_pipeline import EnrichedSignalPipeline
 from src.research.signals.triple_barrier import TripleBarrierOutcomeGenerator
+
+from src.research.signal_filters.atr_regime_signal_filter import (
+    ATRRegimeSignalFilter,
+)
+from src.research.signal_filters.builder import (
+    SignalFilterBuilder,
+)
+from src.research.signal_filters.registry import (
+    SignalFilterRegistry,
+)
 from src.research.walk_forward.incremental import IncrementalWalkForward
 from src.research.observations.repository import ObservationCacheRepository
 
@@ -80,10 +90,38 @@ def load_year_csv(path: Path) -> pd.DataFrame:
     return df
 
 
-def build_pipeline() -> EnrichedSignalPipeline:
+def build_signal_filter(
+    config: dict | None,
+):
+    if config is None:
+        return None
+
+    registry = SignalFilterRegistry()
+
+    registry.register(
+        "atr_regime",
+        ATRRegimeSignalFilter,
+    )
+
+    builder = SignalFilterBuilder(
+        registry=registry,
+    )
+
+    return builder.build(config)
+
+
+def build_pipeline(
+    signal_filter_config: dict | None = None,
+) -> EnrichedSignalPipeline:
+
+    signal_filter = build_signal_filter(
+        signal_filter_config,
+    )
+
     return EnrichedSignalPipeline(
         SignalPipeline(
             signal_generator=BreakoutSignalGenerator(),
+            signal_filter=signal_filter,
             forward_outcome_generator=TripleBarrierOutcomeGenerator(
                 tp_multiple=1.0,
                 sl_multiple=1.0,
