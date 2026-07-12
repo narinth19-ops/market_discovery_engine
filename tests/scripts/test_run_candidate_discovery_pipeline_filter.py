@@ -10,7 +10,7 @@ from src.research.signal_filters.filter_value import (
 )
 
 
-def test_build_pipeline_creates_signal_filter_from_config() -> None:
+def test_build_pipeline_creates_signal_filter_from_builtin_registry() -> None:
     pipeline = build_pipeline(
         signal_filter_config={
             "name": "atr_regime",
