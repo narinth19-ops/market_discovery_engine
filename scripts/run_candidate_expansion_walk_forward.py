@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from ast import literal_eval
 from collections.abc import Callable, Iterable
 from pathlib import Path
 import sys
@@ -25,6 +24,9 @@ from src.research.candidate.walk_forward_expansion_adapter import (  # noqa: E40
 )
 from src.research.observations.repository import (  # noqa: E402
     ObservationCacheRepository,
+)
+from src.research.reporting.expanded_filter_loader import (  # noqa: E402
+    deserialize_expanded_filter,
 )
 
 
@@ -62,22 +64,6 @@ DEFAULT_OUTPUT_PATH = (
     / "results"
     / "candidate_expansion_walk_forward.csv"
 )
-
-
-def deserialize_expanded_filter(
-    value: object,
-) -> object:
-    if not isinstance(value, str):
-        return value
-
-    parsed = literal_eval(value)
-
-    if not isinstance(parsed, dict):
-        raise ValueError(
-            "expanded_filter must deserialize to a dict"
-        )
-
-    return parsed
 
 
 def run(
