@@ -138,10 +138,19 @@ def test_run_reads_expansions_runs_adapter_and_writes_output(
         SpyWalkForwardExpansionAdapter.instances[0]
     )
 
-    pd.testing.assert_frame_equal(
-        adapter.candidates,
-        source,
-    )
+    assert adapter.candidates is not None
+
+    assert adapter.candidates.loc[
+        0,
+        "candidate",
+    ] == "session=asia"
+
+    assert adapter.candidates.loc[
+        0,
+        "expanded_filter",
+    ] == {
+        "session": "asia",
+    }
 
     assert (
         adapter.observations_by_year
@@ -349,3 +358,77 @@ def test_run_uses_production_observation_stream_factory(
     )
 
     assert output_path.exists()
+
+
+def test_run_deserializes_expanded_filter_before_adapter(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    input_path = (
+        tmp_path
+        / "candidate_expansion.csv"
+    )
+    output_path = (
+        tmp_path
+        / "candidate_expansion_walk_forward.csv"
+    )
+
+    pd.DataFrame(
+        {
+            "candidate": [
+                (
+                    "session=asia"
+                    "__weekday=Monday"
+                    "__atr_regime=high_atr"
+                    "__breakout_strength_bucket=Q4"
+                ),
+            ],
+            "expanded_filter": [
+                (
+                    "{'session': 'asia', "
+                    "'weekday': 'Monday', "
+                    "'atr_regime': 'high_atr', "
+                    "'breakout_strength_bucket': 'Q4'}"
+                ),
+            ],
+        }
+    ).to_csv(
+        input_path,
+        index=False,
+    )
+
+    received: dict[str, object] = {}
+
+    class ExpandedFilterSpyAdapter:
+        def run(
+            self,
+            candidates: pd.DataFrame,
+            observations_by_year,
+        ) -> pd.DataFrame:
+            received["expanded_filter"] = (
+                candidates.loc[
+                    0,
+                    "expanded_filter",
+                ]
+            )
+
+            return expected_result()
+
+    monkeypatch.setattr(
+        runner,
+        "WalkForwardExpansionAdapter",
+        ExpandedFilterSpyAdapter,
+    )
+
+    runner.run(
+        input_path=input_path,
+        output_path=output_path,
+        observations_by_year=make_observations_by_year(),
+    )
+
+    assert received["expanded_filter"] == {
+        "session": "asia",
+        "weekday": "Monday",
+        "atr_regime": "high_atr",
+        "breakout_strength_bucket": "Q4",
+    }

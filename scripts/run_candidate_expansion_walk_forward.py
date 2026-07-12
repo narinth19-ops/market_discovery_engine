@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from ast import literal_eval
 from collections.abc import Callable, Iterable
 from pathlib import Path
 import sys
@@ -63,6 +64,22 @@ DEFAULT_OUTPUT_PATH = (
 )
 
 
+def deserialize_expanded_filter(
+    value: object,
+) -> object:
+    if not isinstance(value, str):
+        return value
+
+    parsed = literal_eval(value)
+
+    if not isinstance(parsed, dict):
+        raise ValueError(
+            "expanded_filter must deserialize to a dict"
+        )
+
+    return parsed
+
+
 def run(
     *,
     input_path: str | Path = DEFAULT_INPUT_PATH,
@@ -92,6 +109,13 @@ def run(
     candidates = pd.read_csv(
         resolved_input
     )
+
+    if "expanded_filter" in candidates.columns:
+        candidates["expanded_filter"] = (
+            candidates["expanded_filter"].map(
+                deserialize_expanded_filter
+            )
+        )
 
     adapter = WalkForwardExpansionAdapter()
 
