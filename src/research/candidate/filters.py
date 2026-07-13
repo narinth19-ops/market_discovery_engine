@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Mapping, Any
 
+import numpy as np
 import pandas as pd
 
 
@@ -24,12 +25,20 @@ class CandidateFilter:
         if not filters:
             return data.copy()
 
-        mask = pd.Series(True, index=data.index)
+        mask = np.ones(
+            len(data),
+            dtype=bool,
+        )
 
         for column, value in filters.items():
             if column not in data.columns:
-                raise KeyError(f"Missing required filter column: {column}")
+                raise KeyError(
+                    f"Missing required filter column: {column}"
+                )
 
-            mask &= data[column] == value
+            mask &= (
+                data[column].to_numpy()
+                == value
+            )
 
-        return data.loc[mask].copy()
+        return data.iloc[mask].copy()
