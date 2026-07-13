@@ -59,3 +59,53 @@ def test_apply_missing_column_raises_key_error():
 
     with pytest.raises(KeyError):
         CandidateFilter().apply(data, {"weekday": "Monday"})
+
+
+def test_apply_does_not_construct_all_true_mask(
+    monkeypatch,
+) -> None:
+    import src.research.candidate.filters as filters_module
+
+    data = pd.DataFrame(
+        {
+            "session": ["Asia", "London", "Asia"],
+            "weekday": ["Monday", "Monday", "Tuesday"],
+            "value": [1, 2, 3],
+        },
+        index=[10, 20, 30],
+    )
+
+    original_series = filters_module.pd.Series
+
+    def guarded_series(*args, **kwargs):
+        if (
+            args
+            and args[0] is True
+            and "index" in kwargs
+        ):
+            raise AssertionError(
+                "CandidateFilter must start from the first filter"
+            )
+
+        return original_series(*args, **kwargs)
+
+    monkeypatch.setattr(
+        filters_module.pd,
+        "Series",
+        guarded_series,
+    )
+
+    result = CandidateFilter().apply(
+        data,
+        {
+            "session": "Asia",
+            "weekday": "Monday",
+        },
+    )
+
+    expected = data.loc[[10]].copy()
+
+    pd.testing.assert_frame_equal(
+        result,
+        expected,
+    )

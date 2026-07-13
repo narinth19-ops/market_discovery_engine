@@ -24,11 +24,27 @@ class CandidateFilter:
         if not filters:
             return data.copy()
 
-        mask = pd.Series(True, index=data.index)
+        filter_items = iter(filters.items())
 
-        for column, value in filters.items():
+        first_column, first_value = next(
+            filter_items
+        )
+
+        if first_column not in data.columns:
+            raise KeyError(
+                f"Missing required filter column: {first_column}"
+            )
+
+        mask = (
+            data[first_column]
+            == first_value
+        )
+
+        for column, value in filter_items:
             if column not in data.columns:
-                raise KeyError(f"Missing required filter column: {column}")
+                raise KeyError(
+                    f"Missing required filter column: {column}"
+                )
 
             mask &= data[column] == value
 
