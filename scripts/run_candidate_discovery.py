@@ -16,6 +16,12 @@ from src.research.candidate.defaults import (
 )
 from src.research.candidate.filters import CandidateFilter
 from src.research.candidate.ranking import CandidateRanker
+from src.research.candidate.interaction_survival_analyzer import (
+    InteractionSurvivalAnalyzer,
+)
+from src.research.candidate.interaction_survival_report import (
+    InteractionSurvivalReport,
+)
 from src.research.reporting.feature_summary import CandidateFeatureSummary
 from src.research.reporting.feature_importance import FeatureImportanceReport
 from src.research.signals.breakout import BreakoutSignalGenerator
@@ -42,6 +48,9 @@ RANKING_OUTPUT_PATH = RESULTS_DIR / "candidate_discovery_ranking.csv"
 FEATURE_SUMMARY_OUTPUT_PATH = RESULTS_DIR / "candidate_feature_summary.csv"
 FEATURE_IMPORTANCE_OUTPUT_PATH = (
     RESULTS_DIR / "candidate_feature_importance.csv"
+)
+INTERACTION_SURVIVAL_OUTPUT_PATH = (
+    RESULTS_DIR / "interaction_survival_report.csv"
 )
 
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -226,6 +235,20 @@ def main() -> None:
         index=False,
     )
 
+    interaction_survival_report = (
+        build_interaction_survival_report(
+            final_summary,
+            report=InteractionSurvivalReport(
+                analyzer=InteractionSurvivalAnalyzer(),
+            ),
+        )
+    )
+
+    export_interaction_survival_report(
+        interaction_survival_report,
+        INTERACTION_SURVIVAL_OUTPUT_PATH,
+    )
+
     print()
     print(final_summary.head(30).to_string(index=False))
     print()
@@ -236,10 +259,10 @@ def main() -> None:
         f"Saved feature importance to: "
         f"{FEATURE_IMPORTANCE_OUTPUT_PATH}"
     )
-
-
-if __name__ == "__main__":
-    main()
+    print(
+        f"Saved interaction survival report to: "
+        f"{INTERACTION_SURVIVAL_OUTPUT_PATH}"
+    )
 
 
 def build_interaction_survival_report(
@@ -263,3 +286,7 @@ def export_interaction_survival_report(
         output_path,
         index=False,
     )
+
+
+if __name__ == "__main__":
+    main()
