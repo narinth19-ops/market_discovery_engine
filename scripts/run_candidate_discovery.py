@@ -240,3 +240,11 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+def build_interaction_survival_report(
+    observations: pd.DataFrame,
+    *,
+    report,
+) -> pd.DataFrame:
+    return report.build(observations)
