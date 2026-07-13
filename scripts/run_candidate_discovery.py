@@ -44,6 +44,7 @@ CACHE_DIR = Path("data/cache/observations")
 CONFIG_PATH = Path("configs/research/candidate_discovery.yaml")
 RESULTS_DIR = Path("results")
 OUTPUT_PATH = RESULTS_DIR / "candidate_discovery_walk_forward.csv"
+SUMMARY_STREAM_PATH = RESULTS_DIR / ".candidate_discovery_summaries.csv"
 RANKING_OUTPUT_PATH = RESULTS_DIR / "candidate_discovery_ranking.csv"
 FEATURE_SUMMARY_OUTPUT_PATH = RESULTS_DIR / "candidate_feature_summary.csv"
 FEATURE_IMPORTANCE_OUTPUT_PATH = (
@@ -163,6 +164,31 @@ def iter_observation_cache():
         ) from exc
 
 
+
+def append_summary_csv(
+    summary: pd.DataFrame,
+    output_path: Path,
+) -> None:
+    output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    file_exists = output_path.exists()
+
+    summary.to_csv(
+        output_path,
+        mode="a",
+        header=not file_exists,
+        index=False,
+    )
+
+
+def load_summary_csv(
+    input_path: Path,
+) -> pd.DataFrame:
+    return pd.read_csv(input_path)
+
 def main() -> None:
     candidate_source = load_candidate_source()
     candidates = candidate_source.get_candidates()
@@ -180,7 +206,9 @@ def main() -> None:
         f"observation cache files"
     )
 
-    all_summaries = []
+    SUMMARY_STREAM_PATH.unlink(
+        missing_ok=True,
+    )
 
     for index, candidate in enumerate(candidates, start=1):
         print(f"[{index}/{len(candidates)}] Evaluating candidate: {candidate.name}")
@@ -206,12 +234,18 @@ def main() -> None:
         summary = engine.finalize()
         summary["candidate"] = candidate.name
 
-        all_summaries.append(summary)
+        append_summary_csv(
+            summary=summary,
+            output_path=SUMMARY_STREAM_PATH,
+        )
 
+        del summary
         del engine
         gc.collect()
 
-    final_summary = pd.concat(all_summaries, ignore_index=True)
+    final_summary = load_summary_csv(
+        SUMMARY_STREAM_PATH,
+    )
 
     sort_columns = [
         column
