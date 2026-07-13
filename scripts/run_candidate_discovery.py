@@ -1,6 +1,7 @@
 from pathlib import Path
 import sys
 import gc
+from time import perf_counter
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
@@ -45,6 +46,7 @@ CONFIG_PATH = Path("configs/research/candidate_discovery.yaml")
 RESULTS_DIR = Path("results")
 OUTPUT_PATH = RESULTS_DIR / "candidate_discovery_walk_forward.csv"
 SUMMARY_STREAM_PATH = RESULTS_DIR / ".candidate_discovery_summaries.csv"
+TIMING_OUTPUT_PATH = RESULTS_DIR / "candidate_discovery_timing.csv"
 RANKING_OUTPUT_PATH = RESULTS_DIR / "candidate_discovery_ranking.csv"
 FEATURE_SUMMARY_OUTPUT_PATH = RESULTS_DIR / "candidate_feature_summary.csv"
 FEATURE_IMPORTANCE_OUTPUT_PATH = (
@@ -189,6 +191,46 @@ def load_summary_csv(
 ) -> pd.DataFrame:
     return pd.read_csv(input_path)
 
+
+
+def append_candidate_timing_csv(
+    record: dict[str, object],
+    output_path: Path,
+) -> None:
+    output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    file_exists = output_path.exists()
+
+    pd.DataFrame(
+        [record]
+    ).to_csv(
+        output_path,
+        mode="a",
+        header=not file_exists,
+        index=False,
+    )
+
+def build_candidate_timing_record(
+    candidate: str,
+    filter_seconds: float,
+    process_seconds: float,
+    finalize_seconds: float,
+) -> dict[str, object]:
+    return {
+        "candidate": candidate,
+        "filter_seconds": filter_seconds,
+        "process_seconds": process_seconds,
+        "finalize_seconds": finalize_seconds,
+        "total_seconds": (
+            filter_seconds
+            + process_seconds
+            + finalize_seconds
+        ),
+    }
+
 def main() -> None:
     candidate_source = load_candidate_source()
     candidates = candidate_source.get_candidates()
@@ -209,34 +251,72 @@ def main() -> None:
     SUMMARY_STREAM_PATH.unlink(
         missing_ok=True,
     )
+    TIMING_OUTPUT_PATH.unlink(
+        missing_ok=True,
+    )
 
     for index, candidate in enumerate(candidates, start=1):
         print(f"[{index}/{len(candidates)}] Evaluating candidate: {candidate.name}")
 
         engine = IncrementalWalkForward()
 
+        filter_seconds = 0.0
+        process_seconds = 0.0
+
         for year, observations in iter_observation_cache():
             print(f"  Filtering cache {year}")
+
+            filter_started = perf_counter()
 
             filtered_observations = candidate_filter.apply(
                 observations,
                 candidate.filters,
             )
 
+            filter_seconds += (
+                perf_counter()
+                - filter_started
+            )
+
+            process_started = perf_counter()
+
             engine.process_year(
                 year=year,
                 observations=filtered_observations,
             )
 
+            process_seconds += (
+                perf_counter()
+                - process_started
+            )
+
             del filtered_observations
             gc.collect()
 
+        finalize_started = perf_counter()
+
         summary = engine.finalize()
+
+        finalize_seconds = (
+            perf_counter()
+            - finalize_started
+        )
+
         summary["candidate"] = candidate.name
 
         append_summary_csv(
             summary=summary,
             output_path=SUMMARY_STREAM_PATH,
+        )
+
+        append_candidate_timing_csv(
+            record=build_candidate_timing_record(
+                candidate=candidate.name,
+                filter_seconds=filter_seconds,
+                process_seconds=process_seconds,
+                finalize_seconds=finalize_seconds,
+            ),
+            output_path=TIMING_OUTPUT_PATH,
         )
 
         del summary

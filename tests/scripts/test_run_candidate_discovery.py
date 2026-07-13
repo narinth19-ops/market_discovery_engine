@@ -306,3 +306,286 @@ def test_main_streams_candidate_summaries_without_pd_concat(
     assert appended_summary["candidate"].tolist() == [
         "session=London"
     ]
+
+
+def test_build_candidate_timing_record_returns_expected_schema() -> None:
+    from scripts.run_candidate_discovery import (
+        build_candidate_timing_record,
+    )
+
+    result = build_candidate_timing_record(
+        candidate="session=London",
+        filter_seconds=1.25,
+        process_seconds=2.50,
+        finalize_seconds=0.75,
+    )
+
+    expected = {
+        "candidate": "session=London",
+        "filter_seconds": 1.25,
+        "process_seconds": 2.50,
+        "finalize_seconds": 0.75,
+        "total_seconds": 4.50,
+    }
+
+    assert result == expected
+
+
+def test_append_candidate_timing_csv_appends_without_duplicate_header(
+    tmp_path,
+) -> None:
+    from scripts.run_candidate_discovery import (
+        append_candidate_timing_csv,
+    )
+
+    output_path = tmp_path / "candidate_timing.csv"
+
+    append_candidate_timing_csv(
+        record={
+            "candidate": "session=London",
+            "filter_seconds": 1.25,
+            "process_seconds": 2.50,
+            "finalize_seconds": 0.75,
+            "total_seconds": 4.50,
+        },
+        output_path=output_path,
+    )
+
+    append_candidate_timing_csv(
+        record={
+            "candidate": "session=NewYork",
+            "filter_seconds": 1.00,
+            "process_seconds": 2.00,
+            "finalize_seconds": 0.50,
+            "total_seconds": 3.50,
+        },
+        output_path=output_path,
+    )
+
+    result = pd.read_csv(output_path)
+
+    expected = pd.DataFrame(
+        [
+            {
+                "candidate": "session=London",
+                "filter_seconds": 1.25,
+                "process_seconds": 2.50,
+                "finalize_seconds": 0.75,
+                "total_seconds": 4.50,
+            },
+            {
+                "candidate": "session=NewYork",
+                "filter_seconds": 1.00,
+                "process_seconds": 2.00,
+                "finalize_seconds": 0.50,
+                "total_seconds": 3.50,
+            },
+        ]
+    )
+
+    pd.testing.assert_frame_equal(
+        result,
+        expected,
+    )
+
+    assert (
+        output_path.read_text().count(
+            "candidate,filter_seconds,process_seconds,"
+            "finalize_seconds,total_seconds"
+        )
+        == 1
+    )
+
+
+def test_main_writes_candidate_timing_record(
+    monkeypatch,
+    tmp_path,
+) -> None:
+    from types import SimpleNamespace
+
+    import scripts.run_candidate_discovery as runner
+
+    candidate = SimpleNamespace(
+        name="session=London",
+        filters={},
+    )
+
+    class FakeCandidateSource:
+        def get_candidates(self):
+            return [candidate]
+
+    class FakeObservationRepository:
+        def __init__(self, cache_dir) -> None:
+            self.cache_dir = cache_dir
+
+        def cache_files(self):
+            return [
+                tmp_path / "observations_2021.parquet",
+            ]
+
+    class FakeCandidateFilter:
+        def apply(self, observations, filters):
+            return observations
+
+    class FakeIncrementalWalkForward:
+        def process_year(self, year, observations) -> None:
+            pass
+
+        def finalize(self) -> pd.DataFrame:
+            return pd.DataFrame(
+                {
+                    "test_year": [2021],
+                    "mean_r": [0.10],
+                }
+            )
+
+    class FakeFrameBuilder:
+        def rank_frame(self, frame):
+            return frame.copy()
+
+        def build(self, frame):
+            return frame.copy()
+
+    timing_records = []
+
+    monkeypatch.setattr(
+        runner,
+        "load_candidate_source",
+        lambda: FakeCandidateSource(),
+    )
+    monkeypatch.setattr(
+        runner,
+        "ObservationCacheRepository",
+        FakeObservationRepository,
+    )
+    monkeypatch.setattr(
+        runner,
+        "CandidateFilter",
+        FakeCandidateFilter,
+    )
+    monkeypatch.setattr(
+        runner,
+        "IncrementalWalkForward",
+        FakeIncrementalWalkForward,
+    )
+    monkeypatch.setattr(
+        runner,
+        "iter_observation_cache",
+        lambda: iter(
+            [
+                (
+                    2021,
+                    pd.DataFrame(
+                        {
+                            "outcome_value": [0.10],
+                        }
+                    ),
+                )
+            ]
+        ),
+    )
+    monkeypatch.setattr(
+        runner,
+        "append_summary_csv",
+        lambda summary, output_path: None,
+    )
+    monkeypatch.setattr(
+        runner,
+        "load_summary_csv",
+        lambda input_path: pd.DataFrame(
+            {
+                "candidate": ["session=London"],
+                "test_year": [2021],
+                "mean_r": [0.10],
+            }
+        ),
+    )
+    monkeypatch.setattr(
+        runner,
+        "append_candidate_timing_csv",
+        lambda record, output_path: timing_records.append(
+            (
+                record,
+                output_path,
+            )
+        ),
+    )
+
+    monkeypatch.setattr(
+        runner,
+        "CandidateRanker",
+        FakeFrameBuilder,
+    )
+    monkeypatch.setattr(
+        runner,
+        "CandidateFeatureSummary",
+        FakeFrameBuilder,
+    )
+    monkeypatch.setattr(
+        runner,
+        "FeatureImportanceReport",
+        FakeFrameBuilder,
+    )
+    monkeypatch.setattr(
+        runner,
+        "build_interaction_survival_report",
+        lambda observations, report: observations.copy(),
+    )
+    monkeypatch.setattr(
+        runner,
+        "export_interaction_survival_report",
+        lambda report, output_path: None,
+    )
+
+    monkeypatch.setattr(
+        runner,
+        "SUMMARY_STREAM_PATH",
+        tmp_path / "summary_stream.csv",
+    )
+    monkeypatch.setattr(
+        runner,
+        "TIMING_OUTPUT_PATH",
+        tmp_path / "candidate_timing.csv",
+        raising=False,
+    )
+    monkeypatch.setattr(
+        runner,
+        "OUTPUT_PATH",
+        tmp_path / "candidate_discovery_walk_forward.csv",
+    )
+    monkeypatch.setattr(
+        runner,
+        "RANKING_OUTPUT_PATH",
+        tmp_path / "candidate_discovery_ranking.csv",
+    )
+    monkeypatch.setattr(
+        runner,
+        "FEATURE_SUMMARY_OUTPUT_PATH",
+        tmp_path / "candidate_feature_summary.csv",
+    )
+    monkeypatch.setattr(
+        runner,
+        "FEATURE_IMPORTANCE_OUTPUT_PATH",
+        tmp_path / "candidate_feature_importance.csv",
+    )
+    monkeypatch.setattr(
+        runner,
+        "INTERACTION_SURVIVAL_OUTPUT_PATH",
+        tmp_path / "interaction_survival_report.csv",
+    )
+
+    runner.main()
+
+    assert len(timing_records) == 1
+
+    record, output_path = timing_records[0]
+
+    assert output_path == runner.TIMING_OUTPUT_PATH
+    assert record["candidate"] == "session=London"
+    assert set(record) == {
+        "candidate",
+        "filter_seconds",
+        "process_seconds",
+        "finalize_seconds",
+        "total_seconds",
+    }
