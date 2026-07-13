@@ -23,8 +23,8 @@ def test_main_passes_signal_filters_to_pipeline(
 
     monkeypatch.setattr(
         runner,
-        "load_observation_cache",
-        lambda: {},
+        "iter_observation_cache",
+        lambda: iter(()),
     )
 
     monkeypatch.setattr(

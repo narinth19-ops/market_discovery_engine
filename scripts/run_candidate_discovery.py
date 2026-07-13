@@ -152,9 +152,11 @@ def load_candidate_source():
     )
 
 
-def load_observation_cache() -> dict[int, pd.DataFrame]:
+def iter_observation_cache():
     try:
-        return ObservationCacheRepository(CACHE_DIR).load_all()
+        yield from ObservationCacheRepository(
+            CACHE_DIR
+        ).iter_years()
     except FileNotFoundError as exc:
         raise FileNotFoundError(
             f"{exc}. Run: python scripts/build_observation_cache.py"
@@ -162,14 +164,21 @@ def load_observation_cache() -> dict[int, pd.DataFrame]:
 
 
 def main() -> None:
-    observations_by_year = load_observation_cache()
-
     candidate_source = load_candidate_source()
     candidates = candidate_source.get_candidates()
     candidate_filter = CandidateFilter()
 
+    observation_cache_file_count = len(
+        ObservationCacheRepository(
+            CACHE_DIR
+        ).cache_files()
+    )
+
     print(f"Loaded {len(candidates)} candidates")
-    print(f"Loaded {len(observations_by_year)} observation cache files")
+    print(
+        f"Loaded {observation_cache_file_count} "
+        f"observation cache files"
+    )
 
     all_summaries = []
 
@@ -178,7 +187,7 @@ def main() -> None:
 
         engine = IncrementalWalkForward()
 
-        for year, observations in observations_by_year.items():
+        for year, observations in iter_observation_cache():
             print(f"  Filtering cache {year}")
 
             filtered_observations = candidate_filter.apply(

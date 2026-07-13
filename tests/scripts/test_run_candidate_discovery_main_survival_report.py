@@ -100,8 +100,12 @@ def test_main_builds_and_exports_interaction_survival_report(
 
     monkeypatch.setattr(
         runner,
-        "load_observation_cache",
-        lambda: {2024: ["observation"]},
+        "iter_observation_cache",
+        lambda: iter(
+            [
+                (2024, ["observation"]),
+            ]
+        ),
     )
     monkeypatch.setattr(
         runner,
