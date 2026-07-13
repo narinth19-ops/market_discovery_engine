@@ -248,3 +248,18 @@ def build_interaction_survival_report(
     report,
 ) -> pd.DataFrame:
     return report.build(observations)
+
+
+def export_interaction_survival_report(
+    report: pd.DataFrame,
+    output_path: Path,
+) -> None:
+    output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    report.to_csv(
+        output_path,
+        index=False,
+    )
