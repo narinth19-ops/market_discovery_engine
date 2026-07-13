@@ -10,7 +10,10 @@ import pandas as pd
 from src.features.atr import add_atr
 from src.features.previous_day_levels import add_previous_day_levels
 from src.research.candidate.config import CandidateDiscoveryConfigLoader
-from src.research.candidate.defaults import create_discovery_candidate_source
+from src.research.candidate.defaults import (
+    create_discovery_candidate_source,
+    signal_filters_to_base_filters,
+)
 from src.research.candidate.filters import CandidateFilter
 from src.research.candidate.ranking import CandidateRanker
 from src.research.reporting.feature_summary import CandidateFeatureSummary
@@ -128,10 +131,15 @@ def build_pipeline(
 def load_candidate_source():
     config = CandidateDiscoveryConfigLoader().load(CONFIG_PATH)
 
+    base_filters = signal_filters_to_base_filters(
+        config.signal_filters,
+    )
+
     return create_discovery_candidate_source(
         dimensions=config.dimensions,
         include_single_dimension=config.include_single_dimension,
         max_depth=config.max_depth,
+        base_filters=base_filters,
     )
 
 
