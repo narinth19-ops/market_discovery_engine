@@ -20,6 +20,12 @@ class CandidateFilter:
         {"session": "Asia", "weekday": "Monday"}
     """
 
+    def __init__(
+        self,
+        resolver: CandidateMaskResolver | None = None,
+    ) -> None:
+        self._resolver = resolver or CandidateMaskResolver()
+
     def apply(
         self,
         data: pd.DataFrame,
@@ -40,7 +46,7 @@ class CandidateFilter:
                 dict(filters)
             )
 
-        mask = CandidateMaskResolver().resolve(
+        mask = self._resolver.resolve(
             observations=data,
             filters=tuple(filters.items()),
             mask_index=mask_index,
