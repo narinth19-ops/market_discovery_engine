@@ -80,6 +80,8 @@ class FakeCandidateFilter:
         self,
         observations,
         filters,
+        *,
+        mask_index=None,
     ):
         return observations
 
@@ -209,4 +211,4 @@ def test_main_opens_lazy_cache_stream_for_each_candidate(
 
     runner.main()
 
-    assert len(iterator_calls) == 2
+    assert len(iterator_calls) == 1

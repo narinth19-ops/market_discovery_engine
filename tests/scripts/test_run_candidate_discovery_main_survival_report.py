@@ -23,6 +23,8 @@ class FakeCandidateFilter:
         self,
         observations,
         filters,
+        *,
+        mask_index=None,
     ):
         return observations
 
@@ -103,7 +105,14 @@ def test_main_builds_and_exports_interaction_survival_report(
         "iter_observation_cache",
         lambda: iter(
             [
-                (2024, ["observation"]),
+                (
+                    2024,
+                    pd.DataFrame(
+                        {
+                            "outcome_value": [0.2],
+                        }
+                    ),
+                ),
             ]
         ),
     )

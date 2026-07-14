@@ -16,6 +16,9 @@ from src.research.candidate.defaults import (
     signal_filters_to_base_filters,
 )
 from src.research.candidate.filters import CandidateFilter
+from src.research.candidate.candidate_mask_index import (
+    CandidateMaskIndex,
+)
 from src.research.candidate.ranking import CandidateRanker
 from src.research.candidate.interaction_survival_analyzer import (
     InteractionSurvivalAnalyzer,
@@ -55,6 +58,8 @@ FEATURE_IMPORTANCE_OUTPUT_PATH = (
 INTERACTION_SURVIVAL_OUTPUT_PATH = (
     RESULTS_DIR / "interaction_survival_report.csv"
 )
+
+CANDIDATE_BATCH_SIZE = 5
 
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -255,72 +260,124 @@ def main() -> None:
         missing_ok=True,
     )
 
-    for index, candidate in enumerate(candidates, start=1):
-        print(f"[{index}/{len(candidates)}] Evaluating candidate: {candidate.name}")
+    for batch_start in range(
+        0,
+        len(candidates),
+        CANDIDATE_BATCH_SIZE,
+    ):
+        batch = candidates[
+            batch_start:
+            batch_start + CANDIDATE_BATCH_SIZE
+        ]
 
-        engine = IncrementalWalkForward()
-
-        filter_seconds = 0.0
-        process_seconds = 0.0
+        engines = {
+            candidate.name: IncrementalWalkForward()
+            for candidate in batch
+        }
+        filter_seconds_by_candidate = {
+            candidate.name: 0.0
+            for candidate in batch
+        }
+        process_seconds_by_candidate = {
+            candidate.name: 0.0
+            for candidate in batch
+        }
 
         for year, observations in iter_observation_cache():
             print(f"  Filtering cache {year}")
 
-            filter_started = perf_counter()
-
-            filtered_observations = candidate_filter.apply(
-                observations,
-                candidate.filters,
+            mask_index = CandidateMaskIndex(
+                observations
             )
 
-            filter_seconds += (
-                perf_counter()
-                - filter_started
-            )
+            for offset, candidate in enumerate(
+                batch,
+                start=batch_start + 1,
+            ):
+                print(
+                    f"[{offset}/{len(candidates)}] "
+                    f"Evaluating candidate: {candidate.name}"
+                )
 
-            process_started = perf_counter()
+                filter_started = perf_counter()
 
-            engine.process_year(
-                year=year,
-                observations=filtered_observations,
-            )
+                filtered_observations = (
+                    candidate_filter.apply(
+                        observations,
+                        candidate.filters,
+                        mask_index=mask_index,
+                    )
+                )
 
-            process_seconds += (
-                perf_counter()
-                - process_started
-            )
+                filter_seconds_by_candidate[
+                    candidate.name
+                ] += (
+                    perf_counter()
+                    - filter_started
+                )
 
-            del filtered_observations
+                process_started = perf_counter()
+
+                engines[candidate.name].process_year(
+                    year=year,
+                    observations=filtered_observations,
+                )
+
+                process_seconds_by_candidate[
+                    candidate.name
+                ] += (
+                    perf_counter()
+                    - process_started
+                )
+
+                del filtered_observations
+
+            del mask_index
+            del observations
             gc.collect()
 
-        finalize_started = perf_counter()
+        for candidate in batch:
+            engine = engines[candidate.name]
 
-        summary = engine.finalize()
+            finalize_started = perf_counter()
 
-        finalize_seconds = (
-            perf_counter()
-            - finalize_started
-        )
+            summary = engine.finalize()
 
-        summary["candidate"] = candidate.name
+            finalize_seconds = (
+                perf_counter()
+                - finalize_started
+            )
 
-        append_summary_csv(
-            summary=summary,
-            output_path=SUMMARY_STREAM_PATH,
-        )
+            summary["candidate"] = candidate.name
 
-        append_candidate_timing_csv(
-            record=build_candidate_timing_record(
-                candidate=candidate.name,
-                filter_seconds=filter_seconds,
-                process_seconds=process_seconds,
-                finalize_seconds=finalize_seconds,
-            ),
-            output_path=TIMING_OUTPUT_PATH,
-        )
+            append_summary_csv(
+                summary=summary,
+                output_path=SUMMARY_STREAM_PATH,
+            )
 
-        del summary
-        del engine
+            append_candidate_timing_csv(
+                record=build_candidate_timing_record(
+                    candidate=candidate.name,
+                    filter_seconds=(
+                        filter_seconds_by_candidate[
+                            candidate.name
+                        ]
+                    ),
+                    process_seconds=(
+                        process_seconds_by_candidate[
+                            candidate.name
+                        ]
+                    ),
+                    finalize_seconds=finalize_seconds,
+                ),
+                output_path=TIMING_OUTPUT_PATH,
+            )
+
+            del summary
+
+        del engines
+        del filter_seconds_by_candidate
+        del process_seconds_by_candidate
         gc.collect()
 
     final_summary = load_summary_csv(

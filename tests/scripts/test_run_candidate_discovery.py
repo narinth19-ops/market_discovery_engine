@@ -150,7 +150,13 @@ def test_main_streams_candidate_summaries_without_pd_concat(
             return [tmp_path / "observations_2021.parquet"]
 
     class FakeCandidateFilter:
-        def apply(self, observations, filters):
+        def apply(
+            self,
+            observations,
+            filters,
+            *,
+            mask_index=None,
+        ):
             return observations
 
     class FakeIncrementalWalkForward:
@@ -424,7 +430,13 @@ def test_main_writes_candidate_timing_record(
             ]
 
     class FakeCandidateFilter:
-        def apply(self, observations, filters):
+        def apply(
+            self,
+            observations,
+            filters,
+            *,
+            mask_index=None,
+        ):
             return observations
 
     class FakeIncrementalWalkForward:
@@ -589,3 +601,205 @@ def test_main_writes_candidate_timing_record(
         "finalize_seconds",
         "total_seconds",
     }
+
+
+def test_main_reuses_mask_index_for_each_observation_year(
+    monkeypatch,
+    tmp_path,
+) -> None:
+    from types import SimpleNamespace
+
+    import scripts.run_candidate_discovery as runner
+
+    candidates = [
+        SimpleNamespace(
+            name="session=Asia",
+            filters={"session": "Asia"},
+        ),
+        SimpleNamespace(
+            name="session=Asia__weekday=Monday",
+            filters={
+                "session": "Asia",
+                "weekday": "Monday",
+            },
+        ),
+    ]
+
+    observations = pd.DataFrame(
+        {
+            "session": ["Asia", "London"],
+            "weekday": ["Monday", "Tuesday"],
+            "outcome_value": [0.10, -0.10],
+        }
+    )
+
+    class FakeCandidateSource:
+        def get_candidates(self):
+            return candidates
+
+    class FakeObservationRepository:
+        def __init__(self, cache_dir) -> None:
+            self.cache_dir = cache_dir
+
+        def cache_files(self):
+            return [
+                tmp_path / "observations_2021.parquet",
+            ]
+
+    class SpyMaskIndex:
+        instances = []
+
+        def __init__(self, observations) -> None:
+            self.observation_id = id(observations)
+            self.__class__.instances.append(self)
+
+        def get(
+            self,
+            observations,
+            column,
+            value,
+        ):
+            return observations[column].eq(value)
+
+    class FakeIncrementalWalkForward:
+        def process_year(self, year, observations) -> None:
+            pass
+
+        def finalize(self) -> pd.DataFrame:
+            return pd.DataFrame(
+                {
+                    "test_year": [2021],
+                    "mean_r": [0.10],
+                }
+            )
+
+    class FakeFrameBuilder:
+        def rank_frame(self, frame):
+            return frame.copy()
+
+        def build(self, frame):
+            return frame.copy()
+
+    monkeypatch.setattr(
+        runner,
+        "load_candidate_source",
+        lambda: FakeCandidateSource(),
+    )
+    monkeypatch.setattr(
+        runner,
+        "ObservationCacheRepository",
+        FakeObservationRepository,
+    )
+    monkeypatch.setattr(
+        runner,
+        "iter_observation_cache",
+        lambda: iter(
+            [
+                (
+                    2021,
+                    observations,
+                )
+            ]
+        ),
+    )
+    monkeypatch.setattr(
+        runner,
+        "CandidateMaskIndex",
+        SpyMaskIndex,
+        raising=False,
+    )
+    monkeypatch.setattr(
+        runner,
+        "IncrementalWalkForward",
+        FakeIncrementalWalkForward,
+    )
+    monkeypatch.setattr(
+        runner,
+        "append_summary_csv",
+        lambda summary, output_path: None,
+    )
+    monkeypatch.setattr(
+        runner,
+        "append_candidate_timing_csv",
+        lambda record, output_path: None,
+    )
+    monkeypatch.setattr(
+        runner,
+        "load_summary_csv",
+        lambda input_path: pd.DataFrame(
+            {
+                "candidate": ["session=Asia"],
+                "test_year": [2021],
+                "mean_r": [0.10],
+            }
+        ),
+    )
+    monkeypatch.setattr(
+        runner,
+        "CandidateRanker",
+        FakeFrameBuilder,
+    )
+    monkeypatch.setattr(
+        runner,
+        "CandidateFeatureSummary",
+        FakeFrameBuilder,
+    )
+    monkeypatch.setattr(
+        runner,
+        "FeatureImportanceReport",
+        FakeFrameBuilder,
+    )
+    monkeypatch.setattr(
+        runner,
+        "build_interaction_survival_report",
+        lambda observations, report: observations.copy(),
+    )
+    monkeypatch.setattr(
+        runner,
+        "export_interaction_survival_report",
+        lambda report, output_path: None,
+    )
+
+    monkeypatch.setattr(
+        runner,
+        "SUMMARY_STREAM_PATH",
+        tmp_path / "summary_stream.csv",
+    )
+    monkeypatch.setattr(
+        runner,
+        "TIMING_OUTPUT_PATH",
+        tmp_path / "timing.csv",
+    )
+    monkeypatch.setattr(
+        runner,
+        "OUTPUT_PATH",
+        tmp_path / "walk_forward.csv",
+    )
+    monkeypatch.setattr(
+        runner,
+        "RANKING_OUTPUT_PATH",
+        tmp_path / "ranking.csv",
+    )
+    monkeypatch.setattr(
+        runner,
+        "FEATURE_SUMMARY_OUTPUT_PATH",
+        tmp_path / "feature_summary.csv",
+    )
+    monkeypatch.setattr(
+        runner,
+        "FEATURE_IMPORTANCE_OUTPUT_PATH",
+        tmp_path / "feature_importance.csv",
+    )
+    monkeypatch.setattr(
+        runner,
+        "INTERACTION_SURVIVAL_OUTPUT_PATH",
+        tmp_path / "interaction_survival.csv",
+    )
+
+    runner.main()
+
+    assert len(SpyMaskIndex.instances) == 1
+    assert (
+        SpyMaskIndex.instances[0].observation_id
+        == id(observations)
+    )
