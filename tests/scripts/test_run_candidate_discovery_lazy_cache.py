@@ -82,6 +82,7 @@ class FakeCandidateFilter:
         filters,
         *,
         mask_index=None,
+        prefix_mask_state=None,
     ):
         return observations
 

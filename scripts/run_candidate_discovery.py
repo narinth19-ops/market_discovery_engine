@@ -19,6 +19,9 @@ from src.research.candidate.filters import CandidateFilter
 from src.research.candidate.candidate_mask_index import (
     CandidateMaskIndex,
 )
+from src.research.candidate.candidate_prefix_mask_state import (
+    CandidatePrefixMaskState,
+)
 from src.research.candidate.ranking import CandidateRanker
 from src.research.candidate.interaction_survival_analyzer import (
     InteractionSurvivalAnalyzer,
@@ -289,6 +292,9 @@ def main() -> None:
             mask_index = CandidateMaskIndex(
                 observations
             )
+            prefix_mask_state = (
+                CandidatePrefixMaskState()
+            )
 
             for offset, candidate in enumerate(
                 batch,
@@ -306,6 +312,9 @@ def main() -> None:
                         observations,
                         candidate.filters,
                         mask_index=mask_index,
+                        prefix_mask_state=(
+                            prefix_mask_state
+                        ),
                     )
                 )
 
@@ -332,6 +341,7 @@ def main() -> None:
 
                 del filtered_observations
 
+            del prefix_mask_state
             del mask_index
             del observations
             gc.collect()
