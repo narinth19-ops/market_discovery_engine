@@ -11,6 +11,12 @@ class StatisticalValidationResult:
 
     candidate: str | None = None
 
+    sample_size: int | None = None
+
+    mean_return: float | None = None
+
+    effect_size: float | None = None
+
     p_value: float | None = None
 
     adjusted_p_value: float | None = None

@@ -35,3 +35,22 @@ def test_result_supports_candidate_validation_output() -> None:
 
     assert result.candidate == "session=asia"
     assert result.p_value == 0.01
+
+
+def test_result_supports_validation_distribution_metrics() -> None:
+    result = StatisticalValidationResult(
+        candidate="session=London",
+        sample_size=120,
+        mean_return=0.15,
+        effect_size=0.35,
+        p_value=0.01,
+        adjusted_p_value=None,
+        is_significant=None,
+        methods_applied=(
+            "one_sample_edge_test",
+        ),
+    )
+
+    assert result.sample_size == 120
+    assert result.mean_return == 0.15
+    assert result.effect_size == 0.35
