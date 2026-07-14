@@ -153,6 +153,9 @@ def validate_ranked_candidates(
         rows.append(
             {
                 "candidate": result.candidate,
+                "sample_size": result.sample_size,
+                "mean_return": result.mean_return,
+                "effect_size": result.effect_size,
                 "p_value": result.p_value,
                 "adjusted_p_value": result.adjusted_p_value,
                 "is_significant": result.is_significant,

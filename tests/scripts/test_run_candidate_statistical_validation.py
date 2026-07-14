@@ -249,6 +249,9 @@ def test_validate_ranked_candidates_uses_existing_adapter_contract(
 
             return StatisticalValidationResult(
                 candidate=candidate,
+                sample_size=2,
+                mean_return=0.75,
+                effect_size=1.5,
                 p_value=0.01,
                 adjusted_p_value=None,
                 is_significant=None,
@@ -294,6 +297,18 @@ def test_validate_ranked_candidates_uses_existing_adapter_contract(
             "candidate": [
                 "session=London",
                 "session=Asia",
+            ],
+            "sample_size": [
+                2,
+                2,
+            ],
+            "mean_return": [
+                0.75,
+                0.75,
+            ],
+            "effect_size": [
+                1.5,
+                1.5,
             ],
             "p_value": [
                 0.01,
