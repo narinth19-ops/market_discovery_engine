@@ -1,11 +1,15 @@
 from __future__ import annotations
 
+from contextlib import nullcontext
 from typing import Any
 
 import pandas as pd
 
 from src.research.candidate.candidate_mask_index import (
     CandidateMaskIndex,
+)
+from src.research.candidate.candidate_mask_profiler import (
+    CandidateMaskProfiler,
 )
 
 
@@ -16,6 +20,21 @@ class CandidateMaskResolver:
     Optimization strategy selection is kept outside CandidateFilter.
     """
 
+    def __init__(
+        self,
+        profiler: CandidateMaskProfiler | None = None,
+    ) -> None:
+        self._profiler = profiler
+
+    def _measure(
+        self,
+        label: str,
+    ):
+        if self._profiler is None:
+            return nullcontext()
+
+        return self._profiler.measure(label)
+
     def resolve(
         self,
         *,
@@ -25,11 +44,12 @@ class CandidateMaskResolver:
         prefix_mask_state=None,
     ) -> pd.Series:
         if mask_index is not None and prefix_mask_state is not None:
-            return prefix_mask_state.get(
-                observations=observations,
-                filters=filters,
-                atomic_mask_index=mask_index,
-            )
+            with self._measure("prefix_resolution"):
+                return prefix_mask_state.get(
+                    observations=observations,
+                    filters=filters,
+                    atomic_mask_index=mask_index,
+                )
 
         if mask_index is not None:
             filter_items = iter(filters)
@@ -38,18 +58,23 @@ class CandidateMaskResolver:
                 filter_items
             )
 
-            mask = mask_index.get(
-                observations=observations,
-                column=first_column,
-                value=first_value,
-            ).copy()
+            with self._measure("atomic_index_lookup"):
+                mask = mask_index.get(
+                    observations=observations,
+                    column=first_column,
+                    value=first_value,
+                ).copy()
 
             for column, value in filter_items:
-                mask &= mask_index.get(
-                    observations=observations,
-                    column=column,
-                    value=value,
-                )
+                with self._measure("atomic_index_lookup"):
+                    atomic_mask = mask_index.get(
+                        observations=observations,
+                        column=column,
+                        value=value,
+                    )
+
+                with self._measure("mask_combination"):
+                    mask &= atomic_mask
 
             return mask
 
@@ -64,7 +89,9 @@ class CandidateMaskResolver:
                 f"Missing required filter column: {first_column}"
             )
 
-        mask = observations[first_column] == first_value
+        with self._measure("direct_comparison"):
+            mask = observations[first_column] == first_value
+
         mask.name = None
 
         for column, value in filter_items:
@@ -73,6 +100,10 @@ class CandidateMaskResolver:
                     f"Missing required filter column: {column}"
                 )
 
-            mask &= observations[column] == value
+            with self._measure("direct_comparison"):
+                comparison = observations[column] == value
+
+            with self._measure("mask_combination"):
+                mask &= comparison
 
         return mask
