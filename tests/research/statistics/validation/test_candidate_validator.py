@@ -100,3 +100,24 @@ def test_validator_is_stateless() -> None:
     validator = CandidateStatisticalValidator()
 
     assert vars(validator) == {}
+
+
+def test_validator_returns_validation_distribution_metrics() -> None:
+    outcomes = pd.Series(
+        [
+            1.0,
+            2.0,
+            3.0,
+        ]
+    )
+
+    validator = CandidateStatisticalValidator()
+
+    result = validator.validate(
+        candidate="session=london",
+        outcomes=outcomes,
+    )
+
+    assert result.sample_size == 3
+    assert result.mean_return == pytest.approx(2.0)
+    assert result.effect_size == pytest.approx(2.0)
