@@ -157,3 +157,63 @@ def test_validator_rejects_outcomes_below_minimum_sample_size() -> None:
             outcomes=outcomes,
             min_samples=3,
         )
+
+
+
+
+def test_validator_uses_default_statistical_method_pipeline(
+    monkeypatch,
+) -> None:
+    import pandas as pd
+
+    from src.research.statistics.validation import (
+        candidate_validator,
+    )
+
+    received_outcomes: list[pd.Series] = []
+
+    class StubPipeline:
+        def run(
+            self,
+            outcomes: pd.Series,
+        ) -> dict[str, float]:
+            received_outcomes.append(outcomes)
+
+            return {
+                "p_value": 0.03,
+                "effect_size": 0.42,
+            }
+
+    def build_stub_pipeline() -> StubPipeline:
+        return StubPipeline()
+
+    monkeypatch.setattr(
+        candidate_validator,
+        "build_default_statistical_method_pipeline",
+        build_stub_pipeline,
+    )
+
+    outcomes = pd.Series(
+        [
+            1.0,
+            -0.25,
+            0.5,
+        ]
+    )
+
+    validator = (
+        candidate_validator.CandidateStatisticalValidator()
+    )
+
+    result = validator.validate(
+        candidate="session=London",
+        outcomes=outcomes,
+        min_samples=1,
+    )
+
+    assert received_outcomes == [
+        outcomes,
+    ]
+    assert result.p_value == 0.03
+    assert result.effect_size == 0.42
+    assert vars(validator) == {}

@@ -8,9 +8,29 @@ from src.research.statistics.effect_size import (
 from src.research.statistics.p_value import (
     OneSampleEdgeTest,
 )
+from src.research.statistics.validation.method_pipeline import (
+    NamedStatisticalMethod,
+    StatisticalMethodPipeline,
+)
 from src.research.statistics.validation.result import (
     StatisticalValidationResult,
 )
+
+
+def build_default_statistical_method_pipeline(
+) -> StatisticalMethodPipeline:
+    return StatisticalMethodPipeline(
+        methods=(
+            NamedStatisticalMethod(
+                metric_name="p_value",
+                calculator=OneSampleEdgeTest(),
+            ),
+            NamedStatisticalMethod(
+                metric_name="effect_size",
+                calculator=OneSampleEffectSize(),
+            ),
+        )
+    )
 
 
 class CandidateStatisticalValidator:
@@ -43,23 +63,18 @@ class CandidateStatisticalValidator:
                 "outcomes does not meet minimum sample size"
             )
 
-        edge_test = OneSampleEdgeTest()
-        effect_size_calculator = OneSampleEffectSize()
-
-        p_value = edge_test.calculate(
-            outcomes
-        )
-
-        effect_size = effect_size_calculator.calculate(
-            outcomes
+        metrics = (
+            build_default_statistical_method_pipeline().run(
+                outcomes
+            )
         )
 
         return StatisticalValidationResult(
             candidate=candidate,
             sample_size=sample_size,
             mean_return=float(outcomes.mean()),
-            effect_size=effect_size,
-            p_value=p_value,
+            effect_size=metrics["effect_size"],
+            p_value=metrics["p_value"],
             adjusted_p_value=None,
             is_significant=None,
             methods_applied=(
