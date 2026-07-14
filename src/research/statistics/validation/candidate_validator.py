@@ -18,6 +18,8 @@ class CandidateStatisticalValidator:
         self,
         candidate: str,
         outcomes: pd.Series,
+        *,
+        min_samples: int = 1,
     ) -> StatisticalValidationResult:
         if not candidate:
             raise ValueError(
@@ -27,6 +29,18 @@ class CandidateStatisticalValidator:
         if outcomes.empty:
             raise ValueError(
                 "outcomes cannot be empty"
+            )
+
+        if min_samples <= 0:
+            raise ValueError(
+                "min_samples must be greater than zero"
+            )
+
+        sample_size = len(outcomes)
+
+        if sample_size < min_samples:
+            raise ValueError(
+                "outcomes does not meet minimum sample size"
             )
 
         edge_test = OneSampleEdgeTest()
@@ -42,7 +56,7 @@ class CandidateStatisticalValidator:
 
         return StatisticalValidationResult(
             candidate=candidate,
-            sample_size=len(outcomes),
+            sample_size=sample_size,
             mean_return=float(outcomes.mean()),
             effect_size=effect_size,
             p_value=p_value,

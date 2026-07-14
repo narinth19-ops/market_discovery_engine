@@ -121,3 +121,39 @@ def test_validator_returns_validation_distribution_metrics() -> None:
     assert result.sample_size == 3
     assert result.mean_return == pytest.approx(2.0)
     assert result.effect_size == pytest.approx(2.0)
+
+
+def test_validator_rejects_invalid_minimum_sample_size() -> None:
+    outcomes = pd.Series(
+        [
+            0.1,
+            0.2,
+        ]
+    )
+
+    validator = CandidateStatisticalValidator()
+
+    with pytest.raises(ValueError):
+        validator.validate(
+            candidate="candidate_a",
+            outcomes=outcomes,
+            min_samples=0,
+        )
+
+
+def test_validator_rejects_outcomes_below_minimum_sample_size() -> None:
+    outcomes = pd.Series(
+        [
+            0.1,
+            0.2,
+        ]
+    )
+
+    validator = CandidateStatisticalValidator()
+
+    with pytest.raises(ValueError):
+        validator.validate(
+            candidate="candidate_a",
+            outcomes=outcomes,
+            min_samples=3,
+        )
