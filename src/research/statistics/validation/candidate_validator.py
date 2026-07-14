@@ -5,6 +5,9 @@ import pandas as pd
 from src.research.statistics.effect_size import (
     OneSampleEffectSize,
 )
+from src.research.statistics.statistical_power import (
+    StatisticalPowerMethod,
+)
 from src.research.statistics.p_value import (
     OneSampleEdgeTest,
 )
@@ -28,6 +31,10 @@ def build_default_statistical_method_pipeline(
             NamedStatisticalMethod(
                 metric_name="effect_size",
                 calculator=OneSampleEffectSize(),
+            ),
+            NamedStatisticalMethod(
+                metric_name="statistical_power",
+                calculator=StatisticalPowerMethod(),
             ),
         )
     )
@@ -74,6 +81,9 @@ class CandidateStatisticalValidator:
             sample_size=sample_size,
             mean_return=float(outcomes.mean()),
             effect_size=metrics["effect_size"],
+            statistical_power=metrics.get(
+                "statistical_power"
+            ),
             bootstrap_ci_lower=metrics.get(
                 "bootstrap_ci_lower"
             ),
