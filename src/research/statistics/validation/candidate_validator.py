@@ -74,6 +74,12 @@ class CandidateStatisticalValidator:
             sample_size=sample_size,
             mean_return=float(outcomes.mean()),
             effect_size=metrics["effect_size"],
+            bootstrap_ci_lower=metrics.get(
+                "bootstrap_ci_lower"
+            ),
+            bootstrap_ci_upper=metrics.get(
+                "bootstrap_ci_upper"
+            ),
             p_value=metrics["p_value"],
             adjusted_p_value=None,
             is_significant=None,

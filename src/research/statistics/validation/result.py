@@ -17,6 +17,10 @@ class StatisticalValidationResult:
 
     effect_size: float | None = None
 
+    bootstrap_ci_lower: float | None = None
+
+    bootstrap_ci_upper: float | None = None
+
     p_value: float | None = None
 
     adjusted_p_value: float | None = None
