@@ -11,8 +11,17 @@ from time import perf_counter
 
 import pandas as pd
 
+from scripts.profile_candidate_mask_resolver_paths import (
+    format_profile_report,
+)
 from src.research.candidate.candidate_mask_index import (
     CandidateMaskIndex,
+)
+from src.research.candidate.candidate_mask_profiler import (
+    CandidateMaskProfiler,
+)
+from src.research.candidate.candidate_mask_resolver import (
+    CandidateMaskResolver,
 )
 from src.research.candidate.candidate_prefix_mask_state import (
     CandidatePrefixMaskState,
@@ -87,8 +96,14 @@ def build_candidates():
 def run_baseline(
     observations: pd.DataFrame,
     candidates,
-) -> tuple[float, list[int]]:
-    candidate_filter = CandidateFilter()
+) -> tuple[float, list[int], dict[str, float]]:
+    profiler = CandidateMaskProfiler()
+    resolver = CandidateMaskResolver(
+        profiler=profiler,
+    )
+    candidate_filter = CandidateFilter(
+        resolver=resolver,
+    )
     mask_index = CandidateMaskIndex(observations)
 
     counts = []
@@ -104,14 +119,20 @@ def run_baseline(
 
     elapsed = perf_counter() - started
 
-    return elapsed, counts
+    return elapsed, counts, profiler.timings()
 
 
 def run_prefix_reuse(
     observations: pd.DataFrame,
     candidates,
-) -> tuple[float, list[int]]:
-    candidate_filter = CandidateFilter()
+) -> tuple[float, list[int], dict[str, float]]:
+    profiler = CandidateMaskProfiler()
+    resolver = CandidateMaskResolver(
+        profiler=profiler,
+    )
+    candidate_filter = CandidateFilter(
+        resolver=resolver,
+    )
     mask_index = CandidateMaskIndex(observations)
     prefix_mask_state = CandidatePrefixMaskState()
 
@@ -129,28 +150,78 @@ def run_prefix_reuse(
 
     elapsed = perf_counter() - started
 
-    return elapsed, counts
+    return elapsed, counts, profiler.timings()
+
+
+def select_median_profile(
+    runs: list[tuple[float, dict[str, float]]],
+) -> tuple[float, dict[str, float]]:
+    median_elapsed = median(
+        elapsed
+        for elapsed, _ in runs
+    )
+
+    return min(
+        runs,
+        key=lambda run: abs(run[0] - median_elapsed),
+    )
+
+
+def format_benchmark_profile_sections(
+    *,
+    rows: int,
+    candidates: int,
+    repeats: int,
+    baseline_timings: dict[str, float],
+    prefix_timings: dict[str, float],
+) -> str:
+    baseline_report = format_profile_report(
+        rows=rows,
+        candidates=candidates,
+        repeats=repeats,
+        timings=baseline_timings,
+    )
+    prefix_report = format_profile_report(
+        rows=rows,
+        candidates=candidates,
+        repeats=repeats,
+        timings=prefix_timings,
+    )
+
+    return "\n".join(
+        [
+            "Baseline Profile",
+            baseline_report,
+            "",
+            "Prefix Profile",
+            prefix_report,
+        ]
+    )
 
 
 def main() -> None:
     observations = build_observations()
     candidates = build_candidates()
 
-    baseline_seconds = []
-    prefix_seconds = []
+    baseline_runs = []
+    prefix_runs = []
 
     for _ in range(REPEAT_COUNT):
-        baseline_elapsed, baseline_counts = (
-            run_baseline(
-                observations,
-                candidates,
-            )
+        (
+            baseline_elapsed,
+            baseline_counts,
+            baseline_timings,
+        ) = run_baseline(
+            observations,
+            candidates,
         )
-        prefix_elapsed, prefix_counts = (
-            run_prefix_reuse(
-                observations,
-                candidates,
-            )
+        (
+            prefix_elapsed,
+            prefix_counts,
+            prefix_timings,
+        ) = run_prefix_reuse(
+            observations,
+            candidates,
         )
 
         if baseline_counts != prefix_counts:
@@ -158,11 +229,26 @@ def main() -> None:
                 "baseline and prefix-reuse results differ"
             )
 
-        baseline_seconds.append(baseline_elapsed)
-        prefix_seconds.append(prefix_elapsed)
+        baseline_runs.append(
+            (
+                baseline_elapsed,
+                baseline_timings,
+            )
+        )
+        prefix_runs.append(
+            (
+                prefix_elapsed,
+                prefix_timings,
+            )
+        )
 
-    baseline_median = median(baseline_seconds)
-    prefix_median = median(prefix_seconds)
+    baseline_median, baseline_timings = (
+        select_median_profile(baseline_runs)
+    )
+    prefix_median, prefix_timings = (
+        select_median_profile(prefix_runs)
+    )
+
     speedup = baseline_median / prefix_median
     improvement_percent = (
         1.0 - prefix_median / baseline_median
@@ -183,6 +269,16 @@ def main() -> None:
     print(
         "Improvement:     "
         f"{improvement_percent:.2f}%"
+    )
+    print()
+    print(
+        format_benchmark_profile_sections(
+            rows=len(observations),
+            candidates=len(candidates),
+            repeats=REPEAT_COUNT,
+            baseline_timings=baseline_timings,
+            prefix_timings=prefix_timings,
+        )
     )
 
 
