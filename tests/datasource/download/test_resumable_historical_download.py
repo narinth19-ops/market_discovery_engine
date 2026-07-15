@@ -42,10 +42,16 @@ class RecordingPipeline:
         return HistoricalDownloadResult(
             chunk_count=1,
             bar_count=100,
+            last_timestamp=datetime(
+                2026,
+                1,
+                3,
+                tzinfo=timezone.utc,
+            ),
         )
 
 
-def test_resumable_download_starts_from_checkpoint_and_saves_window_end():
+def test_resumable_download_starts_from_checkpoint_and_saves_last_timestamp():
     checkpoint = datetime(
         2026,
         1,
@@ -123,4 +129,10 @@ def test_resumable_download_starts_from_checkpoint_and_saves_window_end():
     assert result == HistoricalDownloadResult(
         chunk_count=1,
         bar_count=100,
+        last_timestamp=datetime(
+            2026,
+            1,
+            3,
+            tzinfo=timezone.utc,
+        ),
     )

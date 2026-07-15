@@ -104,6 +104,12 @@ def test_end_to_end_download_flow(
     assert result == HistoricalDownloadResult(
         chunk_count=1,
         bar_count=1,
+        last_timestamp=datetime(
+            2026,
+            1,
+            1,
+            tzinfo=timezone.utc,
+        ),
     )
 
     rows = connection.sql(
@@ -118,6 +124,6 @@ def test_end_to_end_download_flow(
     assert checkpoint.load() == datetime(
         2026,
         1,
-        2,
+        1,
         tzinfo=timezone.utc,
     )

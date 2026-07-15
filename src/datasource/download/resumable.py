@@ -59,6 +59,7 @@ class ResumableHistoricalDownload:
 
         total_chunk_count = 0
         total_bar_count = 0
+        last_timestamp = None
 
         while window_start < request.end_time:
             window_end = min(
@@ -83,13 +84,18 @@ class ResumableHistoricalDownload:
             total_chunk_count += result.chunk_count
             total_bar_count += result.bar_count
 
-            self._checkpoint_store.save(
-                window_end
-            )
+            if result.last_timestamp is not None:
+                last_timestamp = result.last_timestamp
+
+            if result.last_timestamp is not None:
+                self._checkpoint_store.save(
+                    result.last_timestamp
+                )
 
             window_start = window_end
 
         return HistoricalDownloadResult(
             chunk_count=total_chunk_count,
             bar_count=total_bar_count,
+            last_timestamp=last_timestamp,
         )

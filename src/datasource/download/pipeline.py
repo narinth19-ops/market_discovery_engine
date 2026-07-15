@@ -17,6 +17,7 @@ class HistoricalDownloadPipeline:
     ) -> HistoricalDownloadResult:
         chunk_count = 0
         bar_count = 0
+        last_timestamp = None
 
         for bars in provider.iter_bars(request):
             if not bars:
@@ -26,7 +27,13 @@ class HistoricalDownloadPipeline:
             chunk_count += 1
             bar_count += len(bars)
 
+            last_timestamp = max(
+                bar.timestamp
+                for bar in bars
+            )
+
         return HistoricalDownloadResult(
             chunk_count=chunk_count,
             bar_count=bar_count,
+            last_timestamp=last_timestamp,
         )
