@@ -74,3 +74,4 @@ results/
 # ==========================================
 
 data/cache/
+data/checkpoints/

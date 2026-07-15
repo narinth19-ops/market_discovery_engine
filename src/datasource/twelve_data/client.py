@@ -67,6 +67,7 @@ class TwelveDataClient:
 
         payload = response.json()
 
+
         if payload.get("status") == "error":
             raise TwelveDataApiError(
                 message=str(

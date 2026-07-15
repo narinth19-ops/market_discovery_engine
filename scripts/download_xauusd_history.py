@@ -21,6 +21,10 @@ from src.datasource.twelve_data.http import (
 from src.datasource.twelve_data.provider import (
     TwelveDataProvider,
 )
+
+from src.datasource.twelve_data.historical_adapter import (
+    TwelveDataHistoricalAdapter,
+)
 from src.datasource.writers.duckdb_writer import (
     DuckDBHistoricalBarWriter,
 )
@@ -71,6 +75,17 @@ def build_provider(
         window_size=None,
         request_delay=timedelta(seconds=1),
     )
+
+
+def build_adapter(
+    api_key: str,
+) -> TwelveDataHistoricalAdapter:
+    return TwelveDataHistoricalAdapter(
+        provider=build_provider(
+            api_key
+        ),
+    )
+
 
 
 def build_writer() -> DuckDBHistoricalBarWriter:
@@ -126,6 +141,8 @@ def build_downloader() -> ResumableHistoricalDownload:
 def run(
     *,
     api_key: str,
+    adapter=None,
+    downloader=None,
 ):
     connection = duckdb.connect(
         DATABASE_PATH
@@ -135,9 +152,10 @@ def run(
         connection
     )
 
-    provider = build_provider(
-        api_key
-    )
+    if adapter is None:
+        adapter = build_adapter(
+            api_key
+        )
 
     writer = build_writer()
 
@@ -159,10 +177,11 @@ def run(
         chunk_size=5000,
     )
 
-    downloader = build_downloader()
+    if downloader is None:
+        downloader = build_downloader()
 
     return downloader.run(
-        provider=provider,
+        provider=adapter,
         writer=writer,
         request=request,
     )
