@@ -25,6 +25,9 @@ from src.research.candidate.walk_forward_expansion_adapter import (  # noqa: E40
 from src.research.observations.repository import (  # noqa: E402
     ObservationCacheRepository,
 )
+from src.research.observations.schema import (  # noqa: E402
+    EXPANSION_WALK_FORWARD_OBSERVATION_COLUMNS,
+)
 from src.research.reporting.expansion_candidate_dataset import (  # noqa: E402
     ExpansionCandidateDataset,
 )
@@ -37,19 +40,6 @@ ObservationSource = (
         [],
         Iterable[tuple[int, pd.DataFrame]],
     ]
-)
-
-
-OBSERVATION_COLUMNS = (
-    "timestamp",
-    "outcome_value",
-    "atr",
-    "session",
-    "weekday",
-    "atr_regime",
-    "breakout_strength_bucket",
-    "pdh_distance_bucket",
-    "pdl_distance_bucket",
 )
 
 
@@ -88,7 +78,7 @@ def run(
     if observations_by_year is None:
         repository = ObservationCacheRepository(
             CACHE_DIR,
-            columns=OBSERVATION_COLUMNS,
+            columns=EXPANSION_WALK_FORWARD_OBSERVATION_COLUMNS,
         )
         observations_by_year = repository.iter_years
 

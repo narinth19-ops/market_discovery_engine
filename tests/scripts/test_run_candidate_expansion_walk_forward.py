@@ -314,6 +314,16 @@ def test_run_uses_production_observation_stream_factory(
 
             return expected_result()
 
+    projected_columns = (
+        "projected_column",
+    )
+
+    monkeypatch.setattr(
+        runner,
+        "EXPANSION_WALK_FORWARD_OBSERVATION_COLUMNS",
+        projected_columns,
+    )
+
     monkeypatch.setattr(
         runner,
         "ObservationCacheRepository",
@@ -337,10 +347,7 @@ def test_run_uses_production_observation_stream_factory(
     repository = SpyRepository.instances[0]
 
     assert repository.cache_dir == runner.CACHE_DIR
-    assert (
-        repository.columns
-        == runner.OBSERVATION_COLUMNS
-    )
+    assert repository.columns is projected_columns
     assert repository.iter_calls == 1
 
     assert callable(

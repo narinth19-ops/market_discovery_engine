@@ -39,3 +39,16 @@ STATISTICAL_VALIDATION_OBSERVATION_COLUMNS = (
     "pdh_distance_bucket",
     "pdl_distance_bucket",
 )
+
+
+EXPANSION_WALK_FORWARD_OBSERVATION_COLUMNS = (
+    "timestamp",
+    "outcome_value",
+    "atr",
+    "session",
+    "weekday",
+    "atr_regime",
+    "breakout_strength_bucket",
+    "pdh_distance_bucket",
+    "pdl_distance_bucket",
+)
