@@ -249,3 +249,48 @@ def test_provider_streams_one_chunk_per_time_window() -> None:
         ["XAUUSD:1min:1"],
         ["XAUUSD:1min:2"],
     ]
+
+class SpySleeper:
+    def __init__(self) -> None:
+        self.calls: list[float] = []
+
+    def __call__(self, seconds: float) -> None:
+        self.calls.append(seconds)
+
+
+def test_provider_sleeps_between_time_windows() -> None:
+    from datetime import timedelta
+
+    client = RecordingTwelveDataClient()
+    mapper = RecordingBarMapper()
+    sleeper = SpySleeper()
+
+    provider = TwelveDataProvider(
+        client=client,
+        mapper=mapper,
+        window_size=timedelta(days=1),
+        request_delay=timedelta(seconds=2),
+        sleeper=sleeper,
+    )
+
+    request = HistoricalDataRequest(
+        symbol="XAUUSD",
+        interval="1min",
+        start_time=datetime(
+            2026,
+            1,
+            1,
+            tzinfo=timezone.utc,
+        ),
+        end_time=datetime(
+            2026,
+            1,
+            3,
+            tzinfo=timezone.utc,
+        ),
+        chunk_size=5000,
+    )
+
+    list(provider.iter_bars(request))
+
+    assert sleeper.calls == [2.0]

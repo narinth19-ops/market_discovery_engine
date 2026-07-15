@@ -1,5 +1,6 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import timedelta, timezone
+from time import sleep
 from typing import Any, Protocol
 
 from src.datasource.providers.historical_request import (
@@ -39,10 +40,14 @@ class TwelveDataProvider:
         client: TwelveDataClientLike,
         mapper: BarMapperLike,
         window_size: timedelta | None = None,
+        request_delay: timedelta | None = None,
+        sleeper: Callable[[float], None] = sleep,
     ) -> None:
         self._client = client
         self._mapper = mapper
         self._window_size = window_size
+        self._request_delay = request_delay
+        self._sleeper = sleeper
 
     def iter_bars(
         self,
@@ -52,8 +57,17 @@ class TwelveDataProvider:
         end_time = request.end_time.astimezone(timezone.utc)
 
         window_start = start_time
+        is_first_window = True
 
         while window_start < end_time:
+            if (
+                not is_first_window
+                and self._request_delay is not None
+            ):
+                self._sleeper(
+                    self._request_delay.total_seconds()
+                )
+
             window_end = end_time
 
             if self._window_size is not None:
@@ -85,6 +99,7 @@ class TwelveDataProvider:
                 break
 
             window_start = window_end
+            is_first_window = False
 
     @staticmethod
     def _map_symbol(symbol: str) -> str:
