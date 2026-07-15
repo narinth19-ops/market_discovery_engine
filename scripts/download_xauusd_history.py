@@ -5,6 +5,22 @@ from datetime import timedelta
 
 import duckdb
 
+from src.datasource.mapping.twelve_data import (
+    TwelveDataBarMapper,
+)
+from src.datasource.twelve_data.client import (
+    TwelveDataClient,
+)
+from src.datasource.twelve_data.http import (
+    RequestsHttpTransport,
+)
+from src.datasource.twelve_data.provider import (
+    TwelveDataProvider,
+)
+from src.datasource.writers.duckdb_writer import (
+    DuckDBHistoricalBarWriter,
+)
+
 from src.datasource.download.resumable import (
     ResumableHistoricalDownload,
 )
@@ -23,6 +39,40 @@ DATABASE_PATH = (
 CHECKPOINT_PATH = (
     "data/checkpoints/xauusd_2026.checkpoint"
 )
+
+
+def build_transport() -> RequestsHttpTransport:
+    return RequestsHttpTransport()
+
+
+def build_client(
+    api_key: str,
+) -> TwelveDataClient:
+    return TwelveDataClient(
+        api_key=api_key,
+        transport=build_transport(),
+    )
+
+
+def build_provider(
+    api_key: str,
+) -> TwelveDataProvider:
+    return TwelveDataProvider(
+        client=build_client(api_key),
+        mapper=TwelveDataBarMapper(),
+        window_size=timedelta(days=30),
+        request_delay=timedelta(seconds=1),
+    )
+
+
+def build_writer() -> DuckDBHistoricalBarWriter:
+    connection = duckdb.connect(
+        DATABASE_PATH
+    )
+
+    return DuckDBHistoricalBarWriter(
+        connection
+    )
 
 
 def build_downloader() -> ResumableHistoricalDownload:
