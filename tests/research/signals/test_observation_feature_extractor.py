@@ -116,3 +116,34 @@ def test_observation_feature_extractor_preserves_frozen_liquidity_bucket_schema(
 
     for column in expected_columns:
         assert result.loc[1, column] == "none"
+
+
+def test_observation_feature_extractor_preserves_frozen_liquidity_distance_schema():
+    observations = pd.DataFrame(
+        {
+            "timestamp": pd.to_datetime(
+                [
+                    "2024-01-01 10:00:00",
+                    "2024-01-01 11:00:00",
+                ]
+            ),
+            "event_metadata": [
+                {},
+                {},
+            ],
+            "outcome_value": [1.0, -1.0],
+        }
+    )
+
+    result = ObservationFeatureExtractor().transform(observations)
+
+    expected_columns = [
+        "previous_day_high_sweep_distance",
+        "previous_day_low_sweep_distance",
+        "previous_day_high_recovery_distance",
+        "previous_day_low_recovery_distance",
+    ]
+
+    for column in expected_columns:
+        assert column in result.columns
+        assert result[column].isna().all()
