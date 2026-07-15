@@ -28,3 +28,81 @@ def test_breakout_generates_signal():
     assert events[0].signal_name == "breakout"
 
     assert events[0].direction == 1
+
+
+def test_breakout_signal_generator_preserves_liquidity_features_in_event_metadata() -> None:
+    data = pd.DataFrame(
+        {
+            "high": [
+                100.0,
+                101.0,
+                102.0,
+            ],
+            "close": [
+                99.0,
+                100.5,
+                101.5,
+            ],
+            "previous_day_high_rejection": [
+                False,
+                True,
+                False,
+            ],
+            "previous_day_low_rejection": [
+                False,
+                False,
+                True,
+            ],
+            "previous_day_high_sweep_distance": [
+                0.0,
+                1.25,
+                0.0,
+            ],
+            "previous_day_low_sweep_distance": [
+                0.0,
+                0.0,
+                1.5,
+            ],
+            "previous_day_high_recovery_distance": [
+                0.0,
+                0.75,
+                0.0,
+            ],
+            "previous_day_low_recovery_distance": [
+                0.0,
+                0.0,
+                0.8,
+            ],
+        },
+        index=pd.to_datetime(
+            [
+                "2024-01-01 09:00:00",
+                "2024-01-01 10:00:00",
+                "2024-01-01 11:00:00",
+            ]
+        ),
+    )
+
+    events = BreakoutSignalGenerator().generate(data)
+
+    assert len(events) == 2
+
+    first_metadata = events[0].metadata
+    second_metadata = events[1].metadata
+
+    assert first_metadata is not None
+    assert second_metadata is not None
+
+    assert first_metadata["previous_day_high_rejection"] is True
+    assert first_metadata["previous_day_low_rejection"] is False
+    assert first_metadata["previous_day_high_sweep_distance"] == 1.25
+    assert first_metadata["previous_day_low_sweep_distance"] == 0.0
+    assert first_metadata["previous_day_high_recovery_distance"] == 0.75
+    assert first_metadata["previous_day_low_recovery_distance"] == 0.0
+
+    assert second_metadata["previous_day_high_rejection"] is False
+    assert second_metadata["previous_day_low_rejection"] is True
+    assert second_metadata["previous_day_high_sweep_distance"] == 0.0
+    assert second_metadata["previous_day_low_sweep_distance"] == 1.5
+    assert second_metadata["previous_day_high_recovery_distance"] == 0.0
+    assert second_metadata["previous_day_low_recovery_distance"] == 0.8
