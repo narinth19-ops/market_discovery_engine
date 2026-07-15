@@ -21,6 +21,9 @@ from src.research.signal_filters.previous_day_high_sweep_distance_signal_filter 
 from src.research.signal_filters.previous_day_low_rejection_signal_filter import (
     PreviousDayLowRejectionSignalFilter,
 )
+from src.research.signal_filters.previous_day_low_sweep_distance_signal_filter import (
+    PreviousDayLowSweepDistanceSignalFilter,
+)
 from src.research.signal_filters.session_signal_filter import (
     SessionSignalFilter,
 )
@@ -78,6 +81,11 @@ def create_default_registry() -> SignalFilterRegistry:
     registry.register(
         "previous_day_low_rejection",
         PreviousDayLowRejectionSignalFilter,
+    )
+
+    registry.register(
+        "previous_day_low_sweep_distance",
+        PreviousDayLowSweepDistanceSignalFilter,
     )
 
     return registry
