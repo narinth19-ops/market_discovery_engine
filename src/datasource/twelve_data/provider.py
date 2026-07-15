@@ -1,5 +1,5 @@
 from collections.abc import Iterator
-from datetime import timezone
+from datetime import timedelta, timezone
 from typing import Any, Protocol
 
 from src.datasource.providers.historical_request import (
@@ -38,9 +38,11 @@ class TwelveDataProvider:
         self,
         client: TwelveDataClientLike,
         mapper: BarMapperLike,
+        window_size: timedelta | None = None,
     ) -> None:
         self._client = client
         self._mapper = mapper
+        self._window_size = window_size
 
     def iter_bars(
         self,
@@ -49,24 +51,40 @@ class TwelveDataProvider:
         start_time = request.start_time.astimezone(timezone.utc)
         end_time = request.end_time.astimezone(timezone.utc)
 
-        payload = self._client.get_time_series(
-            symbol=self._map_symbol(request.symbol),
-            interval=request.interval,
-            start_date=start_time.strftime(
-                "%Y-%m-%d %H:%M:%S"
-            ),
-            end_date=end_time.strftime(
-                "%Y-%m-%d %H:%M:%S"
-            ),
-            output_size=request.chunk_size,
-            timezone="UTC",
-        )
+        window_start = start_time
 
-        yield self._mapper.map_bars(
-            payload,
-            symbol=request.symbol,
-            interval=request.interval,
-        )
+        while window_start < end_time:
+            window_end = end_time
+
+            if self._window_size is not None:
+                window_end = min(
+                    window_start + self._window_size,
+                    end_time,
+                )
+
+            payload = self._client.get_time_series(
+                symbol=self._map_symbol(request.symbol),
+                interval=request.interval,
+                start_date=window_start.strftime(
+                    "%Y-%m-%d %H:%M:%S"
+                ),
+                end_date=window_end.strftime(
+                    "%Y-%m-%d %H:%M:%S"
+                ),
+                output_size=request.chunk_size,
+                timezone="UTC",
+            )
+
+            yield self._mapper.map_bars(
+                payload,
+                symbol=request.symbol,
+                interval=request.interval,
+            )
+
+            if self._window_size is None:
+                break
+
+            window_start = window_end
 
     @staticmethod
     def _map_symbol(symbol: str) -> str:

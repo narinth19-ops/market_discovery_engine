@@ -135,3 +135,117 @@ def test_provider_normalizes_request_times_to_utc() -> None:
         "2026-01-02 00:00:00"
     )
     assert client.call["timezone"] == "UTC"
+
+
+class RecordingTwelveDataClient:
+    def __init__(self) -> None:
+        self.calls: list[dict[str, object]] = []
+
+    def get_time_series(
+        self,
+        *,
+        symbol: str,
+        interval: str,
+        start_date: str,
+        end_date: str,
+        output_size: int,
+        timezone: str,
+    ) -> dict[str, Any]:
+        self.calls.append(
+            {
+                "symbol": symbol,
+                "interval": interval,
+                "start_date": start_date,
+                "end_date": end_date,
+                "output_size": output_size,
+                "timezone": timezone,
+            }
+        )
+
+        return {
+            "status": "ok",
+            "values": [
+                {
+                    "datetime": start_date,
+                    "open": "2625.10",
+                    "high": "2626.40",
+                    "low": "2624.80",
+                    "close": "2626.00",
+                }
+            ],
+        }
+
+
+class RecordingBarMapper:
+    def __init__(self) -> None:
+        self.payloads: list[dict[str, Any]] = []
+
+    def map_bars(
+        self,
+        payload: dict[str, Any],
+        *,
+        symbol: str,
+        interval: str,
+    ) -> list[object]:
+        self.payloads.append(payload)
+
+        return [
+            f"{symbol}:{interval}:{len(self.payloads)}"
+        ]
+
+
+def test_provider_streams_one_chunk_per_time_window() -> None:
+    from datetime import timedelta
+
+    client = RecordingTwelveDataClient()
+    mapper = RecordingBarMapper()
+
+    provider = TwelveDataProvider(
+        client=client,
+        mapper=mapper,
+        window_size=timedelta(days=1),
+    )
+
+    request = HistoricalDataRequest(
+        symbol="XAUUSD",
+        interval="1min",
+        start_time=datetime(
+            2026,
+            1,
+            1,
+            tzinfo=timezone.utc,
+        ),
+        end_time=datetime(
+            2026,
+            1,
+            3,
+            tzinfo=timezone.utc,
+        ),
+        chunk_size=5000,
+    )
+
+    chunks = list(
+        provider.iter_bars(request)
+    )
+
+    assert [
+        (
+            call["start_date"],
+            call["end_date"],
+        )
+        for call in client.calls
+    ] == [
+        (
+            "2026-01-01 00:00:00",
+            "2026-01-02 00:00:00",
+        ),
+        (
+            "2026-01-02 00:00:00",
+            "2026-01-03 00:00:00",
+        ),
+    ]
+
+    assert chunks == [
+        ["XAUUSD:1min:1"],
+        ["XAUUSD:1min:2"],
+    ]
