@@ -147,3 +147,32 @@ def test_observation_feature_extractor_preserves_frozen_liquidity_distance_schem
     for column in expected_columns:
         assert column in result.columns
         assert result[column].isna().all()
+
+
+def test_observation_feature_extractor_preserves_frozen_liquidity_rejection_schema():
+    observations = pd.DataFrame(
+        {
+            "timestamp": pd.to_datetime(
+                [
+                    "2024-01-01 10:00:00",
+                    "2024-01-01 11:00:00",
+                ]
+            ),
+            "event_metadata": [
+                {},
+                {},
+            ],
+            "outcome_value": [1.0, -1.0],
+        }
+    )
+
+    result = ObservationFeatureExtractor().transform(observations)
+
+    expected_columns = [
+        "previous_day_high_rejection",
+        "previous_day_low_rejection",
+    ]
+
+    for column in expected_columns:
+        assert column in result.columns
+        assert result[column].eq(False).all()

@@ -17,6 +17,11 @@ LIQUIDITY_DISTANCE_COLUMNS = (
     "previous_day_low_recovery_distance",
 )
 
+LIQUIDITY_REJECTION_COLUMNS = (
+    "previous_day_high_rejection",
+    "previous_day_low_rejection",
+)
+
 
 class ObservationFeatureExtractor:
     def transform(self, observations: pd.DataFrame) -> pd.DataFrame:
@@ -44,5 +49,11 @@ class ObservationFeatureExtractor:
         for column in LIQUIDITY_DISTANCE_COLUMNS:
             if column not in result.columns:
                 result[column] = pd.NA
+
+        for column in LIQUIDITY_REJECTION_COLUMNS:
+            if column not in result.columns:
+                result[column] = False
+            else:
+                result[column] = result[column].fillna(False)
 
         return result
