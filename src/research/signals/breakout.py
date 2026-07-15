@@ -67,6 +67,10 @@ class BreakoutSignalGenerator(SignalGenerator):
                     "previous_day_low_sweep_distance",
                     "previous_day_high_recovery_distance",
                     "previous_day_low_recovery_distance",
+                    "previous_day_high_sweep_distance_bucket",
+                    "previous_day_low_sweep_distance_bucket",
+                    "previous_day_high_recovery_distance_bucket",
+                    "previous_day_low_recovery_distance_bucket",
                 ]:
                     if column in row.index:
                         metadata[column] = row[column]
