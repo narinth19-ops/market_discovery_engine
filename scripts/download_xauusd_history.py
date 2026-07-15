@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 import os
-from datetime import timedelta
+from datetime import (
+    datetime,
+    timedelta,
+    timezone,
+)
 
 import duckdb
 
@@ -19,6 +23,10 @@ from src.datasource.twelve_data.provider import (
 )
 from src.datasource.writers.duckdb_writer import (
     DuckDBHistoricalBarWriter,
+)
+
+from src.datasource.providers.historical_request import (
+    HistoricalDataRequest,
 )
 
 from src.datasource.download.resumable import (
@@ -60,7 +68,7 @@ def build_provider(
     return TwelveDataProvider(
         client=build_client(api_key),
         mapper=TwelveDataBarMapper(),
-        window_size=timedelta(days=30),
+        window_size=None,
         request_delay=timedelta(seconds=1),
     )
 
@@ -114,6 +122,52 @@ def build_downloader() -> ResumableHistoricalDownload:
     )
 
 
+
+def run(
+    *,
+    api_key: str,
+):
+    connection = duckdb.connect(
+        DATABASE_PATH
+    )
+
+    ensure_database_ready(
+        connection
+    )
+
+    provider = build_provider(
+        api_key
+    )
+
+    writer = build_writer()
+
+    request = HistoricalDataRequest(
+        symbol="XAUUSD",
+        interval="1h",
+        start_time=datetime(
+            2026,
+            1,
+            1,
+            tzinfo=timezone.utc,
+        ),
+        end_time=datetime(
+            2026,
+            12,
+            31,
+            tzinfo=timezone.utc,
+        ),
+        chunk_size=5000,
+    )
+
+    downloader = build_downloader()
+
+    return downloader.run(
+        provider=provider,
+        writer=writer,
+        request=request,
+    )
+
+
 def main() -> None:
     api_key = os.getenv(
         "TWELVEDATA_API_KEY"
@@ -124,10 +178,16 @@ def main() -> None:
             "TWELVEDATA_API_KEY not set"
         )
 
-    downloader = build_downloader()
+    result = run(
+        api_key=api_key,
+    )
 
     print(
-        "Downloader ready"
+        f"Downloaded chunks: {result.chunk_count}"
+    )
+
+    print(
+        f"Downloaded bars: {result.bar_count}"
     )
 
 
