@@ -75,6 +75,23 @@ def build_writer() -> DuckDBHistoricalBarWriter:
     )
 
 
+def ensure_database_ready(
+    connection,
+) -> None:
+    exists = connection.sql(
+        """
+        SELECT COUNT(*)
+        FROM information_schema.tables
+        WHERE table_name = 'price_bar'
+        """
+    ).fetchone()[0]
+
+    if exists == 0:
+        raise RuntimeError(
+            "price_bar table is missing"
+        )
+
+
 def build_downloader() -> ResumableHistoricalDownload:
     connection = duckdb.connect(
         DATABASE_PATH
