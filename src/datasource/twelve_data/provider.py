@@ -82,9 +82,7 @@ class TwelveDataProvider:
                 start_date=window_start.strftime(
                     "%Y-%m-%d %H:%M:%S"
                 ),
-                end_date=(
-                    window_end - timedelta(seconds=1)
-                ).strftime(
+                end_date=window_end.strftime(
                     "%Y-%m-%d %H:%M:%S"
                 ),
                 output_size=request.chunk_size,
