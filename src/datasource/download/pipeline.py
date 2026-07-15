@@ -5,15 +5,7 @@ from src.datasource.providers.base import MarketDataProvider
 from src.datasource.providers.historical_request import (
     HistoricalDataRequest,
 )
-from src.datasource.providers.market_bar import MarketBar
-
-
-class HistoricalBarWriter:
-    def write_bars(
-        self,
-        bars: list[MarketBar],
-    ) -> None:
-        ...
+from src.datasource.writers.base import HistoricalBarWriter
 
 
 class HistoricalDownloadPipeline:
