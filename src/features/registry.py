@@ -10,6 +10,9 @@ from src.features.previous_day_levels import PreviousDayLevelsFeature
 from src.features.previous_day_high_sweep_distance_bucket import (
     PreviousDayHighSweepDistanceBucketFeature,
 )
+from src.features.previous_day_low_sweep_distance_bucket import (
+    PreviousDayLowSweepDistanceBucketFeature,
+)
 
 
 FEATURE_REGISTRY: dict[str, type[Feature]] = {
@@ -21,6 +24,9 @@ FEATURE_REGISTRY: dict[str, type[Feature]] = {
     "previous_day_levels": PreviousDayLevelsFeature,
     "previous_day_high_sweep_distance_bucket": (
         PreviousDayHighSweepDistanceBucketFeature
+    ),
+    "previous_day_low_sweep_distance_bucket": (
+        PreviousDayLowSweepDistanceBucketFeature
     ),
 }
 
