@@ -1,0 +1,43 @@
+from src.research.observations.schema import (
+    CORE_OBSERVATION_COLUMNS,
+    LIQUIDITY_OBSERVATION_COLUMNS,
+    METADATA_OBSERVATION_COLUMNS,
+    OUTCOME_OBSERVATION_COLUMNS,
+)
+
+
+def test_observation_schema_defines_core_columns() -> None:
+    assert CORE_OBSERVATION_COLUMNS == (
+        "timestamp",
+        "signal_name",
+        "direction",
+    )
+
+
+def test_observation_schema_defines_outcome_columns() -> None:
+    assert OUTCOME_OBSERVATION_COLUMNS == (
+        "outcome_value",
+        "horizon",
+    )
+
+
+def test_observation_schema_defines_metadata_columns() -> None:
+    assert METADATA_OBSERVATION_COLUMNS == (
+        "event_metadata",
+        "outcome_metadata",
+    )
+
+
+def test_observation_schema_defines_liquidity_columns() -> None:
+    assert LIQUIDITY_OBSERVATION_COLUMNS == (
+        "previous_day_high_rejection",
+        "previous_day_low_rejection",
+        "previous_day_high_sweep_distance",
+        "previous_day_low_sweep_distance",
+        "previous_day_high_recovery_distance",
+        "previous_day_low_recovery_distance",
+        "previous_day_high_sweep_distance_bucket",
+        "previous_day_low_sweep_distance_bucket",
+        "previous_day_high_recovery_distance_bucket",
+        "previous_day_low_recovery_distance_bucket",
+    )

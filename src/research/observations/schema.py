@@ -1,0 +1,31 @@
+from __future__ import annotations
+
+
+CORE_OBSERVATION_COLUMNS = (
+    "timestamp",
+    "signal_name",
+    "direction",
+)
+
+OUTCOME_OBSERVATION_COLUMNS = (
+    "outcome_value",
+    "horizon",
+)
+
+METADATA_OBSERVATION_COLUMNS = (
+    "event_metadata",
+    "outcome_metadata",
+)
+
+LIQUIDITY_OBSERVATION_COLUMNS = (
+    "previous_day_high_rejection",
+    "previous_day_low_rejection",
+    "previous_day_high_sweep_distance",
+    "previous_day_low_sweep_distance",
+    "previous_day_high_recovery_distance",
+    "previous_day_low_recovery_distance",
+    "previous_day_high_sweep_distance_bucket",
+    "previous_day_low_sweep_distance_bucket",
+    "previous_day_high_recovery_distance_bucket",
+    "previous_day_low_recovery_distance_bucket",
+)
