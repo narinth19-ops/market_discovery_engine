@@ -1,19 +1,18 @@
-from datetime import datetime
-
-from src.datasource.validation.coverage import (
-    DatasetCoverageReport,
-)
+from datetime import datetime, timedelta
 
 from src.datasource.validation.calculator import (
     calculate_coverage_ratio,
 )
-
+from src.datasource.validation.coverage import (
+    DatasetCoverageReport,
+)
+from src.datasource.validation.gap_classifier import (
+    GapClassification,
+    GapClassifier,
+)
 from src.datasource.validation.gaps import (
     find_missing_intervals,
 )
-
-
-from datetime import timedelta
 
 
 def _timeframe_delta(
@@ -27,13 +26,58 @@ def _timeframe_delta(
     )
 
 
+def _classify_missing_intervals(
+    missing_intervals: list[datetime],
+    *,
+    timeframe: str,
+    classifier: GapClassifier,
+) -> list[GapClassification]:
+    if not missing_intervals:
+        return []
+
+    interval = _timeframe_delta(timeframe)
+    ordered = sorted(missing_intervals)
+
+    classifications = []
+    gap_start = ordered[0]
+    gap_end = ordered[0]
+
+    for timestamp in ordered[1:]:
+        if timestamp == gap_end + interval:
+            gap_end = timestamp
+            continue
+
+        classifications.append(
+            classifier.classify(
+                start=gap_start,
+                end=gap_end,
+            )
+        )
+
+        gap_start = timestamp
+        gap_end = timestamp
+
+    classifications.append(
+        classifier.classify(
+            start=gap_start,
+            end=gap_end,
+        )
+    )
+
+    return classifications
+
+
 class DatasetCoverageAnalyzer:
 
     def __init__(
         self,
         connection,
+        gap_classifier: GapClassifier | None = None,
     ) -> None:
         self._connection = connection
+        self._gap_classifier = (
+            gap_classifier or GapClassifier()
+        )
 
     def analyze(
         self,
@@ -84,6 +128,11 @@ class DatasetCoverageAnalyzer:
             ).fetchall()
         ]
 
+        missing_intervals = find_missing_intervals(
+            timestamps,
+            timeframe=timeframe,
+        )
+
         return DatasetCoverageReport(
             symbol=symbol,
             timeframe=timeframe,
@@ -94,11 +143,18 @@ class DatasetCoverageAnalyzer:
             coverage_ratio=calculate_coverage_ratio(
                 row_count=row_count,
                 start_time=start_time,
-                end_time=end_time + _timeframe_delta(timeframe),
+                end_time=(
+                    end_time
+                    + _timeframe_delta(timeframe)
+                ),
                 timeframe=timeframe,
             ),
-            missing_intervals=find_missing_intervals(
-                timestamps,
-                timeframe=timeframe,
+            missing_intervals=missing_intervals,
+            gap_classifications=(
+                _classify_missing_intervals(
+                    missing_intervals,
+                    timeframe=timeframe,
+                    classifier=self._gap_classifier,
+                )
             ),
         )

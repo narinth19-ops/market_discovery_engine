@@ -1,6 +1,10 @@
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from src.datasource.validation.gap_classifier import (
+    GapClassification,
+)
+
 
 @dataclass(frozen=True)
 class DatasetCoverageReport:
@@ -14,3 +18,26 @@ class DatasetCoverageReport:
     missing_intervals: list[datetime] = field(
         default_factory=list
     )
+    gap_classifications: list[GapClassification] = field(
+        default_factory=list
+    )
+
+    @property
+    def total_missing_intervals(self) -> int:
+        return len(self.missing_intervals)
+
+    @property
+    def expected_market_gaps(self) -> int:
+        return sum(
+            classification.duration_hours
+            for classification in self.gap_classifications
+            if classification.expected
+        )
+
+    @property
+    def unexpected_gaps(self) -> int:
+        return sum(
+            classification.duration_hours
+            for classification in self.gap_classifications
+            if not classification.expected
+        )

@@ -37,6 +37,22 @@ def build_report(
 def format_report(
     report,
 ) -> str:
+    total_missing_intervals = getattr(
+        report,
+        "total_missing_intervals",
+        len(report.missing_intervals),
+    )
+    expected_market_gaps = getattr(
+        report,
+        "expected_market_gaps",
+        0,
+    )
+    unexpected_gaps = getattr(
+        report,
+        "unexpected_gaps",
+        0,
+    )
+
     return (
         "Dataset Coverage Report\n"
         f"Symbol: {report.symbol}\n"
@@ -44,7 +60,9 @@ def format_report(
         f"Source: {report.source}\n"
         f"Rows: {report.row_count}\n"
         f"Coverage: {report.coverage_ratio}\n"
-        f"Missing intervals: {len(report.missing_intervals)}"
+        f"Total missing intervals: {total_missing_intervals}\n"
+        f"Expected market gaps: {expected_market_gaps}\n"
+        f"Unexpected gaps: {unexpected_gaps}"
     )
 
 
