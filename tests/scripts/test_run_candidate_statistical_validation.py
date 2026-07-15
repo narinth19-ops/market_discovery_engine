@@ -664,3 +664,40 @@ def test_main_runs_existing_statistical_validation_components(
             runner.VALIDATED_EDGE_REPORT_OUTPUT_PATH,
         ),
     ]
+
+
+def test_build_observation_repository_uses_statistical_validation_schema_projection(
+    monkeypatch,
+) -> None:
+    from src.research.observations.schema import (
+        STATISTICAL_VALIDATION_OBSERVATION_COLUMNS,
+    )
+
+    received = {}
+
+    class SpyObservationCacheRepository:
+        def __init__(
+            self,
+            cache_dir,
+            columns,
+        ) -> None:
+            received["cache_dir"] = cache_dir
+            received["columns"] = columns
+
+    monkeypatch.setattr(
+        runner,
+        "ObservationCacheRepository",
+        SpyObservationCacheRepository,
+    )
+
+    result = runner.build_observation_repository()
+
+    assert isinstance(
+        result,
+        SpyObservationCacheRepository,
+    )
+    assert received["cache_dir"] == runner.CACHE_DIR
+    assert (
+        received["columns"]
+        is STATISTICAL_VALIDATION_OBSERVATION_COLUMNS
+    )

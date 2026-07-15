@@ -29,3 +29,13 @@ LIQUIDITY_OBSERVATION_COLUMNS = (
     "previous_day_high_recovery_distance_bucket",
     "previous_day_low_recovery_distance_bucket",
 )
+
+STATISTICAL_VALIDATION_OBSERVATION_COLUMNS = (
+    "outcome_value",
+    "session",
+    "weekday",
+    "atr_regime",
+    "breakout_strength_bucket",
+    "pdh_distance_bucket",
+    "pdl_distance_bucket",
+)

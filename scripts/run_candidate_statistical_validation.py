@@ -7,6 +7,9 @@ from src.research.candidate.filters import CandidateFilter
 from src.research.observations.repository import (
     ObservationCacheRepository,
 )
+from src.research.observations.schema import (
+    STATISTICAL_VALIDATION_OBSERVATION_COLUMNS,
+)
 from src.research.reporting.interaction_expander import (
     InteractionExpander,
 )
@@ -33,17 +36,6 @@ VALIDATED_EDGE_REPORT_OUTPUT_PATH = Path(
     "results/validated_edge_report.csv"
 )
 
-OBSERVATION_COLUMNS = (
-    "outcome_value",
-    "session",
-    "weekday",
-    "atr_regime",
-    "breakout_strength_bucket",
-    "pdh_distance_bucket",
-    "pdl_distance_bucket",
-)
-
-
 def load_candidate_ranking(
     path: Path,
 ) -> pd.DataFrame:
@@ -62,7 +54,7 @@ def load_candidate_ranking(
 def build_observation_repository() -> ObservationCacheRepository:
     return ObservationCacheRepository(
         cache_dir=CACHE_DIR,
-        columns=OBSERVATION_COLUMNS,
+        columns=STATISTICAL_VALIDATION_OBSERVATION_COLUMNS,
     )
 
 

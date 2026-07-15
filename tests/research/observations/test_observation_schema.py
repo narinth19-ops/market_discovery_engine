@@ -41,3 +41,19 @@ def test_observation_schema_defines_liquidity_columns() -> None:
         "previous_day_high_recovery_distance_bucket",
         "previous_day_low_recovery_distance_bucket",
     )
+
+from src.research.observations.schema import (
+    STATISTICAL_VALIDATION_OBSERVATION_COLUMNS,
+)
+
+
+def test_observation_schema_defines_statistical_validation_projection() -> None:
+    assert STATISTICAL_VALIDATION_OBSERVATION_COLUMNS == (
+        "outcome_value",
+        "session",
+        "weekday",
+        "atr_regime",
+        "breakout_strength_bucket",
+        "pdh_distance_bucket",
+        "pdl_distance_bucket",
+    )
