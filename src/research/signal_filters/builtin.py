@@ -12,6 +12,9 @@ from src.research.signal_filters.pdh_distance_signal_filter import (
 from src.research.signal_filters.pdl_distance_signal_filter import (
     PDLDistanceSignalFilter,
 )
+from src.research.signal_filters.previous_day_high_rejection_signal_filter import (
+    PreviousDayHighRejectionSignalFilter,
+)
 from src.research.signal_filters.session_signal_filter import (
     SessionSignalFilter,
 )
@@ -54,6 +57,11 @@ def create_default_registry() -> SignalFilterRegistry:
     registry.register(
         "pdl_distance",
         PDLDistanceSignalFilter,
+    )
+
+    registry.register(
+        "previous_day_high_rejection",
+        PreviousDayHighRejectionSignalFilter,
     )
 
     return registry
