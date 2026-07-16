@@ -57,6 +57,7 @@ def test_observation_schema_defines_statistical_validation_projection() -> None:
         "breakout_strength_bucket",
         "pdh_distance_bucket",
         "pdl_distance_bucket",
+        *SEASONALITY_OBSERVATION_COLUMNS,
     )
 
 def test_observation_schema_defines_expansion_walk_forward_projection() -> None:
@@ -70,6 +71,7 @@ def test_observation_schema_defines_expansion_walk_forward_projection() -> None:
         "breakout_strength_bucket",
         "pdh_distance_bucket",
         "pdl_distance_bucket",
+        *SEASONALITY_OBSERVATION_COLUMNS,
     )
 
 from src.research.observations.schema import (
@@ -85,3 +87,18 @@ def test_observation_schema_defines_seasonality_columns() -> None:
         "week_of_month",
         "month",
     )
+
+def test_statistical_validation_projection_includes_seasonality() -> None:
+    for column in SEASONALITY_OBSERVATION_COLUMNS:
+        assert (
+            column
+            in STATISTICAL_VALIDATION_OBSERVATION_COLUMNS
+        )
+
+
+def test_expansion_walk_forward_projection_includes_seasonality() -> None:
+    for column in SEASONALITY_OBSERVATION_COLUMNS:
+        assert (
+            column
+            in EXPANSION_WALK_FORWARD_OBSERVATION_COLUMNS
+        )

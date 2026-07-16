@@ -47,6 +47,7 @@ STATISTICAL_VALIDATION_OBSERVATION_COLUMNS = (
     "breakout_strength_bucket",
     "pdh_distance_bucket",
     "pdl_distance_bucket",
+    *SEASONALITY_OBSERVATION_COLUMNS,
 )
 
 
@@ -60,4 +61,5 @@ EXPANSION_WALK_FORWARD_OBSERVATION_COLUMNS = (
     "breakout_strength_bucket",
     "pdh_distance_bucket",
     "pdl_distance_bucket",
+    *SEASONALITY_OBSERVATION_COLUMNS,
 )
