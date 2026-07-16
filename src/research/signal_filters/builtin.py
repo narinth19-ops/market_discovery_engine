@@ -15,6 +15,9 @@ from src.research.signal_filters.hour_of_day_signal_filter import (
 from src.research.signal_filters.hour_bucket_signal_filter import (
     HourBucketSignalFilter,
 )
+from src.research.signal_filters.month_signal_filter import (
+    MonthSignalFilter,
+)
 from src.research.signal_filters.pdh_distance_signal_filter import (
     PDHDistanceSignalFilter,
 )
@@ -94,6 +97,11 @@ def create_default_registry() -> SignalFilterRegistry:
     registry.register(
         "week_of_month",
         WeekOfMonthSignalFilter,
+    )
+
+    registry.register(
+        "month",
+        MonthSignalFilter,
     )
 
     registry.register(
