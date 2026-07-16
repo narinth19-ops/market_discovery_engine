@@ -12,6 +12,7 @@ class LinearRegressionResult:
     fitted_endpoint: float
     endpoint_residual: float
     r_squared: float
+    residual_volatility: float
 
 
 def fit_linear_regression(
@@ -76,6 +77,21 @@ def fit_linear_regression(
         - fitted_endpoint
     )
 
+    fitted_values = (
+        intercept
+        + slope * x
+    )
+
+    residuals = values - fitted_values
+
+    residual_volatility = float(
+        np.sqrt(
+            np.mean(
+                residuals * residuals
+            )
+        )
+    )
+
     if y_sum_of_squares == 0.0:
         r_squared = 0.0
     else:
@@ -100,4 +116,5 @@ def fit_linear_regression(
         fitted_endpoint=float(fitted_endpoint),
         endpoint_residual=endpoint_residual,
         r_squared=r_squared,
+        residual_volatility=residual_volatility,
     )
