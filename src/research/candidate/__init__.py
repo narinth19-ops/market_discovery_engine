@@ -23,6 +23,9 @@ from src.research.candidate.generator import (
     CandidateGenerator,
 )
 from src.research.candidate.ranking import CandidateRanker
+from src.research.candidate.provider_registry import (
+    CandidateDimensionProviderRegistry,
+)
 from src.research.candidate.registry import CandidateDimensionRegistry
 from src.research.candidate.runner import CandidateDiscoveryRunner
 from src.research.candidate.source import (
@@ -36,6 +39,7 @@ __all__ = [
     "CandidateBuilder",
     "CandidateDimension",
     "CandidateDimensionProvider",
+    "CandidateDimensionProviderRegistry",
     "StaticCandidateDimensionProvider",
     "CandidateDiscoveryConfig",
     "CandidateDiscoveryConfigLoader",
