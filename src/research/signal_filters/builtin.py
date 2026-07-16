@@ -9,6 +9,9 @@ from src.research.signal_filters.breakout_strength_signal_filter import (
 from src.research.signal_filters.hour_of_day_signal_filter import (
     HourOfDaySignalFilter,
 )
+from src.research.signal_filters.hour_bucket_signal_filter import (
+    HourBucketSignalFilter,
+)
 from src.research.signal_filters.pdh_distance_signal_filter import (
     PDHDistanceSignalFilter,
 )
@@ -70,6 +73,11 @@ def create_default_registry() -> SignalFilterRegistry:
     registry.register(
         "hour_of_day",
         HourOfDaySignalFilter,
+    )
+
+    registry.register(
+        "hour_bucket",
+        HourBucketSignalFilter,
     )
 
     registry.register(
