@@ -12,6 +12,9 @@ from src.research.signal_filters.weekday_signal_filter import (
 from src.research.signal_filters.breakout_strength_signal_filter import (
     BreakoutStrengthSignalFilter,
 )
+from src.research.signal_filters.day_of_month_signal_filter import (
+    DayOfMonthSignalFilter,
+)
 from src.research.signal_filters.hour_of_day_signal_filter import (
     HourOfDaySignalFilter,
 )
@@ -56,4 +59,9 @@ def test_default_registry_contains_all_signal_filters() -> None:
     assert (
         registry.resolve("hour_bucket")
         is HourBucketSignalFilter
+    )
+
+    assert (
+        registry.resolve("day_of_month")
+        is DayOfMonthSignalFilter
     )

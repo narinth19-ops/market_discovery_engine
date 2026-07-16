@@ -6,6 +6,9 @@ from src.research.signal_filters.atr_regime_signal_filter import (
 from src.research.signal_filters.breakout_strength_signal_filter import (
     BreakoutStrengthSignalFilter,
 )
+from src.research.signal_filters.day_of_month_signal_filter import (
+    DayOfMonthSignalFilter,
+)
 from src.research.signal_filters.hour_of_day_signal_filter import (
     HourOfDaySignalFilter,
 )
@@ -78,6 +81,11 @@ def create_default_registry() -> SignalFilterRegistry:
     registry.register(
         "hour_bucket",
         HourBucketSignalFilter,
+    )
+
+    registry.register(
+        "day_of_month",
+        DayOfMonthSignalFilter,
     )
 
     registry.register(
