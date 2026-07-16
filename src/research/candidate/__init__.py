@@ -1,4 +1,7 @@
 from src.research.candidate.builder import CandidateBuilder
+from src.research.candidate.builtin import (
+    create_default_provider_registry,
+)
 from src.research.candidate.config import (
     CandidateDiscoveryConfig,
     CandidateDiscoveryConfigLoader,
@@ -58,6 +61,7 @@ __all__ = [
     "DiscoveryCandidateSource",
     "StaticCandidateSource",
     "build_candidate_dimension_registry_from_providers",
+    "create_default_provider_registry",
     "create_discovery_candidate_source",
     "create_static_candidate_source",
 ]
