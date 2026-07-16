@@ -3,8 +3,14 @@ from __future__ import annotations
 from typing import Any, Mapping
 
 from src.research.candidate.builder import CandidateBuilder
+from src.research.candidate.builtin import (
+    create_default_provider_registry,
+)
 from src.research.candidate.generator import Candidate
 from src.research.candidate.generator import CandidateGenerator
+from src.research.candidate.provider_registry_bridge import (
+    build_candidate_dimension_registry_from_providers,
+)
 from src.research.candidate.registry import CandidateDimensionRegistry
 from src.research.candidate.source import (
     CandidateSource,
@@ -49,16 +55,24 @@ def create_static_candidate_source(
 
 
 def create_discovery_candidate_source(
-    dimensions: dict[str, list[str]],
+    dimensions: Mapping[str, list[Any]] | None = None,
     *,
     include_single_dimension: bool = False,
     max_depth: int | None = None,
     base_filters: Mapping[str, Any] | None = None,
 ) -> CandidateSource:
-    registry = CandidateDimensionRegistry()
+    if dimensions is None:
+        provider_registry = create_default_provider_registry()
+        registry = (
+            build_candidate_dimension_registry_from_providers(
+                provider_registry
+            )
+        )
+    else:
+        registry = CandidateDimensionRegistry()
 
-    for name, values in dimensions.items():
-        registry.register(name, values)
+        for name, values in dimensions.items():
+            registry.register(name, values)
 
     builder = CandidateBuilder(
         registry=registry,
