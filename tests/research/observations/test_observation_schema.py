@@ -71,3 +71,17 @@ def test_observation_schema_defines_expansion_walk_forward_projection() -> None:
         "pdh_distance_bucket",
         "pdl_distance_bucket",
     )
+
+from src.research.observations.schema import (
+    SEASONALITY_OBSERVATION_COLUMNS,
+)
+
+
+def test_observation_schema_defines_seasonality_columns() -> None:
+    assert SEASONALITY_OBSERVATION_COLUMNS == (
+        "hour_of_day",
+        "hour_bucket",
+        "day_of_month",
+        "week_of_month",
+        "month",
+    )

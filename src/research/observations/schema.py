@@ -30,6 +30,15 @@ LIQUIDITY_OBSERVATION_COLUMNS = (
     "previous_day_low_recovery_distance_bucket",
 )
 
+
+SEASONALITY_OBSERVATION_COLUMNS = (
+    "hour_of_day",
+    "hour_bucket",
+    "day_of_month",
+    "week_of_month",
+    "month",
+)
+
 STATISTICAL_VALIDATION_OBSERVATION_COLUMNS = (
     "outcome_value",
     "session",
