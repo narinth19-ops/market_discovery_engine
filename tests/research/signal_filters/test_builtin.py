@@ -12,6 +12,9 @@ from src.research.signal_filters.weekday_signal_filter import (
 from src.research.signal_filters.breakout_strength_signal_filter import (
     BreakoutStrengthSignalFilter,
 )
+from src.research.signal_filters.hour_of_day_signal_filter import (
+    HourOfDaySignalFilter,
+)
 from src.research.signal_filters.pdh_distance_signal_filter import (
     PDHDistanceSignalFilter,
 )
@@ -40,4 +43,9 @@ def test_default_registry_contains_all_signal_filters() -> None:
     assert (
         registry.resolve("pdl_distance")
         is PDLDistanceSignalFilter
+    )
+
+    assert (
+        registry.resolve("hour_of_day")
+        is HourOfDaySignalFilter
     )
