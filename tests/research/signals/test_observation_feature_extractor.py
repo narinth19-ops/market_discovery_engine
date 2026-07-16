@@ -176,3 +176,45 @@ def test_observation_feature_extractor_preserves_frozen_liquidity_rejection_sche
     for column in expected_columns:
         assert column in result.columns
         assert result[column].eq(False).all()
+
+def test_observation_feature_extractor_adds_seasonality_columns() -> None:
+    observations = pd.DataFrame(
+        {
+            "timestamp": pd.to_datetime(
+                [
+                    "2024-01-01 01:00:00",
+                    "2024-01-08 09:00:00",
+                    "2024-12-31 22:00:00",
+                ]
+            ),
+            "event_metadata": [{}, {}, {}],
+            "outcome_value": [1.0, -1.0, 0.5],
+        }
+    )
+
+    result = ObservationFeatureExtractor().transform(
+        observations
+    )
+
+    expected = pd.DataFrame(
+        {
+            "hour_of_day": [1, 9, 22],
+            "hour_bucket": [0, 2, 5],
+            "day_of_month": [1, 8, 31],
+            "week_of_month": [1, 2, 5],
+            "month": [1, 1, 12],
+        }
+    )
+
+    pd.testing.assert_frame_equal(
+        result[
+            [
+                "hour_of_day",
+                "hour_bucket",
+                "day_of_month",
+                "week_of_month",
+                "month",
+            ]
+        ],
+        expected,
+    )
