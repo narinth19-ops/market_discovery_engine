@@ -26,6 +26,9 @@ from src.research.candidate.ranking import CandidateRanker
 from src.research.candidate.provider_registry import (
     CandidateDimensionProviderRegistry,
 )
+from src.research.candidate.provider_registry_bridge import (
+    build_candidate_dimension_registry_from_providers,
+)
 from src.research.candidate.registry import CandidateDimensionRegistry
 from src.research.candidate.runner import CandidateDiscoveryRunner
 from src.research.candidate.source import (
@@ -54,6 +57,7 @@ __all__ = [
     "CandidateSource",
     "DiscoveryCandidateSource",
     "StaticCandidateSource",
+    "build_candidate_dimension_registry_from_providers",
     "create_discovery_candidate_source",
     "create_static_candidate_source",
 ]
