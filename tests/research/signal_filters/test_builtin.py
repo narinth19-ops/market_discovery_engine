@@ -9,6 +9,9 @@ from src.research.signal_filters.session_signal_filter import (
 from src.research.signal_filters.weekday_signal_filter import (
     WeekdaySignalFilter,
 )
+from src.research.signal_filters.week_of_month_signal_filter import (
+    WeekOfMonthSignalFilter,
+)
 from src.research.signal_filters.breakout_strength_signal_filter import (
     BreakoutStrengthSignalFilter,
 )
@@ -64,4 +67,9 @@ def test_default_registry_contains_all_signal_filters() -> None:
     assert (
         registry.resolve("day_of_month")
         is DayOfMonthSignalFilter
+    )
+
+    assert (
+        registry.resolve("week_of_month")
+        is WeekOfMonthSignalFilter
     )

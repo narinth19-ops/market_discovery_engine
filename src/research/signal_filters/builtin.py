@@ -45,6 +45,9 @@ from src.research.signal_filters.session_signal_filter import (
 from src.research.signal_filters.weekday_signal_filter import (
     WeekdaySignalFilter,
 )
+from src.research.signal_filters.week_of_month_signal_filter import (
+    WeekOfMonthSignalFilter,
+)
 from src.research.signal_filters.registry import (
     SignalFilterRegistry,
 )
@@ -86,6 +89,11 @@ def create_default_registry() -> SignalFilterRegistry:
     registry.register(
         "day_of_month",
         DayOfMonthSignalFilter,
+    )
+
+    registry.register(
+        "week_of_month",
+        WeekOfMonthSignalFilter,
     )
 
     registry.register(
