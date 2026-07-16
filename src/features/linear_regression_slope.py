@@ -1,9 +1,11 @@
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 
 from src.features.base import Feature
+from src.features.regression_kernel import (
+    fit_linear_regression,
+)
 
 
 class LinearRegressionSlopeFeature(Feature):
@@ -56,18 +58,6 @@ class LinearRegressionSlopeFeature(Feature):
 
         result = df.copy()
 
-        x = np.arange(
-            self.period,
-            dtype=float,
-        )
-        centered_x = x - x.mean()
-        denominator = float(
-            np.dot(
-                centered_x,
-                centered_x,
-            )
-        )
-
         result[self.outputs[0]] = (
             result["close"]
             .rolling(
@@ -75,13 +65,9 @@ class LinearRegressionSlopeFeature(Feature):
                 min_periods=self.period,
             )
             .apply(
-                lambda values: float(
-                    np.dot(
-                        centered_x,
-                        values,
-                    )
-                    / denominator
-                ),
+                lambda values: fit_linear_regression(
+                    values
+                ).slope,
                 raw=True,
             )
         )

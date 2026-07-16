@@ -1,9 +1,11 @@
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 
 from src.features.base import Feature
+from src.features.regression_kernel import (
+    fit_linear_regression,
+)
 
 
 class RegressionDistanceFeature(Feature):
@@ -56,48 +58,6 @@ class RegressionDistanceFeature(Feature):
 
         result = df.copy()
 
-        x = np.arange(
-            self.period,
-            dtype=float,
-        )
-        mean_x = float(x.mean())
-        centered_x = x - mean_x
-        denominator = float(
-            np.dot(
-                centered_x,
-                centered_x,
-            )
-        )
-        endpoint_x = float(self.period - 1)
-
-        def calculate_distance(
-            values: np.ndarray,
-        ) -> float:
-            mean_y = float(values.mean())
-
-            slope = float(
-                np.dot(
-                    centered_x,
-                    values,
-                )
-                / denominator
-            )
-
-            intercept = (
-                mean_y
-                - slope * mean_x
-            )
-
-            fitted_endpoint = (
-                intercept
-                + slope * endpoint_x
-            )
-
-            return float(
-                values[-1]
-                - fitted_endpoint
-            )
-
         result[self.outputs[0]] = (
             result["close"]
             .rolling(
@@ -105,7 +65,9 @@ class RegressionDistanceFeature(Feature):
                 min_periods=self.period,
             )
             .apply(
-                calculate_distance,
+                lambda values: fit_linear_regression(
+                    values
+                ).endpoint_residual,
                 raw=True,
             )
         )

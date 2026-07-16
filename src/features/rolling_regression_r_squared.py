@@ -1,9 +1,11 @@
 from __future__ import annotations
 
-import numpy as np
 import pandas as pd
 
 from src.features.base import Feature
+from src.features.regression_kernel import (
+    fit_linear_regression,
+)
 
 
 class RollingRegressionRSquaredFeature(Feature):
@@ -56,53 +58,6 @@ class RollingRegressionRSquaredFeature(Feature):
 
         result = df.copy()
 
-        x = np.arange(
-            self.period,
-            dtype=float,
-        )
-        centered_x = x - x.mean()
-        x_sum_of_squares = float(
-            np.dot(
-                centered_x,
-                centered_x,
-            )
-        )
-
-        def calculate_r_squared(
-            values: np.ndarray,
-        ) -> float:
-            centered_y = values - values.mean()
-            y_sum_of_squares = float(
-                np.dot(
-                    centered_y,
-                    centered_y,
-                )
-            )
-
-            if y_sum_of_squares == 0.0:
-                return 0.0
-
-            covariance_sum = float(
-                np.dot(
-                    centered_x,
-                    centered_y,
-                )
-            )
-
-            r_squared = (
-                covariance_sum * covariance_sum
-            ) / (
-                x_sum_of_squares * y_sum_of_squares
-            )
-
-            return float(
-                np.clip(
-                    r_squared,
-                    0.0,
-                    1.0,
-                )
-            )
-
         result[self.outputs[0]] = (
             result["close"]
             .rolling(
@@ -110,7 +65,9 @@ class RollingRegressionRSquaredFeature(Feature):
                 min_periods=self.period,
             )
             .apply(
-                calculate_r_squared,
+                lambda values: fit_linear_regression(
+                    values
+                ).r_squared,
                 raw=True,
             )
         )
