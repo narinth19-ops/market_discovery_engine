@@ -9,6 +9,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 import pandas as pd
 
 from src.features.atr import add_atr
+from src.features.pipeline import FeaturePipeline
 from src.features.previous_day_levels import add_previous_day_levels
 from src.research.candidate.config import CandidateDiscoveryConfigLoader
 from src.research.candidate.defaults import (
@@ -47,6 +48,7 @@ from src.research.walk_forward.incremental import IncrementalWalkForward
 from src.research.observations.repository import ObservationCacheRepository
 
 DATA_ROOT = Path("data/unzipped")
+FEATURE_CONFIG_PATH = Path("configs/features.yaml")
 CACHE_DIR = Path("data/cache/observations")
 CONFIG_PATH = Path("configs/research/candidate_discovery.yaml")
 RESULTS_DIR = Path("results")
@@ -69,11 +71,24 @@ RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
 def load_year_csv(path: Path) -> pd.DataFrame:
     df = pd.read_csv(path, sep=";", header=None)
-    df.columns = ["timestamp", "open", "high", "low", "close", "volume"]
+    df.columns = [
+        "timestamp",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+    ]
+
     df["timestamp"] = pd.to_datetime(df["timestamp"])
     df = df.set_index("timestamp")
 
-    df = add_atr(df, period=14)
+    feature_pipeline = FeaturePipeline.from_config(
+        FEATURE_CONFIG_PATH
+    )
+
+    df = feature_pipeline.transform(df)
+
     df["atr"] = df["atr_14"]
 
     hour = df.index.hour
@@ -94,18 +109,6 @@ def load_year_csv(path: Path) -> pd.DataFrame:
         ).astype(str)
     except ValueError:
         df["atr_regime"] = "unknown"
-
-    df["previous_high"] = df["high"].shift(1)
-    df["breakout_strength"] = (df["close"] - df["previous_high"]) / df["atr"]
-
-    df["breakout_strength_bucket"] = pd.qcut(
-        df["breakout_strength"],
-        q=4,
-        labels=["Q1", "Q2", "Q3", "Q4"],
-        duplicates="drop",
-    ).astype(str)
-
-    df = add_previous_day_levels(df)
 
     return df
 
