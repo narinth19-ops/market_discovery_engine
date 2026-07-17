@@ -4,3 +4,4 @@ features:
   - atr
   - breakout_strength
   - breakout_strength_bucket
+  - range_compression_ratio
