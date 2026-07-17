@@ -26,8 +26,19 @@ class CandidateBuilder:
         max_depth: int | None = None,
     ) -> list[Candidate]:
 
+        dimensions = self.registry.get_dimensions()
+
+        constrained_dimensions = {
+            name: (
+                [self.base_filters[name]]
+                if name in self.base_filters
+                else values
+            )
+            for name, values in dimensions.items()
+        }
+
         candidates = self.generator.generate(
-            dimensions=self.registry.get_dimensions(),
+            dimensions=constrained_dimensions,
             include_single_dimension=include_single_dimension,
             max_depth=max_depth,
         )
