@@ -75,3 +75,6 @@ results/
 
 data/cache/
 data/checkpoints/
+
+# Local dataset backups
+data/backups/
