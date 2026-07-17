@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from src.research.candidate.atr_regime_dimension_provider import (
+    ATRRegimeDimensionProvider,
+)
 from src.research.candidate.breakout_strength_dimension_provider import (
     BreakoutStrengthDimensionProvider,
 )
@@ -23,6 +26,9 @@ def create_default_provider_registry(
 
     registry.register(
         BreakoutStrengthDimensionProvider()
+    )
+    registry.register(
+        ATRRegimeDimensionProvider()
     )
     registry.register(
         SessionDimensionProvider()

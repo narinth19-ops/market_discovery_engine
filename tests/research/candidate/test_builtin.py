@@ -15,6 +15,11 @@ def test_default_provider_registry_contains_all_builtin_dimensions() -> None:
             "Q3",
             "Q4",
         ],
+        "atr_regime": [
+            "low",
+            "mid",
+            "high",
+        ],
         "session": [
             "Asia",
             "London",
