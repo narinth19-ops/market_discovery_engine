@@ -9,6 +9,9 @@ from src.research.candidate.breakout_strength_dimension_provider import (
 from src.research.candidate.pdh_distance_dimension_provider import (
     PDHDistanceDimensionProvider,
 )
+from src.research.candidate.pdl_distance_dimension_provider import (
+    PDLDistanceDimensionProvider,
+)
 from src.research.candidate.provider_registry import (
     CandidateDimensionProviderRegistry,
 )
@@ -41,6 +44,9 @@ def create_default_provider_registry(
     )
     registry.register(
         PDHDistanceDimensionProvider()
+    )
+    registry.register(
+        PDLDistanceDimensionProvider()
     )
     registry.register(
         SeasonalityDimensionProvider()
