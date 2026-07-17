@@ -18,6 +18,9 @@ from src.research.candidate.previous_day_high_recovery_dimension_provider import
 from src.research.candidate.previous_day_low_recovery_dimension_provider import (
     PreviousDayLowRecoveryDimensionProvider,
 )
+from src.research.candidate.previous_day_high_sweep_distance_bucket_dimension_provider import (
+    PreviousDayHighSweepDistanceBucketDimensionProvider,
+)
 from src.research.candidate.provider_registry import (
     CandidateDimensionProviderRegistry,
 )
@@ -59,6 +62,9 @@ def create_default_provider_registry(
     )
     registry.register(
         PreviousDayLowRecoveryDimensionProvider()
+    )
+    registry.register(
+        PreviousDayHighSweepDistanceBucketDimensionProvider()
     )
     registry.register(
         SeasonalityDimensionProvider()
