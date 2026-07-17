@@ -42,6 +42,13 @@ def test_default_provider_registry_contains_all_builtin_dimensions() -> None:
             "near",
             "above",
         ],
+        "previous_day_high_recovery_distance_bucket": [
+            "none",
+            "Q1",
+            "Q2",
+            "Q3",
+            "Q4",
+        ],
         "hour_of_day": list(range(24)),
         "hour_bucket": list(range(6)),
         "day_of_month": list(range(1, 32)),

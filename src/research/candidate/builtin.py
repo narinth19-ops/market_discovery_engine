@@ -12,6 +12,9 @@ from src.research.candidate.pdh_distance_dimension_provider import (
 from src.research.candidate.pdl_distance_dimension_provider import (
     PDLDistanceDimensionProvider,
 )
+from src.research.candidate.previous_day_high_recovery_dimension_provider import (
+    PreviousDayHighRecoveryDimensionProvider,
+)
 from src.research.candidate.provider_registry import (
     CandidateDimensionProviderRegistry,
 )
@@ -47,6 +50,9 @@ def create_default_provider_registry(
     )
     registry.register(
         PDLDistanceDimensionProvider()
+    )
+    registry.register(
+        PreviousDayHighRecoveryDimensionProvider()
     )
     registry.register(
         SeasonalityDimensionProvider()
