@@ -111,3 +111,53 @@ def test_quantile_state_requires_source_column():
         )
     except ValueError as error:
         assert "Missing required columns" in str(error)
+
+
+def test_quantile_state_collapses_equal_multi_quantile_boundaries():
+    state = WalkForwardQuantileState(
+        source_column="value",
+        output_column="value_regime",
+        quantiles=(
+            1 / 3,
+            2 / 3,
+        ),
+        labels=(
+            "low",
+            "mid",
+            "high",
+        ),
+    )
+
+    boundaries = state.fit(
+        pd.Series(
+            [
+                10.0,
+                10.0,
+            ]
+        )
+    )
+
+    assert boundaries == (
+        10.0,
+        10.0,
+    )
+
+    observations = pd.DataFrame(
+        {
+            "value": [
+                10.0,
+                11.0,
+            ]
+        }
+    )
+
+    result = state.transform(
+        observations
+    )
+
+    assert result[
+        "value_regime"
+    ].tolist() == [
+        "low",
+        "mid",
+    ]

@@ -38,7 +38,37 @@ class WalkForwardQuantileState:
         self,
         values: pd.Series,
     ) -> tuple[float, ...]:
-        boundaries = self._estimator.fit(values)
+        try:
+            boundaries = self._estimator.fit(
+                values
+            )
+        except ValueError as error:
+            if str(error) != (
+                "estimated boundaries must be strictly increasing"
+            ):
+                raise
+
+            if not isinstance(values, pd.Series):
+                raise
+
+            if not pd.api.types.is_numeric_dtype(
+                values
+            ):
+                raise
+
+            clean_values = values.dropna()
+
+            if clean_values.empty:
+                raise
+
+            estimated = clean_values.quantile(
+                list(self.quantiles)
+            )
+
+            boundaries = tuple(
+                float(value)
+                for value in estimated.tolist()
+            )
 
         self._boundaries = boundaries
 
