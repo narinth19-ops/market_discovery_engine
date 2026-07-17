@@ -9,6 +9,9 @@ from src.research.candidate.provider_registry import (
 from src.research.candidate.session_dimension_provider import (
     SessionDimensionProvider,
 )
+from src.research.candidate.weekday_dimension_provider import (
+    WeekdayDimensionProvider,
+)
 from src.research.candidate.seasonality_dimension_provider import (
     SeasonalityDimensionProvider,
 )
@@ -23,6 +26,9 @@ def create_default_provider_registry(
     )
     registry.register(
         SessionDimensionProvider()
+    )
+    registry.register(
+        WeekdayDimensionProvider()
     )
     registry.register(
         SeasonalityDimensionProvider()
