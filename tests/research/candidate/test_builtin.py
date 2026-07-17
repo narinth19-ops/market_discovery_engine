@@ -42,6 +42,10 @@ def test_default_provider_registry_contains_all_builtin_dimensions() -> None:
             "near",
             "above",
         ],
+        "previous_day_high_rejection": [
+            False,
+            True,
+        ],
         "previous_day_high_recovery_distance_bucket": [
             "none",
             "Q1",

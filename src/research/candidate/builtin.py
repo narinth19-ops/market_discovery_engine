@@ -15,6 +15,9 @@ from src.research.candidate.pdl_distance_dimension_provider import (
 from src.research.candidate.previous_day_high_recovery_dimension_provider import (
     PreviousDayHighRecoveryDimensionProvider,
 )
+from src.research.candidate.previous_day_high_rejection_dimension_provider import (
+    PreviousDayHighRejectionDimensionProvider,
+)
 from src.research.candidate.previous_day_low_recovery_dimension_provider import (
     PreviousDayLowRecoveryDimensionProvider,
 )
@@ -62,6 +65,9 @@ def create_default_provider_registry(
     )
     registry.register(
         PreviousDayHighRecoveryDimensionProvider()
+    )
+    registry.register(
+        PreviousDayHighRejectionDimensionProvider()
     )
     registry.register(
         PreviousDayLowRecoveryDimensionProvider()
