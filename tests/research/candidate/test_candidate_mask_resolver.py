@@ -172,3 +172,56 @@ def test_resolve_builds_mask_from_dataframe_without_optimization() -> None:
         result,
         expected,
     )
+
+
+def test_resolve_stops_atomic_lookups_when_mask_is_empty() -> None:
+    observations = pd.DataFrame(
+        {
+            "session": [
+                "Asia",
+                "London",
+                "NewYork",
+            ],
+            "atr_regime": [
+                "high",
+                "medium",
+                "low",
+            ],
+            "weekday": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+            ],
+        }
+    )
+
+    empty_mask = pd.Series(
+        [False, False, False],
+        index=observations.index,
+    )
+
+    mask_index = Mock()
+    mask_index.get.return_value = empty_mask
+
+    resolver = CandidateMaskResolver()
+
+    result = resolver.resolve(
+        observations=observations,
+        filters=(
+            ("session", "Asia"),
+            ("atr_regime", "high"),
+            ("weekday", "Monday"),
+        ),
+        mask_index=mask_index,
+    )
+
+    pd.testing.assert_series_equal(
+        result,
+        empty_mask,
+    )
+
+    mask_index.get.assert_called_once_with(
+        observations=observations,
+        column="session",
+        value="Asia",
+    )

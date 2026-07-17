@@ -66,6 +66,9 @@ class CandidateMaskResolver:
                 ).copy()
 
             for column, value in filter_items:
+                if not mask.any():
+                    return mask
+
                 with self._measure("atomic_index_lookup"):
                     atomic_mask = mask_index.get(
                         observations=observations,
