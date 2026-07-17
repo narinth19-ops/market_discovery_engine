@@ -201,3 +201,26 @@ def test_run_rejects_duplicate_month_archives(
             symbol="XAUUSD",
             interval="M1",
         )
+
+
+def test_script_can_be_executed_directly_from_project_root() -> None:
+    import subprocess
+    import sys
+
+    project_root = Path(__file__).resolve().parents[2]
+    script_path = project_root / "scripts" / "merge_histdata_year.py"
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(script_path),
+            "--help",
+        ],
+        cwd=project_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert completed.returncode == 0, completed.stderr
+    assert "Merge monthly HistData ZIP archives" in completed.stdout
