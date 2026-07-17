@@ -70,6 +70,13 @@ class CandidatePrefixMaskState:
         for column, value in filters[
             common_prefix_length:
         ]:
+            if (
+                isinstance(mask, pd.Series)
+                and not mask.any()
+            ):
+                prefix_masks.append(mask)
+                continue
+
             atomic_mask = atomic_mask_index.get(
                 observations=observations,
                 column=column,

@@ -509,3 +509,65 @@ def test_restarts_when_next_candidate_has_no_common_prefix() -> None:
         ),
     )
     assert len(state._prefix_masks) == 2
+
+
+def test_stops_atomic_lookup_after_mask_becomes_empty() -> None:
+    observations = pd.DataFrame(
+        index=range(3),
+    )
+
+    class CountingAtomicMaskIndex:
+        def __init__(self) -> None:
+            self.calls: list[tuple[str, object]] = []
+
+        def get(
+            self,
+            observations: pd.DataFrame,
+            column: str,
+            value: object,
+        ) -> pd.Series:
+            self.calls.append((column, value))
+
+            if len(self.calls) == 1:
+                return pd.Series(
+                    [False, False, False],
+                    index=observations.index,
+                )
+
+            return pd.Series(
+                [True, True, True],
+                index=observations.index,
+            )
+
+    atomic_mask_index = CountingAtomicMaskIndex()
+    state = CandidatePrefixMaskState()
+
+    result = state.get(
+        observations=observations,
+        filters=(
+            ("session", "Asia"),
+            ("atr_regime", "high"),
+            ("weekday", "Monday"),
+        ),
+        atomic_mask_index=atomic_mask_index,
+    )
+
+    pd.testing.assert_series_equal(
+        result,
+        pd.Series(
+            [False, False, False],
+            index=observations.index,
+        ),
+    )
+
+    assert atomic_mask_index.calls == [
+        ("session", "Asia"),
+    ]
+
+    assert state._previous_filters == (
+        ("session", "Asia"),
+        ("atr_regime", "high"),
+        ("weekday", "Monday"),
+    )
+
+    assert len(state._prefix_masks) == 3
