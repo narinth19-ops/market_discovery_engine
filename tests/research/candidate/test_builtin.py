@@ -32,6 +32,11 @@ def test_default_provider_registry_contains_all_builtin_dimensions() -> None:
             "Thursday",
             "Friday",
         ],
+        "pdh_distance_bucket": [
+            "below",
+            "near",
+            "above",
+        ],
         "hour_of_day": list(range(24)),
         "hour_bucket": list(range(6)),
         "day_of_month": list(range(1, 32)),
