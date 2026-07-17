@@ -55,6 +55,7 @@ class BreakoutSignalGenerator(SignalGenerator):
                     "atr_regime",
                     "breakout_strength",
                     "breakout_strength_bucket",
+                    "range_compression_ratio_20",
                     "previous_day_high",
                     "previous_day_low",
                     "distance_from_pdh_atr",

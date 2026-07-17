@@ -210,3 +210,41 @@ def test_breakout_signal_generator_preserves_liquidity_distance_buckets_in_event
         ]
         == "Q4"
     )
+
+
+def test_breakout_signal_generator_preserves_range_compression_ratio_in_event_metadata() -> None:
+    data = pd.DataFrame(
+        {
+            "high": [
+                100.0,
+                101.0,
+                102.0,
+            ],
+            "close": [
+                99.0,
+                102.0,
+                101.0,
+            ],
+            "range_compression_ratio_20": [
+                0.8,
+                1.2,
+                2.0,
+            ],
+        },
+        index=pd.to_datetime(
+            [
+                "2024-01-01 09:00:00",
+                "2024-01-01 10:00:00",
+                "2024-01-01 11:00:00",
+            ]
+        ),
+    )
+
+    events = BreakoutSignalGenerator().generate(data)
+
+    assert len(events) == 1
+
+    metadata = events[0].metadata
+
+    assert metadata is not None
+    assert metadata["range_compression_ratio_20"] == 1.2
