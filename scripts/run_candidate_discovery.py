@@ -239,6 +239,22 @@ def build_candidate_timing_record(
         ),
     }
 
+
+def process_candidate_year(
+    *,
+    engine: IncrementalWalkForward,
+    year: int,
+    observations: pd.DataFrame,
+) -> None:
+    if observations.empty:
+        return
+
+    engine.process_year(
+        year=year,
+        observations=observations,
+    )
+
+
 def main() -> None:
     candidate_source = load_candidate_source()
     candidates = candidate_source.get_candidates()
@@ -327,7 +343,8 @@ def main() -> None:
 
                 process_started = perf_counter()
 
-                engines[candidate.name].process_year(
+                process_candidate_year(
+                    engine=engines[candidate.name],
                     year=year,
                     observations=filtered_observations,
                 )
