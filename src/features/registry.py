@@ -19,6 +19,9 @@ from src.features.previous_day_low_recovery_distance_bucket import (
 from src.features.previous_day_low_sweep_distance_bucket import (
     PreviousDayLowSweepDistanceBucketFeature,
 )
+from src.features.range_compression_ratio import (
+    RangeCompressionRatioFeature,
+)
 
 
 FEATURE_REGISTRY: dict[str, type[Feature]] = {
@@ -40,6 +43,7 @@ FEATURE_REGISTRY: dict[str, type[Feature]] = {
     "previous_day_low_sweep_distance_bucket": (
         PreviousDayLowSweepDistanceBucketFeature
     ),
+    "range_compression_ratio": RangeCompressionRatioFeature,
 }
 
 
