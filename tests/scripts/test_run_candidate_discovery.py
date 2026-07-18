@@ -173,7 +173,12 @@ def test_main_streams_candidate_summaries_without_pd_concat(
             )
 
     class FakeFrameBuilder:
-        def rank_frame(self, frame):
+        def rank_frame(
+            self,
+            frame,
+            *,
+            excluded_years=None,
+        ):
             return frame.copy()
 
         def build(self, frame):
@@ -454,7 +459,12 @@ def test_main_writes_candidate_timing_record(
             )
 
     class FakeFrameBuilder:
-        def rank_frame(self, frame):
+        def rank_frame(
+            self,
+            frame,
+            *,
+            excluded_years=None,
+        ):
             return frame.copy()
 
         def build(self, frame):
@@ -676,7 +686,12 @@ def test_main_reuses_mask_index_for_each_observation_year(
             )
 
     class FakeFrameBuilder:
-        def rank_frame(self, frame):
+        def rank_frame(
+            self,
+            frame,
+            *,
+            excluded_years=None,
+        ):
             return frame.copy()
 
         def build(self, frame):
@@ -896,7 +911,12 @@ def test_main_scopes_prefix_mask_state_to_each_observation_year(
             )
 
     class FakeFrameBuilder:
-        def rank_frame(self, frame):
+        def rank_frame(
+            self,
+            frame,
+            *,
+            excluded_years=None,
+        ):
             return frame.copy()
 
         def build(self, frame):

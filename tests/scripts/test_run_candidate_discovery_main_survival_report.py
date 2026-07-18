@@ -62,6 +62,8 @@ class FakeCandidateRanker:
     def rank_frame(
         self,
         frame: pd.DataFrame,
+        *,
+        excluded_years=None,
     ) -> pd.DataFrame:
         return frame.copy()
 

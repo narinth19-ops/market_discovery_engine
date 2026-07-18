@@ -51,6 +51,13 @@ DATA_ROOT = Path("data/unzipped")
 FEATURE_CONFIG_PATH = Path("configs/features.yaml")
 CACHE_DIR = Path("data/cache/observations")
 CONFIG_PATH = Path("configs/research/candidate_discovery.yaml")
+
+# Partial year data is used only for forward monitoring.
+# It must not affect historical ranking statistics.
+PARTIAL_FORWARD_YEARS = {
+    2026,
+}
+
 RESULTS_DIR = Path("results")
 OUTPUT_PATH = RESULTS_DIR / "candidate_discovery_walk_forward.csv"
 SUMMARY_STREAM_PATH = RESULTS_DIR / ".candidate_discovery_summaries.csv"
@@ -428,7 +435,10 @@ def main() -> None:
 
     final_summary.to_csv(OUTPUT_PATH, index=False)
 
-    ranking = CandidateRanker().rank_frame(final_summary)
+    ranking = CandidateRanker().rank_frame(
+        final_summary,
+        excluded_years=PARTIAL_FORWARD_YEARS,
+    )
     ranking.to_csv(RANKING_OUTPUT_PATH, index=False)
 
     feature_summary = CandidateFeatureSummary().build(final_summary)
