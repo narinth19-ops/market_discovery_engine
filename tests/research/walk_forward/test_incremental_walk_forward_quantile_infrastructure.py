@@ -137,3 +137,73 @@ def test_process_prepared_year_supports_equal_training_quantile_boundaries():
     assert row["q2_atr"] == 10.0
     assert row["count"] == 1
     assert row["mean_r"] == 1.0
+from unittest.mock import patch
+
+
+def test_process_prepared_year_uses_walk_forward_quantile_state():
+    train = pd.DataFrame(
+        {
+            "atr": [0.5, 1.0, 1.5],
+            "session": [
+                "asia",
+                "london",
+                "new_york",
+            ],
+            "weekday": [
+                "Monday",
+                "Monday",
+                "Monday",
+            ],
+            "outcome_value": [
+                1.0,
+                0.0,
+                -1.0,
+            ],
+        }
+    )
+
+    test = pd.DataFrame(
+        {
+            "atr": [
+                0.75,
+                1.25,
+            ],
+            "session": [
+                "asia",
+                "london",
+            ],
+            "weekday": [
+                "Tuesday",
+                "Tuesday",
+            ],
+            "outcome_value": [
+                1.0,
+                -1.0,
+            ],
+        }
+    )
+
+    engine = IncrementalWalkForward()
+
+    engine.process_prepared_year(
+        year=2020,
+        observations=train,
+    )
+
+    with patch(
+        "src.research.walk_forward.quantile_state."
+        "WalkForwardQuantileState.transform"
+    ) as transform:
+        transform.return_value = test.assign(
+            atr_regime=[
+                "low_atr",
+                "mid_atr",
+            ]
+        )
+
+        engine.process_prepared_year(
+            year=2021,
+            observations=test,
+        )
+
+        transform.assert_called_once()

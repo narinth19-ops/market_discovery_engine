@@ -6,10 +6,9 @@ from array import array
 import numpy as np
 import pandas as pd
 
-from src.features.quantile_boundary_estimator import (
-    QuantileBoundaryEstimator,
+from src.research.walk_forward.quantile_state import (
+    WalkForwardQuantileState,
 )
-from src.features.quantile_bucket import QuantileBucketFeature
 
 
 class IncrementalWalkForward:
@@ -18,10 +17,17 @@ class IncrementalWalkForward:
         self.train_atr_values = array(
             "d"
         )
-        self._atr_boundary_estimator = QuantileBoundaryEstimator(
+        self._atr_quantile_state = WalkForwardQuantileState(
+            source_column="atr",
+            output_column="atr_regime",
             quantiles=(
                 1 / 3,
                 2 / 3,
+            ),
+            labels=(
+                "low_atr",
+                "mid_atr",
+                "high_atr",
             ),
         )
         self.train_start_year: int | None = None
@@ -65,55 +71,16 @@ class IncrementalWalkForward:
                 copy=False,
             )
 
-            try:
-                q1, q2 = self._atr_boundary_estimator.fit(
-                    train_atr_series
-                )
-            except ValueError as error:
-                if str(error) != (
-                    "estimated boundaries must be strictly increasing"
-                ):
-                    raise
-
-                q1, q2 = (
-                    float(value)
-                    for value in train_atr_series.quantile(
-                        [
-                            1 / 3,
-                            2 / 3,
-                        ]
-                    ).tolist()
-                )
+            q1, q2 = self._atr_quantile_state.fit(
+                train_atr_series
+            )
 
             del train_atr_series
             del train_atr_array
 
-            if q1 == q2:
-                prepared = QuantileBucketFeature(
-                    source_column="atr",
-                    output_column="atr_regime",
-                    boundaries=(
-                        q1,
-                    ),
-                    labels=(
-                        "low_atr",
-                        "high_atr",
-                    ),
-                ).transform(prepared)
-            else:
-                prepared = QuantileBucketFeature(
-                    source_column="atr",
-                    output_column="atr_regime",
-                    boundaries=(
-                        q1,
-                        q2,
-                    ),
-                    labels=(
-                        "low_atr",
-                        "mid_atr",
-                        "high_atr",
-                    ),
-                ).transform(prepared)
+            prepared = self._atr_quantile_state.transform(
+                prepared
+            )
 
             filtered = self._apply_candidate_filter(
                 prepared,
