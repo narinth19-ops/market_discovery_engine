@@ -33,6 +33,9 @@ from src.research.signal_filters.pdh_distance_signal_filter import (
 from src.research.signal_filters.pdl_distance_signal_filter import (
     PDLDistanceSignalFilter,
 )
+from src.research.signal_filters.range_compression_regime_signal_filter import (
+    RangeCompressionRegimeSignalFilter,
+)
 from src.research.signal_filters.builtin import (
     create_default_registry,
 )
@@ -42,6 +45,10 @@ def test_default_registry_contains_all_signal_filters() -> None:
     registry = create_default_registry()
 
     assert registry.resolve("atr_regime") is ATRRegimeSignalFilter
+    assert (
+        registry.resolve("range_compression_regime")
+        is RangeCompressionRegimeSignalFilter
+    )
     assert registry.resolve("session") is SessionSignalFilter
     assert registry.resolve("weekday") is WeekdaySignalFilter
     assert (
