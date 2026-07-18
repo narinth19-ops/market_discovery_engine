@@ -2,10 +2,14 @@ from __future__ import annotations
 
 import ast
 from array import array
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+from src.research.walk_forward.artifact_quantile_state import (
+    ArtifactQuantileState,
+)
 from src.research.walk_forward.quantile_state import (
     WalkForwardQuantileState,
 )
@@ -56,26 +60,39 @@ class IncrementalWalkForward:
             )
         )
         self._parkinson_volatility_quantile_state = (
-            WalkForwardQuantileState(
-                source_column=(
-                    "parkinson_volatility_20"
-                ),
-                output_column=(
-                    "parkinson_volatility_regime"
-                ),
-                quantiles=(
-                    1 / 3,
-                    2 / 3,
-                ),
-                labels=(
-                    "low",
-                    "normal",
-                    "high",
-                ),
-            )
+            self._build_parkinson_quantile_state()
         )
+
         self.train_start_year: int | None = None
         self.train_end_year: int | None = None
+
+    def _is_parkinson_artifact_state(self) -> bool:
+        return isinstance(
+            self._parkinson_volatility_quantile_state,
+            ArtifactQuantileState,
+        )
+
+
+    def _build_parkinson_quantile_state(
+        self,
+    ):
+        return WalkForwardQuantileState(
+            source_column=(
+                "parkinson_volatility_20"
+            ),
+            output_column=(
+                "parkinson_volatility_regime"
+            ),
+            quantiles=(
+                1 / 3,
+                2 / 3,
+            ),
+            labels=(
+                "low",
+                "normal",
+                "high",
+            ),
+        )
 
     def process_year(
         self,
@@ -218,10 +235,17 @@ class IncrementalWalkForward:
                 ) = range_compression_boundaries
 
             if parkinson_volatility_boundaries is not None:
-                (
-                    row["q1_parkinson_volatility"],
-                    row["q2_parkinson_volatility"],
-                ) = parkinson_volatility_boundaries
+                row["q1_parkinson_volatility"] = (
+                    parkinson_volatility_boundaries[0]
+                )
+
+                row["q2_parkinson_volatility"] = (
+                    parkinson_volatility_boundaries[-1]
+                )
+
+                row["parkinson_volatility_boundaries"] = (
+                    parkinson_volatility_boundaries
+                )
 
             self.rows.append(row)
 
