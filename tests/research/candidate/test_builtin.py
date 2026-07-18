@@ -20,6 +20,11 @@ def test_default_provider_registry_contains_all_builtin_dimensions() -> None:
             "mid",
             "high",
         ],
+        "range_compression_regime": [
+            "compressed",
+            "normal",
+            "expanded",
+        ],
         "session": [
             "Asia",
             "London",
