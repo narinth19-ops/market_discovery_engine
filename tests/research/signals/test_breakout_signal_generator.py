@@ -248,3 +248,41 @@ def test_breakout_signal_generator_preserves_range_compression_ratio_in_event_me
 
     assert metadata is not None
     assert metadata["range_compression_ratio_20"] == 1.2
+
+
+def test_breakout_signal_generator_preserves_parkinson_volatility_in_event_metadata() -> None:
+    data = pd.DataFrame(
+        {
+            "high": [
+                100.0,
+                101.0,
+                102.0,
+            ],
+            "close": [
+                99.0,
+                102.0,
+                101.0,
+            ],
+            "parkinson_volatility_20": [
+                0.75,
+                0.80,
+                0.95,
+            ],
+        },
+        index=pd.to_datetime(
+            [
+                "2024-01-01 09:00:00",
+                "2024-01-01 10:00:00",
+                "2024-01-01 11:00:00",
+            ]
+        ),
+    )
+
+    events = BreakoutSignalGenerator().generate(data)
+
+    assert len(events) == 1
+
+    metadata = events[0].metadata
+
+    assert metadata is not None
+    assert metadata["parkinson_volatility_20"] == 0.80
