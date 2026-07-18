@@ -31,6 +31,8 @@ class CandidateRanker:
     def rank_frame(
         self,
         results,
+        *,
+        excluded_years: set[int] | None = None,
     ):
         required = {"candidate", "profit_factor", "mean_r", "count", "test_year"}
 
@@ -40,6 +42,11 @@ class CandidateRanker:
             raise ValueError(
                 f"Missing required ranking columns: {sorted(missing)}"
             )
+
+        if excluded_years:
+            results = results[
+                ~results["test_year"].isin(excluded_years)
+            ]
 
         summary = (
             results.groupby("candidate", dropna=False)
