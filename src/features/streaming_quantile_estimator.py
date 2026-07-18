@@ -49,6 +49,13 @@ class StreamingQuantileEstimator:
         self._sample: list[float] = []
         self._count = 0
 
+
+    @property
+    def configured_quantiles(
+        self,
+    ) -> tuple[float, ...]:
+        return self._quantiles
+
     def update(
         self,
         values: pd.Series,
