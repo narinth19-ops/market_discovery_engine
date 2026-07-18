@@ -17,6 +17,9 @@ class IncrementalWalkForward:
         self.train_atr_values = array(
             "d"
         )
+        self.train_range_compression_values = array(
+            "d"
+        )
         self._atr_quantile_state = WalkForwardQuantileState(
             source_column="atr",
             output_column="atr_regime",
@@ -29,6 +32,25 @@ class IncrementalWalkForward:
                 "mid_atr",
                 "high_atr",
             ),
+        )
+        self._range_compression_quantile_state = (
+            WalkForwardQuantileState(
+                source_column=(
+                    "range_compression_ratio_20"
+                ),
+                output_column=(
+                    "range_compression_regime"
+                ),
+                quantiles=(
+                    1 / 3,
+                    2 / 3,
+                ),
+                labels=(
+                    "compressed",
+                    "normal",
+                    "expanded",
+                ),
+            )
         )
         self.train_start_year: int | None = None
         self.train_end_year: int | None = None
@@ -82,6 +104,40 @@ class IncrementalWalkForward:
                 prepared
             )
 
+            range_compression_boundaries = None
+
+            if (
+                self.train_range_compression_values
+                and "range_compression_ratio_20"
+                in prepared.columns
+            ):
+                train_range_compression_array = (
+                    np.frombuffer(
+                        self.train_range_compression_values,
+                        dtype=np.float64,
+                    )
+                )
+
+                train_range_compression_series = pd.Series(
+                    train_range_compression_array,
+                    copy=False,
+                )
+
+                range_compression_boundaries = (
+                    self._range_compression_quantile_state.fit(
+                        train_range_compression_series
+                    )
+                )
+
+                del train_range_compression_series
+                del train_range_compression_array
+
+                prepared = (
+                    self._range_compression_quantile_state.transform(
+                        prepared
+                    )
+                )
+
             filtered = self._apply_candidate_filter(
                 prepared,
                 candidate_filter,
@@ -99,6 +155,12 @@ class IncrementalWalkForward:
             row["q1_atr"] = q1
             row["q2_atr"] = q2
 
+            if range_compression_boundaries is not None:
+                (
+                    row["q1_range_compression"],
+                    row["q2_range_compression"],
+                ) = range_compression_boundaries
+
             self.rows.append(row)
 
         current_atr_values = prepared["atr"].tolist()
@@ -106,6 +168,17 @@ class IncrementalWalkForward:
         self.train_atr_values.extend(
             current_atr_values
         )
+
+        if "range_compression_ratio_20" in prepared.columns:
+            current_range_compression_values = (
+                prepared["range_compression_ratio_20"]
+                .dropna()
+                .tolist()
+            )
+
+            self.train_range_compression_values.extend(
+                current_range_compression_values
+            )
 
         self.train_end_year = year
 

@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from src.research.walk_forward.incremental import (
     IncrementalWalkForward,
@@ -207,3 +208,369 @@ def test_process_prepared_year_uses_walk_forward_quantile_state():
         )
 
         transform.assert_called_once()
+
+
+def test_process_prepared_year_adds_training_only_range_compression_regime():
+    train = pd.DataFrame(
+        {
+            "atr": [
+                1.0,
+                1.0,
+                1.0,
+            ],
+            "range_compression_ratio_20": [
+                0.2,
+                0.5,
+                0.8,
+            ],
+            "session": [
+                "asia",
+                "london",
+                "new_york",
+            ],
+            "weekday": [
+                "Monday",
+                "Monday",
+                "Monday",
+            ],
+            "outcome_value": [
+                0.5,
+                0.5,
+                0.5,
+            ],
+        }
+    )
+
+    test = pd.DataFrame(
+        {
+            "atr": [
+                1.0,
+                1.0,
+                1.0,
+            ],
+            "range_compression_ratio_20": [
+                0.1,
+                0.5,
+                0.9,
+            ],
+            "session": [
+                "asia",
+                "london",
+                "new_york",
+            ],
+            "weekday": [
+                "Tuesday",
+                "Tuesday",
+                "Tuesday",
+            ],
+            "outcome_value": [
+                1.0,
+                0.0,
+                -1.0,
+            ],
+        }
+    )
+
+    engine = IncrementalWalkForward()
+
+    engine.process_prepared_year(
+        year=2020,
+        observations=train,
+    )
+
+    engine.process_prepared_year(
+        year=2021,
+        observations=test,
+        candidate_filter={
+            "range_compression_regime": "compressed",
+        },
+    )
+
+    result = engine.finalize()
+
+    assert len(result) == 1
+
+    row = result.iloc[0]
+
+    assert row["count"] == 1
+    assert row["mean_r"] == 1.0
+    assert row["q1_range_compression"] == pytest.approx(
+        0.4
+    )
+    assert row["q2_range_compression"] == pytest.approx(
+        0.6
+    )
+
+
+def test_range_compression_quantiles_use_training_years_only():
+    train = pd.DataFrame(
+        {
+            "atr": [1.0, 1.0, 1.0],
+            "range_compression_ratio_20": [
+                0.2,
+                0.5,
+                0.8,
+            ],
+            "session": [
+                "asia",
+                "london",
+                "new_york",
+            ],
+            "weekday": [
+                "Monday",
+                "Monday",
+                "Monday",
+            ],
+            "outcome_value": [
+                0.5,
+                0.5,
+                0.5,
+            ],
+        }
+    )
+
+    test = pd.DataFrame(
+        {
+            "atr": [1.0, 1.0, 1.0],
+            "range_compression_ratio_20": [
+                100.0,
+                200.0,
+                300.0,
+            ],
+            "session": [
+                "asia",
+                "london",
+                "new_york",
+            ],
+            "weekday": [
+                "Tuesday",
+                "Tuesday",
+                "Tuesday",
+            ],
+            "outcome_value": [
+                1.0,
+                0.0,
+                -1.0,
+            ],
+        }
+    )
+
+    engine = IncrementalWalkForward()
+
+    engine.process_prepared_year(
+        year=2020,
+        observations=train,
+    )
+    engine.process_prepared_year(
+        year=2021,
+        observations=test,
+    )
+
+    result = engine.finalize()
+    row = result.iloc[0]
+
+    assert row[
+        "q1_range_compression"
+    ] == pytest.approx(0.4)
+
+    assert row[
+        "q2_range_compression"
+    ] == pytest.approx(0.6)
+
+
+def test_range_compression_regime_supports_equal_training_boundaries():
+    train = pd.DataFrame(
+        {
+            "atr": [1.0, 1.0],
+            "range_compression_ratio_20": [
+                0.5,
+                0.5,
+            ],
+            "session": [
+                "asia",
+                "london",
+            ],
+            "weekday": [
+                "Monday",
+                "Monday",
+            ],
+            "outcome_value": [
+                0.5,
+                0.5,
+            ],
+        }
+    )
+
+    test = pd.DataFrame(
+        {
+            "atr": [1.0, 1.0],
+            "range_compression_ratio_20": [
+                0.5,
+                0.6,
+            ],
+            "session": [
+                "asia",
+                "london",
+            ],
+            "weekday": [
+                "Tuesday",
+                "Tuesday",
+            ],
+            "outcome_value": [
+                1.0,
+                -1.0,
+            ],
+        }
+    )
+
+    engine = IncrementalWalkForward()
+
+    engine.process_prepared_year(
+        year=2020,
+        observations=train,
+    )
+    engine.process_prepared_year(
+        year=2021,
+        observations=test,
+        candidate_filter={
+            "range_compression_regime": (
+                "compressed"
+            ),
+        },
+    )
+
+    result = engine.finalize()
+    row = result.iloc[0]
+
+    assert row[
+        "q1_range_compression"
+    ] == pytest.approx(0.5)
+
+    assert row[
+        "q2_range_compression"
+    ] == pytest.approx(0.5)
+
+    assert row["count"] == 1
+    assert row["mean_r"] == pytest.approx(1.0)
+
+
+def test_range_compression_processing_does_not_mutate_input():
+    train = pd.DataFrame(
+        {
+            "atr": [1.0, 1.0],
+            "range_compression_ratio_20": [
+                0.2,
+                0.8,
+            ],
+            "session": [
+                "asia",
+                "london",
+            ],
+            "weekday": [
+                "Monday",
+                "Monday",
+            ],
+            "outcome_value": [
+                0.5,
+                0.5,
+            ],
+        }
+    )
+
+    test = pd.DataFrame(
+        {
+            "atr": [1.0, 1.0],
+            "range_compression_ratio_20": [
+                0.1,
+                0.9,
+            ],
+            "session": [
+                "asia",
+                "london",
+            ],
+            "weekday": [
+                "Tuesday",
+                "Tuesday",
+            ],
+            "outcome_value": [
+                1.0,
+                -1.0,
+            ],
+        }
+    )
+
+    original = test.copy(deep=True)
+
+    engine = IncrementalWalkForward()
+
+    engine.process_prepared_year(
+        year=2020,
+        observations=train,
+    )
+    engine.process_prepared_year(
+        year=2021,
+        observations=test,
+    )
+
+    pd.testing.assert_frame_equal(
+        test,
+        original,
+    )
+
+
+def test_walk_forward_remains_compatible_without_range_compression_column():
+    train = pd.DataFrame(
+        {
+            "atr": [0.5, 1.0, 1.5],
+            "session": [
+                "asia",
+                "london",
+                "new_york",
+            ],
+            "weekday": [
+                "Monday",
+                "Monday",
+                "Monday",
+            ],
+            "outcome_value": [
+                1.0,
+                0.0,
+                -1.0,
+            ],
+        }
+    )
+
+    test = pd.DataFrame(
+        {
+            "atr": [0.75, 1.25],
+            "session": [
+                "asia",
+                "london",
+            ],
+            "weekday": [
+                "Tuesday",
+                "Tuesday",
+            ],
+            "outcome_value": [
+                1.0,
+                -1.0,
+            ],
+        }
+    )
+
+    engine = IncrementalWalkForward()
+
+    engine.process_prepared_year(
+        year=2020,
+        observations=train,
+    )
+    engine.process_prepared_year(
+        year=2021,
+        observations=test,
+    )
+
+    result = engine.finalize()
+
+    assert len(result) == 1
+    assert "q1_range_compression" not in result.columns
+    assert "q2_range_compression" not in result.columns
