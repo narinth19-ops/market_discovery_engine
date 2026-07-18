@@ -20,6 +20,9 @@ class IncrementalWalkForward:
         self.train_range_compression_values = array(
             "d"
         )
+        self.train_parkinson_volatility_values = array(
+            "d"
+        )
         self._atr_quantile_state = WalkForwardQuantileState(
             source_column="atr",
             output_column="atr_regime",
@@ -49,6 +52,25 @@ class IncrementalWalkForward:
                     "compressed",
                     "normal",
                     "expanded",
+                ),
+            )
+        )
+        self._parkinson_volatility_quantile_state = (
+            WalkForwardQuantileState(
+                source_column=(
+                    "parkinson_volatility_20"
+                ),
+                output_column=(
+                    "parkinson_volatility_regime"
+                ),
+                quantiles=(
+                    1 / 3,
+                    2 / 3,
+                ),
+                labels=(
+                    "low",
+                    "normal",
+                    "high",
                 ),
             )
         )
@@ -138,6 +160,40 @@ class IncrementalWalkForward:
                     )
                 )
 
+            parkinson_volatility_boundaries = None
+
+            if (
+                self.train_parkinson_volatility_values
+                and "parkinson_volatility_20"
+                in prepared.columns
+            ):
+                train_parkinson_volatility_array = (
+                    np.frombuffer(
+                        self.train_parkinson_volatility_values,
+                        dtype=np.float64,
+                    )
+                )
+
+                train_parkinson_volatility_series = pd.Series(
+                    train_parkinson_volatility_array,
+                    copy=False,
+                )
+
+                parkinson_volatility_boundaries = (
+                    self._parkinson_volatility_quantile_state.fit(
+                        train_parkinson_volatility_series
+                    )
+                )
+
+                del train_parkinson_volatility_series
+                del train_parkinson_volatility_array
+
+                prepared = (
+                    self._parkinson_volatility_quantile_state.transform(
+                        prepared
+                    )
+                )
+
             filtered = self._apply_candidate_filter(
                 prepared,
                 candidate_filter,
@@ -161,6 +217,12 @@ class IncrementalWalkForward:
                     row["q2_range_compression"],
                 ) = range_compression_boundaries
 
+            if parkinson_volatility_boundaries is not None:
+                (
+                    row["q1_parkinson_volatility"],
+                    row["q2_parkinson_volatility"],
+                ) = parkinson_volatility_boundaries
+
             self.rows.append(row)
 
         current_atr_values = prepared["atr"].tolist()
@@ -178,6 +240,17 @@ class IncrementalWalkForward:
 
             self.train_range_compression_values.extend(
                 current_range_compression_values
+            )
+
+        if "parkinson_volatility_20" in prepared.columns:
+            current_parkinson_volatility_values = (
+                prepared["parkinson_volatility_20"]
+                .dropna()
+                .tolist()
+            )
+
+            self.train_parkinson_volatility_values.extend(
+                current_parkinson_volatility_values
             )
 
         self.train_end_year = year

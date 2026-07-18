@@ -574,3 +574,49 @@ def test_walk_forward_remains_compatible_without_range_compression_column():
     assert len(result) == 1
     assert "q1_range_compression" not in result.columns
     assert "q2_range_compression" not in result.columns
+
+
+def test_process_prepared_year_adds_training_only_parkinson_regime():
+    train = pd.DataFrame(
+        {
+            "atr": [1.0, 1.0, 1.0],
+            "parkinson_volatility_20": [0.2, 0.5, 0.8],
+            "session": ["asia", "london", "new_york"],
+            "weekday": ["Monday", "Monday", "Monday"],
+            "outcome_value": [0.5, 0.5, 0.5],
+        }
+    )
+
+    test = pd.DataFrame(
+        {
+            "atr": [1.0, 1.0, 1.0],
+            "parkinson_volatility_20": [0.1, 0.5, 0.9],
+            "session": ["asia", "london", "new_york"],
+            "weekday": ["Tuesday", "Tuesday", "Tuesday"],
+            "outcome_value": [1.0, 0.0, -1.0],
+        }
+    )
+
+    engine = IncrementalWalkForward()
+
+    engine.process_prepared_year(
+        year=2020,
+        observations=train,
+    )
+
+    engine.process_prepared_year(
+        year=2021,
+        observations=test,
+        candidate_filter={
+            "parkinson_volatility_regime": "low",
+        },
+    )
+
+    result = engine.finalize()
+
+    row = result.iloc[0]
+
+    assert row["count"] == 1
+    assert row["mean_r"] == 1.0
+    assert row["q1_parkinson_volatility"] == pytest.approx(0.4)
+    assert row["q2_parkinson_volatility"] == pytest.approx(0.6)
