@@ -24,6 +24,9 @@ from src.research.candidate.candidate_prefix_mask_state import (
     CandidatePrefixMaskState,
 )
 from src.research.candidate.ranking import CandidateRanker
+from src.research.candidate.forward_report import (
+    CandidateForwardReporter,
+)
 from src.research.candidate.interaction_survival_analyzer import (
     InteractionSurvivalAnalyzer,
 )
@@ -63,6 +66,10 @@ OUTPUT_PATH = RESULTS_DIR / "candidate_discovery_walk_forward.csv"
 SUMMARY_STREAM_PATH = RESULTS_DIR / ".candidate_discovery_summaries.csv"
 TIMING_OUTPUT_PATH = RESULTS_DIR / "candidate_discovery_timing.csv"
 RANKING_OUTPUT_PATH = RESULTS_DIR / "candidate_discovery_ranking.csv"
+FORWARD_REPORT_OUTPUT_PATH = (
+    RESULTS_DIR
+    / "candidate_discovery_forward_report.csv"
+)
 FEATURE_SUMMARY_OUTPUT_PATH = RESULTS_DIR / "candidate_feature_summary.csv"
 FEATURE_IMPORTANCE_OUTPUT_PATH = (
     RESULTS_DIR / "candidate_feature_importance.csv"
@@ -440,6 +447,16 @@ def main() -> None:
         excluded_years=PARTIAL_FORWARD_YEARS,
     )
     ranking.to_csv(RANKING_OUTPUT_PATH, index=False)
+
+    forward_report = CandidateForwardReporter().build(
+        final_summary,
+        forward_years=PARTIAL_FORWARD_YEARS,
+    )
+
+    forward_report.to_csv(
+        FORWARD_REPORT_OUTPUT_PATH,
+        index=False,
+    )
 
     feature_summary = CandidateFeatureSummary().build(final_summary)
     feature_summary.to_csv(
