@@ -27,6 +27,9 @@ from src.research.signal_filters.hour_bucket_signal_filter import (
 from src.research.signal_filters.month_signal_filter import (
     MonthSignalFilter,
 )
+from src.research.signal_filters.parkinson_volatility_signal_filter import (
+    ParkinsonVolatilitySignalFilter,
+)
 from src.research.signal_filters.pdh_distance_signal_filter import (
     PDHDistanceSignalFilter,
 )
@@ -48,6 +51,10 @@ def test_default_registry_contains_all_signal_filters() -> None:
     assert (
         registry.resolve("range_compression_regime")
         is RangeCompressionRegimeSignalFilter
+    )
+    assert (
+        registry.resolve("parkinson_volatility_regime")
+        is ParkinsonVolatilitySignalFilter
     )
     assert registry.resolve("session") is SessionSignalFilter
     assert registry.resolve("weekday") is WeekdaySignalFilter
