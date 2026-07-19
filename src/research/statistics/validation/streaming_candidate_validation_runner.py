@@ -72,7 +72,7 @@ class StreamingCandidateValidationRunner:
                 candidate.name
             ]
 
-            if statistics.count == 0:
+            if statistics.count < 2:
                 continue
 
             rows.append(
