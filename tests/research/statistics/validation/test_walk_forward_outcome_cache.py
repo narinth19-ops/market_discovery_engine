@@ -24,6 +24,15 @@ class FakeRepository:
                             "outcome_value": [
                                 1.0,
                             ],
+                            "atr": [
+                                10.0,
+                            ],
+                            "range_compression_ratio_20": [
+                                0.5,
+                            ],
+                            "parkinson_volatility_20": [
+                                0.001,
+                            ],
                             "outcome_metadata": [
                                 {
                                     "atr": 10.0,
@@ -46,6 +55,15 @@ class FakeRepository:
                             ),
                             "outcome_value": [
                                 -0.5,
+                            ],
+                            "atr": [
+                                11.0,
+                            ],
+                            "range_compression_ratio_20": [
+                                0.6,
+                            ],
+                            "parkinson_volatility_20": [
+                                0.002,
                             ],
                             "outcome_metadata": [
                                 {
@@ -90,3 +108,23 @@ def test_builder_returns_walk_forward_test_outcomes():
     assert result["outcome_value"].tolist() == [
         -0.5,
     ]
+
+
+def test_builder_supports_walk_forward_regime_filters():
+    builder = WalkForwardOutcomeCacheBuilder()
+
+    candidates = [
+        Candidate(
+            name="atr_regime=mid_atr",
+            filters={
+                "atr_regime": "mid_atr",
+            },
+        )
+    ]
+
+    result = builder.build(
+        candidates,
+        FakeRepository(),
+    )
+
+    assert "candidate" in result.columns

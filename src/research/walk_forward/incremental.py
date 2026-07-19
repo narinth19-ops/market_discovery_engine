@@ -129,6 +129,28 @@ class IncrementalWalkForward:
             observations=prepared,
         )
 
+    def transform_and_update_year(
+        self,
+        year: int,
+        observations: pd.DataFrame,
+    ) -> pd.DataFrame:
+        prepared = self.prepare_observations(
+            observations
+        )
+
+        transformed = self.transform_prepared_year(
+            year=year,
+            observations=prepared,
+        )
+
+        self._update_training_state(
+            year=year,
+            prepared=transformed,
+        )
+
+        return transformed
+
+
     def process_prepared_year(
         self,
         year: int,
@@ -169,6 +191,16 @@ class IncrementalWalkForward:
 
             self.rows.append(row)
 
+        self._update_training_state(
+            year=year,
+            prepared=prepared,
+        )
+
+    def _update_training_state(
+        self,
+        year: int,
+        prepared: pd.DataFrame,
+    ) -> None:
         self.train_atr_values.extend(
             prepared["atr"]
             .dropna()
@@ -194,6 +226,7 @@ class IncrementalWalkForward:
             )
 
         self.train_end_year = year
+
 
     def transform_prepared_year(
         self,

@@ -32,7 +32,7 @@ class WalkForwardOutcomeCacheBuilder:
         is_first_year = True
 
         for year, observations in repository.iter_years():
-            transformed = walk_forward.transform_year(
+            transformed = walk_forward.transform_and_update_year(
                 year=year,
                 observations=observations,
             )
