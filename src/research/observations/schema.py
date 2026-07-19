@@ -39,13 +39,17 @@ SEASONALITY_OBSERVATION_COLUMNS = (
     "month",
 )
 
+WALK_FORWARD_REGIME_COLUMNS = (
+    "atr_regime",
+    "range_compression_regime",
+    "parkinson_volatility_regime",
+)
+
+
 STATISTICAL_VALIDATION_OBSERVATION_COLUMNS = (
     "outcome_value",
     "session",
     "weekday",
-    "atr_regime",
-    "range_compression_regime",
-    "parkinson_volatility_regime",
     "breakout_strength_bucket",
     "pdh_distance_bucket",
     "pdl_distance_bucket",

@@ -44,7 +44,9 @@ def test_observation_schema_defines_liquidity_columns() -> None:
 
 from src.research.observations.schema import (
     EXPANSION_WALK_FORWARD_OBSERVATION_COLUMNS,
+    SEASONALITY_OBSERVATION_COLUMNS,
     STATISTICAL_VALIDATION_OBSERVATION_COLUMNS,
+    WALK_FORWARD_REGIME_COLUMNS,
 )
 
 
@@ -53,13 +55,18 @@ def test_observation_schema_defines_statistical_validation_projection() -> None:
         "outcome_value",
         "session",
         "weekday",
-        "atr_regime",
-        "range_compression_regime",
-        "parkinson_volatility_regime",
         "breakout_strength_bucket",
         "pdh_distance_bucket",
         "pdl_distance_bucket",
         *SEASONALITY_OBSERVATION_COLUMNS,
+    )
+
+
+def test_observation_schema_defines_walk_forward_regime_columns() -> None:
+    assert WALK_FORWARD_REGIME_COLUMNS == (
+        "atr_regime",
+        "range_compression_regime",
+        "parkinson_volatility_regime",
     )
 
 def test_observation_schema_defines_expansion_walk_forward_projection() -> None:
@@ -78,10 +85,6 @@ def test_observation_schema_defines_expansion_walk_forward_projection() -> None:
         "pdl_distance_bucket",
         *SEASONALITY_OBSERVATION_COLUMNS,
     )
-
-from src.research.observations.schema import (
-    SEASONALITY_OBSERVATION_COLUMNS,
-)
 
 
 def test_observation_schema_defines_seasonality_columns() -> None:
