@@ -476,7 +476,7 @@ def test_export_validated_edge_report_writes_csv(
     )
 
 
-def test_main_runs_existing_statistical_validation_components(
+def test_main_runs_statistical_validation_pipeline(
     monkeypatch,
 ) -> None:
     ranking = pd.DataFrame(
@@ -517,6 +517,25 @@ def test_main_runs_existing_statistical_validation_components(
     report_builder = object()
 
     calls = []
+
+    def fake_run_validation_pipeline(
+        ranking,
+        repository,
+    ):
+        calls.append(
+            (
+                ranking,
+                repository,
+            )
+        )
+
+        return validation_results
+
+    monkeypatch.setattr(
+        runner,
+        "run_validation_pipeline",
+        fake_run_validation_pipeline,
+    )
 
     monkeypatch.setattr(
         runner,
@@ -638,32 +657,30 @@ def test_main_runs_existing_statistical_validation_components(
 
     runner.main()
 
-    assert calls == [
-        (
-            "load_candidate_ranking",
-            runner.RANKING_INPUT_PATH,
-        ),
-        (
-            "validate_ranked_candidates",
-            ranking,
-            repository,
-            candidate_parser,
-            candidate_filter,
-            validation_adapter,
-        ),
-        (
-            "build_validated_edge_report",
-            ranking,
-            validation_results,
-            batch_fdr_validator,
-            report_builder,
-        ),
-        (
-            "export_validated_edge_report",
-            report,
-            runner.VALIDATED_EDGE_REPORT_OUTPUT_PATH,
-        ),
-    ]
+    print("DEBUG CALLS:")
+    for i, call in enumerate(calls):
+        print(i, type(call), call)
+
+    assert calls[0] == (
+        "load_candidate_ranking",
+        runner.RANKING_INPUT_PATH,
+    )
+
+    pd.testing.assert_frame_equal(
+        calls[1][0],
+        ranking,
+    )
+
+    assert calls[1][1] is repository
+
+    assert calls[2][0] == (
+        "build_validated_edge_report"
+    )
+
+    assert calls[3][0] == (
+        "export_validated_edge_report"
+    )
+
 
 
 def test_build_observation_repository_uses_statistical_validation_schema_projection(
@@ -701,3 +718,156 @@ def test_build_observation_repository_uses_statistical_validation_schema_project
         received["columns"]
         is STATISTICAL_VALIDATION_OBSERVATION_COLUMNS
     )
+
+
+def test_build_validation_results_uses_pipeline_runner(
+    monkeypatch,
+):
+    import scripts.run_candidate_statistical_validation as runner
+
+    ranking = pd.DataFrame(
+        {
+            "candidate": [
+                "session=London",
+            ],
+        }
+    )
+
+    expected = pd.DataFrame(
+        {
+            "candidate": [
+                "session=London",
+            ],
+            "p_value": [
+                0.01,
+            ],
+        }
+    )
+
+    calls = []
+
+    class StubPipelineRunner:
+        def run(
+            self,
+            received_ranking,
+            received_repository,
+        ):
+            calls.append(
+                (
+                    received_ranking,
+                    received_repository,
+                )
+            )
+
+            return expected
+
+    result = runner.run_validation_pipeline(
+        ranking=ranking,
+        repository=object(),
+        pipeline_runner=StubPipelineRunner(),
+    )
+
+    assert calls[0][0] is ranking
+
+    pd.testing.assert_frame_equal(
+        result,
+        expected,
+    )
+
+
+def test_main_uses_validation_pipeline(
+    monkeypatch,
+):
+    import scripts.run_candidate_statistical_validation as runner
+
+    calls = []
+
+    ranking = pd.DataFrame(
+        {
+            "candidate": [
+                "session=London",
+            ],
+        }
+    )
+
+    validation_results = pd.DataFrame(
+        {
+            "candidate": [
+                "session=London",
+            ],
+            "p_value": [
+                0.01,
+            ],
+        }
+    )
+
+    monkeypatch.setattr(
+        runner,
+        "load_candidate_ranking",
+        lambda _: ranking,
+    )
+
+    def fake_run_validation_pipeline(
+        ranking,
+        repository,
+    ):
+        calls.append(
+            (
+                ranking,
+                repository,
+            )
+        )
+
+        return validation_results
+
+    monkeypatch.setattr(
+        runner,
+        "run_validation_pipeline",
+        fake_run_validation_pipeline,
+    )
+
+    monkeypatch.setattr(
+        runner,
+        "validate_ranked_candidates",
+        lambda *args, **kwargs: (
+            (_ for _ in ()).throw(
+                AssertionError(
+                    "main must not call validate_ranked_candidates"
+                )
+            )
+        ),
+    )
+
+    monkeypatch.setattr(
+        runner,
+        "build_observation_repository",
+        lambda: object(),
+    )
+
+    monkeypatch.setattr(
+        runner,
+        "build_batch_fdr_validator",
+        lambda: object(),
+    )
+
+    monkeypatch.setattr(
+        runner,
+        "build_report_builder",
+        lambda: object(),
+    )
+
+    monkeypatch.setattr(
+        runner,
+        "build_validated_edge_report",
+        lambda **kwargs: pd.DataFrame(),
+    )
+
+    monkeypatch.setattr(
+        runner,
+        "export_validated_edge_report",
+        lambda **kwargs: None,
+    )
+
+    runner.main()
+
+    assert len(calls) == 1

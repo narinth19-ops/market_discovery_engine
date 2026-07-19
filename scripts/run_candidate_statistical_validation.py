@@ -19,6 +19,9 @@ from src.research.statistics.validation.batch_fdr_validator import (
 from src.research.statistics.validation.ranking_validation import (
     RankingValidationAdapter,
 )
+from src.research.statistics.validation.pipeline_runner import (
+    StatisticalValidationPipelineRunner,
+)
 from src.research.statistics.validation.report import (
     ValidatedEdgeReportBuilder,
 )
@@ -35,6 +38,23 @@ RANKING_INPUT_PATH = Path(
 VALIDATED_EDGE_REPORT_OUTPUT_PATH = Path(
     "results/validated_edge_report.csv"
 )
+
+def run_validation_pipeline(
+    ranking: pd.DataFrame,
+    repository,
+    pipeline_runner=None,
+) -> pd.DataFrame:
+    runner = (
+        pipeline_runner
+        or StatisticalValidationPipelineRunner()
+    )
+
+    return runner.run(
+        ranking,
+        repository,
+    )
+
+
 
 def load_candidate_ranking(
     path: Path,
@@ -203,12 +223,9 @@ def main() -> None:
     batch_fdr_validator = build_batch_fdr_validator()
     report_builder = build_report_builder()
 
-    validation_results = validate_ranked_candidates(
+    validation_results = run_validation_pipeline(
         ranking=ranking,
         repository=repository,
-        candidate_parser=candidate_parser,
-        candidate_filter=candidate_filter,
-        validation_adapter=validation_adapter,
     )
 
     report = build_validated_edge_report(
