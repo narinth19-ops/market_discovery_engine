@@ -116,7 +116,69 @@ class IncrementalWalkForward:
         observations: pd.DataFrame,
         candidate_filter: dict[str, object] | None = None,
     ) -> None:
-        prepared = observations
+        prepared = self.transform_prepared_year(
+            year=year,
+            observations=observations,
+        )
+
+        if self.train_end_year is not None:
+            filtered = self._apply_candidate_filter(
+                prepared,
+                candidate_filter,
+            )
+
+            row = self._summarize(filtered)
+
+            row["train_start_year"] = (
+                self.train_start_year
+            )
+            row["train_end_year"] = (
+                self.train_end_year
+            )
+            row["test_year"] = year
+
+            row.update(
+                self._last_transform_metadata
+            )
+
+            self.rows.append(row)
+
+        self.train_atr_values.extend(
+            prepared["atr"]
+            .dropna()
+            .tolist()
+        )
+
+        if "range_compression_ratio_20" in prepared.columns:
+            self.train_range_compression_values.extend(
+                prepared[
+                    "range_compression_ratio_20"
+                ]
+                .dropna()
+                .tolist()
+            )
+
+        if "parkinson_volatility_20" in prepared.columns:
+            self.train_parkinson_volatility_values.extend(
+                prepared[
+                    "parkinson_volatility_20"
+                ]
+                .dropna()
+                .tolist()
+            )
+
+        self.train_end_year = year
+
+    def transform_prepared_year(
+        self,
+        year: int,
+        observations: pd.DataFrame,
+    ) -> pd.DataFrame:
+        prepared = self.prepare_observations(
+            observations
+        ).copy()
+
+        self._last_transform_metadata = {}
 
         if self.train_start_year is None:
             self.train_start_year = year
@@ -132,152 +194,108 @@ class IncrementalWalkForward:
                 copy=False,
             )
 
-            q1, q2 = self._atr_quantile_state.fit(
-                train_atr_series
+            atr_boundaries = (
+                self._atr_quantile_state.fit(
+                    train_atr_series
+                )
+            )
+
+            self._last_transform_metadata[
+                "q1_atr"
+            ] = atr_boundaries[0]
+
+            self._last_transform_metadata[
+                "q2_atr"
+            ] = atr_boundaries[1]
+
+            prepared = (
+                self._atr_quantile_state.transform(
+                    prepared
+                )
             )
 
             del train_atr_series
             del train_atr_array
 
-            prepared = self._atr_quantile_state.transform(
-                prepared
+        if (
+            self.train_range_compression_values
+            and "range_compression_ratio_20"
+            in prepared.columns
+        ):
+            train_range_compression_array = np.frombuffer(
+                self.train_range_compression_values,
+                dtype=np.float64,
             )
 
-            range_compression_boundaries = None
-
-            if (
-                self.train_range_compression_values
-                and "range_compression_ratio_20"
-                in prepared.columns
-            ):
-                train_range_compression_array = (
-                    np.frombuffer(
-                        self.train_range_compression_values,
-                        dtype=np.float64,
-                    )
-                )
-
-                train_range_compression_series = pd.Series(
-                    train_range_compression_array,
-                    copy=False,
-                )
-
-                range_compression_boundaries = (
-                    self._range_compression_quantile_state.fit(
-                        train_range_compression_series
-                    )
-                )
-
-                del train_range_compression_series
-                del train_range_compression_array
-
-                prepared = (
-                    self._range_compression_quantile_state.transform(
-                        prepared
-                    )
-                )
-
-            parkinson_volatility_boundaries = None
-
-            if (
-                self.train_parkinson_volatility_values
-                and "parkinson_volatility_20"
-                in prepared.columns
-            ):
-                train_parkinson_volatility_array = (
-                    np.frombuffer(
-                        self.train_parkinson_volatility_values,
-                        dtype=np.float64,
-                    )
-                )
-
-                train_parkinson_volatility_series = pd.Series(
-                    train_parkinson_volatility_array,
-                    copy=False,
-                )
-
-                parkinson_volatility_boundaries = (
-                    self._parkinson_volatility_quantile_state.fit(
-                        train_parkinson_volatility_series
-                    )
-                )
-
-                del train_parkinson_volatility_series
-                del train_parkinson_volatility_array
-
-                prepared = (
-                    self._parkinson_volatility_quantile_state.transform(
-                        prepared
-                    )
-                )
-
-            filtered = self._apply_candidate_filter(
-                prepared,
-                candidate_filter,
+            train_range_compression_series = pd.Series(
+                train_range_compression_array,
+                copy=False,
             )
 
-            row = self._summarize(filtered)
-
-            row["train_start_year"] = (
-                self.train_start_year
-            )
-            row["train_end_year"] = (
-                self.train_end_year
-            )
-            row["test_year"] = year
-            row["q1_atr"] = q1
-            row["q2_atr"] = q2
-
-            if range_compression_boundaries is not None:
-                (
-                    row["q1_range_compression"],
-                    row["q2_range_compression"],
-                ) = range_compression_boundaries
-
-            if parkinson_volatility_boundaries is not None:
-                row["q1_parkinson_volatility"] = (
-                    parkinson_volatility_boundaries[0]
+            range_compression_boundaries = (
+                self._range_compression_quantile_state.fit(
+                    train_range_compression_series
                 )
+            )
 
-                row["q2_parkinson_volatility"] = (
-                    parkinson_volatility_boundaries[-1]
+            self._last_transform_metadata[
+                "q1_range_compression"
+            ] = range_compression_boundaries[0]
+
+            self._last_transform_metadata[
+                "q2_range_compression"
+            ] = range_compression_boundaries[1]
+
+            prepared = (
+                self._range_compression_quantile_state.transform(
+                    prepared
                 )
+            )
 
-                row["parkinson_volatility_boundaries"] = (
-                    parkinson_volatility_boundaries
+            del train_range_compression_series
+            del train_range_compression_array
+
+        if (
+            self.train_parkinson_volatility_values
+            and "parkinson_volatility_20"
+            in prepared.columns
+        ):
+            train_parkinson_volatility_array = np.frombuffer(
+                self.train_parkinson_volatility_values,
+                dtype=np.float64,
+            )
+
+            train_parkinson_volatility_series = pd.Series(
+                train_parkinson_volatility_array,
+                copy=False,
+            )
+
+            parkinson_volatility_boundaries = (
+                self._parkinson_volatility_quantile_state.fit(
+                    train_parkinson_volatility_series
                 )
-
-            self.rows.append(row)
-
-        current_atr_values = prepared["atr"].tolist()
-
-        self.train_atr_values.extend(
-            current_atr_values
-        )
-
-        if "range_compression_ratio_20" in prepared.columns:
-            current_range_compression_values = (
-                prepared["range_compression_ratio_20"]
-                .dropna()
-                .tolist()
             )
 
-            self.train_range_compression_values.extend(
-                current_range_compression_values
+            self._last_transform_metadata[
+                "q1_parkinson_volatility"
+            ] = parkinson_volatility_boundaries[0]
+
+            self._last_transform_metadata[
+                "q2_parkinson_volatility"
+            ] = parkinson_volatility_boundaries[-1]
+
+            prepared = (
+                self._parkinson_volatility_quantile_state.transform(
+                    prepared
+                )
             )
 
-        if "parkinson_volatility_20" in prepared.columns:
-            current_parkinson_volatility_values = (
-                prepared["parkinson_volatility_20"]
-                .dropna()
-                .tolist()
-            )
+            del train_parkinson_volatility_series
+            del train_parkinson_volatility_array
 
-            self.train_parkinson_volatility_values.extend(
-                current_parkinson_volatility_values
-            )
+        return prepared
 
-        self.train_end_year = year
+
 
     def finalize(self) -> pd.DataFrame:
         return pd.DataFrame(self.rows)
