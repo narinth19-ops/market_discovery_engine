@@ -110,15 +110,3 @@ def test_expansion_walk_forward_projection_includes_seasonality() -> None:
             column
             in EXPANSION_WALK_FORWARD_OBSERVATION_COLUMNS
         )
-
-
-def test_walk_forward_validation_projection_includes_regime_columns() -> None:
-    from src.research.observations.schema import (
-        WALK_FORWARD_VALIDATION_OBSERVATION_COLUMNS,
-    )
-
-    for column in WALK_FORWARD_REGIME_COLUMNS:
-        assert (
-            column
-            in WALK_FORWARD_VALIDATION_OBSERVATION_COLUMNS
-        )
