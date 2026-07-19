@@ -75,3 +75,32 @@ def test_pipeline_runner_can_use_cached_validation_flow():
     assert result.iloc[0]["candidate"] == (
         "session=london"
     )
+
+
+class EmptyCachedValidator:
+    def validate(
+        self,
+        candidate,
+        outcome_cache,
+    ):
+        return None
+
+
+def test_pipeline_runner_skips_candidates_without_outcomes():
+    runner = StatisticalValidationPipelineRunner(
+        outcome_cache_builder=FakeCacheBuilder(),
+        cached_validation_runner=EmptyCachedValidator(),
+    )
+
+    result = runner.run(
+        pd.DataFrame(
+            {
+                "candidate": [
+                    "session=london",
+                ],
+            }
+        ),
+        repository=object(),
+    )
+
+    assert result.empty

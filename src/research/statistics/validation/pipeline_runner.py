@@ -97,6 +97,9 @@ class StatisticalValidationPipelineRunner:
                 )
             )
 
+            if validation is None:
+                continue
+
             results.append(
                 {
                     "candidate": validation.candidate,

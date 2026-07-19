@@ -34,7 +34,7 @@ class CachedCandidateValidationRunner:
         outcome_cache: pd.DataFrame,
         *,
         min_samples: int = 1,
-    ) -> StatisticalValidationResult:
+    ) -> StatisticalValidationResult | None:
         outcomes = (
             outcome_cache.loc[
                 outcome_cache["candidate"]
@@ -42,6 +42,9 @@ class CachedCandidateValidationRunner:
                 "outcome_value",
             ]
         )
+
+        if outcomes.empty:
+            return None
 
         return self._validator.validate(
             candidate=candidate,
