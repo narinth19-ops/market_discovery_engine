@@ -50,6 +50,12 @@ from src.research.readiness.config_check import (
 from src.research.readiness.candidate_check import (
     CandidateRegistryReadinessCheck,
 )
+from src.research.market_properties.loader import (
+    load_market_property_registry,
+)
+from src.research.readiness.market_property_check import (
+    MarketPropertyRegistryReadinessCheck,
+)
 from src.research.readiness.runner import (
     DiscoveryReadinessRunner,
 )
@@ -138,6 +144,21 @@ def run_discovery_readiness():
         )
     )
 
+    market_property_registry = (
+        load_market_property_registry(
+            Path(
+                "results/validated_market_properties_registry.csv"
+            ),
+        )
+    )
+
+    market_property_result = (
+        MarketPropertyRegistryReadinessCheck()
+        .validate(
+            registry=market_property_registry,
+        )
+    )
+
     discovery_execution_check = (
         DiscoveryExecutionReadinessCheck(
             discovery_script_path=Path(
@@ -174,6 +195,9 @@ def run_discovery_readiness():
             ),
             StaticReadinessCheck(
                 statistical_validation_result,
+            ),
+            StaticReadinessCheck(
+                market_property_result,
             ),
             discovery_execution_check,
             run_config_check,
