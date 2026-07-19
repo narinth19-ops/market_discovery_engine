@@ -21,6 +21,10 @@ from src.research.statistics.validation.cached_candidate_validation_runner impor
     CachedCandidateValidationRunner,
 )
 
+from src.research.statistics.validation.streaming_candidate_validation_runner import (
+    StreamingCandidateValidationRunner,
+)
+
 
 class StatisticalValidationPipelineRunner:
     """
@@ -38,6 +42,7 @@ class StatisticalValidationPipelineRunner:
         validation_runner: CandidateValidationRunner | None = None,
         outcome_cache_builder: WalkForwardOutcomeCacheBuilder | None = None,
         cached_validation_runner: CachedCandidateValidationRunner | None = None,
+        streaming_validation_runner: StreamingCandidateValidationRunner | None = None,
     ) -> None:
         self._parser = (
             parser
@@ -55,6 +60,10 @@ class StatisticalValidationPipelineRunner:
 
         self._cached_validation_runner = (
             cached_validation_runner
+        )
+
+        self._streaming_validation_runner = (
+            streaming_validation_runner
         )
 
     def _run_cached_validation(
@@ -139,6 +148,20 @@ class StatisticalValidationPipelineRunner:
         ):
             return self._run_cached_validation(
                 ranking_results,
+                repository,
+            )
+
+        if self._streaming_validation_runner is not None:
+            return self._streaming_validation_runner.validate(
+                [
+                    Candidate(
+                        name=name,
+                        filters=self._parser.parse(name),
+                    )
+                    for name in ranking_results[
+                        "candidate"
+                    ]
+                ],
                 repository,
             )
 

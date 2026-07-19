@@ -149,3 +149,25 @@ def test_streaming_runner_matches_expected_candidate_sample_size():
         result.iloc[0]["mean_return"]
         == 0.25
     )
+
+
+def test_streaming_runner_matches_cached_candidate_sample_size():
+    runner = StreamingCandidateValidationRunner()
+
+    result = runner.validate(
+        [
+            Candidate(
+                name="session=london",
+                filters={
+                    "session": "london",
+                },
+            )
+        ],
+        FakeRepository(),
+    )
+
+    row = result.iloc[0]
+
+    assert row["sample_size"] == 2
+    assert row["mean_return"] == 0.25
+    assert row["candidate"] == "session=london"
