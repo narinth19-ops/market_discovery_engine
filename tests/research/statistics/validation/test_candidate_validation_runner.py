@@ -77,3 +77,16 @@ def test_runner_connects_extractor_and_validator():
 
     assert validator.received[0] == "session=London"
     assert validator.received[2] == 3
+
+
+def test_runner_defaults_to_walk_forward_outcome_extractor():
+    from src.research.statistics.validation.walk_forward_candidate_outcome_extractor import (
+        WalkForwardCandidateOutcomeExtractor,
+    )
+
+    runner = CandidateValidationRunner()
+
+    assert isinstance(
+        runner._extractor,
+        WalkForwardCandidateOutcomeExtractor,
+    )

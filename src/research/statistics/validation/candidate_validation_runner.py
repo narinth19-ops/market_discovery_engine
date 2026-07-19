@@ -6,8 +6,8 @@ from src.research.candidate.generator import (
 from src.research.observations.repository import (
     ObservationCacheRepository,
 )
-from src.research.statistics.validation.candidate_outcome_extractor import (
-    CandidateOutcomeExtractor,
+from src.research.statistics.validation.walk_forward_candidate_outcome_extractor import (
+    WalkForwardCandidateOutcomeExtractor,
 )
 from src.research.statistics.validation.candidate_validator import (
     CandidateStatisticalValidator,
@@ -28,12 +28,12 @@ class CandidateValidationRunner:
 
     def __init__(
         self,
-        extractor: CandidateOutcomeExtractor | None = None,
+        extractor: WalkForwardCandidateOutcomeExtractor | None = None,
         validator: CandidateStatisticalValidator | None = None,
     ) -> None:
         self._extractor = (
             extractor
-            or CandidateOutcomeExtractor()
+            or WalkForwardCandidateOutcomeExtractor()
         )
 
         self._validator = (

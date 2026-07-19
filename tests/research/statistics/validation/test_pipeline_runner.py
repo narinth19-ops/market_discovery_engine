@@ -15,26 +15,49 @@ def test_pipeline_runner_returns_validation_dataframe(
 ):
     observations = pd.DataFrame(
         {
+            "timestamp": pd.to_datetime(
+                [
+                    "2025-01-01 14:00:00",
+                    "2025-01-01 14:01:00",
+                    "2025-01-01 09:00:00",
+                ]
+            ),
+            "atr": [
+                10.0,
+                10.0,
+                10.0,
+            ],
+            "weekday": [
+                "Wednesday",
+                "Wednesday",
+                "Wednesday",
+            ],
             "session": [
-                "NewYork",
-                "NewYork",
-                "London",
+                "new_york",
+                "new_york",
+                "london",
             ],
             "outcome_value": [
                 1.0,
                 -1.0,
                 0.5,
             ],
+            "outcome_metadata": [
+                {"atr": 10.0},
+                {"atr": 10.0},
+                {"atr": 10.0},
+            ],
         }
     )
 
-    cache_file = (
-        Path(tmp_path)
-        / "observations_2025.parquet"
+    cache_dir = Path(tmp_path)
+
+    observations.to_parquet(
+        cache_dir / "observations_2024.parquet"
     )
 
     observations.to_parquet(
-        cache_file
+        cache_dir / "observations_2025.parquet"
     )
 
     results = pd.DataFrame(
@@ -73,26 +96,49 @@ def test_pipeline_runner_streams_repository_years(
 ):
     observations = pd.DataFrame(
         {
+            "timestamp": pd.to_datetime(
+                [
+                    "2025-01-01 09:00:00",
+                    "2025-01-01 02:00:00",
+                    "2025-01-01 10:00:00",
+                ]
+            ),
+            "atr": [
+                10.0,
+                10.0,
+                10.0,
+            ],
+            "weekday": [
+                "Wednesday",
+                "Wednesday",
+                "Wednesday",
+            ],
             "session": [
-                "London",
-                "Asia",
-                "London",
+                "london",
+                "asia",
+                "london",
             ],
             "outcome_value": [
                 1.0,
                 -1.0,
                 0.5,
             ],
+            "outcome_metadata": [
+                {"atr": 10.0},
+                {"atr": 10.0},
+                {"atr": 10.0},
+            ],
         }
     )
 
-    cache_file = (
-        Path(tmp_path)
-        / "observations_2025.parquet"
+    cache_dir = Path(tmp_path)
+
+    observations.to_parquet(
+        cache_dir / "observations_2024.parquet"
     )
 
     observations.to_parquet(
-        cache_file
+        cache_dir / "observations_2025.parquet"
     )
 
     ranking = pd.DataFrame(
