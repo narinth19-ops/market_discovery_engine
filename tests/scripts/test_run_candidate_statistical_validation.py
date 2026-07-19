@@ -365,11 +365,11 @@ def test_main_runs_statistical_validation_pipeline(
 
 
 
-def test_build_observation_repository_uses_statistical_validation_schema_projection(
+def test_build_observation_repository_uses_walk_forward_validation_schema_projection(
     monkeypatch,
 ) -> None:
     from src.research.observations.schema import (
-        STATISTICAL_VALIDATION_OBSERVATION_COLUMNS,
+        WALK_FORWARD_VALIDATION_OBSERVATION_COLUMNS,
     )
 
     received = {}
@@ -398,7 +398,7 @@ def test_build_observation_repository_uses_statistical_validation_schema_project
     assert received["cache_dir"] == runner.CACHE_DIR
     assert (
         received["columns"]
-        is STATISTICAL_VALIDATION_OBSERVATION_COLUMNS
+        is WALK_FORWARD_VALIDATION_OBSERVATION_COLUMNS
     )
 
 

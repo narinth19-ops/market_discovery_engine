@@ -46,6 +46,13 @@ WALK_FORWARD_REGIME_COLUMNS = (
 )
 
 
+WALK_FORWARD_VALIDATION_OBSERVATION_COLUMNS = (
+    "timestamp",
+    "outcome_value",
+    "outcome_metadata",
+)
+
+
 STATISTICAL_VALIDATION_OBSERVATION_COLUMNS = (
     "outcome_value",
     "session",

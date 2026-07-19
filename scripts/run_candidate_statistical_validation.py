@@ -6,7 +6,7 @@ from src.research.observations.repository import (
     ObservationCacheRepository,
 )
 from src.research.observations.schema import (
-    STATISTICAL_VALIDATION_OBSERVATION_COLUMNS,
+    WALK_FORWARD_VALIDATION_OBSERVATION_COLUMNS,
 )
 from src.research.statistics.validation.batch_fdr_validator import (
     BatchFDRValidator,
@@ -66,7 +66,7 @@ def load_candidate_ranking(
 def build_observation_repository() -> ObservationCacheRepository:
     return ObservationCacheRepository(
         cache_dir=CACHE_DIR,
-        columns=STATISTICAL_VALIDATION_OBSERVATION_COLUMNS,
+        columns=WALK_FORWARD_VALIDATION_OBSERVATION_COLUMNS,
     )
 
 
