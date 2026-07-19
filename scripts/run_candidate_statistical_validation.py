@@ -1,23 +1,15 @@
 from pathlib import Path
-from typing import Callable
 
 import pandas as pd
 
-from src.research.candidate.filters import CandidateFilter
 from src.research.observations.repository import (
     ObservationCacheRepository,
 )
 from src.research.observations.schema import (
     STATISTICAL_VALIDATION_OBSERVATION_COLUMNS,
 )
-from src.research.reporting.interaction_expander import (
-    InteractionExpander,
-)
 from src.research.statistics.validation.batch_fdr_validator import (
     BatchFDRValidator,
-)
-from src.research.statistics.validation.ranking_validation import (
-    RankingValidationAdapter,
 )
 from src.research.statistics.validation.pipeline_runner import (
     StatisticalValidationPipelineRunner,
@@ -78,106 +70,12 @@ def build_observation_repository() -> ObservationCacheRepository:
     )
 
 
-def build_candidate_parser() -> Callable[
-    [str],
-    dict[str, str],
-]:
-    return InteractionExpander.parse_candidate
-
-
-def build_candidate_filter() -> CandidateFilter:
-    return CandidateFilter()
-
-
-def build_validation_adapter() -> RankingValidationAdapter:
-    return RankingValidationAdapter()
-
-
 def build_batch_fdr_validator() -> BatchFDRValidator:
     return BatchFDRValidator()
 
 
 def build_report_builder() -> ValidatedEdgeReportBuilder:
     return ValidatedEdgeReportBuilder()
-
-
-def collect_candidate_outcomes(
-    candidate: str,
-    repository,
-    candidate_parser,
-    candidate_filter,
-) -> pd.Series:
-    filters = candidate_parser(
-        candidate,
-    )
-
-    outcome_chunks: list[pd.Series] = []
-
-    for _, observations in repository.iter_years():
-        filtered = candidate_filter.apply(
-            observations,
-            filters,
-        )
-
-        if filtered.empty:
-            continue
-
-        outcome_chunks.append(
-            filtered["outcome_value"].copy()
-        )
-
-    if not outcome_chunks:
-        return pd.Series(
-            dtype=float,
-            name="outcome_value",
-        )
-
-    return pd.concat(
-        outcome_chunks,
-        ignore_index=True,
-    ).rename(
-        "outcome_value"
-    )
-
-
-def validate_ranked_candidates(
-    ranking: pd.DataFrame,
-    repository,
-    candidate_parser,
-    candidate_filter,
-    validation_adapter,
-) -> pd.DataFrame:
-    rows: list[dict[str, object]] = []
-
-    for candidate in ranking["candidate"]:
-        outcomes = collect_candidate_outcomes(
-            candidate=candidate,
-            repository=repository,
-            candidate_parser=candidate_parser,
-            candidate_filter=candidate_filter,
-        )
-
-        result = validation_adapter.validate_candidate(
-            candidate=candidate,
-            outcomes=outcomes,
-        )
-
-        rows.append(
-            {
-                "candidate": result.candidate,
-                "sample_size": result.sample_size,
-                "mean_return": result.mean_return,
-                "effect_size": result.effect_size,
-                "p_value": result.p_value,
-                "adjusted_p_value": result.adjusted_p_value,
-                "is_significant": result.is_significant,
-                "methods_applied": result.methods_applied,
-            }
-        )
-
-    return pd.DataFrame(
-        rows,
-    )
 
 
 def build_validated_edge_report(
@@ -217,9 +115,6 @@ def main() -> None:
     )
 
     repository = build_observation_repository()
-    candidate_parser = build_candidate_parser()
-    candidate_filter = build_candidate_filter()
-    validation_adapter = build_validation_adapter()
     batch_fdr_validator = build_batch_fdr_validator()
     report_builder = build_report_builder()
 
