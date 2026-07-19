@@ -49,6 +49,7 @@ from src.research.signal_filters.builder import (
 )
 from src.research.walk_forward.incremental import IncrementalWalkForward
 from src.research.observations.repository import ObservationCacheRepository
+from src.research.observations.schema import WALK_FORWARD_REGIME_COLUMNS
 
 DATA_ROOT = Path("data/unzipped")
 FEATURE_CONFIG_PATH = Path("configs/features.yaml")
@@ -81,6 +82,27 @@ INTERACTION_SURVIVAL_OUTPUT_PATH = (
 CANDIDATE_BATCH_SIZE = 5
 
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def split_candidate_filters(
+    filters: dict[str, object],
+) -> tuple[dict[str, object], dict[str, object]]:
+    walk_forward_filters = {
+        key: value
+        for key, value in filters.items()
+        if key in WALK_FORWARD_REGIME_COLUMNS
+    }
+
+    static_filters = {
+        key: value
+        for key, value in filters.items()
+        if key not in WALK_FORWARD_REGIME_COLUMNS
+    }
+
+    return (
+        static_filters,
+        walk_forward_filters,
+    )
 
 
 def load_year_csv(path: Path) -> pd.DataFrame:
@@ -262,14 +284,22 @@ def process_candidate_year(
     engine: IncrementalWalkForward,
     year: int,
     observations: pd.DataFrame,
+    candidate_filter: dict[str, object] | None = None,
 ) -> None:
     if observations.empty:
         return
 
-    engine.process_year(
-        year=year,
-        observations=observations,
-    )
+    if not candidate_filter:
+        engine.process_year(
+            year=year,
+            observations=observations,
+        )
+    else:
+        engine.process_year(
+            year=year,
+            observations=observations,
+            candidate_filter=candidate_filter,
+        )
 
 
 def main() -> None:
@@ -340,10 +370,16 @@ def main() -> None:
 
                 filter_started = perf_counter()
 
+                static_filters, walk_forward_filters = (
+                    split_candidate_filters(
+                        dict(candidate.filters)
+                    )
+                )
+
                 filtered_observations = (
                     candidate_filter.apply(
                         observations,
-                        candidate.filters,
+                        static_filters,
                         mask_index=mask_index,
                         prefix_mask_state=(
                             prefix_mask_state
@@ -364,6 +400,7 @@ def main() -> None:
                     engine=engines[candidate.name],
                     year=year,
                     observations=filtered_observations,
+                    candidate_filter=walk_forward_filters,
                 )
 
                 process_seconds_by_candidate[

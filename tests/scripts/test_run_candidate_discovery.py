@@ -1072,3 +1072,193 @@ def test_main_scopes_prefix_mask_state_to_each_observation_year(
     assert len(first_year_states) == 1
     assert len(second_year_states) == 1
     assert first_year_states != second_year_states
+
+
+def test_split_candidate_filters_separates_walk_forward_regimes() -> None:
+    from scripts.run_candidate_discovery import (
+        split_candidate_filters,
+    )
+
+    static_filters, walk_forward_filters = (
+        split_candidate_filters(
+            {
+                "session": "Asia",
+                "atr_regime": "high",
+                "range_compression_regime": "compressed",
+                "parkinson_volatility_regime": "high",
+            }
+        )
+    )
+
+    assert static_filters == {
+        "session": "Asia",
+    }
+
+    assert walk_forward_filters == {
+        "atr_regime": "high",
+        "range_compression_regime": "compressed",
+        "parkinson_volatility_regime": "high",
+    }
+
+
+def test_main_separates_walk_forward_regime_filters_before_masking(
+    monkeypatch,
+    tmp_path,
+) -> None:
+    from scripts import run_candidate_discovery as runner
+
+    received_filters = []
+    received_candidate_filters = []
+
+    class FakeCandidate:
+        name = (
+            "session=Asia"
+            "__range_compression_regime=compressed"
+        )
+        filters = {
+            "session": "Asia",
+            "range_compression_regime": "compressed",
+        }
+
+    class FakeCandidateSource:
+        def get_candidates(self):
+            return [FakeCandidate()]
+
+    class FakeObservationRepository:
+        def __init__(self, cache_dir) -> None:
+            pass
+
+        def cache_files(self):
+            return [
+                tmp_path / "observations_2024.parquet"
+            ]
+
+    class FakeMaskIndex:
+        def __init__(self, observations) -> None:
+            pass
+
+    class FakePrefixMaskState:
+        pass
+
+    class FakeCandidateFilter:
+        def apply(
+            self,
+            observations,
+            filters,
+            *,
+            mask_index=None,
+            prefix_mask_state=None,
+        ):
+            received_filters.append(filters)
+            return observations
+
+    class FakeIncrementalWalkForward:
+        def process_year(
+            self,
+            year,
+            observations,
+            candidate_filter=None,
+        ):
+            received_candidate_filters.append(
+                candidate_filter
+            )
+
+        def finalize(self):
+            return pd.DataFrame(
+                {
+                    "candidate": [
+                        "session=Asia__range_compression_regime=compressed"
+                    ],
+                    "count": [10],
+                    "mean_r": [0.1],
+                    "profit_factor": [1.5],
+                    "test_year": [2024],
+                }
+            )
+
+    monkeypatch.setattr(
+        runner,
+        "load_candidate_source",
+        lambda: FakeCandidateSource(),
+    )
+    monkeypatch.setattr(
+        runner,
+        "ObservationCacheRepository",
+        FakeObservationRepository,
+    )
+    monkeypatch.setattr(
+        runner,
+        "iter_observation_cache",
+        lambda: iter(
+            [
+                (
+                    2024,
+                    pd.DataFrame(
+                        {
+                            "session": ["Asia"],
+                            "outcome_value": [1.0],
+                        }
+                    ),
+                )
+            ]
+        ),
+    )
+    monkeypatch.setattr(
+        runner,
+        "CandidateMaskIndex",
+        FakeMaskIndex,
+    )
+    monkeypatch.setattr(
+        runner,
+        "CandidatePrefixMaskState",
+        FakePrefixMaskState,
+    )
+    monkeypatch.setattr(
+        runner,
+        "CandidateFilter",
+        FakeCandidateFilter,
+    )
+    monkeypatch.setattr(
+        runner,
+        "IncrementalWalkForward",
+        FakeIncrementalWalkForward,
+    )
+    monkeypatch.setattr(
+        runner,
+        "append_summary_csv",
+        lambda summary, output_path: None,
+    )
+    monkeypatch.setattr(
+        runner,
+        "append_candidate_timing_csv",
+        lambda record, output_path: None,
+    )
+    monkeypatch.setattr(
+        runner,
+        "load_summary_csv",
+        lambda input_path: pd.DataFrame(
+            {
+                "candidate": [
+                    "session=Asia__range_compression_regime=compressed"
+                ],
+                "count": [10],
+                "mean_r": [0.1],
+                "profit_factor": [1.5],
+                "test_year": [2024],
+            }
+        ),
+    )
+
+    runner.main()
+
+    assert received_filters == [
+        {
+            "session": "Asia",
+        }
+    ]
+
+    assert received_candidate_filters == [
+        {
+            "range_compression_regime": "compressed",
+        }
+    ]
