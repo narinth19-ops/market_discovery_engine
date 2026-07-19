@@ -16,8 +16,13 @@ from src.research.walk_forward.quantile_state import (
 
 
 class IncrementalWalkForward:
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        collect_outcomes: bool = False,
+    ) -> None:
         self.rows: list[dict] = []
+        self.collect_outcomes = collect_outcomes
+        self._outcomes: list[float] = []
         self.train_atr_values = array(
             "d"
         )
@@ -126,6 +131,13 @@ class IncrementalWalkForward:
                 prepared,
                 candidate_filter,
             )
+
+            if self.collect_outcomes:
+                self._outcomes.extend(
+                    filtered["outcome_value"]
+                    .dropna()
+                    .tolist()
+                )
 
             row = self._summarize(filtered)
 
@@ -299,6 +311,12 @@ class IncrementalWalkForward:
 
     def finalize(self) -> pd.DataFrame:
         return pd.DataFrame(self.rows)
+
+    def collected_outcomes(self) -> pd.Series:
+        return pd.Series(
+            self._outcomes,
+            dtype=float,
+        )
 
     def _apply_candidate_filter(
         self,
