@@ -25,3 +25,18 @@ def test_default_runner_contains_market_property_check():
         == "MarketPropertyRegistryReadinessResult"
         for check in report.checks
     )
+
+
+def test_default_runner_contains_edge_stability_check():
+
+    from src.research.readiness.default_runner import (
+        run_discovery_readiness,
+    )
+
+    report = run_discovery_readiness()
+
+    assert any(
+        check.__class__.__name__
+        == "EdgeStabilityReadinessResult"
+        for check in report.checks
+    )

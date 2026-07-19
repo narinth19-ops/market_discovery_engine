@@ -63,6 +63,16 @@ from src.research.readiness.static_check import (
     StaticReadinessCheck,
 )
 
+from src.research.readiness.edge_stability_check import (
+    EdgeStabilityReadinessCheck,
+)
+from src.research.robustness.edge_stability import (
+    EdgeStabilityValidator,
+)
+from src.research.reporting.edge_stability_report import (
+    EdgeStabilityReport,
+)
+
 
 CONFIG_PATH = (
     "configs/research/candidate_discovery.yaml"
@@ -159,6 +169,18 @@ def run_discovery_readiness():
         )
     )
 
+    edge_stability_result = (
+        EdgeStabilityReadinessCheck()
+        .validate(
+            validator_class=(
+                EdgeStabilityValidator
+            ),
+            report_class=(
+                EdgeStabilityReport
+            ),
+        )
+    )
+
     discovery_execution_check = (
         DiscoveryExecutionReadinessCheck(
             discovery_script_path=Path(
@@ -198,6 +220,9 @@ def run_discovery_readiness():
             ),
             StaticReadinessCheck(
                 market_property_result,
+            ),
+            StaticReadinessCheck(
+                edge_stability_result,
             ),
             discovery_execution_check,
             run_config_check,
