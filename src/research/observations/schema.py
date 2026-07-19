@@ -58,6 +58,7 @@ WALK_FORWARD_VALIDATION_OBSERVATION_COLUMNS = (
     "breakout_strength_bucket",
     "pdh_distance_bucket",
     "pdl_distance_bucket",
+    *WALK_FORWARD_REGIME_COLUMNS,
     *SEASONALITY_OBSERVATION_COLUMNS,
 )
 
