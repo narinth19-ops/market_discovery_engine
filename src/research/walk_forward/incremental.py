@@ -115,6 +115,20 @@ class IncrementalWalkForward:
             candidate_filter=candidate_filter,
         )
 
+    def transform_year(
+        self,
+        year: int,
+        observations: pd.DataFrame,
+    ) -> pd.DataFrame:
+        prepared = self.prepare_observations(
+            observations
+        )
+
+        return self.transform_prepared_year(
+            year=year,
+            observations=prepared,
+        )
+
     def process_prepared_year(
         self,
         year: int,
