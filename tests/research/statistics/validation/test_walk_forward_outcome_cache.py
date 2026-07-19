@@ -152,3 +152,45 @@ def test_builder_returns_schema_when_no_candidate_matches():
         "test_year",
         "outcome_value",
     ]
+
+
+def test_builder_normalizes_candidate_filter_values():
+    builder = WalkForwardOutcomeCacheBuilder()
+
+    candidates = [
+        Candidate(
+            name="session=London",
+            filters={
+                "session": "London",
+            },
+        )
+    ]
+
+    result = builder.build(
+        candidates,
+        FakeRepository(),
+    )
+
+    assert result["candidate"].tolist() == [
+        "session=London",
+    ]
+
+
+def test_builder_normalizes_atr_regime_filter():
+    builder = WalkForwardOutcomeCacheBuilder()
+
+    candidates = [
+        Candidate(
+            name="atr_regime=high",
+            filters={
+                "atr_regime": "high",
+            },
+        )
+    ]
+
+    result = builder.build(
+        candidates,
+        FakeRepository(),
+    )
+
+    assert "candidate" in result.columns

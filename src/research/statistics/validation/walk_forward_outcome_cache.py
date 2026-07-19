@@ -45,6 +45,7 @@ class WalkForwardOutcomeCacheBuilder:
                 filtered = self._apply_filter(
                     transformed,
                     candidate.filters,
+                    walk_forward,
                 )
 
                 for outcome in filtered[
@@ -71,6 +72,7 @@ class WalkForwardOutcomeCacheBuilder:
         self,
         observations: pd.DataFrame,
         filters: dict[str, object],
+        walk_forward: IncrementalWalkForward,
     ) -> pd.DataFrame:
         if not filters:
             return observations
@@ -81,8 +83,15 @@ class WalkForwardOutcomeCacheBuilder:
         )
 
         for column, value in filters.items():
+            normalized_value = (
+                walk_forward._normalize_filter_value(
+                    column,
+                    value,
+                )
+            )
+
             mask &= observations[column].eq(
-                value
+                normalized_value
             )
 
         return observations.loc[mask]
