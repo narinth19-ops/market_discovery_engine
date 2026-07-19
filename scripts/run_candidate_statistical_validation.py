@@ -21,6 +21,9 @@ from src.research.statistics.validation.pipeline_runner import (
 from src.research.statistics.validation.cached_candidate_validation_runner import (
     CachedCandidateValidationRunner,
 )
+from src.research.statistics.validation.streaming_candidate_validation_runner import (
+    StreamingCandidateValidationRunner,
+)
 from src.research.statistics.validation.walk_forward_outcome_cache import (
     WalkForwardOutcomeCacheBuilder,
 )
@@ -82,8 +85,7 @@ def build_observation_repository() -> ObservationCacheRepository:
 
 def build_pipeline_runner() -> StatisticalValidationPipelineRunner:
     return StatisticalValidationPipelineRunner(
-        outcome_cache_builder=WalkForwardOutcomeCacheBuilder(),
-        cached_validation_runner=CachedCandidateValidationRunner(),
+        streaming_validation_runner=StreamingCandidateValidationRunner(),
     )
 
 
