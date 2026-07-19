@@ -110,3 +110,27 @@ def test_expansion_walk_forward_projection_includes_seasonality() -> None:
             column
             in EXPANSION_WALK_FORWARD_OBSERVATION_COLUMNS
         )
+
+
+def test_walk_forward_validation_projection_uses_raw_regime_inputs() -> None:
+    from src.research.observations.schema import (
+        WALK_FORWARD_VALIDATION_OBSERVATION_COLUMNS,
+    )
+
+    assert "atr" in (
+        WALK_FORWARD_VALIDATION_OBSERVATION_COLUMNS
+    )
+
+    assert "range_compression_ratio_20" in (
+        WALK_FORWARD_VALIDATION_OBSERVATION_COLUMNS
+    )
+
+    assert "parkinson_volatility_20" in (
+        WALK_FORWARD_VALIDATION_OBSERVATION_COLUMNS
+    )
+
+    for column in WALK_FORWARD_REGIME_COLUMNS:
+        assert (
+            column
+            not in WALK_FORWARD_VALIDATION_OBSERVATION_COLUMNS
+        )
