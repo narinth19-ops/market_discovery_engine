@@ -58,7 +58,14 @@ class WalkForwardOutcomeCacheBuilder:
                         }
                     )
 
-        return pd.DataFrame(rows)
+        return pd.DataFrame(
+            rows,
+            columns=[
+                "candidate",
+                "test_year",
+                "outcome_value",
+            ],
+        )
 
     def _apply_filter(
         self,

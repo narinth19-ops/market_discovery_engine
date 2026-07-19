@@ -128,3 +128,27 @@ def test_builder_supports_walk_forward_regime_filters():
     )
 
     assert "candidate" in result.columns
+
+
+def test_builder_returns_schema_when_no_candidate_matches():
+    builder = WalkForwardOutcomeCacheBuilder()
+
+    candidates = [
+        Candidate(
+            name="session=newyork",
+            filters={
+                "session": "newyork",
+            },
+        )
+    ]
+
+    result = builder.build(
+        candidates,
+        FakeRepository(),
+    )
+
+    assert list(result.columns) == [
+        "candidate",
+        "test_year",
+        "outcome_value",
+    ]
