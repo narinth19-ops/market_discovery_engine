@@ -620,3 +620,83 @@ def test_process_prepared_year_adds_training_only_parkinson_regime():
     assert row["mean_r"] == 1.0
     assert row["q1_parkinson_volatility"] == pytest.approx(0.4)
     assert row["q2_parkinson_volatility"] == pytest.approx(0.6)
+
+
+def test_transform_prepared_year_returns_walk_forward_regimes_without_summary():
+    train = pd.DataFrame(
+        {
+            "atr": [
+                0.5,
+                1.0,
+                1.5,
+            ],
+            "range_compression_ratio_20": [
+                0.5,
+                1.0,
+                1.5,
+            ],
+            "parkinson_volatility_20": [
+                0.5,
+                1.0,
+                1.5,
+            ],
+            "session": [
+                "asia",
+                "london",
+                "new_york",
+            ],
+            "weekday": [
+                "Monday",
+                "Monday",
+                "Monday",
+            ],
+            "outcome_value": [
+                1.0,
+                0.0,
+                -1.0,
+            ],
+        }
+    )
+
+    test = pd.DataFrame(
+        {
+            "atr": [
+                0.75,
+            ],
+            "range_compression_ratio_20": [
+                0.75,
+            ],
+            "parkinson_volatility_20": [
+                0.75,
+            ],
+            "session": [
+                "asia",
+            ],
+            "weekday": [
+                "Tuesday",
+            ],
+            "outcome_value": [
+                1.0,
+            ],
+        }
+    )
+
+    engine = IncrementalWalkForward()
+
+    engine.process_prepared_year(
+        year=2020,
+        observations=train,
+    )
+
+    transformed = engine.transform_prepared_year(
+        year=2021,
+        observations=test,
+    )
+
+    assert "atr_regime" in transformed.columns
+    assert "range_compression_regime" in transformed.columns
+    assert "parkinson_volatility_regime" in transformed.columns
+
+    assert "mean_r" not in transformed.columns
+
+    assert len(transformed) == 1
