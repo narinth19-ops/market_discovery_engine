@@ -14,6 +14,12 @@ from src.research.observations.repository import (
 from src.research.statistics.validation.candidate_validation_runner import (
     CandidateValidationRunner,
 )
+from src.research.statistics.validation.walk_forward_outcome_cache import (
+    WalkForwardOutcomeCacheBuilder,
+)
+from src.research.statistics.validation.cached_candidate_validation_runner import (
+    CachedCandidateValidationRunner,
+)
 
 
 class StatisticalValidationPipelineRunner:
@@ -30,6 +36,8 @@ class StatisticalValidationPipelineRunner:
         self,
         parser: CandidateParser | None = None,
         validation_runner: CandidateValidationRunner | None = None,
+        outcome_cache_builder: WalkForwardOutcomeCacheBuilder | None = None,
+        cached_validation_runner: CachedCandidateValidationRunner | None = None,
     ) -> None:
         self._parser = (
             parser
@@ -41,6 +49,67 @@ class StatisticalValidationPipelineRunner:
             or CandidateValidationRunner()
         )
 
+        self._outcome_cache_builder = (
+            outcome_cache_builder
+        )
+
+        self._cached_validation_runner = (
+            cached_validation_runner
+        )
+
+    def _run_cached_validation(
+        self,
+        ranking_results: pd.DataFrame,
+        repository: ObservationCacheRepository,
+    ) -> pd.DataFrame:
+        if (
+            self._outcome_cache_builder is None
+            or self._cached_validation_runner is None
+        ):
+            raise RuntimeError(
+                "Cached validation dependencies are required"
+            )
+
+        candidates = [
+            Candidate(
+                name=name,
+                filters=self._parser.parse(name),
+            )
+            for name in ranking_results[
+                "candidate"
+            ]
+        ]
+
+        outcome_cache = (
+            self._outcome_cache_builder.build(
+                candidates,
+                repository,
+            )
+        )
+
+        results: list[dict[str, object]] = []
+
+        for candidate in candidates:
+            validation = (
+                self._cached_validation_runner.validate(
+                    candidate.name,
+                    outcome_cache,
+                )
+            )
+
+            results.append(
+                {
+                    "candidate": validation.candidate,
+                    "sample_size": validation.sample_size,
+                    "mean_return": validation.mean_return,
+                    "effect_size": validation.effect_size,
+                    "statistical_power": validation.statistical_power,
+                    "p_value": validation.p_value,
+                }
+            )
+
+        return pd.DataFrame(results)
+
     def run(
         self,
         ranking_results: pd.DataFrame,
@@ -49,6 +118,15 @@ class StatisticalValidationPipelineRunner:
         if "candidate" not in ranking_results.columns:
             raise ValueError(
                 "Missing required column: candidate"
+            )
+
+        if (
+            self._outcome_cache_builder is not None
+            and self._cached_validation_runner is not None
+        ):
+            return self._run_cached_validation(
+                ranking_results,
+                repository,
             )
 
         results: list[dict[str, object]] = []

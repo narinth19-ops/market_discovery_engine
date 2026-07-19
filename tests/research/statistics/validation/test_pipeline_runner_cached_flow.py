@@ -1,0 +1,77 @@
+from __future__ import annotations
+
+import pandas as pd
+
+from src.research.statistics.validation.pipeline_runner import (
+    StatisticalValidationPipelineRunner,
+)
+
+
+class FakeCacheBuilder:
+    def __init__(self):
+        self.called = False
+
+    def build(
+        self,
+        candidates,
+        repository,
+    ):
+        self.called = True
+
+        return pd.DataFrame(
+            {
+                "candidate": [
+                    "session=london",
+                ],
+                "outcome_value": [
+                    1.0,
+                ],
+            }
+        )
+
+
+class FakeCachedValidator:
+    def __init__(self):
+        self.called = False
+
+    def validate(
+        self,
+        candidate,
+        outcome_cache,
+    ):
+        self.called = True
+
+        return type(
+            "Result",
+            (),
+            {
+                "candidate": candidate,
+                "sample_size": 1,
+                "mean_return": 1.0,
+                "effect_size": 1.0,
+                "statistical_power": 1.0,
+                "p_value": 0.01,
+            },
+        )()
+
+
+def test_pipeline_runner_can_use_cached_validation_flow():
+    runner = StatisticalValidationPipelineRunner(
+        outcome_cache_builder=FakeCacheBuilder(),
+        cached_validation_runner=FakeCachedValidator(),
+    )
+
+    result = runner.run(
+        pd.DataFrame(
+            {
+                "candidate": [
+                    "session=london",
+                ],
+            }
+        ),
+        repository=object(),
+    )
+
+    assert result.iloc[0]["candidate"] == (
+        "session=london"
+    )
