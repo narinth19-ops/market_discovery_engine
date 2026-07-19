@@ -2,46 +2,43 @@ from __future__ import annotations
 
 import pandas as pd
 
-from src.research.candidate.parser import (
-    CandidateParser,
-)
 from src.research.candidate.generator import (
     Candidate,
 )
-from src.research.statistics.validation.candidate_outcome_extractor import (
-    CandidateOutcomeExtractor,
-)
-from src.research.statistics.validation.candidate_validator import (
-    CandidateStatisticalValidator,
+from src.research.candidate.parser import (
+    CandidateParser,
 )
 from src.research.observations.repository import (
     ObservationCacheRepository,
+)
+from src.research.statistics.validation.candidate_validation_runner import (
+    CandidateValidationRunner,
 )
 
 
 class StatisticalValidationPipelineRunner:
     """
-    Orchestrates candidate statistical validation.
+    Orchestrates batch candidate statistical validation.
 
-    This layer only connects:
+    This layer connects:
+    ranking dataframe ->
     candidate parsing ->
-    outcome extraction ->
-    statistical validation.
+    candidate validation runner.
     """
 
     def __init__(
         self,
-        extractor: CandidateOutcomeExtractor | None = None,
-        validator: CandidateStatisticalValidator | None = None,
+        parser: CandidateParser | None = None,
+        validation_runner: CandidateValidationRunner | None = None,
     ) -> None:
-        self._extractor = (
-            extractor
-            or CandidateOutcomeExtractor()
+        self._parser = (
+            parser
+            or CandidateParser()
         )
 
-        self._validator = (
-            validator
-            or CandidateStatisticalValidator()
+        self._validation_runner = (
+            validation_runner
+            or CandidateValidationRunner()
         )
 
     def run(
@@ -54,26 +51,23 @@ class StatisticalValidationPipelineRunner:
                 "Missing required column: candidate"
             )
 
-        results = []
+        results: list[dict[str, object]] = []
 
         for candidate_name in ranking_results[
             "candidate"
         ]:
             candidate = Candidate(
                 name=candidate_name,
-                filters=CandidateParser().parse(
+                filters=self._parser.parse(
                     candidate_name
                 ),
             )
 
-            outcomes = self._extractor.extract(
-                candidate,
-                repository,
-            )
-
-            validation = self._validator.validate(
-                candidate=candidate.name,
-                outcomes=outcomes,
+            validation = (
+                self._validation_runner.validate(
+                    candidate,
+                    repository,
+                )
             )
 
             results.append(
