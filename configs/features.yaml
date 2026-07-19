@@ -6,3 +6,4 @@ features:
   - breakout_strength_bucket
   - range_compression_ratio
   - previous_day_levels
+  - parkinson_volatility

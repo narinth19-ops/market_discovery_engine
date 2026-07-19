@@ -7,6 +7,9 @@ from src.features.atr_feature import ATRFeature
 from src.features.breakout_strength import BreakoutStrengthFeature
 from src.features.breakout_strength_bucket import BreakoutStrengthBucketFeature
 from src.features.previous_day_levels import PreviousDayLevelsFeature
+from src.features.parkinson_volatility import (
+    ParkinsonVolatilityFeature,
+)
 from src.features.previous_day_high_recovery_distance_bucket import (
     PreviousDayHighRecoveryDistanceBucketFeature,
 )
@@ -31,6 +34,7 @@ FEATURE_REGISTRY: dict[str, type[Feature]] = {
     "breakout_strength": BreakoutStrengthFeature,
     "breakout_strength_bucket": BreakoutStrengthBucketFeature,
     "previous_day_levels": PreviousDayLevelsFeature,
+    "parkinson_volatility": ParkinsonVolatilityFeature,
     "previous_day_high_recovery_distance_bucket": (
         PreviousDayHighRecoveryDistanceBucketFeature
     ),
