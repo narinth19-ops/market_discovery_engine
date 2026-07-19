@@ -53,6 +53,19 @@ class CandidateValidationRunner:
             repository,
         )
 
+        if outcomes.empty:
+            return StatisticalValidationResult(
+                candidate=candidate.name,
+                sample_size=0,
+                mean_return=0.0,
+                p_value=None,
+                adjusted_p_value=None,
+                is_significant=False,
+                methods_applied=(
+                    "walk_forward_outcome_extraction",
+                ),
+            )
+
         return self._validator.validate(
             candidate=candidate.name,
             outcomes=outcomes,
