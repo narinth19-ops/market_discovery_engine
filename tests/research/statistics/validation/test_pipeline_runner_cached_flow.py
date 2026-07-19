@@ -104,3 +104,39 @@ def test_pipeline_runner_skips_candidates_without_outcomes():
     )
 
     assert result.empty
+
+
+class EmptyResultCachedValidator:
+    def validate(
+        self,
+        candidate,
+        outcome_cache,
+    ):
+        return None
+
+
+def test_pipeline_runner_returns_validation_schema_when_all_candidates_skipped():
+    runner = StatisticalValidationPipelineRunner(
+        outcome_cache_builder=FakeCacheBuilder(),
+        cached_validation_runner=EmptyResultCachedValidator(),
+    )
+
+    result = runner.run(
+        pd.DataFrame(
+            {
+                "candidate": [
+                    "session=london",
+                ],
+            }
+        ),
+        repository=object(),
+    )
+
+    assert list(result.columns) == [
+        "candidate",
+        "sample_size",
+        "mean_return",
+        "effect_size",
+        "statistical_power",
+        "p_value",
+    ]

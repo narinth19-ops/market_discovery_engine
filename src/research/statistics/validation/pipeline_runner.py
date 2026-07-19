@@ -111,7 +111,17 @@ class StatisticalValidationPipelineRunner:
                 }
             )
 
-        return pd.DataFrame(results)
+        return pd.DataFrame(
+            results,
+            columns=[
+                "candidate",
+                "sample_size",
+                "mean_return",
+                "effect_size",
+                "statistical_power",
+                "p_value",
+            ],
+        )
 
     def run(
         self,
