@@ -6,7 +6,7 @@ from src.features.base import Feature
 
 
 def add_previous_day_levels(df: pd.DataFrame) -> pd.DataFrame:
-    required_columns = {"high", "low", "close", "atr"}
+    required_columns = {"high", "low", "close", "atr_14"}
     missing = required_columns - set(df.columns)
 
     if missing:
@@ -33,11 +33,11 @@ def add_previous_day_levels(df: pd.DataFrame) -> pd.DataFrame:
 
     data["distance_from_pdh_atr"] = (
         data["close"] - data["previous_day_high"]
-    ) / data["atr"]
+    ) / data["atr_14"]
 
     data["distance_from_pdl_atr"] = (
         data["close"] - data["previous_day_low"]
-    ) / data["atr"]
+    ) / data["atr_14"]
 
     data["pdh_distance_bucket"] = pd.cut(
         data["distance_from_pdh_atr"],
@@ -62,7 +62,7 @@ class PreviousDayLevelsFeature(Feature):
 
     @property
     def inputs(self) -> list[str]:
-        return ["high", "low", "close", "atr"]
+        return ["high", "low", "close", "atr_14"]
 
     @property
     def outputs(self) -> list[str]:

@@ -5,3 +5,4 @@ features:
   - breakout_strength
   - breakout_strength_bucket
   - range_compression_ratio
+  - previous_day_levels

@@ -11,7 +11,7 @@ def test_add_previous_day_levels_adds_previous_day_high_low_and_distance():
             "high": [10.0, 12.0, 11.0, 15.0],
             "low": [8.0, 9.0, 7.0, 13.0],
             "close": [9.0, 11.0, 14.0, 14.5],
-            "atr": [1.0, 1.0, 2.0, 2.0],
+            "atr_14": [1.0, 1.0, 2.0, 2.0],
         },
         index=pd.to_datetime(
             [
@@ -41,7 +41,7 @@ def test_add_previous_day_levels_does_not_mutate_input():
             "high": [10.0],
             "low": [8.0],
             "close": [9.0],
-            "atr": [1.0],
+            "atr_14": [1.0],
         },
         index=pd.to_datetime(["2024-01-01 00:00"]),
     )
@@ -58,7 +58,7 @@ def test_add_previous_day_levels_adds_pdh_pdl_distance_buckets():
             "high": [10.0, 12.0, 11.0, 15.0, 16.0],
             "low": [8.0, 9.0, 7.0, 13.0, 14.0],
             "close": [9.0, 11.0, 11.0, 12.0, 14.0],
-            "atr": [1.0, 1.0, 2.0, 2.0, 2.0],
+            "atr_14": [1.0, 1.0, 2.0, 2.0, 2.0],
         },
         index=pd.to_datetime(
             [

@@ -2,6 +2,10 @@ from __future__ import annotations
 
 import gc
 from pathlib import Path
+import sys
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.datasource.histdata_market_reader import (
     read_histdata_market_frame,

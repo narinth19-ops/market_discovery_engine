@@ -11,7 +11,7 @@ def test_feature_pipeline_runs_previous_day_levels():
             "high": [10.0, 12.0, 11.0],
             "low": [8.0, 9.0, 7.0],
             "close": [9.0, 11.0, 10.0],
-            "atr": [1.0, 1.0, 1.0],
+            "atr_14": [1.0, 1.0, 1.0],
         },
         index=pd.to_datetime(
             [
