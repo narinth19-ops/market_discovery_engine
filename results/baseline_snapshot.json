@@ -1,0 +1,8 @@
+{
+  "dataset": "XAUUSD",
+  "coverage": "2015-2026",
+  "validated_edge_count": 34,
+  "market_property_count": 5,
+  "quality_status": "ACCEPTED",
+  "git_commit": "ea03e51262933589dd817c01626cc835a05e5cfd"
+}
