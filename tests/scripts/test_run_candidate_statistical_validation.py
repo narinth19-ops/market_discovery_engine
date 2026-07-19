@@ -247,11 +247,13 @@ def test_main_runs_statistical_validation_pipeline(
     def fake_run_validation_pipeline(
         ranking,
         repository,
+        pipeline_runner=None,
     ):
         calls.append(
             (
                 ranking,
                 repository,
+                pipeline_runner,
             )
         )
 
@@ -354,6 +356,7 @@ def test_main_runs_statistical_validation_pipeline(
     )
 
     assert calls[1][1] is repository
+    assert calls[1][2] is not None
 
     assert calls[2][0] == (
         "build_validated_edge_report"
@@ -492,11 +495,13 @@ def test_main_uses_validation_pipeline(
     def fake_run_validation_pipeline(
         ranking,
         repository,
+        pipeline_runner=None,
     ):
         calls.append(
             (
                 ranking,
                 repository,
+                pipeline_runner,
             )
         )
 

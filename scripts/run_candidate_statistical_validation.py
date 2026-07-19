@@ -18,6 +18,12 @@ from src.research.statistics.validation.batch_fdr_validator import (
 from src.research.statistics.validation.pipeline_runner import (
     StatisticalValidationPipelineRunner,
 )
+from src.research.statistics.validation.cached_candidate_validation_runner import (
+    CachedCandidateValidationRunner,
+)
+from src.research.statistics.validation.walk_forward_outcome_cache import (
+    WalkForwardOutcomeCacheBuilder,
+)
 from src.research.statistics.validation.report import (
     ValidatedEdgeReportBuilder,
 )
@@ -74,6 +80,13 @@ def build_observation_repository() -> ObservationCacheRepository:
     )
 
 
+def build_pipeline_runner() -> StatisticalValidationPipelineRunner:
+    return StatisticalValidationPipelineRunner(
+        outcome_cache_builder=WalkForwardOutcomeCacheBuilder(),
+        cached_validation_runner=CachedCandidateValidationRunner(),
+    )
+
+
 def build_batch_fdr_validator() -> BatchFDRValidator:
     return BatchFDRValidator()
 
@@ -125,6 +138,7 @@ def main() -> None:
     validation_results = run_validation_pipeline(
         ranking=ranking,
         repository=repository,
+        pipeline_runner=build_pipeline_runner(),
     )
 
     report = build_validated_edge_report(
