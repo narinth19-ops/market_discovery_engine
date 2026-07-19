@@ -50,6 +50,12 @@ WALK_FORWARD_VALIDATION_OBSERVATION_COLUMNS = (
     "timestamp",
     "outcome_value",
     "outcome_metadata",
+    "session",
+    "weekday",
+    "breakout_strength_bucket",
+    "pdh_distance_bucket",
+    "pdl_distance_bucket",
+    *SEASONALITY_OBSERVATION_COLUMNS,
 )
 
 
