@@ -4,6 +4,14 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.research.readiness.default_runner import (
+    run_discovery_readiness,
+)
+
+from src.research.robustness.edge_stability import (
+    EdgeStabilityValidator,
+)
+
 from src.research.quality.baseline_quality_gate import (
     BaselineQualityGate,
 )
@@ -20,6 +28,7 @@ def run(
     *,
     edge_registry_path: Path,
     property_registry_path: Path,
+    stability_input_path: Path,
     output_path: Path,
 ):
 
@@ -31,6 +40,29 @@ def run(
         property_registry_path
     )
 
+    stability_input = pd.read_csv(
+        stability_input_path
+    )
+
+    stability_result = (
+        EdgeStabilityValidator()
+        .validate(
+            stability_input
+        )
+    )
+
+    stability_available = (
+        not stability_result.empty
+    )
+
+    readiness_result = (
+        run_discovery_readiness()
+    )
+
+    readiness_passed = (
+        readiness_result.is_ready
+    )
+
     gate_result = (
         BaselineQualityGate()
         .validate(
@@ -40,8 +72,12 @@ def run(
             market_property_count=len(
                 property_registry
             ),
-            stability_available=True,
-            readiness_passed=True,
+            stability_available=(
+                stability_available
+            ),
+            readiness_passed=(
+                readiness_passed
+            ),
         )
     )
 
@@ -52,8 +88,12 @@ def run(
         market_property_count=len(
             property_registry
         ),
-        stability_available=True,
-        readiness_passed=True,
+        stability_available=(
+            stability_available
+        ),
+        readiness_passed=(
+            readiness_passed
+        ),
         passed=gate_result.passed,
     )
 
@@ -81,6 +121,11 @@ def main():
             PROJECT_ROOT
             / "results"
             / "validated_market_properties_registry.csv"
+        ),
+        stability_input_path=(
+            PROJECT_ROOT
+            / "results"
+            / "candidate_discovery_walk_forward.csv"
         ),
         output_path=(
             PROJECT_ROOT
