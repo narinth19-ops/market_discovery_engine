@@ -27,7 +27,7 @@ def test_default_provider_registry_contains_all_builtin_dimensions() -> None:
         ],
         "parkinson_volatility_regime": [
             "low",
-            "mid",
+            "normal",
             "high",
         ],
         "session": [

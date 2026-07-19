@@ -11,7 +11,7 @@ def test_parkinson_volatility_regime_dimension_provider_returns_candidate_regime
     assert dimensions == {
         "parkinson_volatility_regime": [
             "low",
-            "mid",
+            "normal",
             "high",
         ],
     }

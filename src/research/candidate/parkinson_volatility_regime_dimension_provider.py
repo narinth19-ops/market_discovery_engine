@@ -20,7 +20,7 @@ class ParkinsonVolatilityRegimeDimensionProvider(
         return {
             "parkinson_volatility_regime": [
                 "low",
-                "mid",
+                "normal",
                 "high",
             ],
         }
