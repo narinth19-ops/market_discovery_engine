@@ -7,6 +7,27 @@ from src.research.robustness.edge_stability import (
 )
 
 
+def _candidate_tokens(
+    candidate: str,
+) -> set[str]:
+    return set(
+        candidate.split("__")
+    )
+
+
+def _is_property_family_match(
+    representative_candidate: str,
+    candidate: str,
+) -> bool:
+    return _candidate_tokens(
+        representative_candidate
+    ).issubset(
+        _candidate_tokens(
+            candidate
+        )
+    )
+
+
 class MarketPropertySurvivalAnalyzer:
     def __init__(
         self,
@@ -33,21 +54,16 @@ class MarketPropertySurvivalAnalyzer:
                 prop["representative_candidate"]
             )
 
-            candidate_history = (
-                walk_forward[
-                    (
-                        walk_forward["candidate"]
-                        == candidate
+            candidate_history = walk_forward[
+                walk_forward["candidate"]
+                .apply(
+                    lambda value:
+                    _is_property_family_match(
+                        candidate,
+                        value,
                     )
-                    |
-                    (
-                        walk_forward["candidate"]
-                        .str.startswith(
-                            candidate + "__"
-                        )
-                    )
-                ]
-            )
+                )
+            ]
 
             if candidate_history.empty:
                 continue
