@@ -337,3 +337,28 @@ def test_expand_exposes_expanded_filter_for_walk_forward_adapter() -> None:
         "atr_regime": "high",
         "month": "January",
     }
+
+
+def test_expand_uses_external_dimension_universe() -> None:
+    expander = InteractionExpander()
+
+    result = expander.expand(
+        candidate_stability=make_candidate_stability(),
+        three_way_summary=make_three_way_summary(),
+        dimension_universe={
+            "range_compression_regime": (
+                "compressed",
+                "normal",
+                "expanded",
+            ),
+        },
+    )
+
+    assert (
+        "session=London__weekday=Monday"
+        "__atr_regime=high__range_compression_regime=expanded"
+    ) in set(result["candidate"])
+
+    assert "range_compression_regime" in set(
+        result["added_dimension"]
+    )

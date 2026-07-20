@@ -66,6 +66,7 @@ class InteractionExpander:
         self,
         candidate_stability: pd.DataFrame,
         three_way_summary: pd.DataFrame,
+        dimension_universe: dict[str, tuple[str, ...]] | None = None,
     ) -> pd.DataFrame:
         self._validate_inputs(
             candidate_stability=candidate_stability,
@@ -75,8 +76,12 @@ class InteractionExpander:
         if three_way_summary.empty:
             return self._empty_result()
 
-        value_universe = self._build_value_universe(
-            candidate_stability
+        value_universe = (
+            dimension_universe
+            if dimension_universe is not None
+            else self._build_value_universe(
+                candidate_stability
+            )
         )
 
         stable_candidates = set(

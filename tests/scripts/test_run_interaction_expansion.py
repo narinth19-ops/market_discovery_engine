@@ -13,6 +13,7 @@ def test_run_writes_candidate_expansion_csv(
     stability_path = tmp_path / "candidate_stability.csv"
     summary_path = tmp_path / "three_way_interaction_summary.csv"
     output_path = tmp_path / "candidate_expansion.csv"
+    config_path = tmp_path / "candidate_discovery.yaml"
 
     candidate_stability = pd.DataFrame(
         {
@@ -51,6 +52,16 @@ def test_run_writes_candidate_expansion_csv(
         }
     )
 
+    config_path.write_text(
+        """
+candidate_discovery:
+  dimensions:
+    month:
+      - January
+      - February
+"""
+    )
+
     candidate_stability.to_csv(
         stability_path,
         index=False,
@@ -66,6 +77,7 @@ def test_run_writes_candidate_expansion_csv(
         three_way_summary_path=summary_path,
         output_path=output_path,
         max_base_candidates=10,
+        config_path=config_path,
     )
 
     assert output_path.exists()
