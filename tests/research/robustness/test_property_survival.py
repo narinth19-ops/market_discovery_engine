@@ -55,3 +55,59 @@ def test_property_survival_maps_property_to_candidate():
     assert row["property_id"] == "PROPERTY_002"
     assert row["years_tested"] == 2
     assert row["survival_ratio"] == 1.0
+
+
+def test_property_survival_maps_property_family_candidates():
+
+    properties = pd.DataFrame(
+        {
+            "property_id": [
+                "PROPERTY_002",
+            ],
+            "property_name": [
+                "BREAKOUT_STRENGTH_Q4_STATE",
+            ],
+            "representative_candidate": [
+                "atr_regime=high__breakout_strength_bucket=Q4",
+            ],
+        }
+    )
+
+    walk_forward = pd.DataFrame(
+        {
+            "candidate": [
+                "atr_regime=high__breakout_strength_bucket=Q4__pdh_distance_bucket=below",
+                "atr_regime=high__breakout_strength_bucket=Q4__pdl_distance_bucket=above",
+                "atr_regime=high__breakout_strength_bucket=Q3",
+            ],
+            "test_year": [
+                2019,
+                2020,
+                2021,
+            ],
+            "mean_r": [
+                0.02,
+                0.03,
+                0.01,
+            ],
+            "count": [
+                100,
+                120,
+                200,
+            ],
+        }
+    )
+
+    result = (
+        MarketPropertySurvivalAnalyzer()
+        .analyze(
+            properties,
+            walk_forward,
+        )
+    )
+
+    row = result.iloc[0]
+
+    assert row["property_id"] == "PROPERTY_002"
+    assert row["years_tested"] == 2
+    assert row["survival_ratio"] == 1.0

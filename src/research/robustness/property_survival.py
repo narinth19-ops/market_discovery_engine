@@ -35,13 +35,26 @@ class MarketPropertySurvivalAnalyzer:
 
             candidate_history = (
                 walk_forward[
-                    walk_forward["candidate"]
-                    == candidate
+                    (
+                        walk_forward["candidate"]
+                        == candidate
+                    )
+                    |
+                    (
+                        walk_forward["candidate"]
+                        .str.startswith(
+                            candidate + "__"
+                        )
+                    )
                 ]
             )
 
             if candidate_history.empty:
                 continue
+
+            candidate_history = candidate_history.copy()
+
+            candidate_history["candidate"] = candidate
 
             stability = (
                 self.stability_validator
