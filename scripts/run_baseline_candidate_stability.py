@@ -51,6 +51,7 @@ def run(
     output_path: str | Path = DEFAULT_OUTPUT_PATH,
     repository=None,
     report=None,
+    partial_forward_years: set[int] | None = None,
 ) -> pd.DataFrame:
 
     registry_path = Path(registry_path)
@@ -71,6 +72,7 @@ def run(
     result = report.run_registry(
         registry=registry,
         repository=repository,
+        partial_forward_years=partial_forward_years,
     )
 
     output_path.parent.mkdir(

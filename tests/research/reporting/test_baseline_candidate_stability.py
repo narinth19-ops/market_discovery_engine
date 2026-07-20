@@ -120,6 +120,42 @@ def test_baseline_candidate_stability_uses_repository_iterator():
     assert isinstance(result, pd.DataFrame)
 
 
+
+
+
+def test_baseline_candidate_stability_excludes_partial_forward_years():
+    report = BaselineCandidateStability()
+
+    class StubRepository:
+        def iter_years(self):
+            for year in [2015, 2016, 2026]:
+                yield (
+                    year,
+                    pd.DataFrame(
+                        {
+                            "timestamp": [
+                                f"{year}-01-01",
+                            ],
+                            "outcome_value": [
+                                1.0,
+                            ],
+                            "outcome_metadata": [
+                                {"atr": 1.0},
+                            ],
+                        }
+                    ),
+                )
+
+    result = report.run_candidate_from_repository(
+        candidate="atr_regime=high",
+        repository=StubRepository(),
+        partial_forward_years={2026},
+    )
+
+    assert 2026 not in (
+        result["test_year"].tolist()
+    )
+
 def test_baseline_candidate_stability_builds_stability_report():
     report = BaselineCandidateStability()
 
@@ -160,6 +196,61 @@ def test_baseline_candidate_stability_builds_stability_report():
     assert len(result) == 1
 
 
+def test_baseline_candidate_stability_registry_forwards_partial_forward_years():
+    report = BaselineCandidateStability()
+
+    registry = pd.DataFrame(
+        {
+            "candidate": [
+                "atr_regime=high",
+            ]
+        }
+    )
+
+    class StubWorkflow(BaselineCandidateStability):
+        def run_candidate_from_repository(
+            self,
+            *,
+            candidate,
+            repository,
+            partial_forward_years=None,
+        ):
+            assert partial_forward_years == {2026}
+
+            return pd.DataFrame(
+                {
+                    "candidate": [
+                        candidate,
+                    ],
+                    "train_start_year": [
+                        2015,
+                    ],
+                    "train_end_year": [
+                        2015,
+                    ],
+                    "test_year": [
+                        2016,
+                    ],
+                    "mean_r": [
+                        0.02,
+                    ],
+                    "count": [
+                        100,
+                    ],
+                }
+            )
+
+    report = StubWorkflow()
+
+    result = report.run_registry(
+        registry=registry,
+        repository=None,
+        partial_forward_years={2026},
+    )
+
+    assert "stability_score" in result.columns
+
+
 def test_baseline_candidate_stability_runs_registry():
     report = BaselineCandidateStability()
 
@@ -177,6 +268,7 @@ def test_baseline_candidate_stability_runs_registry():
             *,
             candidate,
             repository,
+            partial_forward_years=None,
         ):
             return pd.DataFrame(
                 {

@@ -58,7 +58,16 @@ class BaselineCandidateStability:
                 candidate_filter=candidate_filter,
             )
 
-        return walk_forward.finalize()
+        result = walk_forward.finalize()
+
+        if not result.empty:
+            result.insert(
+                0,
+                "candidate",
+                candidate,
+            )
+
+        return result
 
 
     def run_candidate_from_repository(
@@ -66,6 +75,7 @@ class BaselineCandidateStability:
         *,
         candidate: str,
         repository,
+        partial_forward_years: set[int] | None = None,
     ):
         candidate_filter = self.parse_candidate(
             candidate
@@ -74,13 +84,28 @@ class BaselineCandidateStability:
         walk_forward = IncrementalWalkForward()
 
         for year, observations in repository.iter_years():
+            if (
+                partial_forward_years
+                and year in partial_forward_years
+            ):
+                continue
+
             walk_forward.process_year(
                 year=year,
                 observations=observations,
                 candidate_filter=candidate_filter,
             )
 
-        return walk_forward.finalize()
+        result = walk_forward.finalize()
+
+        if not result.empty:
+            result.insert(
+                0,
+                "candidate",
+                candidate,
+            )
+
+        return result
 
     def build_stability_report(
         self,
@@ -136,6 +161,7 @@ class BaselineCandidateStability:
         *,
         registry,
         repository,
+        partial_forward_years: set[int] | None = None,
     ):
         reports = []
 
@@ -144,6 +170,7 @@ class BaselineCandidateStability:
                 self.run_candidate_from_repository(
                     candidate=candidate,
                     repository=repository,
+                    partial_forward_years=partial_forward_years,
                 )
             )
 

@@ -64,7 +64,9 @@ def test_run_baseline_candidate_stability_creates_output(
             *,
             registry,
             repository,
+            partial_forward_years,
         ):
+            assert partial_forward_years == {2026}
             return pd.DataFrame(
                 {
                     "candidate": [
@@ -81,6 +83,7 @@ def test_run_baseline_candidate_stability_creates_output(
         output_path=output_path,
         repository=StubRepository(),
         report=StubReport(),
+        partial_forward_years={2026},
     )
 
     assert output_path.exists()
