@@ -50,17 +50,14 @@ from src.research.signal_filters.builder import (
 from src.research.walk_forward.incremental import IncrementalWalkForward
 from src.research.observations.repository import ObservationCacheRepository
 from src.research.observations.schema import WALK_FORWARD_REGIME_COLUMNS
+from src.research.policy.forward_years import (
+    PARTIAL_FORWARD_YEARS,
+)
 
 DATA_ROOT = Path("data/unzipped")
 FEATURE_CONFIG_PATH = Path("configs/features.yaml")
 CACHE_DIR = Path("data/cache/observations")
 CONFIG_PATH = Path("configs/research/candidate_discovery.yaml")
-
-# Partial year data is used only for forward monitoring.
-# It must not affect historical ranking statistics.
-PARTIAL_FORWARD_YEARS = {
-    2026,
-}
 
 RESULTS_DIR = Path("results")
 OUTPUT_PATH = RESULTS_DIR / "candidate_discovery_walk_forward.csv"

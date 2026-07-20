@@ -21,6 +21,9 @@ from src.research.observations.repository import (
 from src.research.reporting.baseline_candidate_stability import (
     BaselineCandidateStability,
 )
+from src.research.policy.forward_years import (
+    PARTIAL_FORWARD_YEARS,
+)
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -51,7 +54,7 @@ def run(
     output_path: str | Path = DEFAULT_OUTPUT_PATH,
     repository=None,
     report=None,
-    partial_forward_years: set[int] | None = None,
+    partial_forward_years: set[int] | None = PARTIAL_FORWARD_YEARS,
 ) -> pd.DataFrame:
 
     registry_path = Path(registry_path)
