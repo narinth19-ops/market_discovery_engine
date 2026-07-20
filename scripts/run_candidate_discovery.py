@@ -311,10 +311,6 @@ def main() -> None:
     )
 
     print(f"Loaded {len(candidates)} candidates")
-    print(
-        f"Loaded {observation_cache_file_count} "
-        f"observation cache files"
-    )
 
     SUMMARY_STREAM_PATH.unlink(
         missing_ok=True,
@@ -360,10 +356,6 @@ def main() -> None:
                 batch,
                 start=batch_start + 1,
             ):
-                print(
-                    f"[{offset}/{len(candidates)}] "
-                    f"Evaluating candidate: {candidate.name}"
-                )
 
                 filter_started = perf_counter()
 
@@ -420,6 +412,7 @@ def main() -> None:
             finalize_started = perf_counter()
 
             summary = engine.finalize()
+
 
             finalize_seconds = (
                 perf_counter()
@@ -526,14 +519,6 @@ def main() -> None:
     print(f"Saved discovery results to: {OUTPUT_PATH}")
     print(f"Saved ranking results to: {RANKING_OUTPUT_PATH}")
     print(f"Saved feature summary to: {FEATURE_SUMMARY_OUTPUT_PATH}")
-    print(
-        f"Saved feature importance to: "
-        f"{FEATURE_IMPORTANCE_OUTPUT_PATH}"
-    )
-    print(
-        f"Saved interaction survival report to: "
-        f"{INTERACTION_SURVIVAL_OUTPUT_PATH}"
-    )
 
 
 def build_interaction_survival_report(
