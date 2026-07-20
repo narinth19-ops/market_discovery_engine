@@ -4,6 +4,9 @@ from dataclasses import dataclass
 from typing import Sequence
 
 from src.research.candidate.generator import Candidate
+from src.research.candidate.canonical import (
+    canonical_candidate_name,
+)
 
 
 @dataclass(frozen=True)
@@ -19,7 +22,10 @@ class CandidateUniquenessValidator:
         candidates: Sequence[Candidate],
     ) -> CandidateUniquenessReport:
         names = [
-            candidate.name
+            canonical_candidate_name(
+                candidate.filters,
+                candidate.name,
+            )
             for candidate in candidates
         ]
 
