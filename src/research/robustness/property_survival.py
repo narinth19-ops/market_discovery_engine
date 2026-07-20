@@ -40,6 +40,25 @@ class MarketPropertySurvivalAnalyzer:
             stability_validator
         )
 
+    def _aggregate_property_years(
+        self,
+        history: pd.DataFrame,
+    ) -> pd.DataFrame:
+        return (
+            history
+            .groupby(
+                "test_year",
+                as_index=False,
+            )
+            .agg(
+                {
+                    "candidate": "first",
+                    "mean_r": "mean",
+                    "count": "sum",
+                }
+            )
+        )
+
     def analyze(
         self,
         properties: pd.DataFrame,
@@ -71,6 +90,12 @@ class MarketPropertySurvivalAnalyzer:
             candidate_history = candidate_history.copy()
 
             candidate_history["candidate"] = candidate
+
+            candidate_history = (
+                self._aggregate_property_years(
+                    candidate_history
+                )
+            )
 
             stability = (
                 self.stability_validator
