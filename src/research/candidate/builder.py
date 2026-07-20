@@ -10,6 +10,9 @@ from src.research.candidate.generator import (
 from src.research.candidate.registry import (
     CandidateDimensionRegistry,
 )
+from src.research.candidate.canonical import (
+    canonical_candidate_name,
+)
 
 
 @dataclass
@@ -46,7 +49,7 @@ class CandidateBuilder:
         if not self.base_filters:
             return candidates
 
-        return [
+        merged_candidates = [
             Candidate(
                 name=self._merge_name(
                     candidate
@@ -58,6 +61,23 @@ class CandidateBuilder:
             )
             for candidate in candidates
         ]
+
+        unique_candidates: dict[str, Candidate] = {}
+
+        for candidate in merged_candidates:
+            identity = canonical_candidate_name(
+                candidate.filters,
+                candidate.name,
+            )
+
+            unique_candidates.setdefault(
+                identity,
+                candidate,
+            )
+
+        return list(
+            unique_candidates.values()
+        )
 
     def _merge_name(
         self,

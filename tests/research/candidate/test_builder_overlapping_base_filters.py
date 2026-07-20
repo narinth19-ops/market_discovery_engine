@@ -61,3 +61,47 @@ def test_builder_constrains_overlapping_dimension_to_base_filter_value(
             "atr_regime": "high",
         },
     ]
+
+
+def test_builder_removes_duplicate_candidates_after_base_filter_merge(
+) -> None:
+    registry = CandidateDimensionRegistry()
+
+    registry.register(
+        "session",
+        [
+            "Asia",
+        ],
+    )
+    registry.register(
+        "weekday",
+        [
+            "Monday",
+        ],
+    )
+    registry.register(
+        "atr_regime",
+        [
+            "high",
+        ],
+    )
+
+    builder = CandidateBuilder(
+        registry=registry,
+        generator=CandidateGenerator(),
+        base_filters={
+            "atr_regime": "high",
+        },
+    )
+
+    candidates = builder.build(
+        include_single_dimension=False,
+        max_depth=3,
+    )
+
+    names = [
+        candidate.name
+        for candidate in candidates
+    ]
+
+    assert len(names) == len(set(names))
