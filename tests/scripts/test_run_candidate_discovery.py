@@ -294,6 +294,11 @@ def test_main_streams_candidate_summaries_without_pd_concat(
     )
     monkeypatch.setattr(
         runner,
+        "FORWARD_REPORT_OUTPUT_PATH",
+        tmp_path / "candidate_discovery_forward_report.csv",
+    )
+    monkeypatch.setattr(
+        runner,
         "FEATURE_SUMMARY_OUTPUT_PATH",
         tmp_path / "candidate_feature_summary.csv",
     )
@@ -584,6 +589,11 @@ def test_main_writes_candidate_timing_record(
     )
     monkeypatch.setattr(
         runner,
+        "FORWARD_REPORT_OUTPUT_PATH",
+        tmp_path / "candidate_discovery_forward_report.csv",
+    )
+    monkeypatch.setattr(
+        runner,
         "FEATURE_SUMMARY_OUTPUT_PATH",
         tmp_path / "candidate_feature_summary.csv",
     )
@@ -796,6 +806,11 @@ def test_main_reuses_mask_index_for_each_observation_year(
         runner,
         "RANKING_OUTPUT_PATH",
         tmp_path / "ranking.csv",
+    )
+    monkeypatch.setattr(
+        runner,
+        "FORWARD_REPORT_OUTPUT_PATH",
+        tmp_path / "forward_report.csv",
     )
     monkeypatch.setattr(
         runner,
@@ -1039,6 +1054,11 @@ def test_main_scopes_prefix_mask_state_to_each_observation_year(
     )
     monkeypatch.setattr(
         runner,
+        "FORWARD_REPORT_OUTPUT_PATH",
+        tmp_path / "forward_report.csv",
+    )
+    monkeypatch.setattr(
+        runner,
         "FEATURE_SUMMARY_OUTPUT_PATH",
         tmp_path / "feature_summary.csv",
     )
@@ -1247,6 +1267,47 @@ def test_main_separates_walk_forward_regime_filters_before_masking(
                 "test_year": [2024],
             }
         ),
+    )
+
+    monkeypatch.setattr(
+        runner,
+        "SUMMARY_STREAM_PATH",
+        tmp_path / "summary_stream.csv",
+    )
+    monkeypatch.setattr(
+        runner,
+        "TIMING_OUTPUT_PATH",
+        tmp_path / "timing.csv",
+    )
+    monkeypatch.setattr(
+        runner,
+        "OUTPUT_PATH",
+        tmp_path / "walk_forward.csv",
+    )
+    monkeypatch.setattr(
+        runner,
+        "RANKING_OUTPUT_PATH",
+        tmp_path / "ranking.csv",
+    )
+    monkeypatch.setattr(
+        runner,
+        "FORWARD_REPORT_OUTPUT_PATH",
+        tmp_path / "forward_report.csv",
+    )
+    monkeypatch.setattr(
+        runner,
+        "FEATURE_SUMMARY_OUTPUT_PATH",
+        tmp_path / "feature_summary.csv",
+    )
+    monkeypatch.setattr(
+        runner,
+        "FEATURE_IMPORTANCE_OUTPUT_PATH",
+        tmp_path / "feature_importance.csv",
+    )
+    monkeypatch.setattr(
+        runner,
+        "INTERACTION_SURVIVAL_OUTPUT_PATH",
+        tmp_path / "interaction_survival.csv",
     )
 
     runner.main()
