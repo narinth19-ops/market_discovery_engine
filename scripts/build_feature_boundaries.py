@@ -44,9 +44,8 @@ TRAINING_YEARS = tuple(
 )
 
 QUANTILES = (
-    0.25,
-    0.50,
-    0.75,
+    1 / 3,
+    2 / 3,
 )
 
 SAMPLE_SIZE = 100_000

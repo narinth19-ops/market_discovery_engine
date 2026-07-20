@@ -19,6 +19,7 @@ class IncrementalWalkForward:
     def __init__(
         self,
         collect_outcomes: bool = False,
+        parkinson_quantile_state=None,
     ) -> None:
         self.rows: list[dict] = []
         self.collect_outcomes = collect_outcomes
@@ -65,7 +66,8 @@ class IncrementalWalkForward:
             )
         )
         self._parkinson_volatility_quantile_state = (
-            self._build_parkinson_quantile_state()
+            parkinson_quantile_state
+            or self._build_parkinson_quantile_state()
         )
 
         self.train_start_year: int | None = None
@@ -329,11 +331,16 @@ class IncrementalWalkForward:
                 copy=False,
             )
 
-            parkinson_volatility_boundaries = (
-                self._parkinson_volatility_quantile_state.fit(
-                    train_parkinson_volatility_series
+            if self._is_parkinson_artifact_state():
+                parkinson_volatility_boundaries = (
+                    self._parkinson_volatility_quantile_state.boundaries
                 )
-            )
+            else:
+                parkinson_volatility_boundaries = (
+                    self._parkinson_volatility_quantile_state.fit(
+                        train_parkinson_volatility_series
+                    )
+                )
 
             self._last_transform_metadata[
                 "q1_parkinson_volatility"
