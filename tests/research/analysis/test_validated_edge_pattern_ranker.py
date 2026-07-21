@@ -137,6 +137,10 @@ def test_rank_returns_expected_columns() -> None:
         "candidate_support",
         "confidence",
         "lift",
+        "base_validation_rate",
+        "posterior_confidence",
+        "posterior_lift",
+        "support_reliability",
         "mean_historical_r",
         "mean_historical_profit_factor",
         "mean_stability_score",
@@ -313,4 +317,135 @@ def test_rank_rejects_selection_report_without_selected_edges() -> None:
         ranker.rank(
             pattern_summary=_pattern_summary(),
             selection_report=selection_report,
+        )
+
+
+def test_rank_adds_support_adjusted_confidence_metrics() -> None:
+    ranker = ValidatedEdgePatternRanker(
+        prior_strength=10.0,
+    )
+
+    result = ranker.rank(
+        pattern_summary=_pattern_summary(),
+        selection_report=_selection_report(),
+    )
+
+    assert {
+        "base_validation_rate",
+        "posterior_confidence",
+        "posterior_lift",
+        "support_reliability",
+    }.issubset(
+        result.columns
+    )
+
+
+def test_rank_shrinks_single_candidate_pattern_toward_baseline() -> None:
+    pattern_summary = pd.DataFrame(
+        {
+            "pattern_size": [3, 2],
+            "pattern": [
+                "singleton_pattern",
+                "supported_pattern",
+            ],
+            "validated_edges": [1, 6],
+            "all_candidates": [1, 10],
+            "validated_support": [0.1, 0.6],
+            "candidate_support": [0.01, 0.1],
+            "confidence": [1.0, 0.6],
+            "lift": [10.0, 6.0],
+            "mean_historical_r": [0.08, 0.06],
+            "mean_historical_profit_factor": [
+                1.16,
+                1.12,
+            ],
+            "mean_stability_score": [0.95, 0.93],
+            "mean_effect_size": [0.06, 0.05],
+        }
+    )
+
+    selection_report = pd.DataFrame(
+        {
+            "selected": (
+                [True] * 10
+                + [False] * 90
+            ),
+            "historical_mean_r": (
+                [0.04] * 10
+                + [0.00] * 90
+            ),
+            "historical_mean_profit_factor": (
+                [1.08] * 10
+                + [1.00] * 90
+            ),
+            "stability_score": (
+                [0.90] * 10
+                + [0.50] * 90
+            ),
+            "effect_size": (
+                [0.03] * 10
+                + [0.00] * 90
+            ),
+        }
+    )
+
+    ranker = ValidatedEdgePatternRanker(
+        prior_strength=10.0,
+    )
+
+    result = ranker.rank(
+        pattern_summary=pattern_summary,
+        selection_report=selection_report,
+    )
+
+    singleton = result.loc[
+        result["pattern"].eq(
+            "singleton_pattern"
+        )
+    ].iloc[0]
+
+    supported = result.loc[
+        result["pattern"].eq(
+            "supported_pattern"
+        )
+    ].iloc[0]
+
+    assert singleton[
+        "posterior_confidence"
+    ] == pytest.approx(
+        2 / 11
+    )
+
+    assert supported[
+        "posterior_confidence"
+    ] == pytest.approx(
+        7 / 20
+    )
+
+    assert singleton[
+        "support_reliability"
+    ] == pytest.approx(
+        1 / 11
+    )
+
+    assert supported[
+        "support_reliability"
+    ] == pytest.approx(
+        0.5
+    )
+
+    assert supported[
+        "pattern_score"
+    ] > singleton[
+        "pattern_score"
+    ]
+
+
+def test_rank_rejects_non_positive_prior_strength() -> None:
+    with pytest.raises(
+        ValueError,
+        match="prior_strength must be positive",
+    ):
+        ValidatedEdgePatternRanker(
+            prior_strength=0.0,
         )

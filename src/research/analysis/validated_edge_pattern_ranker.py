@@ -37,6 +37,10 @@ class ValidatedEdgePatternRanker:
         "candidate_support",
         "confidence",
         "lift",
+        "base_validation_rate",
+        "posterior_confidence",
+        "posterior_lift",
+        "support_reliability",
         "mean_historical_r",
         "mean_historical_profit_factor",
         "mean_stability_score",
@@ -63,7 +67,13 @@ class ValidatedEdgePatternRanker:
         profit_factor_gain_weight: float = 0.10,
         stability_gain_weight: float = 0.10,
         effect_size_gain_weight: float = 0.05,
+        prior_strength: float = 10.0,
     ) -> None:
+        if prior_strength <= 0.0:
+            raise ValueError(
+                "prior_strength must be positive"
+            )
+
         weights = {
             "confidence": confidence_weight,
             "lift": lift_weight,
@@ -97,6 +107,9 @@ class ValidatedEdgePatternRanker:
             )
 
         self._weights = weights
+        self._prior_strength = float(
+            prior_strength
+        )
 
     def rank(
         self,
@@ -154,6 +167,44 @@ class ValidatedEdgePatternRanker:
 
         result = pattern_summary.copy()
 
+        base_validation_rate = (
+            selected_mask.sum()
+            / len(selection_report)
+        )
+
+        result["base_validation_rate"] = (
+            base_validation_rate
+        )
+
+        result["support_reliability"] = (
+            result["all_candidates"]
+            / (
+                result["all_candidates"]
+                + self._prior_strength
+            )
+        )
+
+        prior_validated_edges = (
+            self._prior_strength
+            * base_validation_rate
+        )
+
+        result["posterior_confidence"] = (
+            result["validated_edges"]
+            + prior_validated_edges
+        ) / (
+            result["all_candidates"]
+            + self._prior_strength
+        )
+
+        if base_validation_rate > 0.0:
+            result["posterior_lift"] = (
+                result["posterior_confidence"]
+                / base_validation_rate
+            )
+        else:
+            result["posterior_lift"] = 0.0
+
         result["historical_r_gain"] = (
             result["mean_historical_r"]
             - baseline_historical_r
@@ -177,8 +228,10 @@ class ValidatedEdgePatternRanker:
         )
 
         score_sources = {
-            "confidence_score": "confidence",
-            "lift_score": "lift",
+            "confidence_score": (
+                "posterior_confidence"
+            ),
+            "lift_score": "posterior_lift",
             "historical_r_gain_score": (
                 "historical_r_gain"
             ),
@@ -238,8 +291,8 @@ class ValidatedEdgePatternRanker:
                 by=[
                     "pattern_score",
                     "validated_edges",
-                    "confidence",
-                    "lift",
+                    "posterior_confidence",
+                    "posterior_lift",
                     "pattern",
                 ],
                 ascending=[
