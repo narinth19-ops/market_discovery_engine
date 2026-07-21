@@ -21,7 +21,7 @@ def _ranking() -> pd.DataFrame:
                     "__atr_regime=high"
                 ),
                 "years_tested": 10,
-                "total_trades": 1000,
+                "total_trades": 15_000,
                 "mean_profit_factor": 1.08,
                 "median_profit_factor": 1.07,
                 "mean_r": 0.04,
@@ -35,7 +35,7 @@ def _ranking() -> pd.DataFrame:
                     "__atr_regime=high"
                 ),
                 "years_tested": 10,
-                "total_trades": 2000,
+                "total_trades": 20_000,
                 "mean_profit_factor": 1.10,
                 "median_profit_factor": 1.09,
                 "mean_r": 0.05,
@@ -88,8 +88,8 @@ def _forward() -> pd.DataFrame:
                     "pdl_distance_bucket=above"
                     "__atr_regime=high"
                 ),
-                "count": 100,
-                "mean_r": 0.03,
+                "count": 1_500,
+                "mean_r": -0.01,
                 "median_r": 0.02,
                 "win_rate": 0.52,
                 "profit_factor": 1.06,
@@ -100,7 +100,7 @@ def _forward() -> pd.DataFrame:
                     "breakout_strength_bucket=Q4"
                     "__atr_regime=high"
                 ),
-                "count": 200,
+                "count": 2_000,
                 "mean_r": 0.04,
                 "median_r": 0.03,
                 "win_rate": 0.53,
@@ -262,17 +262,12 @@ def test_runner_writes_reproducible_registry(
 
     assert result["edge_id"].tolist() == [
         "EDGE_001",
-        "EDGE_002",
     ]
 
     assert result["candidate"].tolist() == [
         (
             "atr_regime=high"
             "__breakout_strength_bucket=Q4"
-        ),
-        (
-            "atr_regime=high"
-            "__pdl_distance_bucket=above"
         ),
     ]
 

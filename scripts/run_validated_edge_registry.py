@@ -19,6 +19,9 @@ if str(PROJECT_ROOT) not in sys.path:
 from src.research.reporting.validated_edge_registry_builder import (
     ValidatedEdgeRegistryBuilder,
 )
+from src.research.scoring.validated_edge_selection_policy import (
+    ValidatedEdgeSelectionPolicy,
+)
 
 
 DEFAULT_RANKING_PATH = (
@@ -82,12 +85,13 @@ def run(
     survival_path: str | Path = DEFAULT_SURVIVAL_PATH,
     output_path: str | Path = DEFAULT_OUTPUT_PATH,
     builder: ValidatedEdgeRegistryBuilder | None = None,
+    selection_policy: ValidatedEdgeSelectionPolicy | None = None,
 ) -> pd.DataFrame:
     output_path = Path(
         output_path
     )
 
-    result = (
+    merged = (
         builder
         or ValidatedEdgeRegistryBuilder()
     ).build(
@@ -106,6 +110,13 @@ def run(
         survival=_read_csv(
             survival_path
         ),
+    )
+
+    result = (
+        selection_policy
+        or ValidatedEdgeSelectionPolicy()
+    ).select(
+        merged
     )
 
     output_path.parent.mkdir(
