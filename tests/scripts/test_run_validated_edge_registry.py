@@ -294,6 +294,14 @@ def test_runner_writes_reproducible_registry(
             tmp_path
             / "validated_edge_pattern_ranking.csv"
         ),
+        (
+            tmp_path
+            / "validated_edge_pattern_dominance.csv"
+        ),
+        (
+            tmp_path
+            / "validated_edge_canonical_patterns.csv"
+        ),
     ]
 
     assert all(
@@ -824,3 +832,82 @@ def test_runner_writes_pattern_dominance(
         result["child_pattern_size"]
         == result["parent_pattern_size"] + 1
     ).all()
+
+def test_runner_writes_canonical_patterns(
+    tmp_path: Path,
+) -> None:
+    paths = _write_inputs(
+        tmp_path
+    )
+
+    output_path = (
+        tmp_path
+        / "validated_edge_registry.csv"
+    )
+
+    canonical_pattern_path = (
+        tmp_path
+        / "validated_edge_canonical_patterns.csv"
+    )
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT),
+            "--ranking",
+            str(paths["ranking"]),
+            "--validation",
+            str(paths["validation"]),
+            "--forward",
+            str(paths["forward"]),
+            "--stability",
+            str(paths["stability"]),
+            "--survival",
+            str(paths["survival"]),
+            "--output",
+            str(output_path),
+            "--canonical-pattern-output",
+            str(canonical_pattern_path),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert completed.returncode == 0, (
+        completed.stderr
+    )
+
+    assert canonical_pattern_path.exists()
+
+    result = pd.read_csv(
+        canonical_pattern_path
+    )
+
+    assert result.columns.tolist() == [
+        "canonical_rank",
+        "pattern_rank",
+        "pattern_size",
+        "pattern",
+        "selection_reason",
+        "parent_pattern",
+        "added_dimensions",
+        "validated_edges",
+        "all_candidates",
+        "posterior_confidence",
+        "posterior_lift",
+        "support_reliability",
+        "pattern_score",
+        "incremental_confidence_gain",
+        "incremental_lift_gain",
+        "incremental_pattern_score_gain",
+    ]
+
+    assert result["canonical_rank"].tolist() == list(
+        range(
+            1,
+            len(result) + 1,
+        )
+    )
+
+    assert result["pattern_rank"].is_monotonic_increasing

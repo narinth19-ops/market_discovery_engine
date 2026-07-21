@@ -16,6 +16,9 @@ if str(PROJECT_ROOT) not in sys.path:
     )
 
 
+from src.research.analysis.canonical_pattern_selector import (
+    CanonicalPatternSelector,
+)
 from src.research.analysis.pattern_dominance_analyzer import (
     PatternDominanceAnalyzer,
 )
@@ -108,6 +111,12 @@ DEFAULT_PATTERN_DOMINANCE_OUTPUT_PATH = (
     / "validated_edge_pattern_dominance.csv"
 )
 
+DEFAULT_CANONICAL_PATTERN_OUTPUT_PATH = (
+    PROJECT_ROOT
+    / "results"
+    / "validated_edge_canonical_patterns.csv"
+)
+
 
 def _read_csv(
     path: str | Path,
@@ -150,6 +159,9 @@ def run(
     pattern_dominance_output_path: str | Path = (
         DEFAULT_PATTERN_DOMINANCE_OUTPUT_PATH
     ),
+    canonical_pattern_output_path: str | Path = (
+        DEFAULT_CANONICAL_PATTERN_OUTPUT_PATH
+    ),
     builder: ValidatedEdgeRegistryBuilder | None = None,
     selection_policy: ValidatedEdgeSelectionPolicy | None = None,
     summary_builder: (
@@ -166,6 +178,10 @@ def run(
     ) = None,
     pattern_dominance_analyzer: (
         PatternDominanceAnalyzer
+        | None
+    ) = None,
+    canonical_pattern_selector: (
+        CanonicalPatternSelector
         | None
     ) = None,
 ) -> pd.DataFrame:
@@ -195,6 +211,10 @@ def run(
 
     pattern_dominance_output_path = Path(
         pattern_dominance_output_path
+    )
+
+    canonical_pattern_output_path = Path(
+        canonical_pattern_output_path
     )
 
     merged = (
@@ -264,6 +284,14 @@ def run(
         or PatternDominanceAnalyzer()
     ).analyze(
         pattern_ranking
+    )
+
+    canonical_patterns = (
+        canonical_pattern_selector
+        or CanonicalPatternSelector()
+    ).select(
+        pattern_ranking=pattern_ranking,
+        pattern_dominance=pattern_dominance,
     )
 
     result = (
@@ -343,6 +371,16 @@ def run(
 
     pattern_dominance.to_csv(
         pattern_dominance_output_path,
+        index=False,
+    )
+
+    canonical_pattern_output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    canonical_patterns.to_csv(
+        canonical_pattern_output_path,
         index=False,
     )
 
@@ -429,6 +467,12 @@ def parse_args() -> argparse.Namespace:
         default=None,
     )
 
+    parser.add_argument(
+        "--canonical-pattern-output",
+        type=Path,
+        default=None,
+    )
+
     return parser.parse_args()
 
 
@@ -485,6 +529,14 @@ def main() -> None:
         )
     )
 
+    canonical_pattern_output = (
+        args.canonical_pattern_output
+        or (
+            output_parent
+            / DEFAULT_CANONICAL_PATTERN_OUTPUT_PATH.name
+        )
+    )
+
     result = run(
         ranking_path=args.ranking,
         validation_path=args.validation,
@@ -509,6 +561,9 @@ def main() -> None:
         ),
         pattern_dominance_output_path=(
             pattern_dominance_output
+        ),
+        canonical_pattern_output_path=(
+            canonical_pattern_output
         ),
     )
 
