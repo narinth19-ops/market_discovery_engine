@@ -356,11 +356,179 @@ def test_build_returns_declared_output_columns() -> None:
         "candidate_count",
         "validated_count",
         "validated_ratio",
+        "validated_ratio_percentile",
         "mean_effect_size",
+        "effect_size_percentile",
         "mean_profit_factor",
         "mean_r",
         "mean_stability_score",
+        "stability_percentile",
         "mean_robustness_score",
         "dominance_score",
         "classification",
     ]
+
+
+def test_classification_uses_relative_feature_evidence_without_requiring_unreachable_absolute_thresholds() -> None:
+    stability = pd.DataFrame(
+        {
+            "candidate": [
+                "feature_a=strong",
+                "feature_b=middle",
+                "feature_c=weak",
+                "feature_d=noise",
+            ],
+            "stability_score": [
+                0.61,
+                0.50,
+                0.40,
+                0.05,
+            ],
+        }
+    )
+
+    survival = pd.DataFrame(
+        {
+            "candidate": [
+                "feature_a=strong",
+                "feature_b=middle",
+                "feature_c=weak",
+                "feature_d=noise",
+            ],
+            "mean_r": [
+                0.03,
+                0.02,
+                0.01,
+                -0.01,
+            ],
+            "avg_profit_factor": [
+                1.08,
+                1.05,
+                1.02,
+                0.98,
+            ],
+            "robustness_score": [
+                100.0,
+                70.0,
+                40.0,
+                5.0,
+            ],
+        }
+    )
+
+    validated = pd.DataFrame(
+        {
+            "candidate": [
+                "feature_a=strong",
+                "feature_b=middle",
+                "feature_c=weak",
+                "feature_d=noise",
+            ],
+            "effect_size": [
+                0.025,
+                0.018,
+                0.010,
+                -0.010,
+            ],
+            "is_significant": [
+                True,
+                True,
+                False,
+                False,
+            ],
+        }
+    )
+
+    report = FeatureContributionReportBuilder(
+        minimum_candidate_count=1,
+    ).build(
+        stability=stability,
+        survival=survival,
+        validated=validated,
+    )
+
+    classifications = dict(
+        zip(
+            report["feature_value"],
+            report["classification"],
+            strict=True,
+        )
+    )
+
+    assert classifications["strong"] == "relative_alpha"
+    assert classifications["noise"] == "noise"
+
+
+def test_build_assigns_zero_effect_percentile_when_effect_evidence_is_missing() -> None:
+    stability = pd.DataFrame(
+        {
+            "candidate": [
+                "session=London",
+                "session=NewYork",
+            ],
+            "stability_score": [
+                0.40,
+                0.50,
+            ],
+        }
+    )
+
+    survival = pd.DataFrame(
+        {
+            "candidate": [
+                "session=London",
+                "session=NewYork",
+            ],
+            "mean_r": [
+                -0.01,
+                -0.02,
+            ],
+            "avg_profit_factor": [
+                0.99,
+                0.98,
+            ],
+            "robustness_score": [
+                5.0,
+                4.0,
+            ],
+        }
+    )
+
+    validated = pd.DataFrame(
+        {
+            "candidate": [
+                "session=London",
+                "session=NewYork",
+            ],
+            "effect_size": [
+                float("nan"),
+                float("nan"),
+            ],
+            "is_significant": [
+                False,
+                False,
+            ],
+        }
+    )
+
+    report = FeatureContributionReportBuilder(
+        minimum_candidate_count=1,
+    ).build(
+        stability=stability,
+        survival=survival,
+        validated=validated,
+    )
+
+    assert (
+        report["effect_size_percentile"]
+        .eq(0.0)
+        .all()
+    )
+    assert (
+        report["effect_size_percentile"]
+        .notna()
+        .all()
+    )
+    assert set(report["classification"]) == {
+        "noise"
+    }

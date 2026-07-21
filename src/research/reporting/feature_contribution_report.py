@@ -18,10 +18,13 @@ class FeatureContributionReportBuilder:
         "candidate_count",
         "validated_count",
         "validated_ratio",
+        "validated_ratio_percentile",
         "mean_effect_size",
+        "effect_size_percentile",
         "mean_profit_factor",
         "mean_r",
         "mean_stability_score",
+        "stability_percentile",
         "mean_robustness_score",
         "dominance_score",
         "classification",
@@ -222,6 +225,31 @@ class FeatureContributionReportBuilder:
                 grouped["validated_count"]
                 / total_validated_count
             )
+
+        grouped["validated_ratio_percentile"] = (
+            grouped["validated_ratio"]
+            .rank(
+                pct=True,
+                method="average",
+            )
+        )
+
+        grouped["effect_size_percentile"] = (
+            grouped["mean_effect_size"]
+            .rank(
+                pct=True,
+                method="average",
+            )
+            .fillna(0.0)
+        )
+
+        grouped["stability_percentile"] = (
+            grouped["mean_stability_score"]
+            .rank(
+                pct=True,
+                method="average",
+            )
+        )
 
         grouped["classification"] = grouped.apply(
             self._classify,
@@ -489,10 +517,35 @@ class FeatureContributionReportBuilder:
         ):
             return "alpha"
 
+        relative_evidence_count = sum(
+            (
+                float(
+                    row["validated_ratio_percentile"]
+                )
+                >= 0.75,
+                float(
+                    row["effect_size_percentile"]
+                )
+                >= 0.75,
+                float(
+                    row["stability_percentile"]
+                )
+                >= 0.75,
+            )
+        )
+
         if (
             float(row["mean_stability_score"])
             >= self.stability_threshold
         ):
             return "stability"
+
+        if (
+            int(row["validated_count"]) > 0
+            and float(row["mean_effect_size"]) > 0.0
+            and float(row["mean_r"]) > 0.0
+            and relative_evidence_count >= 2
+        ):
+            return "relative_alpha"
 
         return "noise"
