@@ -614,3 +614,99 @@ def test_runner_writes_pattern_summary(
         "mean_stability_score",
         "mean_effect_size",
     }.issubset(pattern.columns)
+
+
+def test_runner_writes_pattern_ranking(
+    tmp_path: Path,
+) -> None:
+    paths = _write_inputs(
+        tmp_path
+    )
+
+    output_path = (
+        tmp_path
+        / "validated_edge_registry.csv"
+    )
+
+    pattern_summary_path = (
+        tmp_path
+        / "validated_edge_pattern_summary.csv"
+    )
+
+    pattern_ranking_path = (
+        tmp_path
+        / "validated_edge_pattern_ranking.csv"
+    )
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT),
+            "--ranking",
+            str(paths["ranking"]),
+            "--validation",
+            str(paths["validation"]),
+            "--forward",
+            str(paths["forward"]),
+            "--stability",
+            str(paths["stability"]),
+            "--survival",
+            str(paths["survival"]),
+            "--output",
+            str(output_path),
+            "--pattern-summary-output",
+            str(pattern_summary_path),
+            "--pattern-ranking-output",
+            str(pattern_ranking_path),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert completed.returncode == 0, (
+        completed.stderr
+    )
+
+    assert pattern_summary_path.exists()
+    assert pattern_ranking_path.exists()
+
+    result = pd.read_csv(
+        pattern_ranking_path
+    )
+
+    assert result.columns.tolist() == [
+        "pattern_rank",
+        "pattern_size",
+        "pattern",
+        "validated_edges",
+        "all_candidates",
+        "validated_support",
+        "candidate_support",
+        "confidence",
+        "lift",
+        "mean_historical_r",
+        "mean_historical_profit_factor",
+        "mean_stability_score",
+        "mean_effect_size",
+        "historical_r_gain",
+        "profit_factor_gain",
+        "stability_gain",
+        "effect_size_gain",
+        "confidence_score",
+        "lift_score",
+        "historical_r_gain_score",
+        "profit_factor_gain_score",
+        "stability_gain_score",
+        "effect_size_gain_score",
+        "pattern_score",
+    ]
+
+    assert result["pattern_rank"].tolist() == list(
+        range(
+            1,
+            len(result) + 1,
+        )
+    )
+
+    assert result["pattern_score"].is_monotonic_decreasing
