@@ -307,25 +307,27 @@ def test_select_keeps_unrelated_pattern_as_root() -> None:
     assert row["selection_reason"] == "root_pattern"
 
 
-def test_select_keeps_child_when_only_score_improves() -> None:
+def test_select_rejects_child_when_only_score_improves() -> None:
     dominance = _dominance().copy()
 
+    child = (
+        "feature_a=high"
+        "__feature_f=low"
+    )
+
     mask = dominance["child_pattern"].eq(
-        (
-            "feature_a=high"
-            "__feature_f=low"
-        )
+        child
     )
 
     dominance.loc[
         mask,
         "incremental_confidence_gain",
-    ] = 0.0
+    ] = -0.01
 
     dominance.loc[
         mask,
         "incremental_lift_gain",
-    ] = 0.0
+    ] = -0.10
 
     dominance.loc[
         mask,
@@ -339,11 +341,47 @@ def test_select_keeps_child_when_only_score_improves() -> None:
         pattern_dominance=dominance,
     )
 
+    assert not result["pattern"].eq(
+        child
+    ).any()
+
+
+def test_select_keeps_child_when_primary_metrics_improve() -> None:
+    dominance = _dominance().copy()
+
+    child = (
+        "feature_a=high"
+        "__feature_f=low"
+    )
+
+    mask = dominance["child_pattern"].eq(
+        child
+    )
+
+    dominance.loc[
+        mask,
+        "incremental_confidence_gain",
+    ] = 0.01
+
+    dominance.loc[
+        mask,
+        "incremental_lift_gain",
+    ] = 0.10
+
+    dominance.loc[
+        mask,
+        "incremental_pattern_score_gain",
+    ] = -0.01
+
+    selector = CanonicalPatternSelector()
+
+    result = selector.select(
+        pattern_ranking=_pattern_ranking(),
+        pattern_dominance=dominance,
+    )
+
     assert result["pattern"].eq(
-        (
-            "feature_a=high"
-            "__feature_f=low"
-        )
+        child
     ).any()
 
 

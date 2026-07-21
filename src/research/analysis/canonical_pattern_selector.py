@@ -149,28 +149,24 @@ class CanonicalPatternSelector:
                 pattern
             ]
 
-            incremental_gains = (
-                float(
-                    dominance_row[
-                        "incremental_confidence_gain"
-                    ]
-                ),
-                float(
-                    dominance_row[
-                        "incremental_lift_gain"
-                    ]
-                ),
-                float(
-                    dominance_row[
-                        "incremental_pattern_score_gain"
-                    ]
-                ),
+            incremental_confidence_gain = float(
+                dominance_row[
+                    "incremental_confidence_gain"
+                ]
             )
 
-            if not any(
-                gain > 0.0
-                for gain in incremental_gains
-            ):
+            incremental_lift_gain = float(
+                dominance_row[
+                    "incremental_lift_gain"
+                ]
+            )
+
+            primary_metrics_improve = (
+                incremental_confidence_gain > 0.0
+                and incremental_lift_gain > 0.0
+            )
+
+            if not primary_metrics_improve:
                 continue
 
             records.append(
