@@ -436,12 +436,32 @@ class IncrementalWalkForward:
                 "atr"
             ].notna()
 
-            if valid_atr_mask.all():
+            prepared = observations.loc[
+                valid_atr_mask
+            ]
+
+            normalized_session = prepared[
+                "session"
+            ].replace(
+                {
+                    "Asia": "asia",
+                    "London": "london",
+                    "NewYork": "new_york",
+                }
+            )
+
+            if (
+                valid_atr_mask.all()
+                and normalized_session.equals(
+                    observations["session"]
+                )
+            ):
                 return observations
 
-            return observations.loc[
-                valid_atr_mask
-            ].copy()
+            prepared = prepared.copy()
+            prepared["session"] = normalized_session
+
+            return prepared
 
         df = observations.copy()
 
