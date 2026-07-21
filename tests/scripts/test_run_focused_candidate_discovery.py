@@ -60,3 +60,27 @@ def test_main_loads_manifest_and_calls_shared_runner(
             ),
         }
     ]
+
+
+def test_script_supports_direct_import() -> None:
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import runpy; "
+                "runpy.run_path("
+                "'scripts/run_focused_candidate_discovery.py', "
+                "run_name='focused_candidate_discovery_test'"
+                ")"
+            ),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
