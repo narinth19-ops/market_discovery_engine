@@ -274,6 +274,80 @@ def test_runner_writes_reproducible_registry(
     assert "family" not in result.columns
 
 
+def test_runner_writes_selection_report(
+    tmp_path: Path,
+) -> None:
+    paths = _write_inputs(
+        tmp_path
+    )
+
+    output_path = (
+        tmp_path
+        / "validated_edge_registry.csv"
+    )
+
+    selection_report_path = (
+        tmp_path
+        / "validated_edge_selection_report.csv"
+    )
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT),
+            "--ranking",
+            str(paths["ranking"]),
+            "--validation",
+            str(paths["validation"]),
+            "--forward",
+            str(paths["forward"]),
+            "--stability",
+            str(paths["stability"]),
+            "--survival",
+            str(paths["survival"]),
+            "--output",
+            str(output_path),
+            "--selection-report-output",
+            str(selection_report_path),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert completed.returncode == 0, (
+        completed.stderr
+    )
+
+    assert selection_report_path.exists()
+
+    report = pd.read_csv(
+        selection_report_path,
+        keep_default_na=False,
+    )
+
+    assert report["candidate"].tolist() == [
+        (
+            "atr_regime=high"
+            "__breakout_strength_bucket=Q4"
+        ),
+        (
+            "atr_regime=high"
+            "__pdl_distance_bucket=above"
+        ),
+    ]
+
+    assert report["selected"].tolist() == [
+        True,
+        False,
+    ]
+
+    assert report["failed_rules"].tolist() == [
+        "",
+        "forward_mean_r",
+    ]
+
+
 def test_runner_creates_output_parent_directory(
     tmp_path: Path,
 ) -> None:

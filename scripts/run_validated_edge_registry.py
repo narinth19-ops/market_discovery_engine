@@ -60,6 +60,12 @@ DEFAULT_OUTPUT_PATH = (
     / "validated_edge_registry.csv"
 )
 
+DEFAULT_SELECTION_REPORT_OUTPUT_PATH = (
+    PROJECT_ROOT
+    / "results"
+    / "validated_edge_selection_report.csv"
+)
+
 
 def _read_csv(
     path: str | Path,
@@ -84,11 +90,18 @@ def run(
     stability_path: str | Path = DEFAULT_STABILITY_PATH,
     survival_path: str | Path = DEFAULT_SURVIVAL_PATH,
     output_path: str | Path = DEFAULT_OUTPUT_PATH,
+    selection_report_output_path: str | Path = (
+        DEFAULT_SELECTION_REPORT_OUTPUT_PATH
+    ),
     builder: ValidatedEdgeRegistryBuilder | None = None,
     selection_policy: ValidatedEdgeSelectionPolicy | None = None,
 ) -> pd.DataFrame:
     output_path = Path(
         output_path
+    )
+
+    selection_report_output_path = Path(
+        selection_report_output_path
     )
 
     merged = (
@@ -112,11 +125,23 @@ def run(
         ),
     )
 
-    result = (
+    policy = (
         selection_policy
         or ValidatedEdgeSelectionPolicy()
-    ).select(
+    )
+
+    selection_report = policy.evaluate(
         merged
+    )
+
+    result = (
+        selection_report.loc[
+            selection_report["selected"],
+            list(merged.columns),
+        ]
+        .reset_index(
+            drop=True
+        )
     )
 
     output_path.parent.mkdir(
@@ -126,6 +151,16 @@ def run(
 
     result.to_csv(
         output_path,
+        index=False,
+    )
+
+    selection_report_output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    selection_report.to_csv(
+        selection_report_output_path,
         index=False,
     )
 
@@ -176,6 +211,12 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_OUTPUT_PATH,
     )
 
+    parser.add_argument(
+        "--selection-report-output",
+        type=Path,
+        default=DEFAULT_SELECTION_REPORT_OUTPUT_PATH,
+    )
+
     return parser.parse_args()
 
 
@@ -189,6 +230,9 @@ def main() -> None:
         stability_path=args.stability,
         survival_path=args.survival,
         output_path=args.output,
+        selection_report_output_path=(
+            args.selection_report_output
+        ),
     )
 
     print(
