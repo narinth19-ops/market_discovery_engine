@@ -743,3 +743,84 @@ def test_runner_writes_pattern_ranking(
     )
 
     assert result["pattern_score"].is_monotonic_decreasing
+
+
+def test_runner_writes_pattern_dominance(
+    tmp_path: Path,
+) -> None:
+    paths = _write_inputs(
+        tmp_path
+    )
+
+    output_path = (
+        tmp_path
+        / "validated_edge_registry.csv"
+    )
+
+    pattern_dominance_path = (
+        tmp_path
+        / "validated_edge_pattern_dominance.csv"
+    )
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT),
+            "--ranking",
+            str(paths["ranking"]),
+            "--validation",
+            str(paths["validation"]),
+            "--forward",
+            str(paths["forward"]),
+            "--stability",
+            str(paths["stability"]),
+            "--survival",
+            str(paths["survival"]),
+            "--output",
+            str(output_path),
+            "--pattern-dominance-output",
+            str(pattern_dominance_path),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert completed.returncode == 0, (
+        completed.stderr
+    )
+
+    assert pattern_dominance_path.exists()
+
+    result = pd.read_csv(
+        pattern_dominance_path
+    )
+
+    assert result.columns.tolist() == [
+        "parent_pattern",
+        "parent_pattern_size",
+        "parent_pattern_rank",
+        "child_pattern",
+        "child_pattern_size",
+        "child_pattern_rank",
+        "added_dimensions",
+        "validated_edges",
+        "all_candidates",
+        "posterior_confidence",
+        "parent_posterior_confidence",
+        "incremental_confidence_gain",
+        "posterior_lift",
+        "parent_posterior_lift",
+        "incremental_lift_gain",
+        "support_reliability",
+        "pattern_score",
+        "parent_pattern_score",
+        "incremental_pattern_score_gain",
+    ]
+
+    assert len(result) > 0
+
+    assert (
+        result["child_pattern_size"]
+        == result["parent_pattern_size"] + 1
+    ).all()
