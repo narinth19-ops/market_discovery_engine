@@ -273,6 +273,35 @@ def test_runner_writes_reproducible_registry(
 
     assert "family" not in result.columns
 
+    expected_companion_outputs = [
+        (
+            tmp_path
+            / "validated_edge_selection_report.csv"
+        ),
+        (
+            tmp_path
+            / "validated_edge_selection_summary.csv"
+        ),
+        (
+            tmp_path
+            / "validated_edge_failure_summary.csv"
+        ),
+        (
+            tmp_path
+            / "validated_edge_pattern_summary.csv"
+        ),
+        (
+            tmp_path
+            / "validated_edge_pattern_ranking.csv"
+        ),
+    ]
+
+    assert all(
+        companion.exists()
+        for companion
+        in expected_companion_outputs
+    )
+
 
 def test_runner_writes_selection_report(
     tmp_path: Path,

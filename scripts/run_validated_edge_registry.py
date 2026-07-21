@@ -359,31 +359,31 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--selection-report-output",
         type=Path,
-        default=DEFAULT_SELECTION_REPORT_OUTPUT_PATH,
+        default=None,
     )
 
     parser.add_argument(
         "--selection-summary-output",
         type=Path,
-        default=DEFAULT_SELECTION_SUMMARY_OUTPUT_PATH,
+        default=None,
     )
 
     parser.add_argument(
         "--failure-summary-output",
         type=Path,
-        default=DEFAULT_FAILURE_SUMMARY_OUTPUT_PATH,
+        default=None,
     )
 
     parser.add_argument(
         "--pattern-summary-output",
         type=Path,
-        default=DEFAULT_PATTERN_SUMMARY_OUTPUT_PATH,
+        default=None,
     )
 
     parser.add_argument(
         "--pattern-ranking-output",
         type=Path,
-        default=DEFAULT_PATTERN_RANKING_OUTPUT_PATH,
+        default=None,
     )
 
     return parser.parse_args()
@@ -391,6 +391,48 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+
+    output_parent = args.output.parent
+
+    selection_report_output = (
+        args.selection_report_output
+        or (
+            output_parent
+            / DEFAULT_SELECTION_REPORT_OUTPUT_PATH.name
+        )
+    )
+
+    selection_summary_output = (
+        args.selection_summary_output
+        or (
+            output_parent
+            / DEFAULT_SELECTION_SUMMARY_OUTPUT_PATH.name
+        )
+    )
+
+    failure_summary_output = (
+        args.failure_summary_output
+        or (
+            output_parent
+            / DEFAULT_FAILURE_SUMMARY_OUTPUT_PATH.name
+        )
+    )
+
+    pattern_summary_output = (
+        args.pattern_summary_output
+        or (
+            output_parent
+            / DEFAULT_PATTERN_SUMMARY_OUTPUT_PATH.name
+        )
+    )
+
+    pattern_ranking_output = (
+        args.pattern_ranking_output
+        or (
+            output_parent
+            / DEFAULT_PATTERN_RANKING_OUTPUT_PATH.name
+        )
+    )
 
     result = run(
         ranking_path=args.ranking,
@@ -400,19 +442,19 @@ def main() -> None:
         survival_path=args.survival,
         output_path=args.output,
         selection_report_output_path=(
-            args.selection_report_output
+            selection_report_output
         ),
         selection_summary_output_path=(
-            args.selection_summary_output
+            selection_summary_output
         ),
         failure_summary_output_path=(
-            args.failure_summary_output
+            failure_summary_output
         ),
         pattern_summary_output_path=(
-            args.pattern_summary_output
+            pattern_summary_output
         ),
         pattern_ranking_output_path=(
-            args.pattern_ranking_output
+            pattern_ranking_output
         ),
     )
 
