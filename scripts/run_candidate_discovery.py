@@ -299,8 +299,18 @@ def process_candidate_year(
         )
 
 
-def main() -> None:
-    candidate_source = load_candidate_source()
+def run_candidate_discovery(
+    *,
+    candidate_source,
+    output_path: Path,
+    summary_stream_path: Path,
+    timing_output_path: Path,
+    ranking_output_path: Path,
+    forward_report_output_path: Path,
+    feature_summary_output_path: Path,
+    feature_importance_output_path: Path,
+    interaction_survival_output_path: Path,
+) -> None:
     candidates = candidate_source.get_candidates()
     candidate_filter = CandidateFilter()
 
@@ -312,10 +322,10 @@ def main() -> None:
 
     print(f"Loaded {len(candidates)} candidates")
 
-    SUMMARY_STREAM_PATH.unlink(
+    summary_stream_path.unlink(
         missing_ok=True,
     )
-    TIMING_OUTPUT_PATH.unlink(
+    timing_output_path.unlink(
         missing_ok=True,
     )
 
@@ -423,7 +433,7 @@ def main() -> None:
 
             append_summary_csv(
                 summary=summary,
-                output_path=SUMMARY_STREAM_PATH,
+                output_path=summary_stream_path,
             )
 
             append_candidate_timing_csv(
@@ -441,7 +451,7 @@ def main() -> None:
                     ),
                     finalize_seconds=finalize_seconds,
                 ),
-                output_path=TIMING_OUTPUT_PATH,
+                output_path=timing_output_path,
             )
 
             del summary
@@ -452,7 +462,7 @@ def main() -> None:
         gc.collect()
 
     final_summary = load_summary_csv(
-        SUMMARY_STREAM_PATH,
+        summary_stream_path,
     )
 
     sort_columns = [
@@ -467,13 +477,13 @@ def main() -> None:
             ascending=False,
         )
 
-    final_summary.to_csv(OUTPUT_PATH, index=False)
+    final_summary.to_csv(output_path, index=False)
 
     ranking = CandidateRanker().rank_frame(
         final_summary,
         excluded_years=PARTIAL_FORWARD_YEARS,
     )
-    ranking.to_csv(RANKING_OUTPUT_PATH, index=False)
+    ranking.to_csv(ranking_output_path, index=False)
 
     forward_report = CandidateForwardReporter().build(
         final_summary,
@@ -481,13 +491,13 @@ def main() -> None:
     )
 
     forward_report.to_csv(
-        FORWARD_REPORT_OUTPUT_PATH,
+        forward_report_output_path,
         index=False,
     )
 
     feature_summary = CandidateFeatureSummary().build(final_summary)
     feature_summary.to_csv(
-        FEATURE_SUMMARY_OUTPUT_PATH,
+        feature_summary_output_path,
         index=False,
     )
 
@@ -495,7 +505,7 @@ def main() -> None:
         feature_summary
     )
     feature_importance.to_csv(
-        FEATURE_IMPORTANCE_OUTPUT_PATH,
+        feature_importance_output_path,
         index=False,
     )
 
@@ -510,16 +520,32 @@ def main() -> None:
 
     export_interaction_survival_report(
         interaction_survival_report,
-        INTERACTION_SURVIVAL_OUTPUT_PATH,
+        interaction_survival_output_path,
     )
 
     print()
     print(final_summary.head(30).to_string(index=False))
     print()
-    print(f"Saved discovery results to: {OUTPUT_PATH}")
-    print(f"Saved ranking results to: {RANKING_OUTPUT_PATH}")
-    print(f"Saved feature summary to: {FEATURE_SUMMARY_OUTPUT_PATH}")
+    print(f"Saved discovery results to: {output_path}")
+    print(f"Saved ranking results to: {ranking_output_path}")
+    print(f"Saved feature summary to: {feature_summary_output_path}")
 
+
+
+def main() -> None:
+    run_candidate_discovery(
+        candidate_source=load_candidate_source(),
+        output_path=OUTPUT_PATH,
+        summary_stream_path=SUMMARY_STREAM_PATH,
+        timing_output_path=TIMING_OUTPUT_PATH,
+        ranking_output_path=RANKING_OUTPUT_PATH,
+        forward_report_output_path=FORWARD_REPORT_OUTPUT_PATH,
+        feature_summary_output_path=FEATURE_SUMMARY_OUTPUT_PATH,
+        feature_importance_output_path=FEATURE_IMPORTANCE_OUTPUT_PATH,
+        interaction_survival_output_path=(
+            INTERACTION_SURVIVAL_OUTPUT_PATH
+        ),
+    )
 
 def build_interaction_survival_report(
     observations: pd.DataFrame,
