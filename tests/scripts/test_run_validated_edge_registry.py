@@ -545,3 +545,72 @@ def test_runner_fails_for_missing_input(
         str(missing_path)
         in completed.stderr
     )
+
+
+def test_runner_writes_pattern_summary(
+    tmp_path: Path,
+) -> None:
+    paths = _write_inputs(
+        tmp_path
+    )
+
+    output_path = (
+        tmp_path
+        / "validated_edge_registry.csv"
+    )
+
+    pattern_summary_path = (
+        tmp_path
+        / "validated_edge_pattern_summary.csv"
+    )
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT),
+            "--ranking",
+            str(paths["ranking"]),
+            "--validation",
+            str(paths["validation"]),
+            "--forward",
+            str(paths["forward"]),
+            "--stability",
+            str(paths["stability"]),
+            "--survival",
+            str(paths["survival"]),
+            "--output",
+            str(output_path),
+            "--pattern-summary-output",
+            str(pattern_summary_path),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert completed.returncode == 0, (
+        completed.stderr
+    )
+
+    assert pattern_summary_path.exists()
+
+    pattern = pd.read_csv(
+        pattern_summary_path
+    )
+
+    assert len(pattern) > 0
+
+    assert {
+        "pattern_size",
+        "pattern",
+        "validated_edges",
+        "all_candidates",
+        "validated_support",
+        "candidate_support",
+        "confidence",
+        "lift",
+        "mean_historical_r",
+        "mean_historical_profit_factor",
+        "mean_stability_score",
+        "mean_effect_size",
+    }.issubset(pattern.columns)

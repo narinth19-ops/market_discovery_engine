@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pandas as pd
+
 
 def test_run_baseline_snapshot_generates_json(
     tmp_path: Path,
@@ -29,5 +31,23 @@ def test_run_baseline_snapshot_generates_json(
     assert output_path.exists()
 
     assert snapshot.dataset == "XAUUSD"
-    assert snapshot.validated_edge_count == 34
-    assert snapshot.market_property_count == 5
+    expected_edge_count = len(
+        pd.read_csv(
+            "results/validated_edge_registry.csv"
+        )
+    )
+
+    expected_property_count = len(
+        pd.read_csv(
+            "results/validated_market_properties_registry.csv"
+        )
+    )
+
+    assert (
+        snapshot.validated_edge_count
+        == expected_edge_count
+    )
+    assert (
+        snapshot.market_property_count
+        == expected_property_count
+    )

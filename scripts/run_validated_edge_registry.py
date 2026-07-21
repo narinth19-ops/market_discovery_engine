@@ -16,6 +16,9 @@ if str(PROJECT_ROOT) not in sys.path:
     )
 
 
+from src.research.analysis.validated_edge_pattern_analyzer import (
+    ValidatedEdgePatternAnalyzer,
+)
 from src.research.reporting.validated_edge_registry_builder import (
     ValidatedEdgeRegistryBuilder,
 )
@@ -81,6 +84,12 @@ DEFAULT_FAILURE_SUMMARY_OUTPUT_PATH = (
     / "validated_edge_failure_summary.csv"
 )
 
+DEFAULT_PATTERN_SUMMARY_OUTPUT_PATH = (
+    PROJECT_ROOT
+    / "results"
+    / "validated_edge_pattern_summary.csv"
+)
+
 
 def _read_csv(
     path: str | Path,
@@ -114,10 +123,17 @@ def run(
     failure_summary_output_path: str | Path = (
         DEFAULT_FAILURE_SUMMARY_OUTPUT_PATH
     ),
+    pattern_summary_output_path: str | Path = (
+        DEFAULT_PATTERN_SUMMARY_OUTPUT_PATH
+    ),
     builder: ValidatedEdgeRegistryBuilder | None = None,
     selection_policy: ValidatedEdgeSelectionPolicy | None = None,
     summary_builder: (
         ValidatedEdgeSelectionSummaryBuilder
+        | None
+    ) = None,
+    pattern_analyzer: (
+        ValidatedEdgePatternAnalyzer
         | None
     ) = None,
 ) -> pd.DataFrame:
@@ -135,6 +151,10 @@ def run(
 
     failure_summary_output_path = Path(
         failure_summary_output_path
+    )
+
+    pattern_summary_output_path = Path(
+        pattern_summary_output_path
     )
 
     merged = (
@@ -184,6 +204,13 @@ def run(
         )
     )
 
+    pattern_summary = (
+        pattern_analyzer
+        or ValidatedEdgePatternAnalyzer()
+    ).analyze(
+        selection_report
+    )
+
     result = (
         selection_report.loc[
             selection_report["selected"],
@@ -231,6 +258,16 @@ def run(
 
     failure_summary.to_csv(
         failure_summary_output_path,
+        index=False,
+    )
+
+    pattern_summary_output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    pattern_summary.to_csv(
+        pattern_summary_output_path,
         index=False,
     )
 
@@ -299,6 +336,12 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_FAILURE_SUMMARY_OUTPUT_PATH,
     )
 
+    parser.add_argument(
+        "--pattern-summary-output",
+        type=Path,
+        default=DEFAULT_PATTERN_SUMMARY_OUTPUT_PATH,
+    )
+
     return parser.parse_args()
 
 
@@ -320,6 +363,9 @@ def main() -> None:
         ),
         failure_summary_output_path=(
             args.failure_summary_output
+        ),
+        pattern_summary_output_path=(
+            args.pattern_summary_output
         ),
     )
 
