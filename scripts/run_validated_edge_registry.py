@@ -19,6 +19,9 @@ if str(PROJECT_ROOT) not in sys.path:
 from src.research.analysis.canonical_pattern_selector import (
     CanonicalPatternSelector,
 )
+from src.research.analysis.edge_cluster_builder import (
+    EdgeClusterBuilder,
+)
 from src.research.analysis.pattern_dominance_analyzer import (
     PatternDominanceAnalyzer,
 )
@@ -117,6 +120,12 @@ DEFAULT_CANONICAL_PATTERN_OUTPUT_PATH = (
     / "validated_edge_canonical_patterns.csv"
 )
 
+DEFAULT_EDGE_CLUSTER_OUTPUT_PATH = (
+    PROJECT_ROOT
+    / "results"
+    / "validated_edge_clusters.csv"
+)
+
 
 def _read_csv(
     path: str | Path,
@@ -162,6 +171,9 @@ def run(
     canonical_pattern_output_path: str | Path = (
         DEFAULT_CANONICAL_PATTERN_OUTPUT_PATH
     ),
+    edge_cluster_output_path: str | Path = (
+        DEFAULT_EDGE_CLUSTER_OUTPUT_PATH
+    ),
     builder: ValidatedEdgeRegistryBuilder | None = None,
     selection_policy: ValidatedEdgeSelectionPolicy | None = None,
     summary_builder: (
@@ -182,6 +194,10 @@ def run(
     ) = None,
     canonical_pattern_selector: (
         CanonicalPatternSelector
+        | None
+    ) = None,
+    edge_cluster_builder: (
+        EdgeClusterBuilder
         | None
     ) = None,
 ) -> pd.DataFrame:
@@ -215,6 +231,10 @@ def run(
 
     canonical_pattern_output_path = Path(
         canonical_pattern_output_path
+    )
+
+    edge_cluster_output_path = Path(
+        edge_cluster_output_path
     )
 
     merged = (
@@ -292,6 +312,13 @@ def run(
     ).select(
         pattern_ranking=pattern_ranking,
         pattern_dominance=pattern_dominance,
+    )
+
+    edge_clusters = (
+        edge_cluster_builder
+        or EdgeClusterBuilder()
+    ).build(
+        canonical_patterns
     )
 
     result = (
@@ -384,6 +411,16 @@ def run(
         index=False,
     )
 
+    edge_cluster_output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    edge_clusters.to_csv(
+        edge_cluster_output_path,
+        index=False,
+    )
+
     return result
 
 
@@ -473,6 +510,12 @@ def parse_args() -> argparse.Namespace:
         default=None,
     )
 
+    parser.add_argument(
+        "--edge-cluster-output",
+        type=Path,
+        default=None,
+    )
+
     return parser.parse_args()
 
 
@@ -537,6 +580,14 @@ def main() -> None:
         )
     )
 
+    edge_cluster_output = (
+        args.edge_cluster_output
+        or (
+            output_parent
+            / DEFAULT_EDGE_CLUSTER_OUTPUT_PATH.name
+        )
+    )
+
     result = run(
         ranking_path=args.ranking,
         validation_path=args.validation,
@@ -564,6 +615,9 @@ def main() -> None:
         ),
         canonical_pattern_output_path=(
             canonical_pattern_output
+        ),
+        edge_cluster_output_path=(
+            edge_cluster_output
         ),
     )
 

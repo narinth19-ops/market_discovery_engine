@@ -911,3 +911,100 @@ def test_runner_writes_canonical_patterns(
     )
 
     assert result["pattern_rank"].is_monotonic_increasing
+
+
+def test_runner_writes_edge_clusters(
+    tmp_path: Path,
+) -> None:
+    paths = _write_inputs(
+        tmp_path
+    )
+
+    output_path = (
+        tmp_path
+        / "validated_edge_registry.csv"
+    )
+
+    edge_cluster_path = (
+        tmp_path
+        / "validated_edge_clusters.csv"
+    )
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT),
+            "--ranking",
+            str(paths["ranking"]),
+            "--validation",
+            str(paths["validation"]),
+            "--forward",
+            str(paths["forward"]),
+            "--stability",
+            str(paths["stability"]),
+            "--survival",
+            str(paths["survival"]),
+            "--output",
+            str(output_path),
+            "--edge-cluster-output",
+            str(edge_cluster_path),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert completed.returncode == 0, (
+        completed.stderr
+    )
+
+    assert edge_cluster_path.exists()
+
+    result = pd.read_csv(
+        edge_cluster_path
+    )
+
+    assert result.columns.tolist() == [
+        "cluster_id",
+        "canonical_rank",
+        "pattern",
+        "cluster_representative",
+        "cluster_size",
+        "similarity_to_representative",
+    ]
+
+    assert len(result) > 0
+
+    assert result["cluster_id"].str.match(
+        r"^CLUSTER_\d{4}$"
+    ).all()
+
+    assert result["canonical_rank"].is_monotonic_increasing
+
+    representatives = result.loc[
+        result["pattern"]
+        == result["cluster_representative"]
+    ]
+
+    assert not representatives.empty
+
+    assert (
+        representatives[
+            "similarity_to_representative"
+        ]
+        == 1.0
+    ).all()
+
+    expected_cluster_sizes = (
+        result.groupby(
+            "cluster_id"
+        )["pattern"]
+        .transform(
+            "size"
+        )
+    )
+
+    assert (
+        result["cluster_size"]
+        == expected_cluster_sizes
+    ).all()
