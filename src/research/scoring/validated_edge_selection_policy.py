@@ -42,7 +42,8 @@ class ValidatedEdgeSelectionPolicy:
         "survival_avg_profit_factor",
     )
 
-    def select(
+
+    def evaluate(
         self,
         candidates: pd.DataFrame,
     ) -> pd.DataFrame:
@@ -50,79 +51,111 @@ class ValidatedEdgeSelectionPolicy:
             candidates
         )
 
-        mask = (
-            candidates[
+        report = candidates.copy()
+
+        rule_results = {
+            "historical_years": report[
                 "historical_years"
             ].ge(
                 self.minimum_historical_years
-            )
-            & candidates[
+            ),
+            "historical_positive_ratio": report[
                 "historical_positive_ratio"
             ].ge(
                 self.minimum_historical_positive_ratio
-            )
-            & candidates[
+            ),
+            "historical_sample_size": report[
                 "historical_sample_size"
             ].ge(
                 self.minimum_historical_sample_size
-            )
-            & candidates[
+            ),
+            "effect_size": report[
                 "effect_size"
             ].gt(
                 self.minimum_effect_size
-            )
-            & candidates[
+            ),
+            "adjusted_p_value": report[
                 "adjusted_p_value"
             ].le(
                 self.maximum_adjusted_p_value
-            )
-            & candidates[
+            ),
+            "forward_sample_size": report[
                 "forward_sample_size"
             ].ge(
                 self.minimum_forward_sample_size
-            )
-            & candidates[
+            ),
+            "forward_mean_r": report[
                 "forward_mean_r"
             ].gt(
                 self.minimum_forward_mean_r
-            )
-            & candidates[
+            ),
+            "forward_profit_factor": report[
                 "forward_profit_factor"
             ].gt(
                 self.minimum_forward_profit_factor
-            )
-            & candidates[
+            ),
+            "positive_fold_ratio": report[
                 "positive_fold_ratio"
             ].ge(
                 self.minimum_positive_fold_ratio
-            )
-            & candidates[
+            ),
+            "stability_score": report[
                 "stability_score"
             ].ge(
                 self.minimum_stability_score
-            )
-            & candidates[
+            ),
+            "survival_years": report[
                 "survival_years"
             ].ge(
                 self.minimum_survival_years
-            )
-            & candidates[
+            ),
+            "survival_mean_r": report[
                 "survival_mean_r"
             ].gt(
                 self.minimum_survival_mean_r
-            )
-            & candidates[
+            ),
+            "survival_avg_profit_factor": report[
                 "survival_avg_profit_factor"
             ].gt(
                 self.minimum_survival_avg_profit_factor
-            )
+            ),
+        }
+
+        passed = pd.DataFrame(
+            rule_results,
+            index=report.index,
+        ).fillna(
+            False
+        )
+
+        report["selected"] = passed.all(
+            axis=1
+        )
+
+        report["failed_rules"] = passed.apply(
+            lambda row: ";".join(
+                rule
+                for rule, rule_passed in row.items()
+                if not rule_passed
+            ),
+            axis=1,
+        )
+
+        return report
+
+    def select(
+        self,
+        candidates: pd.DataFrame,
+    ) -> pd.DataFrame:
+        report = self.evaluate(
+            candidates
         )
 
         return (
-            candidates.loc[
-                mask
+            report.loc[
+                report["selected"],
+                list(candidates.columns),
             ]
-            .copy()
             .reset_index(
                 drop=True
             )
