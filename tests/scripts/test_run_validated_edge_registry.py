@@ -1,0 +1,366 @@
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+
+SCRIPT = Path(
+    "scripts/run_validated_edge_registry.py"
+)
+
+
+def _ranking() -> pd.DataFrame:
+    return pd.DataFrame(
+        [
+            {
+                "candidate": (
+                    "pdl_distance_bucket=above"
+                    "__atr_regime=high"
+                ),
+                "years_tested": 10,
+                "total_trades": 1000,
+                "mean_profit_factor": 1.08,
+                "median_profit_factor": 1.07,
+                "mean_r": 0.04,
+                "profitable_years": 9,
+                "consistency": 0.9,
+                "robustness_score": 100.0,
+            },
+            {
+                "candidate": (
+                    "breakout_strength_bucket=Q4"
+                    "__atr_regime=high"
+                ),
+                "years_tested": 10,
+                "total_trades": 2000,
+                "mean_profit_factor": 1.10,
+                "median_profit_factor": 1.09,
+                "mean_r": 0.05,
+                "profitable_years": 10,
+                "consistency": 1.0,
+                "robustness_score": 200.0,
+            },
+        ]
+    )
+
+
+def _validation() -> pd.DataFrame:
+    return pd.DataFrame(
+        [
+            {
+                "candidate": (
+                    "atr_regime=high"
+                    "__pdl_distance_bucket=above"
+                ),
+                "sample_size": 1100,
+                "mean_return": 0.04,
+                "effect_size": 0.03,
+                "statistical_power": 1.0,
+                "p_value": 0.0001,
+                "adjusted_p_value": 0.001,
+                "is_significant": True,
+            },
+            {
+                "candidate": (
+                    "atr_regime=high"
+                    "__breakout_strength_bucket=Q4"
+                ),
+                "sample_size": 2200,
+                "mean_return": 0.05,
+                "effect_size": 0.04,
+                "statistical_power": 1.0,
+                "p_value": 0.00001,
+                "adjusted_p_value": 0.0001,
+                "is_significant": True,
+            },
+        ]
+    )
+
+
+def _forward() -> pd.DataFrame:
+    return pd.DataFrame(
+        [
+            {
+                "candidate": (
+                    "pdl_distance_bucket=above"
+                    "__atr_regime=high"
+                ),
+                "count": 100,
+                "mean_r": 0.03,
+                "median_r": 0.02,
+                "win_rate": 0.52,
+                "profit_factor": 1.06,
+                "test_year": 2026,
+            },
+            {
+                "candidate": (
+                    "breakout_strength_bucket=Q4"
+                    "__atr_regime=high"
+                ),
+                "count": 200,
+                "mean_r": 0.04,
+                "median_r": 0.03,
+                "win_rate": 0.53,
+                "profit_factor": 1.08,
+                "test_year": 2026,
+            },
+        ]
+    )
+
+
+def _stability() -> pd.DataFrame:
+    return pd.DataFrame(
+        [
+            {
+                "candidate": (
+                    "atr_regime=high"
+                    "__pdl_distance_bucket=above"
+                ),
+                "fold_count": 11,
+                "positive_fold_count": 10,
+                "positive_fold_ratio": 10 / 11,
+                "mean_outcome": 0.03,
+                "median_outcome": 0.03,
+                "outcome_std": 0.01,
+                "worst_fold_outcome": -0.001,
+                "fold_coverage_ratio": 11 / 12,
+                "stability_score": 10 / 12,
+            },
+            {
+                "candidate": (
+                    "atr_regime=high"
+                    "__breakout_strength_bucket=Q4"
+                ),
+                "fold_count": 11,
+                "positive_fold_count": 11,
+                "positive_fold_ratio": 1.0,
+                "mean_outcome": 0.04,
+                "median_outcome": 0.04,
+                "outcome_std": 0.01,
+                "worst_fold_outcome": 0.01,
+                "fold_coverage_ratio": 11 / 12,
+                "stability_score": 11 / 12,
+            },
+        ]
+    )
+
+
+def _survival() -> pd.DataFrame:
+    return pd.DataFrame(
+        [
+            {
+                "candidate": (
+                    "pdl_distance_bucket=above"
+                    "__atr_regime=high"
+                ),
+                "years": 11,
+                "rows": 11,
+                "mean_r": 0.03,
+                "mean_r_std": 0.01,
+                "avg_profit_factor": 1.06,
+                "min_profit_factor": 0.99,
+                "robustness_score": 11.0,
+            },
+            {
+                "candidate": (
+                    "breakout_strength_bucket=Q4"
+                    "__atr_regime=high"
+                ),
+                "years": 11,
+                "rows": 11,
+                "mean_r": 0.04,
+                "mean_r_std": 0.01,
+                "avg_profit_factor": 1.08,
+                "min_profit_factor": 1.01,
+                "robustness_score": 12.0,
+            },
+        ]
+    )
+
+
+def _write_inputs(
+    directory: Path,
+) -> dict[str, Path]:
+    paths = {
+        "ranking": directory / "ranking.csv",
+        "validation": directory / "validation.csv",
+        "forward": directory / "forward.csv",
+        "stability": directory / "stability.csv",
+        "survival": directory / "survival.csv",
+    }
+
+    _ranking().to_csv(
+        paths["ranking"],
+        index=False,
+    )
+    _validation().to_csv(
+        paths["validation"],
+        index=False,
+    )
+    _forward().to_csv(
+        paths["forward"],
+        index=False,
+    )
+    _stability().to_csv(
+        paths["stability"],
+        index=False,
+    )
+    _survival().to_csv(
+        paths["survival"],
+        index=False,
+    )
+
+    return paths
+
+
+def test_runner_writes_reproducible_registry(
+    tmp_path: Path,
+) -> None:
+    paths = _write_inputs(
+        tmp_path
+    )
+
+    output_path = (
+        tmp_path
+        / "validated_edge_registry.csv"
+    )
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT),
+            "--ranking",
+            str(paths["ranking"]),
+            "--validation",
+            str(paths["validation"]),
+            "--forward",
+            str(paths["forward"]),
+            "--stability",
+            str(paths["stability"]),
+            "--survival",
+            str(paths["survival"]),
+            "--output",
+            str(output_path),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert completed.returncode == 0, (
+        completed.stderr
+    )
+
+    assert output_path.exists()
+
+    result = pd.read_csv(
+        output_path
+    )
+
+    assert result["edge_id"].tolist() == [
+        "EDGE_001",
+        "EDGE_002",
+    ]
+
+    assert result["candidate"].tolist() == [
+        (
+            "atr_regime=high"
+            "__breakout_strength_bucket=Q4"
+        ),
+        (
+            "atr_regime=high"
+            "__pdl_distance_bucket=above"
+        ),
+    ]
+
+    assert "family" not in result.columns
+
+
+def test_runner_creates_output_parent_directory(
+    tmp_path: Path,
+) -> None:
+    paths = _write_inputs(
+        tmp_path
+    )
+
+    output_path = (
+        tmp_path
+        / "nested"
+        / "results"
+        / "validated_edge_registry.csv"
+    )
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT),
+            "--ranking",
+            str(paths["ranking"]),
+            "--validation",
+            str(paths["validation"]),
+            "--forward",
+            str(paths["forward"]),
+            "--stability",
+            str(paths["stability"]),
+            "--survival",
+            str(paths["survival"]),
+            "--output",
+            str(output_path),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert completed.returncode == 0, (
+        completed.stderr
+    )
+
+    assert output_path.exists()
+
+
+def test_runner_fails_for_missing_input(
+    tmp_path: Path,
+) -> None:
+    paths = _write_inputs(
+        tmp_path
+    )
+
+    missing_path = (
+        tmp_path
+        / "missing_stability.csv"
+    )
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT),
+            "--ranking",
+            str(paths["ranking"]),
+            "--validation",
+            str(paths["validation"]),
+            "--forward",
+            str(paths["forward"]),
+            "--stability",
+            str(missing_path),
+            "--survival",
+            str(paths["survival"]),
+            "--output",
+            str(
+                tmp_path
+                / "validated_edge_registry.csv"
+            ),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert completed.returncode != 0
+    assert (
+        str(missing_path)
+        in completed.stderr
+    )

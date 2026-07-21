@@ -1,0 +1,195 @@
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(
+        0,
+        str(PROJECT_ROOT),
+    )
+
+
+from src.research.reporting.validated_edge_registry_builder import (
+    ValidatedEdgeRegistryBuilder,
+)
+
+
+DEFAULT_RANKING_PATH = (
+    PROJECT_ROOT
+    / "results"
+    / "candidate_discovery_ranking.csv"
+)
+
+DEFAULT_VALIDATION_PATH = (
+    PROJECT_ROOT
+    / "results"
+    / "validated_edge_report.csv"
+)
+
+DEFAULT_FORWARD_PATH = (
+    PROJECT_ROOT
+    / "results"
+    / "candidate_discovery_forward_report.csv"
+)
+
+DEFAULT_STABILITY_PATH = (
+    PROJECT_ROOT
+    / "results"
+    / "candidate_stability.csv"
+)
+
+DEFAULT_SURVIVAL_PATH = (
+    PROJECT_ROOT
+    / "results"
+    / "interaction_survival_report.csv"
+)
+
+DEFAULT_OUTPUT_PATH = (
+    PROJECT_ROOT
+    / "results"
+    / "validated_edge_registry.csv"
+)
+
+
+def _read_csv(
+    path: str | Path,
+) -> pd.DataFrame:
+    path = Path(path)
+
+    if not path.exists():
+        raise FileNotFoundError(
+            path
+        )
+
+    return pd.read_csv(
+        path
+    )
+
+
+def run(
+    *,
+    ranking_path: str | Path = DEFAULT_RANKING_PATH,
+    validation_path: str | Path = DEFAULT_VALIDATION_PATH,
+    forward_path: str | Path = DEFAULT_FORWARD_PATH,
+    stability_path: str | Path = DEFAULT_STABILITY_PATH,
+    survival_path: str | Path = DEFAULT_SURVIVAL_PATH,
+    output_path: str | Path = DEFAULT_OUTPUT_PATH,
+    builder: ValidatedEdgeRegistryBuilder | None = None,
+) -> pd.DataFrame:
+    output_path = Path(
+        output_path
+    )
+
+    result = (
+        builder
+        or ValidatedEdgeRegistryBuilder()
+    ).build(
+        ranking=_read_csv(
+            ranking_path
+        ),
+        validation=_read_csv(
+            validation_path
+        ),
+        forward=_read_csv(
+            forward_path
+        ),
+        stability=_read_csv(
+            stability_path
+        ),
+        survival=_read_csv(
+            survival_path
+        ),
+    )
+
+    output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    result.to_csv(
+        output_path,
+        index=False,
+    )
+
+    return result
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description=(
+            "Build the reproducible validated "
+            "edge registry."
+        )
+    )
+
+    parser.add_argument(
+        "--ranking",
+        type=Path,
+        default=DEFAULT_RANKING_PATH,
+    )
+
+    parser.add_argument(
+        "--validation",
+        type=Path,
+        default=DEFAULT_VALIDATION_PATH,
+    )
+
+    parser.add_argument(
+        "--forward",
+        type=Path,
+        default=DEFAULT_FORWARD_PATH,
+    )
+
+    parser.add_argument(
+        "--stability",
+        type=Path,
+        default=DEFAULT_STABILITY_PATH,
+    )
+
+    parser.add_argument(
+        "--survival",
+        type=Path,
+        default=DEFAULT_SURVIVAL_PATH,
+    )
+
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=DEFAULT_OUTPUT_PATH,
+    )
+
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+
+    result = run(
+        ranking_path=args.ranking,
+        validation_path=args.validation,
+        forward_path=args.forward,
+        stability_path=args.stability,
+        survival_path=args.survival,
+        output_path=args.output,
+    )
+
+    print(
+        "Validated edge registry generated:"
+    )
+    print(
+        args.output
+    )
+    print(
+        f"Rows: {len(result)}"
+    )
+
+
+if __name__ == "__main__":
+    main()
