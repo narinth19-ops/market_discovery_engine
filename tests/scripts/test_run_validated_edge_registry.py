@@ -348,6 +348,118 @@ def test_runner_writes_selection_report(
     ]
 
 
+def test_runner_writes_selection_summaries(
+    tmp_path: Path,
+) -> None:
+    paths = _write_inputs(
+        tmp_path
+    )
+
+    output_path = (
+        tmp_path
+        / "validated_edge_registry.csv"
+    )
+
+    selection_report_path = (
+        tmp_path
+        / "validated_edge_selection_report.csv"
+    )
+
+    selection_summary_path = (
+        tmp_path
+        / "validated_edge_selection_summary.csv"
+    )
+
+    failure_summary_path = (
+        tmp_path
+        / "validated_edge_failure_summary.csv"
+    )
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT),
+            "--ranking",
+            str(paths["ranking"]),
+            "--validation",
+            str(paths["validation"]),
+            "--forward",
+            str(paths["forward"]),
+            "--stability",
+            str(paths["stability"]),
+            "--survival",
+            str(paths["survival"]),
+            "--output",
+            str(output_path),
+            "--selection-report-output",
+            str(selection_report_path),
+            "--selection-summary-output",
+            str(selection_summary_path),
+            "--failure-summary-output",
+            str(failure_summary_path),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert completed.returncode == 0, (
+        completed.stderr
+    )
+
+    assert selection_summary_path.exists()
+    assert failure_summary_path.exists()
+
+    selection_summary = pd.read_csv(
+        selection_summary_path
+    )
+
+    expected_selection_summary = pd.DataFrame(
+        [
+            {
+                "metric": "total_candidates",
+                "value": 2.0,
+            },
+            {
+                "metric": "selected_candidates",
+                "value": 1.0,
+            },
+            {
+                "metric": "rejected_candidates",
+                "value": 1.0,
+            },
+            {
+                "metric": "selection_rate",
+                "value": 0.5,
+            },
+        ]
+    )
+
+    pd.testing.assert_frame_equal(
+        selection_summary,
+        expected_selection_summary,
+    )
+
+    failure_summary = pd.read_csv(
+        failure_summary_path
+    )
+
+    expected_failure_summary = pd.DataFrame(
+        [
+            {
+                "failed_rule": "forward_mean_r",
+                "rejected_candidates": 1,
+                "rejected_ratio": 1.0,
+            },
+        ]
+    )
+
+    pd.testing.assert_frame_equal(
+        failure_summary,
+        expected_failure_summary,
+    )
+
+
 def test_runner_creates_output_parent_directory(
     tmp_path: Path,
 ) -> None:

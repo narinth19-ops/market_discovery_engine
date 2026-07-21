@@ -22,6 +22,9 @@ from src.research.reporting.validated_edge_registry_builder import (
 from src.research.scoring.validated_edge_selection_policy import (
     ValidatedEdgeSelectionPolicy,
 )
+from src.research.scoring.validated_edge_selection_summary_builder import (
+    ValidatedEdgeSelectionSummaryBuilder,
+)
 
 
 DEFAULT_RANKING_PATH = (
@@ -66,6 +69,18 @@ DEFAULT_SELECTION_REPORT_OUTPUT_PATH = (
     / "validated_edge_selection_report.csv"
 )
 
+DEFAULT_SELECTION_SUMMARY_OUTPUT_PATH = (
+    PROJECT_ROOT
+    / "results"
+    / "validated_edge_selection_summary.csv"
+)
+
+DEFAULT_FAILURE_SUMMARY_OUTPUT_PATH = (
+    PROJECT_ROOT
+    / "results"
+    / "validated_edge_failure_summary.csv"
+)
+
 
 def _read_csv(
     path: str | Path,
@@ -93,8 +108,18 @@ def run(
     selection_report_output_path: str | Path = (
         DEFAULT_SELECTION_REPORT_OUTPUT_PATH
     ),
+    selection_summary_output_path: str | Path = (
+        DEFAULT_SELECTION_SUMMARY_OUTPUT_PATH
+    ),
+    failure_summary_output_path: str | Path = (
+        DEFAULT_FAILURE_SUMMARY_OUTPUT_PATH
+    ),
     builder: ValidatedEdgeRegistryBuilder | None = None,
     selection_policy: ValidatedEdgeSelectionPolicy | None = None,
+    summary_builder: (
+        ValidatedEdgeSelectionSummaryBuilder
+        | None
+    ) = None,
 ) -> pd.DataFrame:
     output_path = Path(
         output_path
@@ -102,6 +127,14 @@ def run(
 
     selection_report_output_path = Path(
         selection_report_output_path
+    )
+
+    selection_summary_output_path = Path(
+        selection_summary_output_path
+    )
+
+    failure_summary_output_path = Path(
+        failure_summary_output_path
     )
 
     merged = (
@@ -134,6 +167,23 @@ def run(
         merged
     )
 
+    summaries = (
+        summary_builder
+        or ValidatedEdgeSelectionSummaryBuilder()
+    )
+
+    selection_summary = (
+        summaries.build_selection_summary(
+            selection_report
+        )
+    )
+
+    failure_summary = (
+        summaries.build_failure_summary(
+            selection_report
+        )
+    )
+
     result = (
         selection_report.loc[
             selection_report["selected"],
@@ -161,6 +211,26 @@ def run(
 
     selection_report.to_csv(
         selection_report_output_path,
+        index=False,
+    )
+
+    selection_summary_output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    selection_summary.to_csv(
+        selection_summary_output_path,
+        index=False,
+    )
+
+    failure_summary_output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    failure_summary.to_csv(
+        failure_summary_output_path,
         index=False,
     )
 
@@ -217,6 +287,18 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_SELECTION_REPORT_OUTPUT_PATH,
     )
 
+    parser.add_argument(
+        "--selection-summary-output",
+        type=Path,
+        default=DEFAULT_SELECTION_SUMMARY_OUTPUT_PATH,
+    )
+
+    parser.add_argument(
+        "--failure-summary-output",
+        type=Path,
+        default=DEFAULT_FAILURE_SUMMARY_OUTPUT_PATH,
+    )
+
     return parser.parse_args()
 
 
@@ -232,6 +314,12 @@ def main() -> None:
         output_path=args.output,
         selection_report_output_path=(
             args.selection_report_output
+        ),
+        selection_summary_output_path=(
+            args.selection_summary_output
+        ),
+        failure_summary_output_path=(
+            args.failure_summary_output
         ),
     )
 
