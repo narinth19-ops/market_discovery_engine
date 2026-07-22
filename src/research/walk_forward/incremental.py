@@ -217,6 +217,9 @@ class IncrementalWalkForward:
         year: int,
         prepared: pd.DataFrame,
     ) -> None:
+        if prepared.empty:
+            return
+
         self.train_atr_values.extend(
             prepared["atr"]
             .dropna()

@@ -700,3 +700,45 @@ def test_transform_prepared_year_returns_walk_forward_regimes_without_summary():
     assert "mean_r" not in transformed.columns
 
     assert len(transformed) == 1
+
+
+def test_empty_training_year_does_not_enable_walk_forward_regime_filtering():
+    empty = pd.DataFrame(
+        {
+            "atr": pd.Series(dtype=float),
+            "range_compression_ratio_20": pd.Series(dtype=float),
+            "parkinson_volatility_20": pd.Series(dtype=float),
+            "session": pd.Series(dtype=str),
+            "weekday": pd.Series(dtype=str),
+            "outcome_value": pd.Series(dtype=float),
+        }
+    )
+
+    engine = IncrementalWalkForward()
+
+    engine.process_prepared_year(
+        year=2015,
+        observations=empty,
+        candidate_filter={
+            "range_compression_regime": "compressed",
+            "atr_regime": "high",
+        },
+    )
+
+    assert engine.train_start_year == 2015
+    assert engine.train_end_year is None
+    assert len(engine.train_atr_values) == 0
+    assert len(engine.train_range_compression_values) == 0
+    assert len(engine.train_parkinson_volatility_values) == 0
+
+    engine.process_prepared_year(
+        year=2016,
+        observations=empty,
+        candidate_filter={
+            "range_compression_regime": "compressed",
+            "atr_regime": "high",
+        },
+    )
+
+    assert engine.train_end_year is None
+    assert engine.rows == []
