@@ -46,6 +46,14 @@ candidate_discovery:
       - near
       - above
 
+    hour_bucket:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+
 
   signal_filters:
     - name: atr_regime

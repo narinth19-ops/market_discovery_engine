@@ -76,3 +76,11 @@ def test_load_candidate_discovery_config_requires_dimensions(tmp_path: Path):
 
     with pytest.raises(ValueError):
         CandidateDiscoveryConfigLoader().load(config_path)
+
+
+def test_production_candidate_discovery_config_enables_hour_bucket():
+    config = CandidateDiscoveryConfigLoader().load(
+        Path("configs/research/candidate_discovery.yaml")
+    )
+
+    assert config.dimensions["hour_bucket"] == list(range(6))
