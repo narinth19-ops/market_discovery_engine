@@ -49,10 +49,22 @@ class StreamingStatistics:
         self,
         reference_mean: float = 0.0,
     ) -> float:
+        standard_deviation = (
+            self.standard_deviation()
+        )
+
+        if (
+            not math.isfinite(standard_deviation)
+            or standard_deviation == 0
+        ):
+            raise ValueError(
+                "statistics standard deviation invalid"
+            )
+
         return (
             self.mean()
             - reference_mean
-        ) / self.standard_deviation()
+        ) / standard_deviation
 
 
     def p_value(

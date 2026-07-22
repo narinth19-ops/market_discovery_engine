@@ -13,6 +13,11 @@ class OneSampleEffectSize:
         sample_mean = fmean(outcomes)
         sample_standard_deviation = stdev(outcomes)
 
+        if sample_standard_deviation == 0:
+            raise ValueError(
+                "outcomes standard deviation invalid"
+            )
+
         return (
             sample_mean - reference_mean
         ) / sample_standard_deviation

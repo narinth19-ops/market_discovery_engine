@@ -78,8 +78,8 @@ class StreamingCandidateValidationRunner:
             if statistics.count < 2:
                 continue
 
-            rows.append(
-                {
+            try:
+                row = {
                     "candidate": candidate.name,
                     "sample_size": statistics.count,
                     "mean_return": statistics.mean(),
@@ -87,6 +87,11 @@ class StreamingCandidateValidationRunner:
                     "statistical_power": statistics.statistical_power(),
                     "p_value": statistics.p_value(),
                 }
+            except ValueError:
+                continue
+
+            rows.append(
+                row
             )
 
         return pd.DataFrame(rows)

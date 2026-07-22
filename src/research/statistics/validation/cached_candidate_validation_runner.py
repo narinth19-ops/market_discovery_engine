@@ -46,8 +46,11 @@ class CachedCandidateValidationRunner:
         if outcomes.empty:
             return None
 
-        return self._validator.validate(
-            candidate=candidate,
-            outcomes=outcomes,
-            min_samples=min_samples,
-        )
+        try:
+            return self._validator.validate(
+                candidate=candidate,
+                outcomes=outcomes,
+                min_samples=min_samples,
+            )
+        except ValueError:
+            return None

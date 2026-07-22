@@ -255,3 +255,86 @@ def test_streaming_runner_supports_cached_session_labels():
     assert result.iloc[0]["candidate"] == "session=London"
     assert result.iloc[0]["sample_size"] == 2
     assert result.iloc[0]["mean_return"] == 0.25
+
+
+def test_streaming_runner_skips_zero_variance_candidate():
+    class ZeroVarianceRepository:
+        def iter_years(self):
+            return iter(
+                [
+                    (
+                        2024,
+                        pd.DataFrame(
+                            {
+                                "timestamp": pd.to_datetime(
+                                    [
+                                        "2024-01-01 10:00:00",
+                                        "2024-01-01 10:01:00",
+                                    ]
+                                ),
+                                "outcome_value": [1.0, -1.0],
+                                "atr": [10.0, 20.0],
+                                "session": ["London", "Asia"],
+                                "weekday": ["Monday", "Monday"],
+                            }
+                        ),
+                    ),
+                    (
+                        2025,
+                        pd.DataFrame(
+                            {
+                                "timestamp": pd.to_datetime(
+                                    [
+                                        "2025-01-01 10:00:00",
+                                        "2025-01-01 10:01:00",
+                                        "2025-01-01 10:02:00",
+                                        "2025-01-01 10:03:00",
+                                    ]
+                                ),
+                                "outcome_value": [
+                                    1.0,
+                                    1.0,
+                                    -1.0,
+                                    1.0,
+                                ],
+                                "atr": [
+                                    100.0,
+                                    110.0,
+                                    120.0,
+                                    130.0,
+                                ],
+                                "session": [
+                                    "London",
+                                    "London",
+                                    "Asia",
+                                    "Asia",
+                                ],
+                                "weekday": [
+                                    "Wednesday",
+                                    "Wednesday",
+                                    "Wednesday",
+                                    "Wednesday",
+                                ],
+                            }
+                        ),
+                    ),
+                ]
+            )
+
+    result = StreamingCandidateValidationRunner().validate(
+        [
+            Candidate(
+                name="session=London",
+                filters={"session": "London"},
+            ),
+            Candidate(
+                name="session=Asia",
+                filters={"session": "Asia"},
+            ),
+        ],
+        ZeroVarianceRepository(),
+    )
+
+    assert result["candidate"].tolist() == [
+        "session=Asia",
+    ]

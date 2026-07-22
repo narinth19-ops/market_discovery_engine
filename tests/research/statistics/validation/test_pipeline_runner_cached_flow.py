@@ -140,3 +140,53 @@ def test_pipeline_runner_returns_validation_schema_when_all_candidates_skipped()
         "statistical_power",
         "p_value",
     ]
+
+
+def test_pipeline_runner_skips_zero_variance_cached_candidate():
+    from src.research.statistics.validation.cached_candidate_validation_runner import (
+        CachedCandidateValidationRunner,
+    )
+
+    class FakeOutcomeCacheBuilder:
+        def build(
+            self,
+            candidates,
+            repository,
+        ):
+            return pd.DataFrame(
+                {
+                    "candidate": [
+                        "session=London",
+                        "session=London",
+                        "session=Asia",
+                        "session=Asia",
+                    ],
+                    "outcome_value": [
+                        1.0,
+                        1.0,
+                        -1.0,
+                        1.0,
+                    ],
+                }
+            )
+
+    runner = StatisticalValidationPipelineRunner(
+        outcome_cache_builder=FakeOutcomeCacheBuilder(),
+        cached_validation_runner=CachedCandidateValidationRunner(),
+    )
+
+    result = runner.run(
+        pd.DataFrame(
+            {
+                "candidate": [
+                    "session=London",
+                    "session=Asia",
+                ],
+            }
+        ),
+        repository=None,
+    )
+
+    assert result["candidate"].tolist() == [
+        "session=Asia",
+    ]

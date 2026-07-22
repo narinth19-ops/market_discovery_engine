@@ -158,3 +158,33 @@ def test_streaming_statistics_matches_candidate_validator():
         batch.statistical_power,
         rel_tol=1e-12,
     )
+
+
+def test_effect_size_rejects_zero_standard_deviation():
+    import pytest
+
+    accumulator = StreamingStatistics()
+
+    accumulator.add(1.0)
+    accumulator.add(1.0)
+
+    with pytest.raises(
+        ValueError,
+        match="statistics standard deviation invalid",
+    ):
+        accumulator.effect_size()
+
+
+def test_effect_size_rejects_zero_standard_deviation():
+    import pytest
+
+    accumulator = StreamingStatistics()
+
+    accumulator.add(1.0)
+    accumulator.add(1.0)
+
+    with pytest.raises(
+        ValueError,
+        match="statistics standard deviation invalid",
+    ):
+        accumulator.effect_size()
