@@ -46,11 +46,26 @@ class CandidateFilter:
                 dict(filters)
             )
 
-        mask = self._resolver.resolve(
-            observations=data,
-            filters=tuple(filters.items()),
+        mask = self.resolve_mask(
+            data=data,
+            filters=filters,
             mask_index=mask_index,
             prefix_mask_state=prefix_mask_state,
         )
 
         return data.loc[mask].copy()
+
+    def resolve_mask(
+        self,
+        data: pd.DataFrame,
+        filters: Mapping[str, Any],
+        *,
+        mask_index: CandidateMaskIndex | None = None,
+        prefix_mask_state=None,
+    ) -> pd.Series:
+        return self._resolver.resolve(
+            observations=data,
+            filters=tuple(filters.items()),
+            mask_index=mask_index,
+            prefix_mask_state=prefix_mask_state,
+        )

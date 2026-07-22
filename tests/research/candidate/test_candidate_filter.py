@@ -181,3 +181,100 @@ def test_apply_uses_candidate_mask_resolver(
     assert received["filters"] == (
         ("session", "Asia"),
     )
+
+
+def test_resolve_mask_returns_candidate_boolean_mask() -> None:
+    data = pd.DataFrame(
+        {
+            "session": [
+                "Asia",
+                "London",
+                "Asia",
+            ],
+            "value": [
+                1,
+                2,
+                3,
+            ],
+        }
+    )
+
+    result = CandidateFilter().resolve_mask(
+        data=data,
+        filters={
+            "session": "Asia",
+        },
+    )
+
+    expected = pd.Series(
+        [True, False, True],
+        index=data.index,
+        dtype=bool,
+    )
+
+    pd.testing.assert_series_equal(
+        result,
+        expected,
+    )
+
+
+def test_apply_reuses_resolve_mask(
+    monkeypatch,
+) -> None:
+    data = pd.DataFrame(
+        {
+            "session": [
+                "Asia",
+                "London",
+                "Asia",
+            ],
+        }
+    )
+
+    expected_mask = pd.Series(
+        [False, True, False],
+        index=data.index,
+        dtype=bool,
+    )
+
+    received = {}
+
+    def fake_resolve_mask(
+        self,
+        *,
+        data,
+        filters,
+        mask_index=None,
+        prefix_mask_state=None,
+    ):
+        received["data"] = data
+        received["filters"] = filters
+        received["mask_index"] = mask_index
+        received["prefix_mask_state"] = prefix_mask_state
+
+        return expected_mask
+
+    monkeypatch.setattr(
+        CandidateFilter,
+        "resolve_mask",
+        fake_resolve_mask,
+    )
+
+    result = CandidateFilter().apply(
+        data=data,
+        filters={
+            "session": "London",
+        },
+    )
+
+    pd.testing.assert_frame_equal(
+        result,
+        data.iloc[[1]].copy(),
+    )
+
+    assert received["data"] is data
+    assert received["filters"] == {
+        "session": "London",
+    }
+    assert received["mask_index"] is None
+    assert received["prefix_mask_state"] is None
