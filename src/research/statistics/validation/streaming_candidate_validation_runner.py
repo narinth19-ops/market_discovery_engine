@@ -5,6 +5,9 @@ import pandas as pd
 from src.research.statistics.validation.result import (
     StatisticalValidationResult,
 )
+from src.research.candidate.walk_forward_candidate_filter import (
+    WalkForwardCandidateFilter,
+)
 from src.research.statistics.validation.streaming_statistics import (
     StreamingStatistics,
 )
@@ -32,6 +35,7 @@ class StreamingCandidateValidationRunner:
         }
 
         walk_forward = IncrementalWalkForward()
+        candidate_filter = WalkForwardCandidateFilter()
 
         is_first_year = True
 
@@ -50,10 +54,9 @@ class StreamingCandidateValidationRunner:
                 continue
 
             for candidate in candidates:
-                filtered = self._apply_filter(
-                    transformed,
-                    candidate.filters,
-                    walk_forward,
+                filtered = candidate_filter.apply(
+                    observations=transformed,
+                    filters=candidate.filters,
                 )
 
                 for outcome in filtered[
@@ -87,31 +90,3 @@ class StreamingCandidateValidationRunner:
             )
 
         return pd.DataFrame(rows)
-
-    def _apply_filter(
-        self,
-        observations: pd.DataFrame,
-        filters: dict[str, object],
-        walk_forward: IncrementalWalkForward,
-    ) -> pd.DataFrame:
-        if not filters:
-            return observations
-
-        mask = pd.Series(
-            True,
-            index=observations.index,
-        )
-
-        for column, value in filters.items():
-            normalized_value = (
-                walk_forward._normalize_filter_value(
-                    column,
-                    value,
-                )
-            )
-
-            mask &= observations[column].eq(
-                normalized_value
-            )
-
-        return observations.loc[mask]
