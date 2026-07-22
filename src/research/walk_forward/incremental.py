@@ -164,39 +164,53 @@ class IncrementalWalkForward:
             observations=observations,
         )
 
-        if self.train_end_year is not None:
-            filtered = self._apply_candidate_filter(
-                prepared,
-                candidate_filter,
-            )
-
-            if self.collect_outcomes:
-                self._outcomes.extend(
-                    filtered["outcome_value"]
-                    .dropna()
-                    .tolist()
-                )
-
-            row = self._summarize(filtered)
-
-            row["train_start_year"] = (
-                self.train_start_year
-            )
-            row["train_end_year"] = (
-                self.train_end_year
-            )
-            row["test_year"] = year
-
-            row.update(
-                self._last_transform_metadata
-            )
-
-            self.rows.append(row)
+        self.process_transformed_year(
+            year=year,
+            observations=prepared,
+            candidate_filter=candidate_filter,
+        )
 
         self._update_training_state(
             year=year,
             prepared=prepared,
         )
+
+    def process_transformed_year(
+        self,
+        year: int,
+        observations: pd.DataFrame,
+        candidate_filter: dict[str, object] | None = None,
+    ) -> None:
+        if self.train_end_year is None:
+            return
+
+        filtered = self._apply_candidate_filter(
+            observations,
+            candidate_filter,
+        )
+
+        if self.collect_outcomes:
+            self._outcomes.extend(
+                filtered["outcome_value"]
+                .dropna()
+                .tolist()
+            )
+
+        row = self._summarize(filtered)
+
+        row["train_start_year"] = (
+            self.train_start_year
+        )
+        row["train_end_year"] = (
+            self.train_end_year
+        )
+        row["test_year"] = year
+
+        row.update(
+            self._last_transform_metadata
+        )
+
+        self.rows.append(row)
 
     def _update_training_state(
         self,
