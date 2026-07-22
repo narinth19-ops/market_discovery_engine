@@ -283,9 +283,6 @@ def process_candidate_year(
     observations: pd.DataFrame,
     candidate_filter: dict[str, object] | None = None,
 ) -> None:
-    if observations.empty:
-        return
-
     if not candidate_filter:
         engine.process_year(
             year=year,

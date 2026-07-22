@@ -9,7 +9,7 @@ from scripts.run_candidate_discovery import (
 )
 
 
-def test_process_candidate_year_skips_empty_observations() -> None:
+def test_process_candidate_year_records_empty_observations() -> None:
     engine = Mock()
     observations = pd.DataFrame(
         columns=[
@@ -24,7 +24,10 @@ def test_process_candidate_year_skips_empty_observations() -> None:
         observations=observations,
     )
 
-    engine.process_year.assert_not_called()
+    engine.process_year.assert_called_once_with(
+        year=2025,
+        observations=observations,
+    )
 
 
 def test_process_candidate_year_processes_non_empty_observations() -> None:
