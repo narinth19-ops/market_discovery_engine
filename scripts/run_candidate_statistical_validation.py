@@ -128,9 +128,15 @@ def export_validated_edge_report(
     )
 
 
-def main() -> None:
+def main(
+    *,
+    ranking_input_path: Path = RANKING_INPUT_PATH,
+    validated_edge_report_output_path: Path = (
+        VALIDATED_EDGE_REPORT_OUTPUT_PATH
+    ),
+) -> None:
     ranking = load_candidate_ranking(
-        RANKING_INPUT_PATH,
+        ranking_input_path,
     )
 
     repository = build_observation_repository()
@@ -152,7 +158,7 @@ def main() -> None:
 
     export_validated_edge_report(
         report=report,
-        output_path=VALIDATED_EDGE_REPORT_OUTPUT_PATH,
+        output_path=validated_edge_report_output_path,
     )
 
 

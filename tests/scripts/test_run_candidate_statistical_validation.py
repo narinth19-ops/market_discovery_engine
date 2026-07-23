@@ -546,3 +546,188 @@ def test_main_uses_validation_pipeline(
     runner.main()
 
     assert len(calls) == 1
+
+
+
+def test_main_accepts_custom_ranking_and_output_paths(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    ranking_input_path = (
+        tmp_path
+        / "candidate_expansion_ranking.csv"
+    )
+    report_output_path = (
+        tmp_path
+        / "candidate_expansion_validated_edge_report.csv"
+    )
+
+    ranking = pd.DataFrame(
+        {
+            "candidate": [
+                "session=London__atr_regime=high",
+            ],
+            "mean_r": [
+                0.02,
+            ],
+        }
+    )
+
+    validation_results = pd.DataFrame(
+        {
+            "candidate": [
+                "session=London__atr_regime=high",
+            ],
+            "p_value": [
+                0.01,
+            ],
+        }
+    )
+
+    report = pd.DataFrame(
+        {
+            "candidate": [
+                "session=London__atr_regime=high",
+            ],
+            "adjusted_p_value": [
+                0.01,
+            ],
+            "is_significant": [
+                True,
+            ],
+        }
+    )
+
+    repository = object()
+    pipeline_runner = object()
+    batch_fdr_validator = object()
+    report_builder = object()
+
+    calls = []
+
+    monkeypatch.setattr(
+        runner,
+        "load_candidate_ranking",
+        lambda path: (
+            calls.append(
+                (
+                    "load_candidate_ranking",
+                    path,
+                )
+            )
+            or ranking
+        ),
+    )
+
+    monkeypatch.setattr(
+        runner,
+        "build_observation_repository",
+        lambda: repository,
+    )
+
+    monkeypatch.setattr(
+        runner,
+        "build_pipeline_runner",
+        lambda: pipeline_runner,
+    )
+
+    monkeypatch.setattr(
+        runner,
+        "build_batch_fdr_validator",
+        lambda: batch_fdr_validator,
+    )
+
+    monkeypatch.setattr(
+        runner,
+        "build_report_builder",
+        lambda: report_builder,
+    )
+
+    def fake_run_validation_pipeline(
+        ranking,
+        repository,
+        pipeline_runner=None,
+    ):
+        calls.append(
+            (
+                "run_validation_pipeline",
+                ranking,
+                repository,
+                pipeline_runner,
+            )
+        )
+
+        return validation_results
+
+    monkeypatch.setattr(
+        runner,
+        "run_validation_pipeline",
+        fake_run_validation_pipeline,
+    )
+
+    def fake_build_validated_edge_report(
+        ranking,
+        validation_results,
+        batch_fdr_validator,
+        report_builder,
+    ):
+        calls.append(
+            (
+                "build_validated_edge_report",
+                ranking,
+                validation_results,
+                batch_fdr_validator,
+                report_builder,
+            )
+        )
+
+        return report
+
+    monkeypatch.setattr(
+        runner,
+        "build_validated_edge_report",
+        fake_build_validated_edge_report,
+    )
+
+    def fake_export_validated_edge_report(
+        report,
+        output_path,
+    ) -> None:
+        calls.append(
+            (
+                "export_validated_edge_report",
+                report,
+                output_path,
+            )
+        )
+
+    monkeypatch.setattr(
+        runner,
+        "export_validated_edge_report",
+        fake_export_validated_edge_report,
+    )
+
+    runner.main(
+        ranking_input_path=ranking_input_path,
+        validated_edge_report_output_path=(
+            report_output_path
+        ),
+    )
+
+    assert (
+        "load_candidate_ranking",
+        ranking_input_path,
+    ) in calls
+
+    assert (
+        "run_validation_pipeline",
+        ranking,
+        repository,
+        pipeline_runner,
+    ) in calls
+
+    assert (
+        "export_validated_edge_report",
+        report,
+        report_output_path,
+    ) in calls
