@@ -1137,3 +1137,87 @@ candidate_discovery:
             regex=False,
             na=False,
         ).any()
+
+
+def test_runner_writes_robustness_ranking(
+    tmp_path: Path,
+) -> None:
+    paths = _write_inputs(
+        tmp_path
+    )
+
+    output_path = (
+        tmp_path
+        / "validated_edge_registry.csv"
+    )
+
+    robustness_ranking_path = (
+        tmp_path
+        / "validated_edge_robustness_ranking.csv"
+    )
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT),
+            "--ranking",
+            str(paths["ranking"]),
+            "--validation",
+            str(paths["validation"]),
+            "--forward",
+            str(paths["forward"]),
+            "--stability",
+            str(paths["stability"]),
+            "--survival",
+            str(paths["survival"]),
+            "--output",
+            str(output_path),
+            "--robustness-ranking-output",
+            str(robustness_ranking_path),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert completed.returncode == 0, (
+        completed.stderr
+    )
+
+    assert robustness_ranking_path.exists()
+
+    result = pd.read_csv(
+        robustness_ranking_path
+    )
+
+    assert result.columns.tolist() == [
+        "robustness_rank",
+        "edge_id",
+        "candidate",
+        "historical_consistency_score",
+        "historical_return_score",
+        "historical_profit_factor_score",
+        "forward_return_score",
+        "forward_profit_factor_score",
+        "effect_size_score",
+        "statistical_significance_score",
+        "stability_score_normalized",
+        "worst_fold_score",
+        "survival_score",
+        "composite_robustness_score",
+    ]
+
+    assert result["robustness_rank"].tolist() == list(
+        range(
+            1,
+            len(result) + 1,
+        )
+    )
+
+    assert result[
+        "composite_robustness_score"
+    ].is_monotonic_decreasing
+
+    assert result["edge_id"].is_unique
+
+    assert result["candidate"].is_unique

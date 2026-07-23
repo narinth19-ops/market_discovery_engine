@@ -31,6 +31,9 @@ from src.research.analysis.validated_edge_pattern_analyzer import (
 from src.research.analysis.validated_edge_pattern_ranker import (
     ValidatedEdgePatternRanker,
 )
+from src.research.analysis.validated_edge_robustness_ranker import (
+    ValidatedEdgeRobustnessRanker,
+)
 from src.research.candidate.config import (
     CandidateDiscoveryConfigLoader,
 )
@@ -139,6 +142,12 @@ DEFAULT_EDGE_CLUSTER_OUTPUT_PATH = (
     / "validated_edge_clusters.csv"
 )
 
+DEFAULT_ROBUSTNESS_RANKING_OUTPUT_PATH = (
+    PROJECT_ROOT
+    / "results"
+    / "validated_edge_robustness_ranking.csv"
+)
+
 
 def _read_csv(
     path: str | Path,
@@ -190,6 +199,9 @@ def run(
     edge_cluster_output_path: str | Path = (
         DEFAULT_EDGE_CLUSTER_OUTPUT_PATH
     ),
+    robustness_ranking_output_path: str | Path = (
+        DEFAULT_ROBUSTNESS_RANKING_OUTPUT_PATH
+    ),
     builder: ValidatedEdgeRegistryBuilder | None = None,
     selection_policy: ValidatedEdgeSelectionPolicy | None = None,
     summary_builder: (
@@ -214,6 +226,10 @@ def run(
     ) = None,
     edge_cluster_builder: (
         EdgeClusterBuilder
+        | None
+    ) = None,
+    robustness_ranker: (
+        ValidatedEdgeRobustnessRanker
         | None
     ) = None,
 ) -> pd.DataFrame:
@@ -261,6 +277,10 @@ def run(
 
     edge_cluster_output_path = Path(
         edge_cluster_output_path
+    )
+
+    robustness_ranking_output_path = Path(
+        robustness_ranking_output_path
     )
 
     merged = (
@@ -361,6 +381,13 @@ def run(
         )
     )
 
+    robustness_ranking = (
+        robustness_ranker
+        or ValidatedEdgeRobustnessRanker()
+    ).rank(
+        result
+    )
+
     output_path.parent.mkdir(
         parents=True,
         exist_ok=True,
@@ -448,6 +475,16 @@ def run(
 
     edge_clusters.to_csv(
         edge_cluster_output_path,
+        index=False,
+    )
+
+    robustness_ranking_output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    robustness_ranking.to_csv(
+        robustness_ranking_output_path,
         index=False,
     )
 
@@ -552,6 +589,12 @@ def parse_args() -> argparse.Namespace:
         default=None,
     )
 
+    parser.add_argument(
+        "--robustness-ranking-output",
+        type=Path,
+        default=None,
+    )
+
     return parser.parse_args()
 
 
@@ -624,6 +667,14 @@ def main() -> None:
         )
     )
 
+    robustness_ranking_output = (
+        args.robustness_ranking_output
+        or (
+            output_parent
+            / DEFAULT_ROBUSTNESS_RANKING_OUTPUT_PATH.name
+        )
+    )
+
     result = run(
         candidate_config_path=(
             args.candidate_config
@@ -657,6 +708,9 @@ def main() -> None:
         ),
         edge_cluster_output_path=(
             edge_cluster_output
+        ),
+        robustness_ranking_output_path=(
+            robustness_ranking_output
         ),
     )
 
