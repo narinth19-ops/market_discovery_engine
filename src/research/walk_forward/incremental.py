@@ -218,6 +218,8 @@ class IncrementalWalkForward:
         prepared: pd.DataFrame,
     ) -> None:
         if prepared.empty:
+            if self.train_end_year is not None:
+                self.train_end_year = year
             return
 
         self.train_atr_values.extend(

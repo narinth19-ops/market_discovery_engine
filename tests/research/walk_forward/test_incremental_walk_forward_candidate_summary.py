@@ -265,3 +265,79 @@ def test_process_transformed_year_applies_candidate_filter_and_collects_outcomes
     assert row["count"] == 1
     assert row["mean_r"] == 1.0
     assert engine.collected_outcomes().tolist() == [1.0]
+
+
+def test_empty_year_after_training_advances_calendar_boundary_without_samples() -> None:
+    import pandas as pd
+
+    from src.research.walk_forward.incremental import (
+        IncrementalWalkForward,
+    )
+
+    train_2015 = pd.DataFrame(
+        {
+            "atr": [0.5],
+            "range_compression_ratio_20": [1.0],
+            "parkinson_volatility_20": [0.0001],
+            "session": ["london"],
+            "weekday": ["Monday"],
+            "outcome_value": [1.0],
+        }
+    )
+
+    empty_2016 = pd.DataFrame(
+        {
+            "atr": pd.Series(dtype=float),
+            "range_compression_ratio_20": pd.Series(dtype=float),
+            "parkinson_volatility_20": pd.Series(dtype=float),
+            "session": pd.Series(dtype=str),
+            "weekday": pd.Series(dtype=str),
+            "outcome_value": pd.Series(dtype=float),
+        }
+    )
+
+    test_2017 = pd.DataFrame(
+        {
+            "atr": [0.6],
+            "range_compression_ratio_20": [1.1],
+            "parkinson_volatility_20": [0.0002],
+            "session": ["london"],
+            "weekday": ["Tuesday"],
+            "outcome_value": [1.0],
+        }
+    )
+
+    engine = IncrementalWalkForward()
+
+    engine.process_prepared_year(
+        year=2015,
+        observations=train_2015,
+    )
+
+    assert engine.train_end_year == 2015
+    assert len(engine.train_atr_values) == 1
+
+    engine.process_prepared_year(
+        year=2016,
+        observations=empty_2016,
+    )
+
+    assert engine.train_end_year == 2016
+    assert len(engine.train_atr_values) == 1
+    assert len(engine.train_range_compression_values) == 1
+    assert len(engine.train_parkinson_volatility_values) == 1
+
+    engine.process_prepared_year(
+        year=2017,
+        observations=test_2017,
+    )
+
+    result = engine.finalize()
+
+    row_2017 = result.loc[
+        result["test_year"] == 2017
+    ].iloc[0]
+
+    assert row_2017["train_start_year"] == 2015
+    assert row_2017["train_end_year"] == 2016
+    assert row_2017["count"] == 1
