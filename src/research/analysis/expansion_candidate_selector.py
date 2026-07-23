@@ -90,13 +90,24 @@ class ExpansionCandidateSelector:
         "pattern",
     }
 
-    CONTRIBUTION_REQUIRED_COLUMNS = {
+    LEGACY_CONTRIBUTION_REQUIRED_COLUMNS = {
         "feature",
         "candidate_count",
         "significant_ratio",
         "mean_robustness",
         "mean_r",
         "mean_effect_size",
+    }
+
+    REPORT_CONTRIBUTION_REQUIRED_COLUMNS = {
+        "feature_family",
+        "feature_value",
+        "candidate_count",
+        "validated_ratio",
+        "mean_robustness_score",
+        "mean_r",
+        "mean_effect_size",
+        "dominance_score",
     }
 
     ROBUSTNESS_REQUIRED_COLUMNS = {
@@ -622,21 +633,35 @@ class ExpansionCandidateSelector:
                 ]
             )
 
-        parsed = frame["feature"].map(
-            self._parse_feature
-        )
-
-        frame["recommended_dimension"] = (
-            parsed.map(
-                lambda item: item[0]
+        if self._uses_report_contribution_schema(
+            frame
+        ):
+            frame["recommended_dimension"] = (
+                frame["feature_family"]
+                .astype(str)
+                .str.strip()
             )
-        )
-
-        frame["recommended_value"] = (
-            parsed.map(
-                lambda item: item[1]
+            frame["recommended_value"] = (
+                frame["feature_value"]
+                .astype(str)
+                .str.strip()
             )
-        )
+        else:
+            parsed = frame["feature"].map(
+                self._parse_feature
+            )
+
+            frame["recommended_dimension"] = (
+                parsed.map(
+                    lambda item: item[0]
+                )
+            )
+
+            frame["recommended_value"] = (
+                parsed.map(
+                    lambda item: item[1]
+                )
+            )
 
         allowed_values = {
             str(dimension): {
@@ -673,21 +698,30 @@ class ExpansionCandidateSelector:
                 ]
             )
 
-        component_scores = [
-            self._min_max_normalize(
-                frame[column]
+        if self._uses_report_contribution_schema(
+            frame
+        ):
+            frame["contribution_score"] = (
+                self._min_max_normalize(
+                    frame["dominance_score"]
+                )
             )
-            for column in (
-                "significant_ratio",
-                "mean_robustness",
-                "mean_r",
-                "mean_effect_size",
-            )
-        ]
+        else:
+            component_scores = [
+                self._min_max_normalize(
+                    frame[column]
+                )
+                for column in (
+                    "significant_ratio",
+                    "mean_robustness",
+                    "mean_r",
+                    "mean_effect_size",
+                )
+            ]
 
-        frame["contribution_score"] = sum(
-            component_scores
-        ) / len(component_scores)
+            frame["contribution_score"] = sum(
+                component_scores
+            ) / len(component_scores)
 
         return (
             frame.sort_values(
@@ -746,10 +780,8 @@ class ExpansionCandidateSelector:
             frame_name="clusters",
         )
 
-        self._validate_required_columns(
-            frame=feature_contribution,
-            required=self.CONTRIBUTION_REQUIRED_COLUMNS,
-            frame_name="feature contribution",
+        self._validate_contribution_columns(
+            feature_contribution
         )
 
         self._validate_required_columns(
@@ -762,6 +794,47 @@ class ExpansionCandidateSelector:
             raise ValueError(
                 "dimension universe must not be empty"
             )
+
+    @classmethod
+    def _validate_contribution_columns(
+        cls,
+        frame: pd.DataFrame,
+    ) -> None:
+        columns = set(frame.columns)
+
+        if (
+            cls.LEGACY_CONTRIBUTION_REQUIRED_COLUMNS
+            <= columns
+            or cls.REPORT_CONTRIBUTION_REQUIRED_COLUMNS
+            <= columns
+        ):
+            return
+
+        legacy_missing = sorted(
+            cls.LEGACY_CONTRIBUTION_REQUIRED_COLUMNS
+            - columns
+        )
+        report_missing = sorted(
+            cls.REPORT_CONTRIBUTION_REQUIRED_COLUMNS
+            - columns
+        )
+
+        raise ValueError(
+            "feature contribution does not match a "
+            "supported schema; "
+            f"legacy missing columns: {legacy_missing}; "
+            f"report missing columns: {report_missing}"
+        )
+
+    @classmethod
+    def _uses_report_contribution_schema(
+        cls,
+        frame: pd.DataFrame,
+    ) -> bool:
+        return (
+            cls.REPORT_CONTRIBUTION_REQUIRED_COLUMNS
+            <= set(frame.columns)
+        )
 
     @staticmethod
     def _validate_required_columns(

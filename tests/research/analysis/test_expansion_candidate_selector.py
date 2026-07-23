@@ -775,3 +775,108 @@ def test_config_rejects_non_positive_limits(
         ExpansionCandidateSelectorConfig(
             **kwargs,
         )
+
+
+def test_select_accepts_feature_contribution_report_schema() -> None:
+    contribution = pd.DataFrame(
+        {
+            "feature_family": [
+                "session",
+                "weekday",
+                "parkinson_volatility_regime",
+            ],
+            "feature_value": [
+                "Asia",
+                "Wednesday",
+                "high",
+            ],
+            "candidate_count": [
+                151,
+                127,
+                490,
+            ],
+            "validated_count": [
+                71,
+                53,
+                206,
+            ],
+            "validated_ratio": [
+                0.47,
+                0.42,
+                0.42,
+            ],
+            "validated_ratio_percentile": [
+                1.0,
+                0.5,
+                0.5,
+            ],
+            "mean_effect_size": [
+                0.015,
+                0.020,
+                0.019,
+            ],
+            "effect_size_percentile": [
+                0.5,
+                1.0,
+                0.75,
+            ],
+            "mean_profit_factor": [
+                1.05,
+                1.09,
+                1.07,
+            ],
+            "mean_r": [
+                0.018,
+                0.029,
+                0.020,
+            ],
+            "mean_stability_score": [
+                0.80,
+                0.78,
+                0.85,
+            ],
+            "stability_percentile": [
+                0.75,
+                0.5,
+                1.0,
+            ],
+            "mean_robustness_score": [
+                79.0,
+                59.0,
+                64.0,
+            ],
+            "dominance_score": [
+                0.35,
+                0.26,
+                0.42,
+            ],
+            "classification": [
+                "alpha",
+                "relative_alpha",
+                "alpha",
+            ],
+        }
+    )
+
+    result = make_selector().select(
+        registry=make_registry(),
+        canonical_patterns=make_canonical_patterns(),
+        clusters=make_clusters(),
+        feature_contribution=contribution,
+        robustness_ranking=make_robustness(),
+        dimension_universe=make_dimension_universe(),
+    )
+
+    assert not result.empty
+
+    selected_features = set(
+        result["recommended_dimension"]
+        + "="
+        + result["recommended_value"].astype(str)
+    )
+
+    assert selected_features <= {
+        "session=Asia",
+        "weekday=Wednesday",
+        "parkinson_volatility_regime=high",
+    }
