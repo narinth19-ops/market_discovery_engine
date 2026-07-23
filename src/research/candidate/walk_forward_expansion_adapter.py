@@ -63,6 +63,13 @@ class WalkForwardExpansionAdapter:
             if candidate_result.empty:
                 continue
 
+            candidate_result = candidate_result[
+                candidate_result["count"] > 0
+            ].copy()
+
+            if candidate_result.empty:
+                continue
+
             candidate_result.insert(
                 0,
                 "candidate",

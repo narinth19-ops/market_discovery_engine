@@ -173,3 +173,68 @@ def test_run_opens_new_year_stream_for_each_candidate(
         "session=asia",
         "session=london",
     ]
+
+
+def test_run_skips_candidate_with_only_zero_trade_rows(
+    monkeypatch,
+) -> None:
+    import src.research.candidate.walk_forward_expansion_adapter as module
+
+    class ZeroTradeWalkForward:
+        def process_year(
+            self,
+            year: int,
+            observations: pd.DataFrame,
+            candidate_filter=None,
+        ) -> None:
+            return None
+
+        def finalize(self) -> pd.DataFrame:
+            return pd.DataFrame(
+                {
+                    "test_year": [
+                        2021,
+                        2022,
+                    ],
+                    "count": [
+                        0,
+                        0,
+                    ],
+                    "mean_r": [
+                        float("nan"),
+                        float("nan"),
+                    ],
+                    "profit_factor": [
+                        float("nan"),
+                        float("nan"),
+                    ],
+                }
+            )
+
+    monkeypatch.setattr(
+        module,
+        "IncrementalWalkForward",
+        ZeroTradeWalkForward,
+    )
+
+    result = module.WalkForwardExpansionAdapter().run(
+        candidates=pd.DataFrame(
+            {
+                "candidate": [
+                    "session=asia",
+                ],
+                "expanded_filter": [
+                    {
+                        "session": "asia",
+                    }
+                ],
+            }
+        ),
+        observations_by_year={
+            2020: pd.DataFrame(),
+            2021: pd.DataFrame(),
+            2022: pd.DataFrame(),
+        },
+    )
+
+    assert result.empty
