@@ -2,6 +2,10 @@ from __future__ import annotations
 
 import pandas as pd
 
+from src.research.analysis.pattern_identity_normalizer import (
+    PatternIdentityNormalizer,
+)
+
 
 class CanonicalPatternSelector:
     RANKING_REQUIRED_COLUMNS = {
@@ -57,6 +61,17 @@ class CanonicalPatternSelector:
         "incremental_pattern_score_gain",
     ]
 
+    def __init__(
+        self,
+        *,
+        base_filters=None,
+    ) -> None:
+        self._identity_normalizer = (
+            PatternIdentityNormalizer(
+                base_filters=base_filters,
+            )
+        )
+
     def select(
         self,
         *,
@@ -88,6 +103,29 @@ class CanonicalPatternSelector:
             self._canonicalize_pattern
         )
 
+        ranking = ranking.loc[
+            ranking["pattern"].notna()
+        ].copy()
+
+        ranking = (
+            ranking.sort_values(
+                by=[
+                    "pattern_rank",
+                    "pattern",
+                ],
+                ascending=[
+                    True,
+                    True,
+                ],
+                kind="stable",
+            )
+            .drop_duplicates(
+                subset=["pattern"],
+                keep="first",
+            )
+            .reset_index(drop=True)
+        )
+
         ranking["pattern_size"] = ranking[
             "pattern"
         ].map(
@@ -110,8 +148,64 @@ class CanonicalPatternSelector:
             self._canonicalize_pattern
         )
 
-        dominance_by_child = (
-            dominance.sort_values(
+        dominance = dominance.loc[
+            dominance["parent_pattern"].notna()
+            & dominance["child_pattern"].notna()
+            & dominance["parent_pattern"].ne(
+                dominance["child_pattern"]
+            )
+        ].copy()
+
+        if dominance.empty:
+            dominance_by_child = pd.DataFrame(
+                columns=dominance.columns
+            ).set_index(
+                pd.Index(
+                    [],
+                    name="child_pattern",
+                )
+            )
+        else:
+            dominance["parent_pattern_size"] = dominance[
+                "parent_pattern"
+            ].map(
+                lambda pattern: len(
+                    pattern.split("__")
+                )
+            )
+
+            dominance["child_pattern_size"] = dominance[
+                "child_pattern"
+            ].map(
+                lambda pattern: len(
+                    pattern.split("__")
+                )
+            )
+
+            dominance["added_dimensions"] = [
+                "__".join(
+                    sorted(
+                        set(
+                            child_pattern.split(
+                                "__"
+                            )
+                        )
+                        - set(
+                            parent_pattern.split(
+                                "__"
+                            )
+                        )
+                    )
+                )
+                for parent_pattern, child_pattern in zip(
+                    dominance["parent_pattern"],
+                    dominance["child_pattern"],
+                    strict=True,
+                )
+            ]
+
+            dominance_by_child = (
+                dominance.sort_values(
                 by=[
                     "child_pattern_rank",
                     "parent_pattern_rank",
@@ -124,12 +218,12 @@ class CanonicalPatternSelector:
                 ],
                 kind="stable",
             )
-            .drop_duplicates(
-                subset=["child_pattern"],
-                keep="first",
+                .drop_duplicates(
+                    subset=["child_pattern"],
+                    keep="first",
+                )
+                .set_index("child_pattern")
             )
-            .set_index("child_pattern")
-        )
 
         records: list[dict[str, object]] = []
 
@@ -286,29 +380,13 @@ class CanonicalPatternSelector:
 
         return record
 
-    @staticmethod
     def _canonicalize_pattern(
+        self,
         pattern: object,
-    ) -> str:
-        if not isinstance(pattern, str):
-            raise ValueError(
-                "pattern values must be strings"
-            )
-
-        components = sorted(
-            {
-                component.strip()
-                for component in pattern.split("__")
-                if component.strip()
-            }
+    ) -> str | None:
+        return self._identity_normalizer.normalize(
+            pattern
         )
-
-        if not components:
-            raise ValueError(
-                "pattern values must not be empty"
-            )
-
-        return "__".join(components)
 
     @staticmethod
     def _validate_columns(

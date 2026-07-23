@@ -510,3 +510,179 @@ def test_select_rejects_missing_dominance_columns() -> None:
                 }
             ),
         )
+
+
+def test_select_collapses_patterns_that_differ_only_by_locked_base_filter(
+) -> None:
+    ranking = _pattern_ranking().copy()
+
+    duplicate = ranking.loc[
+        ranking["pattern"].eq(
+            "feature_a=high__feature_b=above"
+        )
+    ].copy()
+
+    duplicate.loc[
+        :,
+        "pattern_rank",
+    ] = 6
+
+    duplicate.loc[
+        :,
+        "pattern_size",
+    ] = 3
+
+    duplicate.loc[
+        :,
+        "pattern",
+    ] = (
+        "locked_regime=high"
+        "__feature_a=high"
+        "__feature_b=above"
+    )
+
+    ranking = pd.concat(
+        [
+            ranking,
+            duplicate,
+        ],
+        ignore_index=True,
+    )
+
+    dominance = _dominance().copy()
+
+    selector = CanonicalPatternSelector(
+        base_filters={
+            "locked_regime": "high",
+        }
+    )
+
+    result = selector.select(
+        pattern_ranking=ranking,
+        pattern_dominance=dominance,
+    )
+
+    normalized = result[
+        "pattern"
+    ].str.replace(
+        "locked_regime=high__",
+        "",
+        regex=False,
+    )
+
+    assert normalized.is_unique
+
+    assert (
+        normalized
+        == "feature_a=high__feature_b=above"
+    ).sum() == 1
+
+
+def test_select_removes_locked_base_filter_from_pattern_identity(
+) -> None:
+    ranking = _pattern_ranking().copy()
+
+    ranking.loc[
+        ranking["pattern"].eq(
+            "feature_a=high__feature_b=above"
+        ),
+        "pattern",
+    ] = (
+        "locked_regime=high"
+        "__feature_a=high"
+        "__feature_b=above"
+    )
+
+    ranking.loc[
+        ranking["pattern"].eq(
+            (
+                "locked_regime=high"
+                "__feature_a=high"
+                "__feature_b=above"
+            )
+        ),
+        "pattern_size",
+    ] = 3
+
+    selector = CanonicalPatternSelector(
+        base_filters={
+            "locked_regime": "high",
+        }
+    )
+
+    result = selector.select(
+        pattern_ranking=ranking,
+        pattern_dominance=_dominance(),
+    )
+
+    assert result["pattern"].eq(
+        "feature_a=high__feature_b=above"
+    ).any()
+
+    assert not result[
+        "pattern"
+    ].str.contains(
+        "locked_regime=high",
+        regex=False,
+    ).any()
+
+
+def test_select_normalizes_parent_pattern_with_locked_base_filter(
+) -> None:
+    dominance = _dominance().copy()
+
+    mask = dominance[
+        "child_pattern"
+    ].eq(
+        "feature_a=high__feature_b=above"
+    )
+
+    dominance.loc[
+        mask,
+        "parent_pattern",
+    ] = (
+        "locked_regime=high"
+        "__feature_a=high"
+    )
+
+    dominance.loc[
+        mask,
+        "child_pattern",
+    ] = (
+        "locked_regime=high"
+        "__feature_a=high"
+        "__feature_b=above"
+    )
+
+    ranking = _pattern_ranking().copy()
+
+    ranking.loc[
+        ranking["pattern"].eq(
+            "feature_a=high__feature_b=above"
+        ),
+        "pattern",
+    ] = (
+        "locked_regime=high"
+        "__feature_a=high"
+        "__feature_b=above"
+    )
+
+    selector = CanonicalPatternSelector(
+        base_filters={
+            "locked_regime": "high",
+        }
+    )
+
+    result = selector.select(
+        pattern_ranking=ranking,
+        pattern_dominance=dominance,
+    )
+
+    row = result.loc[
+        result["pattern"].eq(
+            "feature_a=high__feature_b=above"
+        )
+    ].iloc[0]
+
+    assert row["parent_pattern"] == "feature_a=high"
+    assert row["added_dimensions"] == "feature_b=above"

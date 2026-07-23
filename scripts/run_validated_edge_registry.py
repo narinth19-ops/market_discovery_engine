@@ -31,6 +31,12 @@ from src.research.analysis.validated_edge_pattern_analyzer import (
 from src.research.analysis.validated_edge_pattern_ranker import (
     ValidatedEdgePatternRanker,
 )
+from src.research.candidate.config import (
+    CandidateDiscoveryConfigLoader,
+)
+from src.research.candidate.defaults import (
+    signal_filters_to_base_filters,
+)
 from src.research.reporting.validated_edge_registry_builder import (
     ValidatedEdgeRegistryBuilder,
 )
@@ -41,6 +47,13 @@ from src.research.scoring.validated_edge_selection_summary_builder import (
     ValidatedEdgeSelectionSummaryBuilder,
 )
 
+
+DEFAULT_CANDIDATE_CONFIG_PATH = (
+    PROJECT_ROOT
+    / "configs"
+    / "research"
+    / "candidate_discovery.yaml"
+)
 
 DEFAULT_RANKING_PATH = (
     PROJECT_ROOT
@@ -144,6 +157,9 @@ def _read_csv(
 
 def run(
     *,
+    candidate_config_path: str | Path = (
+        DEFAULT_CANDIDATE_CONFIG_PATH
+    ),
     ranking_path: str | Path = DEFAULT_RANKING_PATH,
     validation_path: str | Path = DEFAULT_VALIDATION_PATH,
     forward_path: str | Path = DEFAULT_FORWARD_PATH,
@@ -201,6 +217,16 @@ def run(
         | None
     ) = None,
 ) -> pd.DataFrame:
+    candidate_config = (
+        CandidateDiscoveryConfigLoader().load(
+            candidate_config_path
+        )
+    )
+
+    base_filters = signal_filters_to_base_filters(
+        candidate_config.signal_filters
+    )
+
     output_path = Path(
         output_path
     )
@@ -301,14 +327,18 @@ def run(
 
     pattern_dominance = (
         pattern_dominance_analyzer
-        or PatternDominanceAnalyzer()
+        or PatternDominanceAnalyzer(
+            base_filters=base_filters,
+        )
     ).analyze(
         pattern_ranking
     )
 
     canonical_patterns = (
         canonical_pattern_selector
-        or CanonicalPatternSelector()
+        or CanonicalPatternSelector(
+            base_filters=base_filters,
+        )
     ).select(
         pattern_ranking=pattern_ranking,
         pattern_dominance=pattern_dominance,
@@ -430,6 +460,12 @@ def parse_args() -> argparse.Namespace:
             "Build the reproducible validated "
             "edge registry."
         )
+    )
+
+    parser.add_argument(
+        "--candidate-config",
+        type=Path,
+        default=DEFAULT_CANDIDATE_CONFIG_PATH,
     )
 
     parser.add_argument(
@@ -589,6 +625,9 @@ def main() -> None:
     )
 
     result = run(
+        candidate_config_path=(
+            args.candidate_config
+        ),
         ranking_path=args.ranking,
         validation_path=args.validation,
         forward_path=args.forward,

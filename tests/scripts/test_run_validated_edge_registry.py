@@ -826,12 +826,7 @@ def test_runner_writes_pattern_dominance(
         "incremental_pattern_score_gain",
     ]
 
-    assert len(result) > 0
-
-    assert (
-        result["child_pattern_size"]
-        == result["parent_pattern_size"] + 1
-    ).all()
+    assert result.empty
 
 def test_runner_writes_canonical_patterns(
     tmp_path: Path,
@@ -1008,3 +1003,137 @@ def test_runner_writes_edge_clusters(
         result["cluster_size"]
         == expected_cluster_sizes
     ).all()
+
+
+def test_runner_uses_configured_base_filters_for_canonical_identity(
+    tmp_path: Path,
+) -> None:
+    paths = _write_inputs(
+        tmp_path
+    )
+
+    config_path = (
+        tmp_path
+        / "candidate_discovery.yaml"
+    )
+
+    config_path.write_text(
+        """
+candidate_discovery:
+  include_single_dimension: false
+  max_depth: 3
+  dimensions:
+    atr_regime:
+      - low
+      - mid
+      - high
+    breakout_strength_bucket:
+      - Q1
+      - Q2
+      - Q3
+      - Q4
+    pdl_distance_bucket:
+      - below
+      - near
+      - above
+  signal_filters:
+    - name: atr_regime
+      params:
+        dimension: atr_regime
+        value: high
+""".strip()
+        + "\n",
+        encoding="utf-8",
+    )
+
+    output_path = (
+        tmp_path
+        / "validated_edge_registry.csv"
+    )
+
+    canonical_pattern_path = (
+        tmp_path
+        / "validated_edge_canonical_patterns.csv"
+    )
+
+    pattern_dominance_path = (
+        tmp_path
+        / "validated_edge_pattern_dominance.csv"
+    )
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT),
+            "--ranking",
+            str(paths["ranking"]),
+            "--validation",
+            str(paths["validation"]),
+            "--forward",
+            str(paths["forward"]),
+            "--stability",
+            str(paths["stability"]),
+            "--survival",
+            str(paths["survival"]),
+            "--candidate-config",
+            str(config_path),
+            "--output",
+            str(output_path),
+            "--canonical-pattern-output",
+            str(canonical_pattern_path),
+            "--pattern-dominance-output",
+            str(pattern_dominance_path),
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert completed.returncode == 0, (
+        completed.stderr
+    )
+
+    canonical = pd.read_csv(
+        canonical_pattern_path
+    )
+
+    assert canonical["pattern"].is_unique
+
+    assert not canonical[
+        "pattern"
+    ].str.contains(
+        "atr_regime=high",
+        regex=False,
+    ).any()
+
+    assert canonical["pattern_size"].eq(
+        1
+    ).all()
+
+    assert canonical["canonical_rank"].tolist() == list(
+        range(
+            1,
+            len(canonical) + 1,
+        )
+    )
+
+    dominance = pd.read_csv(
+        pattern_dominance_path
+    )
+
+    if not dominance.empty:
+        assert not dominance[
+            "parent_pattern"
+        ].str.contains(
+            "atr_regime=high",
+            regex=False,
+            na=False,
+        ).any()
+
+        assert not dominance[
+            "child_pattern"
+        ].str.contains(
+            "atr_regime=high",
+            regex=False,
+            na=False,
+        ).any()

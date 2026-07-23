@@ -2,6 +2,10 @@ from __future__ import annotations
 
 import pandas as pd
 
+from src.research.analysis.pattern_identity_normalizer import (
+    PatternIdentityNormalizer,
+)
+
 
 class PatternDominanceAnalyzer:
     REQUIRED_COLUMNS = {
@@ -38,6 +42,17 @@ class PatternDominanceAnalyzer:
         "incremental_pattern_score_gain",
     ]
 
+    def __init__(
+        self,
+        *,
+        base_filters=None,
+    ) -> None:
+        self._identity_normalizer = (
+            PatternIdentityNormalizer(
+                base_filters=base_filters,
+            )
+        )
+
     def analyze(
         self,
         pattern_ranking: pd.DataFrame,
@@ -63,18 +78,39 @@ class PatternDominanceAnalyzer:
 
         frame = pattern_ranking.copy()
 
+        frame["pattern"] = frame[
+            "pattern"
+        ].map(
+            self._identity_normalizer.normalize
+        )
+
+        frame = frame.loc[
+            frame["pattern"].notna()
+        ].copy()
+
+        frame = (
+            frame.sort_values(
+                by=[
+                    "pattern_rank",
+                    "pattern",
+                ],
+                ascending=[
+                    True,
+                    True,
+                ],
+                kind="stable",
+            )
+            .drop_duplicates(
+                subset=["pattern"],
+                keep="first",
+            )
+            .reset_index(drop=True)
+        )
+
         frame["_components"] = frame[
             "pattern"
         ].map(
             self._parse_pattern
-        )
-
-        frame["pattern"] = frame[
-            "_components"
-        ].map(
-            lambda components: "__".join(
-                components
-            )
         )
 
         frame["pattern_size"] = frame[
@@ -244,26 +280,6 @@ class PatternDominanceAnalyzer:
     def _parse_pattern(
         pattern: object,
     ) -> tuple[str, ...]:
-        if not isinstance(pattern, str):
-            raise ValueError(
-                "pattern values must be strings"
-            )
-
-        components = tuple(
-            sorted(
-                {
-                    component.strip()
-                    for component in pattern.split(
-                        "__"
-                    )
-                    if component.strip()
-                }
-            )
+        return PatternIdentityNormalizer.parse(
+            pattern
         )
-
-        if not components:
-            raise ValueError(
-                "pattern values must not be empty"
-            )
-
-        return components

@@ -243,3 +243,99 @@ def test_analyze_rejects_missing_required_columns() -> None:
                 }
             )
         )
+
+
+def test_analyze_removes_locked_base_filter_before_parent_resolution(
+) -> None:
+    frame = _ranked_patterns().copy()
+
+    frame.loc[
+        frame["pattern"].eq(
+            "feature_a=high"
+        ),
+        "pattern",
+    ] = (
+        "locked_regime=high"
+        "__feature_a=high"
+    )
+
+    frame.loc[
+        frame["pattern"].eq(
+            "feature_a=high__feature_b=above"
+        ),
+        "pattern",
+    ] = (
+        "locked_regime=high"
+        "__feature_a=high"
+        "__feature_b=above"
+    )
+
+    analyzer = PatternDominanceAnalyzer(
+        base_filters={
+            "locked_regime": "high",
+        }
+    )
+
+    result = analyzer.analyze(frame)
+
+    row = result.loc[
+        result["child_pattern"].eq(
+            "feature_a=high__feature_b=above"
+        )
+    ].iloc[0]
+
+    assert row["parent_pattern"] == "feature_a=high"
+    assert row["added_dimensions"] == "feature_b=above"
+    assert row["parent_pattern_size"] == 1
+    assert row["child_pattern_size"] == 2
+
+
+def test_analyze_collapses_duplicate_normalized_pattern_identity(
+) -> None:
+    frame = _ranked_patterns().copy()
+
+    duplicate = frame.loc[
+        frame["pattern"].eq(
+            "feature_a=high__feature_b=above"
+        )
+    ].copy()
+
+    duplicate.loc[
+        :,
+        "pattern_rank",
+    ] = 99
+
+    duplicate.loc[
+        :,
+        "pattern_size",
+    ] = 3
+
+    duplicate.loc[
+        :,
+        "pattern",
+    ] = (
+        "locked_regime=high"
+        "__feature_a=high"
+        "__feature_b=above"
+    )
+
+    frame = pd.concat(
+        [
+            frame,
+            duplicate,
+        ],
+        ignore_index=True,
+    )
+
+    analyzer = PatternDominanceAnalyzer(
+        base_filters={
+            "locked_regime": "high",
+        }
+    )
+
+    result = analyzer.analyze(frame)
+
+    assert (
+        result["child_pattern"]
+        == "feature_a=high__feature_b=above"
+    ).sum() == 1
