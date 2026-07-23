@@ -175,6 +175,127 @@ class InteractionExpander:
 
         return result[self.OUTPUT_COLUMNS]
 
+    def expand_selected_proposals(
+        self,
+        proposals: pd.DataFrame,
+    ) -> pd.DataFrame:
+        required_columns = {
+            self.config.candidate_column,
+            "proposal_rank",
+            "priority_score",
+            "recommended_dimension",
+            "recommended_value",
+        }
+
+        self._validate_required_columns(
+            frame=proposals,
+            required=required_columns,
+            frame_name="proposals",
+        )
+
+        if proposals.empty:
+            return self._empty_result()
+
+        records: list[dict[str, object]] = []
+
+        for row in proposals.itertuples(
+            index=False
+        ):
+            row_data = row._asdict()
+
+            base_candidate = str(
+                row_data[
+                    self.config.candidate_column
+                ]
+            )
+
+            base_components = self.parse_candidate(
+                base_candidate
+            )
+
+            added_dimension = str(
+                row_data["recommended_dimension"]
+            ).strip()
+
+            added_value = str(
+                row_data["recommended_value"]
+            ).strip()
+
+            if (
+                not added_dimension
+                or not added_value
+            ):
+                raise ValueError(
+                    "recommended dimension and value "
+                    "must not be empty"
+                )
+
+            if added_dimension in base_components:
+                raise ValueError(
+                    "recommended dimension already exists "
+                    "in base candidate"
+                )
+
+            expanded_components = {
+                **base_components,
+                added_dimension: added_value,
+            }
+
+            records.append(
+                {
+                    "candidate": self.format_candidate(
+                        expanded_components
+                    ),
+                    "expanded_filter": (
+                        expanded_components.copy()
+                    ),
+                    "base_candidate": base_candidate,
+                    "added_dimension": (
+                        added_dimension
+                    ),
+                    "added_value": added_value,
+                    "base_rank": row_data[
+                        "proposal_rank"
+                    ],
+                    "base_stability_score": (
+                        row_data["priority_score"]
+                    ),
+                }
+            )
+
+        result = pd.DataFrame.from_records(
+            records,
+            columns=self.OUTPUT_COLUMNS,
+        )
+
+        result = (
+            result.sort_values(
+                by=[
+                    "base_rank",
+                    "base_candidate",
+                    "added_dimension",
+                    "added_value",
+                ],
+                ascending=[
+                    True,
+                    True,
+                    True,
+                    True,
+                ],
+                na_position="last",
+                kind="stable",
+            )
+            .drop_duplicates(
+                subset=["candidate"],
+                keep="first",
+            )
+            .reset_index(drop=True)
+        )
+
+        return result[
+            self.OUTPUT_COLUMNS
+        ]
+
     def _select_base_candidates(
         self,
         three_way_summary: pd.DataFrame,

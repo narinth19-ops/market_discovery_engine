@@ -362,3 +362,196 @@ def test_expand_uses_external_dimension_universe() -> None:
     assert "range_compression_regime" in set(
         result["added_dimension"]
     )
+
+
+def make_selected_expansion_proposals() -> pd.DataFrame:
+    return pd.DataFrame(
+        {
+            "proposal_rank": [
+                1,
+                2,
+                3,
+            ],
+            "candidate": [
+                (
+                    "atr_regime=high"
+                    "__pdh_distance_bucket=above"
+                    "__session=Asia"
+                ),
+                (
+                    "atr_regime=high"
+                    "__pdh_distance_bucket=above"
+                    "__session=Asia"
+                ),
+                (
+                    "atr_regime=high"
+                    "__breakout_strength_bucket=Q4"
+                    "__range_compression_regime=normal"
+                ),
+            ],
+            "priority_score": [
+                0.72,
+                0.69,
+                0.68,
+            ],
+            "recommended_dimension": [
+                "breakout_strength_bucket",
+                "weekday",
+                "session",
+            ],
+            "recommended_value": [
+                "Q4",
+                "Wednesday",
+                "Asia",
+            ],
+        }
+    )
+
+
+def test_expand_selected_proposals_uses_only_recommended_values() -> None:
+    expander = InteractionExpander()
+
+    result = expander.expand_selected_proposals(
+        proposals=make_selected_expansion_proposals(),
+    )
+
+    assert set(result["candidate"]) == {
+        (
+            "atr_regime=high"
+            "__pdh_distance_bucket=above"
+            "__session=Asia"
+            "__breakout_strength_bucket=Q4"
+        ),
+        (
+            "atr_regime=high"
+            "__pdh_distance_bucket=above"
+            "__session=Asia"
+            "__weekday=Wednesday"
+        ),
+        (
+            "atr_regime=high"
+            "__breakout_strength_bucket=Q4"
+            "__range_compression_regime=normal"
+            "__session=Asia"
+        ),
+    }
+
+    assert set(
+        zip(
+            result["added_dimension"],
+            result["added_value"],
+            strict=True,
+        )
+    ) == {
+        (
+            "breakout_strength_bucket",
+            "Q4",
+        ),
+        (
+            "weekday",
+            "Wednesday",
+        ),
+        (
+            "session",
+            "Asia",
+        ),
+    }
+
+
+def test_expand_selected_proposals_preserves_selector_priority() -> None:
+    expander = InteractionExpander()
+
+    result = expander.expand_selected_proposals(
+        proposals=make_selected_expansion_proposals(),
+    )
+
+    assert list(result["base_rank"]) == [
+        1,
+        2,
+        3,
+    ]
+
+    assert list(result["base_stability_score"]) == [
+        0.72,
+        0.69,
+        0.68,
+    ]
+
+
+def test_expand_selected_proposals_rejects_used_dimension() -> None:
+    proposals = make_selected_expansion_proposals()
+
+    proposals.loc[
+        0,
+        "recommended_dimension",
+    ] = "session"
+
+    proposals.loc[
+        0,
+        "recommended_value",
+    ] = "London"
+
+    expander = InteractionExpander()
+
+    with pytest.raises(
+        ValueError,
+        match=(
+            "recommended dimension already exists "
+            "in base candidate"
+        ),
+    ):
+        expander.expand_selected_proposals(
+            proposals=proposals,
+        )
+
+
+def test_expand_selected_proposals_rejects_missing_columns() -> None:
+    expander = InteractionExpander()
+
+    with pytest.raises(
+        ValueError,
+        match=(
+            "proposals is missing required columns"
+        ),
+    ):
+        expander.expand_selected_proposals(
+            proposals=pd.DataFrame(
+                {
+                    "candidate": [
+                        (
+                            "atr_regime=high"
+                            "__session=Asia"
+                            "__weekday=Wednesday"
+                        )
+                    ],
+                }
+            ),
+        )
+
+
+def test_expand_selected_proposals_returns_empty_schema() -> None:
+    expander = InteractionExpander()
+
+    result = expander.expand_selected_proposals(
+        proposals=pd.DataFrame(
+            columns=[
+                "proposal_rank",
+                "candidate",
+                "priority_score",
+                "recommended_dimension",
+                "recommended_value",
+            ]
+        ),
+    )
+
+    assert result.empty
+
+    assert list(result.columns) == [
+        "candidate",
+        "expanded_filter",
+        "base_candidate",
+        "added_dimension",
+        "added_value",
+        "base_rank",
+        "base_stability_score",
+    ]
