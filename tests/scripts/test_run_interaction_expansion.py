@@ -117,7 +117,7 @@ def test_run_selector_mode_writes_proposals_and_targeted_expansion(
     )
     contribution_path = (
         tmp_path
-        / "validated_edge_feature_contribution.csv"
+        / "feature_contribution_report.csv"
     )
     robustness_path = (
         tmp_path
@@ -174,14 +174,22 @@ def test_run_selector_mode_writes_proposals_and_targeted_expansion(
 
     feature_contribution = pd.DataFrame(
         {
-            "feature": [
-                "breakout_strength_bucket=Q4"
+            "feature_family": [
+                "breakout_strength_bucket"
             ],
+            "feature_value": ["Q4"],
             "candidate_count": [10],
-            "significant_ratio": [0.50],
-            "mean_robustness": [0.70],
-            "mean_r": [0.02],
+            "validated_count": [5],
+            "validated_ratio": [0.50],
             "mean_effect_size": [0.01],
+            "mean_profit_factor": [1.05],
+            "mean_r": [0.02],
+            "mean_stability_score": [0.70],
+            "mean_robustness_score": [0.70],
+            "dominance_score": [0.65],
+            "classification": [
+                "relative_alpha"
+            ],
         }
     )
 

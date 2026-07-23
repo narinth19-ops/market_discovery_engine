@@ -43,7 +43,7 @@ DEFAULT_CLUSTERS_PATH = Path(
 )
 
 DEFAULT_FEATURE_CONTRIBUTION_PATH = Path(
-    "results/validated_edge_feature_contribution.csv"
+    "results/feature_contribution_report.csv"
 )
 
 DEFAULT_ROBUSTNESS_RANKING_PATH = Path(
