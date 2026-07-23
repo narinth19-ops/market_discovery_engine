@@ -79,20 +79,20 @@ def test_expand_adds_unused_dimension_values() -> None:
 
     expected_candidates = {
         (
-            "session=London__weekday=Monday"
-            "__atr_regime=high__month=January"
+            "atr_regime=high__month=January"
+            "__session=London__weekday=Monday"
         ),
         (
-            "session=London__weekday=Monday"
-            "__atr_regime=high__month=February"
+            "atr_regime=high__month=February"
+            "__session=London__weekday=Monday"
         ),
         (
-            "session=NewYork__weekday=Tuesday"
-            "__atr_regime=mid__month=January"
+            "atr_regime=mid__month=January"
+            "__session=NewYork__weekday=Tuesday"
         ),
         (
-            "session=NewYork__weekday=Tuesday"
-            "__atr_regime=mid__month=February"
+            "atr_regime=mid__month=February"
+            "__session=NewYork__weekday=Tuesday"
         ),
     }
 
@@ -323,8 +323,8 @@ def test_expand_exposes_expanded_filter_for_walk_forward_adapter() -> None:
     )
 
     candidate = (
-        "session=London__weekday=Monday"
-        "__atr_regime=high__month=January"
+        "atr_regime=high__month=January"
+        "__session=London__weekday=Monday"
     )
 
     row = result.loc[
@@ -355,8 +355,8 @@ def test_expand_uses_external_dimension_universe() -> None:
     )
 
     assert (
-        "session=London__weekday=Monday"
-        "__atr_regime=high__range_compression_regime=expanded"
+        "atr_regime=high__range_compression_regime=expanded"
+        "__session=London__weekday=Monday"
     ) in set(result["candidate"])
 
     assert "range_compression_regime" in set(
@@ -418,9 +418,9 @@ def test_expand_selected_proposals_uses_only_recommended_values() -> None:
     assert set(result["candidate"]) == {
         (
             "atr_regime=high"
+            "__breakout_strength_bucket=Q4"
             "__pdh_distance_bucket=above"
             "__session=Asia"
-            "__breakout_strength_bucket=Q4"
         ),
         (
             "atr_regime=high"
@@ -555,3 +555,41 @@ def test_expand_selected_proposals_returns_empty_schema() -> None:
         "base_rank",
         "base_stability_score",
     ]
+
+
+def test_expand_selected_proposals_deduplicates_canonical_permutations() -> None:
+    proposals = pd.DataFrame(
+        {
+            "proposal_rank": [1, 2],
+            "candidate": [
+                (
+                    "atr_regime=high"
+                    "__session=Asia"
+                    "__pdl_distance_bucket=above"
+                ),
+                (
+                    "pdl_distance_bucket=above"
+                    "__atr_regime=high"
+                    "__session=Asia"
+                ),
+            ],
+            "priority_score": [0.72, 0.70],
+            "recommended_dimension": [
+                "breakout_strength_bucket",
+                "breakout_strength_bucket",
+            ],
+            "recommended_value": ["Q4", "Q4"],
+        }
+    )
+
+    result = InteractionExpander().expand_selected_proposals(
+        proposals=proposals,
+    )
+
+    assert len(result) == 1
+    assert result.iloc[0]["candidate"] == (
+        "atr_regime=high"
+        "__breakout_strength_bucket=Q4"
+        "__pdl_distance_bucket=above"
+        "__session=Asia"
+    )

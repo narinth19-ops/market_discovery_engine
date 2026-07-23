@@ -5,6 +5,10 @@ from typing import Mapping
 
 import pandas as pd
 
+from src.research.candidate.canonical import (
+    canonical_candidate_name,
+)
+
 
 @dataclass(frozen=True)
 class InteractionExpansionConfig:
@@ -473,9 +477,8 @@ class InteractionExpander:
                 "Candidate components must not be empty"
             )
 
-        return "__".join(
-            f"{dimension}={value}"
-            for dimension, value in components.items()
+        return canonical_candidate_name(
+            components
         )
 
     @staticmethod

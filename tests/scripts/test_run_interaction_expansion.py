@@ -86,12 +86,12 @@ candidate_discovery:
 
     expected_candidates = {
         (
-            "session=London__weekday=Monday"
-            "__atr_regime=high__month=January"
+            "atr_regime=high__month=January"
+            "__session=London__weekday=Monday"
         ),
         (
-            "session=London__weekday=Monday"
-            "__atr_regime=high__month=February"
+            "atr_regime=high__month=February"
+            "__session=London__weekday=Monday"
         ),
     }
 
