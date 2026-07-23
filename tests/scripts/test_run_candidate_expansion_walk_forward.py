@@ -439,3 +439,26 @@ def test_run_deserializes_expanded_filter_before_adapter(
         "atr_regime": "high_atr",
         "breakout_strength_bucket": "Q4",
     }
+
+
+def test_expansion_observation_projection_excludes_runtime_regime_columns(
+) -> None:
+    from src.research.observations.schema import (
+        EXPANSION_WALK_FORWARD_OBSERVATION_COLUMNS,
+    )
+
+    columns = set(
+        EXPANSION_WALK_FORWARD_OBSERVATION_COLUMNS
+    )
+
+    assert {
+        "atr",
+        "range_compression_ratio_20",
+        "parkinson_volatility_20",
+    }.issubset(columns)
+
+    assert {
+        "atr_regime",
+        "range_compression_regime",
+        "parkinson_volatility_regime",
+    }.isdisjoint(columns)
