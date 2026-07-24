@@ -84,6 +84,10 @@ class EdgeClusterBuilder:
                 ],
                 kind="stable",
             )
+            .drop_duplicates(
+                subset=["pattern"],
+                keep="first",
+            )
             .reset_index(drop=True)
         )
 

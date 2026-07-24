@@ -123,21 +123,24 @@ def test_build_canonicalizes_pattern_component_order(
         _canonical_patterns()
     )
 
-    reordered = result.loc[
-        result["canonical_rank"].eq(4)
-    ].iloc[0]
-
-    assert reordered["pattern"] == (
+    canonical_pattern = (
         "breakout_strength_bucket=Q3"
         "__parkinson_volatility_regime=high"
     )
 
-    assert reordered["cluster_id"] == (
-        result.loc[
-            result["canonical_rank"].eq(1),
-            "cluster_id",
-        ].iloc[0]
-    )
+    normalized = result.loc[
+        result["pattern"].eq(
+            canonical_pattern
+        )
+    ]
+
+    assert len(normalized) == 1
+    assert normalized[
+        "canonical_rank"
+    ].iloc[0] == 1
+    assert normalized[
+        "cluster_representative"
+    ].iloc[0] == canonical_pattern
 
 
 def test_build_is_independent_of_input_row_order(
@@ -196,3 +199,30 @@ def test_build_is_independent_of_input_row_order(
         expected,
         shuffled,
     )
+
+
+def test_build_does_not_double_count_duplicate_canonical_patterns(
+) -> None:
+    canonical_patterns = pd.DataFrame(
+        {
+            "canonical_rank": [
+                1,
+                2,
+            ],
+            "pattern": [
+                "feature_a=high__feature_b=low",
+                "feature_b=low__feature_a=high",
+            ],
+        }
+    )
+
+    builder = EdgeClusterBuilder(
+        minimum_similarity=0.50,
+    )
+
+    result = builder.build(
+        canonical_patterns
+    )
+
+    assert len(result) == 1
+    assert result["cluster_size"].iloc[0] == 1
