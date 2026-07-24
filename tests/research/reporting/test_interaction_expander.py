@@ -128,7 +128,7 @@ def test_expand_preserves_source_metadata() -> None:
 
     london_rows = result[
         result["base_candidate"]
-        == "session=London__weekday=Monday__atr_regime=high"
+        == "atr_regime=high__session=London__weekday=Monday"
     ]
 
     assert len(london_rows) == 2
@@ -149,7 +149,7 @@ def test_expand_limits_number_of_base_candidates() -> None:
     )
 
     assert set(result["base_candidate"]) == {
-        "session=London__weekday=Monday__atr_regime=high"
+        "atr_regime=high__session=London__weekday=Monday"
     }
 
     assert len(result) == 2
@@ -178,7 +178,7 @@ def test_expand_ignores_non_three_way_candidates() -> None:
     )
 
     assert set(result["base_candidate"]) == {
-        "session=London__weekday=Monday__atr_regime=high"
+        "atr_regime=high__session=London__weekday=Monday"
     }
 
 
@@ -592,4 +592,55 @@ def test_expand_selected_proposals_deduplicates_canonical_permutations() -> None
         "__breakout_strength_bucket=Q4"
         "__pdl_distance_bucket=above"
         "__session=Asia"
+    )
+
+
+def test_expand_returns_canonical_base_candidate() -> None:
+    import pandas as pd
+
+    from src.research.reporting.interaction_expander import (
+        InteractionExpander,
+    )
+
+    candidate_stability = pd.DataFrame(
+        {
+            "candidate": [
+                "session=London__parkinson_volatility_regime=high__weekday=Wednesday",
+            ],
+            "stability_score": [
+                0.9,
+            ],
+        }
+    )
+
+    three_way_summary = pd.DataFrame(
+        {
+            "candidate": [
+                "session=London__parkinson_volatility_regime=high__weekday=Wednesday",
+            ],
+            "rank": [
+                1,
+            ],
+            "stability_score": [
+                0.9,
+            ],
+        }
+    )
+
+    result = InteractionExpander().expand(
+        candidate_stability=candidate_stability,
+        three_way_summary=three_way_summary,
+        dimension_universe={
+            "breakout_strength_bucket": (
+                "Q3",
+            ),
+        },
+    )
+
+    row = result.iloc[0]
+
+    assert row["base_candidate"] == (
+        "parkinson_volatility_regime=high"
+        "__session=London"
+        "__weekday=Wednesday"
     )

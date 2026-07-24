@@ -135,7 +135,7 @@ class InteractionExpander:
                         {
                             "candidate": expanded_candidate,
                             "expanded_filter": expanded_components.copy(),
-                            "base_candidate": base_candidate,
+                            "base_candidate": canonical_candidate_name(base_components),
                             "added_dimension": dimension,
                             "added_value": value,
                             "base_rank": self._optional_value(
@@ -253,7 +253,7 @@ class InteractionExpander:
                     "expanded_filter": (
                         expanded_components.copy()
                     ),
-                    "base_candidate": base_candidate,
+                    "base_candidate": canonical_candidate_name(base_components),
                     "added_dimension": (
                         added_dimension
                     ),
