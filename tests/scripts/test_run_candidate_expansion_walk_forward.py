@@ -462,3 +462,189 @@ def test_expansion_observation_projection_excludes_runtime_regime_columns(
         "range_compression_regime",
         "parkinson_volatility_regime",
     }.isdisjoint(columns)
+
+
+def test_run_includes_base_candidates_for_incremental_analysis(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    input_path = (
+        tmp_path
+        / "candidate_expansion.csv"
+    )
+    output_path = (
+        tmp_path
+        / "candidate_expansion_walk_forward.csv"
+    )
+
+    pd.DataFrame(
+        {
+            "candidate": [
+                (
+                    "session=asia"
+                    "__weekday=Monday"
+                    "__atr_regime=high_atr"
+                    "__breakout_strength_bucket=Q4"
+                ),
+            ],
+            "expanded_filter": [
+                (
+                    "{'session': 'asia', "
+                    "'weekday': 'Monday', "
+                    "'atr_regime': 'high_atr', "
+                    "'breakout_strength_bucket': 'Q4'}"
+                ),
+            ],
+            "base_candidate": [
+                (
+                    "session=asia"
+                    "__weekday=Monday"
+                    "__atr_regime=high_atr"
+                ),
+            ],
+        }
+    ).to_csv(
+        input_path,
+        index=False,
+    )
+
+    received = {}
+
+    class CandidateSpyAdapter:
+        def run(
+            self,
+            candidates: pd.DataFrame,
+            observations_by_year,
+        ) -> pd.DataFrame:
+            received["candidates"] = candidates.copy()
+
+            return expected_result()
+
+    monkeypatch.setattr(
+        runner,
+        "WalkForwardExpansionAdapter",
+        CandidateSpyAdapter,
+    )
+
+    runner.run(
+        input_path=input_path,
+        output_path=output_path,
+        observations_by_year=make_observations_by_year(),
+    )
+
+    candidates = received["candidates"]
+
+    assert len(candidates) == 2
+
+    assert (
+        "session=asia"
+        "__weekday=Monday"
+        "__atr_regime=high_atr"
+        "__breakout_strength_bucket=Q4"
+    ) in candidates["candidate"].tolist()
+
+    assert (
+        "session=asia"
+        "__weekday=Monday"
+        "__atr_regime=high_atr"
+    ) in candidates["candidate"].tolist()
+
+
+def test_run_applies_refinement_frontier_filter(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    input_path = (
+        tmp_path
+        / "candidate_expansion.csv"
+    )
+    frontier_path = (
+        tmp_path
+        / "refinement_expansion_frontier.csv"
+    )
+    output_path = (
+        tmp_path
+        / "candidate_expansion_walk_forward.csv"
+    )
+
+    pd.DataFrame(
+        {
+            "candidate": [
+                "breakout_strength_bucket=Q3__parkinson_volatility_regime=high",
+                "breakout_strength_bucket=Q3__parkinson_volatility_regime=low",
+            ],
+            "expanded_filter": [
+                "{'breakout_strength_bucket': 'Q3', 'parkinson_volatility_regime': 'high'}",
+                "{'breakout_strength_bucket': 'Q3', 'parkinson_volatility_regime': 'low'}",
+            ],
+            "base_candidate": [
+                "parkinson_volatility_regime=high",
+                "parkinson_volatility_regime=low",
+            ],
+            "added_dimension": [
+                "breakout_strength_bucket",
+                "breakout_strength_bucket",
+            ],
+            "added_value": [
+                "Q3",
+                "Q3",
+            ],
+        }
+    ).to_csv(
+        input_path,
+        index=False,
+    )
+
+    pd.DataFrame(
+        {
+            "root_property": [
+                "parkinson_volatility_regime",
+            ],
+            "root_value": [
+                "high",
+            ],
+            "child_property": [
+                "breakout_strength_bucket",
+            ],
+            "child_value": [
+                "Q3",
+            ],
+        }
+    ).to_csv(
+        frontier_path,
+        index=False,
+    )
+
+    received = {}
+
+    class CandidateSpyAdapter:
+        def run(
+            self,
+            candidates: pd.DataFrame,
+            observations_by_year,
+        ) -> pd.DataFrame:
+            received["candidates"] = candidates.copy()
+
+            return expected_result()
+
+    monkeypatch.setattr(
+        runner,
+        "WalkForwardExpansionAdapter",
+        CandidateSpyAdapter,
+    )
+
+    runner.run(
+        input_path=input_path,
+        frontier_path=frontier_path,
+        output_path=output_path,
+        observations_by_year=make_observations_by_year(),
+    )
+
+    candidates = received["candidates"]
+
+    assert len(candidates) == 1
+
+    assert (
+        candidates.iloc[0]["candidate"]
+        == "breakout_strength_bucket=Q3__parkinson_volatility_regime=high"
+    )

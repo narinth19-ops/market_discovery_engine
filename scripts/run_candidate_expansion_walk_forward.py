@@ -22,6 +22,9 @@ from scripts.run_candidate_discovery import (  # noqa: E402
 from src.research.candidate.walk_forward_expansion_adapter import (  # noqa: E402
     WalkForwardExpansionAdapter,
 )
+from src.research.candidate.refinement_frontier_filter import (  # noqa: E402
+    RefinementFrontierFilter,
+)
 from src.research.observations.repository import (  # noqa: E402
     ObservationCacheRepository,
 )
@@ -30,6 +33,9 @@ from src.research.observations.schema import (  # noqa: E402
 )
 from src.research.reporting.expansion_candidate_dataset import (  # noqa: E402
     ExpansionCandidateDataset,
+)
+from src.research.reporting.interaction_expander import (  # noqa: E402
+    InteractionExpander,
 )
 
 
@@ -56,9 +62,47 @@ DEFAULT_OUTPUT_PATH = (
 )
 
 
+def _include_base_candidates(
+    candidates: pd.DataFrame,
+) -> pd.DataFrame:
+    if "base_candidate" not in candidates.columns:
+        return candidates
+
+    base_rows = candidates.copy()
+
+    base_rows["candidate"] = (
+        base_rows["base_candidate"]
+    )
+
+    base_rows["expanded_filter"] = (
+        base_rows["base_candidate"].map(
+            InteractionExpander.parse_candidate
+        )
+    )
+
+    result = pd.concat(
+        [
+            candidates,
+            base_rows[
+                candidates.columns
+            ],
+        ],
+        ignore_index=True,
+    )
+
+    return (
+        result.drop_duplicates(
+            subset=["candidate"],
+            keep="first",
+        )
+        .reset_index(drop=True)
+    )
+
+
 def run(
     *,
     input_path: str | Path = DEFAULT_INPUT_PATH,
+    frontier_path: str | Path | None = None,
     output_path: str | Path = DEFAULT_OUTPUT_PATH,
     observations_by_year: ObservationSource | None = None,
 ) -> pd.DataFrame:
@@ -85,6 +129,21 @@ def run(
     candidates = ExpansionCandidateDataset.read(
         resolved_input
     )
+
+    if frontier_path is not None:
+        frontier = pd.read_csv(
+            frontier_path
+        )
+
+        candidates = RefinementFrontierFilter().apply(
+            expansions=candidates,
+            frontier=frontier,
+        )
+
+    if frontier_path is None:
+        candidates = _include_base_candidates(
+            candidates
+        )
 
     adapter = WalkForwardExpansionAdapter()
 
