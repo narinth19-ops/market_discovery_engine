@@ -153,103 +153,102 @@ class PatternDominanceAnalyzer:
             if not candidate_parents:
                 continue
 
-            parent = min(
+            for parent in sorted(
                 candidate_parents,
                 key=lambda row: (
                     int(row["pattern_rank"]),
                     str(row["pattern"]),
                 ),
-            )
+            ):
+                parent_components = parent[
+                    "_components"
+                ]
 
-            parent_components = parent[
-                "_components"
-            ]
-
-            added_dimensions = tuple(
-                sorted(
-                    set(child_components)
-                    - set(parent_components)
+                added_dimensions = tuple(
+                    sorted(
+                        set(child_components)
+                        - set(parent_components)
+                    )
                 )
-            )
 
-            records.append(
-                {
-                    "parent_pattern": parent[
-                        "pattern"
-                    ],
-                    "parent_pattern_size": parent[
-                        "pattern_size"
-                    ],
-                    "parent_pattern_rank": parent[
-                        "pattern_rank"
-                    ],
-                    "child_pattern": child[
-                        "pattern"
-                    ],
-                    "child_pattern_size": child[
-                        "pattern_size"
-                    ],
-                    "child_pattern_rank": child[
-                        "pattern_rank"
-                    ],
-                    "added_dimensions": "__".join(
-                        added_dimensions
-                    ),
-                    "validated_edges": child[
-                        "validated_edges"
-                    ],
-                    "all_candidates": child[
-                        "all_candidates"
-                    ],
-                    "posterior_confidence": child[
-                        "posterior_confidence"
-                    ],
-                    "parent_posterior_confidence": (
-                        parent[
+                records.append(
+                    {
+                        "parent_pattern": parent[
+                            "pattern"
+                        ],
+                        "parent_pattern_size": parent[
+                            "pattern_size"
+                        ],
+                        "parent_pattern_rank": parent[
+                            "pattern_rank"
+                        ],
+                        "child_pattern": child[
+                            "pattern"
+                        ],
+                        "child_pattern_size": child[
+                            "pattern_size"
+                        ],
+                        "child_pattern_rank": child[
+                            "pattern_rank"
+                        ],
+                        "added_dimensions": "__".join(
+                            added_dimensions
+                        ),
+                        "validated_edges": child[
+                            "validated_edges"
+                        ],
+                        "all_candidates": child[
+                            "all_candidates"
+                        ],
+                        "posterior_confidence": child[
                             "posterior_confidence"
-                        ]
-                    ),
-                    "incremental_confidence_gain": (
-                        child[
-                            "posterior_confidence"
-                        ]
-                        - parent[
-                            "posterior_confidence"
-                        ]
-                    ),
-                    "posterior_lift": child[
-                        "posterior_lift"
-                    ],
-                    "parent_posterior_lift": parent[
-                        "posterior_lift"
-                    ],
-                    "incremental_lift_gain": (
-                        child[
+                        ],
+                        "parent_posterior_confidence": (
+                            parent[
+                                "posterior_confidence"
+                            ]
+                        ),
+                        "incremental_confidence_gain": (
+                            child[
+                                "posterior_confidence"
+                            ]
+                            - parent[
+                                "posterior_confidence"
+                            ]
+                        ),
+                        "posterior_lift": child[
                             "posterior_lift"
-                        ]
-                        - parent[
+                        ],
+                        "parent_posterior_lift": parent[
                             "posterior_lift"
-                        ]
-                    ),
-                    "support_reliability": child[
-                        "support_reliability"
-                    ],
-                    "pattern_score": child[
-                        "pattern_score"
-                    ],
-                    "parent_pattern_score": parent[
-                        "pattern_score"
-                    ],
-                    "incremental_pattern_score_gain": (
-                        child[
+                        ],
+                        "incremental_lift_gain": (
+                            child[
+                                "posterior_lift"
+                            ]
+                            - parent[
+                                "posterior_lift"
+                            ]
+                        ),
+                        "support_reliability": child[
+                            "support_reliability"
+                        ],
+                        "pattern_score": child[
                             "pattern_score"
-                        ]
-                        - parent[
+                        ],
+                        "parent_pattern_score": parent[
                             "pattern_score"
-                        ]
-                    ),
-                }
-            )
+                        ],
+                        "incremental_pattern_score_gain": (
+                            child[
+                                "pattern_score"
+                            ]
+                            - parent[
+                                "pattern_score"
+                            ]
+                        ),
+                    }
+                )
 
         result = pd.DataFrame.from_records(
             records,

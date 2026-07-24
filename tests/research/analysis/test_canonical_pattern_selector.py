@@ -287,7 +287,7 @@ def test_select_excludes_fully_dominated_child() -> None:
     ).any()
 
 
-def test_select_keeps_unrelated_pattern_as_root() -> None:
+def test_select_keeps_single_dimension_pattern_as_root() -> None:
     selector = CanonicalPatternSelector()
 
     result = selector.select(
@@ -295,13 +295,10 @@ def test_select_keeps_unrelated_pattern_as_root() -> None:
         pattern_dominance=_dominance(),
     )
 
-    unrelated = (
-        "feature_d=low"
-        "__feature_e=normal"
-    )
+    root = "feature_a=high"
 
     row = result.loc[
-        result["pattern"].eq(unrelated)
+        result["pattern"].eq(root)
     ].iloc[0]
 
     assert row["selection_reason"] == "root_pattern"
@@ -686,3 +683,104 @@ def test_select_normalizes_parent_pattern_with_locked_base_filter(
 
     assert row["parent_pattern"] == "feature_a=high"
     assert row["added_dimensions"] == "feature_b=above"
+
+def test_select_rejects_child_when_any_immediate_parent_dominates(
+) -> None:
+    ranking = _pattern_ranking().copy()
+    dominance = _dominance().copy()
+
+    child = (
+        "feature_a=high"
+        "__feature_b=above"
+        "__feature_c=Q3"
+    )
+
+    additional_parent = pd.DataFrame(
+        [
+            {
+                "parent_pattern": (
+                    "feature_a=high"
+                    "__feature_c=Q3"
+                ),
+                "parent_pattern_size": 2,
+                "parent_pattern_rank": 6,
+                "child_pattern": child,
+                "child_pattern_size": 3,
+                "child_pattern_rank": 1,
+                "added_dimensions": "feature_b=above",
+                "validated_edges": 12,
+                "all_candidates": 20,
+                "posterior_confidence": 0.55,
+                "parent_posterior_confidence": 0.60,
+                "incremental_confidence_gain": -0.05,
+                "posterior_lift": 2.75,
+                "parent_posterior_lift": 2.90,
+                "incremental_lift_gain": -0.15,
+                "support_reliability": 0.67,
+                "pattern_score": 0.82,
+                "parent_pattern_score": 0.85,
+                "incremental_pattern_score_gain": -0.03,
+            }
+        ]
+    )
+
+    dominance = pd.concat(
+        [
+            dominance,
+            additional_parent,
+        ],
+        ignore_index=True,
+    )
+
+    selector = CanonicalPatternSelector()
+
+    result = selector.select(
+        pattern_ranking=ranking,
+        pattern_dominance=dominance,
+    )
+
+    assert not result["pattern"].eq(
+        child
+    ).any()
+
+def test_select_does_not_treat_multi_dimension_pattern_without_parent_evidence_as_root(
+) -> None:
+    ranking = _pattern_ranking().copy()
+
+    pattern = (
+        "feature_x=high"
+        "__feature_y=low"
+    )
+
+    ranking = pd.concat(
+        [
+            ranking,
+            pd.DataFrame(
+                [
+                    {
+                        "pattern_rank": 99,
+                        "pattern_size": 2,
+                        "pattern": pattern,
+                        "validated_edges": 5,
+                        "all_candidates": 10,
+                        "posterior_confidence": 0.50,
+                        "posterior_lift": 1.50,
+                        "support_reliability": 0.60,
+                        "pattern_score": 0.55,
+                    }
+                ]
+            ),
+        ],
+        ignore_index=True,
+    )
+
+    selector = CanonicalPatternSelector()
+
+    result = selector.select(
+        pattern_ranking=ranking,
+        pattern_dominance=_dominance(),
+    )
+
+    assert not result["pattern"].eq(
+        pattern
+    ).any()

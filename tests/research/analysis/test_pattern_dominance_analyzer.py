@@ -339,3 +339,93 @@ def test_analyze_collapses_duplicate_normalized_pattern_identity(
         result["child_pattern"]
         == "feature_a=high__feature_b=above"
     ).sum() == 1
+
+def test_analyze_emits_all_immediate_parent_relationships(
+) -> None:
+    frame = _ranked_patterns().copy()
+
+    additional_parents = pd.DataFrame(
+        [
+            {
+                "pattern_rank": 5,
+                "pattern_size": 2,
+                "pattern": (
+                    "feature_a=high"
+                    "__feature_c=Q3"
+                ),
+                "validated_edges": 15,
+                "all_candidates": 25,
+                "posterior_confidence": 0.45,
+                "posterior_lift": 2.10,
+                "support_reliability": 0.70,
+                "pattern_score": 0.68,
+            },
+            {
+                "pattern_rank": 6,
+                "pattern_size": 2,
+                "pattern": (
+                    "feature_b=above"
+                    "__feature_c=Q3"
+                ),
+                "validated_edges": 14,
+                "all_candidates": 24,
+                "posterior_confidence": 0.48,
+                "posterior_lift": 2.20,
+                "support_reliability": 0.69,
+                "pattern_score": 0.70,
+            },
+        ]
+    )
+
+    frame = pd.concat(
+        [
+            frame,
+            additional_parents,
+        ],
+        ignore_index=True,
+    )
+
+    analyzer = PatternDominanceAnalyzer()
+
+    result = analyzer.analyze(frame)
+
+    child = (
+        "feature_a=high"
+        "__feature_b=above"
+        "__feature_c=Q3"
+    )
+
+    rows = result.loc[
+        result["child_pattern"].eq(child)
+    ].sort_values(
+        "parent_pattern"
+    )
+
+    assert rows[
+        "parent_pattern"
+    ].tolist() == [
+        "feature_a=high__feature_b=above",
+        "feature_a=high__feature_c=Q3",
+        "feature_b=above__feature_c=Q3",
+    ]
+
+    assert dict(
+        zip(
+            rows["parent_pattern"],
+            rows["added_dimensions"],
+            strict=True,
+        )
+    ) == {
+        (
+            "feature_a=high"
+            "__feature_b=above"
+        ): "feature_c=Q3",
+        (
+            "feature_a=high"
+            "__feature_c=Q3"
+        ): "feature_b=above",
+        (
+            "feature_b=above"
+            "__feature_c=Q3"
+        ): "feature_a=high",
+    }

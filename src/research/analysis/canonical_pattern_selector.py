@@ -206,21 +206,21 @@ class CanonicalPatternSelector:
 
             dominance_by_child = (
                 dominance.sort_values(
-                by=[
-                    "child_pattern_rank",
-                    "parent_pattern_rank",
-                    "parent_pattern",
-                ],
-                ascending=[
-                    True,
-                    True,
-                    True,
-                ],
-                kind="stable",
-            )
-                .drop_duplicates(
-                    subset=["child_pattern"],
-                    keep="first",
+                    by=[
+                        "child_pattern_rank",
+                        "incremental_confidence_gain",
+                        "incremental_lift_gain",
+                        "parent_pattern_rank",
+                        "parent_pattern",
+                    ],
+                    ascending=[
+                        True,
+                        True,
+                        True,
+                        True,
+                        True,
+                    ],
+                    kind="stable",
                 )
                 .set_index("child_pattern")
             )
@@ -231,37 +231,34 @@ class CanonicalPatternSelector:
             pattern = row["pattern"]
 
             if pattern not in dominance_by_child.index:
-                records.append(
-                    self._build_record(
-                        ranking_row=row,
-                        selection_reason="root_pattern",
+                if int(row["pattern_size"]) == 1:
+                    records.append(
+                        self._build_record(
+                            ranking_row=row,
+                            selection_reason=(
+                                "root_pattern"
+                            ),
+                        )
                     )
-                )
                 continue
 
-            dominance_row = dominance_by_child.loc[
-                pattern
+            dominance_rows = dominance_by_child.loc[
+                [pattern]
             ]
 
-            incremental_confidence_gain = float(
-                dominance_row[
-                    "incremental_confidence_gain"
-                ]
-            )
-
-            incremental_lift_gain = float(
-                dominance_row[
-                    "incremental_lift_gain"
-                ]
-            )
-
             primary_metrics_improve = (
-                incremental_confidence_gain > 0.0
-                and incremental_lift_gain > 0.0
+                dominance_rows[
+                    "incremental_confidence_gain"
+                ].gt(0.0).all()
+                and dominance_rows[
+                    "incremental_lift_gain"
+                ].gt(0.0).all()
             )
 
             if not primary_metrics_improve:
                 continue
+
+            limiting_parent = dominance_rows.iloc[0]
 
             records.append(
                 self._build_record(
@@ -269,7 +266,7 @@ class CanonicalPatternSelector:
                     selection_reason=(
                         "incremental_improvement"
                     ),
-                    dominance_row=dominance_row,
+                    dominance_row=limiting_parent,
                 )
             )
 
