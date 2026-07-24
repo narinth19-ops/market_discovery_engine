@@ -73,6 +73,22 @@ class ValidatedEdgePatternAnalyzer:
             .astype(bool)
         )
 
+        frame["_canonical_candidate"] = (
+            frame["candidate"].map(
+                lambda candidate: "__".join(
+                    self._parse_candidate(candidate)
+                )
+            )
+        )
+
+        frame = (
+            frame.drop_duplicates(
+                subset=["_canonical_candidate"],
+                keep="first",
+            )
+            .reset_index(drop=True)
+        )
+
         candidate_patterns = [
             self._candidate_patterns(candidate)
             for candidate in frame["candidate"]

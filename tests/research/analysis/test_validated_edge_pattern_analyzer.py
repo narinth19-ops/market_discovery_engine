@@ -247,3 +247,74 @@ def test_analyze_rejects_empty_selection_report() -> None:
         analyzer.analyze(
             _selection_report().iloc[0:0]
         )
+
+
+def test_analyze_does_not_double_count_duplicate_canonical_candidates() -> None:
+    frame = pd.DataFrame(
+        {
+            "candidate": [
+                (
+                    "atr_regime=high"
+                    "__breakout_strength_bucket=Q3"
+                ),
+                (
+                    "breakout_strength_bucket=Q3"
+                    "__atr_regime=high"
+                ),
+                "atr_regime=high__weekday=Monday",
+            ],
+            "selected": [
+                True,
+                True,
+                False,
+            ],
+            "historical_mean_r": [
+                0.03,
+                0.03,
+                -0.01,
+            ],
+            "historical_mean_profit_factor": [
+                1.06,
+                1.06,
+                0.98,
+            ],
+            "stability_score": [
+                0.83,
+                0.83,
+                0.42,
+            ],
+            "effect_size": [
+                0.02,
+                0.02,
+                -0.01,
+            ],
+        }
+    )
+
+    analyzer = ValidatedEdgePatternAnalyzer(
+        max_pattern_size=2,
+    )
+
+    result = analyzer.analyze(frame)
+
+    row = result.loc[
+        result["pattern"].eq(
+            "atr_regime=high"
+            "__breakout_strength_bucket=Q3"
+        )
+    ].iloc[0]
+
+    assert row["validated_edges"] == 1
+    assert row["all_candidates"] == 1
+    assert row["validated_support"] == pytest.approx(
+        1.0
+    )
+    assert row["candidate_support"] == pytest.approx(
+        1 / 2
+    )
+    assert row["confidence"] == pytest.approx(
+        1.0
+    )
+    assert row["lift"] == pytest.approx(
+        2.0
+    )
