@@ -3,6 +3,8 @@ import duckdb
 from datetime import datetime, timezone
 from pathlib import Path
 
+from src.database.timestamp import canonicalize_utc_for_duckdb
+
 CSV_PATH = Path("data/unzipped/xauusd_2015/DAT_ASCII_XAUUSD_M1_2015.csv")
 
 SYMBOL = "XAUUSD"
@@ -67,6 +69,13 @@ h1 = h1[
         "ingested_at",
     ]
 ]
+
+h1["timestamp"] = h1["timestamp"].map(
+    canonicalize_utc_for_duckdb
+)
+h1["ingested_at"] = h1["ingested_at"].map(
+    canonicalize_utc_for_duckdb
+)
 
 con = duckdb.connect("database/market.duckdb")
 
