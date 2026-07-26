@@ -1,13 +1,29 @@
 from datetime import datetime, timezone
 
 import duckdb
+import pytest
 
 from src.datasource.providers.market_bar import MarketBar
 from src.datasource.writers.duckdb_writer import DuckDBHistoricalBarWriter
 
 
-def test_duckdb_historical_bar_writer_inserts_canonical_market_bar():
+@pytest.mark.parametrize(
+    "duckdb_timezone",
+    [
+        "UTC",
+        "Asia/Bangkok",
+    ],
+)
+def test_duckdb_historical_bar_writer_inserts_canonical_market_bar(
+    duckdb_timezone,
+):
     connection = duckdb.connect(":memory:")
+    connection.execute(
+        "SET TimeZone = ?",
+        [
+            duckdb_timezone,
+        ],
+    )
 
     connection.execute(
         """

@@ -1,3 +1,5 @@
+from datetime import datetime
+
 import duckdb
 import pandas as pd
 
@@ -79,9 +81,29 @@ def test_repository_insert_and_load_bars():
 
 def test_repository_load_bars_date_filter():
     con = create_test_db()
+    con.execute(
+        "SET TimeZone = 'Asia/Bangkok'"
+    )
     repo = MarketDataRepository(con)
 
     repo.insert_bars(sample_bars())
+
+    stored_timestamps = con.execute(
+        """
+        SELECT timestamp
+        FROM price_bar
+        WHERE symbol = 'XAUUSD'
+        ORDER BY timestamp
+        """
+    ).fetchall()
+
+    assert stored_timestamps[0][0] == datetime(
+        2024,
+        1,
+        1,
+        0,
+        0,
+    )
 
     result = repo.load_bars(
         symbol="XAUUSD",

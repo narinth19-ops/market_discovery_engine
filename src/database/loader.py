@@ -3,6 +3,10 @@ from __future__ import annotations
 import duckdb
 import pandas as pd
 
+from src.database.timestamp import (
+    canonicalize_utc_for_duckdb,
+)
+
 
 def insert_price_bars(
     con: duckdb.DuckDBPyConnection,
@@ -12,7 +16,16 @@ def insert_price_bars(
     Insert dataframe into price_bar table.
     """
 
-    con.register("bars", df)
+    bars = df.copy(
+        deep=False,
+    )
+    bars["timestamp"] = bars[
+        "timestamp"
+    ].map(
+        canonicalize_utc_for_duckdb
+    )
+
+    con.register("bars", bars)
 
     con.execute(
         """

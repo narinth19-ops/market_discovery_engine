@@ -2,6 +2,9 @@ from __future__ import annotations
 
 import duckdb
 
+from src.database.timestamp import (
+    canonicalize_utc_for_duckdb,
+)
 from src.datasource.providers.market_bar import MarketBar
 
 
@@ -23,7 +26,9 @@ class DuckDBHistoricalBarWriter:
             (
                 bar.symbol,
                 bar.interval,
-                bar.timestamp,
+                canonicalize_utc_for_duckdb(
+                    bar.timestamp
+                ),
                 bar.open,
                 bar.high,
                 bar.low,
