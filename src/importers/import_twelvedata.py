@@ -4,6 +4,8 @@ import pandas as pd
 import duckdb
 from datetime import datetime, timezone
 
+from src.database.timestamp import canonicalize_utc_for_duckdb
+
 API_KEY = os.getenv("TWELVEDATA_API_KEY")
 if not API_KEY:
     raise RuntimeError("TWELVEDATA_API_KEY not set")
@@ -56,6 +58,13 @@ df = df[
         "ingested_at",
     ]
 ]
+
+df["timestamp"] = df["timestamp"].map(
+    canonicalize_utc_for_duckdb
+)
+df["ingested_at"] = df["ingested_at"].map(
+    canonicalize_utc_for_duckdb
+)
 
 con = duckdb.connect("database/market.duckdb")
 
