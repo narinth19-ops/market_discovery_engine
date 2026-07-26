@@ -1,4 +1,7 @@
+import hashlib
+import json
 from pathlib import Path
+import subprocess
 import sys
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -11,6 +14,9 @@ from src.research.observations.repository import (
 )
 from src.research.observations.schema import (
     WALK_FORWARD_VALIDATION_OBSERVATION_COLUMNS,
+)
+from src.research.provenance.canonical import (
+    compute_research_run_id,
 )
 from src.research.statistics.validation.batch_fdr_validator import (
     BatchFDRValidator,
@@ -43,6 +49,114 @@ RANKING_INPUT_PATH = Path(
 VALIDATED_EDGE_REPORT_OUTPUT_PATH = Path(
     "results/validated_edge_report.csv"
 )
+
+
+def hash_file(
+    path: Path,
+    *,
+    chunk_size: int = 1024 * 1024,
+) -> str:
+    digest = hashlib.sha256()
+
+    with path.open("rb") as input_file:
+        for chunk in iter(
+            lambda: input_file.read(chunk_size),
+            b"",
+        ):
+            digest.update(chunk)
+
+    return digest.hexdigest()
+
+
+def get_git_commit() -> str:
+    return subprocess.check_output(
+        [
+            "git",
+            "rev-parse",
+            "HEAD",
+        ],
+        text=True,
+    ).strip()
+
+
+def build_provenance_identity(
+    *,
+    ranking_input_path: Path,
+    observation_paths: list[Path],
+) -> dict:
+    ordered_partitions = sorted(
+        (
+            (
+                int(path.stem.rsplit("_", 1)[-1]),
+                path,
+            )
+            for path in observation_paths
+        ),
+        key=lambda partition: partition[0],
+    )
+
+    return {
+        "schema_version": 1,
+        "workflow": {
+            "name": "candidate_statistical_validation",
+            "version": 1,
+        },
+        "code": {
+            "git_commit": get_git_commit(),
+        },
+        "inputs": {
+            "candidate_ranking": {
+                "sha256": hash_file(
+                    ranking_input_path
+                ),
+            },
+            "observation_partitions": [
+                {
+                    "year": year,
+                    "sha256": hash_file(path),
+                }
+                for year, path in ordered_partitions
+            ],
+        },
+        "parameters": {
+            "validation_mode": "streaming_walk_forward",
+            "first_year_policy": "training_only",
+            "fdr_method": "benjamini_hochberg",
+            "fdr_alpha": 0.05,
+            "observation_columns": list(
+                WALK_FORWARD_VALIDATION_OBSERVATION_COLUMNS
+            ),
+        },
+    }
+
+
+def export_provenance_sidecar(
+    *,
+    report_output_path: Path,
+    identity: dict,
+) -> None:
+    provenance_output_path = (
+        report_output_path.with_suffix(
+            ".provenance.json"
+        )
+    )
+    provenance = {
+        "schema_version": 1,
+        "run_id": compute_research_run_id(
+            identity
+        ),
+        "identity": identity,
+    }
+
+    provenance_output_path.write_text(
+        json.dumps(
+            provenance,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
 
 def run_validation_pipeline(
     ranking: pd.DataFrame,
@@ -160,6 +274,20 @@ def main(
         report=report,
         output_path=validated_edge_report_output_path,
     )
+
+    if hasattr(repository, "cache_files"):
+        identity = build_provenance_identity(
+            ranking_input_path=ranking_input_path,
+            observation_paths=list(
+                repository.cache_files
+            ),
+        )
+        export_provenance_sidecar(
+            report_output_path=(
+                validated_edge_report_output_path
+            ),
+            identity=identity,
+        )
 
 
 if __name__ == "__main__":

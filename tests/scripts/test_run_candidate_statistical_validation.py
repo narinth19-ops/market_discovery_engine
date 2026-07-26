@@ -1,9 +1,17 @@
+import hashlib
+import json
 from pathlib import Path
 
 import pandas as pd
 import pytest
 
 from scripts import run_candidate_statistical_validation as runner
+from src.research.observations.schema import (
+    WALK_FORWARD_VALIDATION_OBSERVATION_COLUMNS,
+)
+from src.research.provenance.canonical import (
+    compute_research_run_id,
+)
 from src.research.statistics.validation.result import (
     StatisticalValidationResult,
 )
@@ -731,3 +739,240 @@ def test_main_accepts_custom_ranking_and_output_paths(
         report,
         report_output_path,
     ) in calls
+
+
+def test_main_writes_provenance_sidecar_for_validated_edge_report(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    ranking_input_path = (
+        tmp_path
+        / "candidate_discovery_ranking.csv"
+    )
+    report_output_path = (
+        tmp_path
+        / "validated_edge_report.csv"
+    )
+    provenance_output_path = (
+        tmp_path
+        / "validated_edge_report.provenance.json"
+    )
+
+    ranking = pd.DataFrame(
+        {
+            "candidate": [
+                "session=London",
+            ],
+            "robustness_score": [
+                0.8,
+            ],
+        }
+    )
+    ranking.to_csv(
+        ranking_input_path,
+        index=False,
+    )
+
+    observation_2015_path = (
+        tmp_path
+        / "observations_2015.parquet"
+    )
+    observation_2016_path = (
+        tmp_path
+        / "observations_2016.parquet"
+    )
+    observation_2015_path.write_bytes(
+        b"fixed-observations-2015"
+    )
+    observation_2016_path.write_bytes(
+        b"fixed-observations-2016"
+    )
+
+    class StubRepository:
+        @property
+        def cache_files(self) -> list[Path]:
+            return [
+                observation_2015_path,
+                observation_2016_path,
+            ]
+
+    validation_results = pd.DataFrame(
+        {
+            "candidate": [
+                "session=London",
+            ],
+            "p_value": [
+                0.01,
+            ],
+        }
+    )
+    report = pd.DataFrame(
+        {
+            "candidate": [
+                "session=London",
+            ],
+            "adjusted_p_value": [
+                0.01,
+            ],
+            "is_significant": [
+                True,
+            ],
+        }
+    )
+    fixed_git_commit = "a" * 40
+
+    monkeypatch.setattr(
+        runner,
+        "get_git_commit",
+        lambda: fixed_git_commit,
+        raising=False,
+    )
+    monkeypatch.setattr(
+        runner,
+        "build_observation_repository",
+        StubRepository,
+    )
+    monkeypatch.setattr(
+        runner,
+        "build_pipeline_runner",
+        object,
+    )
+    monkeypatch.setattr(
+        runner,
+        "build_batch_fdr_validator",
+        object,
+    )
+    monkeypatch.setattr(
+        runner,
+        "build_report_builder",
+        object,
+    )
+    monkeypatch.setattr(
+        runner,
+        "run_validation_pipeline",
+        lambda **kwargs: validation_results,
+    )
+    monkeypatch.setattr(
+        runner,
+        "build_validated_edge_report",
+        lambda **kwargs: report,
+    )
+
+    runner.main(
+        ranking_input_path=ranking_input_path,
+        validated_edge_report_output_path=(
+            report_output_path
+        ),
+    )
+
+    persisted_report = pd.read_csv(
+        report_output_path,
+    )
+    pd.testing.assert_frame_equal(
+        persisted_report,
+        report,
+    )
+    assert list(persisted_report.columns) == [
+        "candidate",
+        "adjusted_p_value",
+        "is_significant",
+    ]
+
+    ranking_sha256 = hashlib.sha256(
+        ranking_input_path.read_bytes()
+    ).hexdigest()
+    observation_2015_sha256 = hashlib.sha256(
+        observation_2015_path.read_bytes()
+    ).hexdigest()
+    observation_2016_sha256 = hashlib.sha256(
+        observation_2016_path.read_bytes()
+    ).hexdigest()
+
+    expected_identity = {
+        "schema_version": 1,
+        "workflow": {
+            "name": "candidate_statistical_validation",
+            "version": 1,
+        },
+        "code": {
+            "git_commit": fixed_git_commit,
+        },
+        "inputs": {
+            "candidate_ranking": {
+                "sha256": ranking_sha256,
+            },
+            "observation_partitions": [
+                {
+                    "year": 2015,
+                    "sha256": observation_2015_sha256,
+                },
+                {
+                    "year": 2016,
+                    "sha256": observation_2016_sha256,
+                },
+            ],
+        },
+        "parameters": {
+            "validation_mode": "streaming_walk_forward",
+            "first_year_policy": "training_only",
+            "fdr_method": "benjamini_hochberg",
+            "fdr_alpha": 0.05,
+            "observation_columns": list(
+                WALK_FORWARD_VALIDATION_OBSERVATION_COLUMNS
+            ),
+        },
+    }
+
+    assert provenance_output_path.exists()
+
+    provenance = json.loads(
+        provenance_output_path.read_text(
+            encoding="utf-8",
+        )
+    )
+
+    assert provenance["identity"] == expected_identity
+    assert provenance["run_id"] == (
+        compute_research_run_id(
+            expected_identity
+        )
+    )
+
+    identity_keys = {
+        key
+        for mapping in (
+            expected_identity,
+            expected_identity["workflow"],
+            expected_identity["code"],
+            expected_identity["inputs"],
+            expected_identity["parameters"],
+            expected_identity["inputs"]["candidate_ranking"],
+            *expected_identity["inputs"][
+                "observation_partitions"
+            ],
+        )
+        for key in mapping
+    }
+    excluded_identity_keys = {
+        "path",
+        "output_path",
+        "output_sha256",
+        "timestamp",
+        "started_at",
+        "finished_at",
+        "hostname",
+        "environment",
+        "python",
+        "dependencies",
+        "sample_size",
+        "mean_return",
+        "effect_size",
+        "statistical_power",
+        "p_value",
+        "adjusted_p_value",
+        "is_significant",
+    }
+
+    assert identity_keys.isdisjoint(
+        excluded_identity_keys
+    )
