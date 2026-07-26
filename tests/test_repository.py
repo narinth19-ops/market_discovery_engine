@@ -117,13 +117,45 @@ def test_repository_load_bars_date_filter():
 
 def test_repository_list_datasets():
     con = create_test_db()
+    con.execute(
+        "SET TimeZone = 'Asia/Bangkok'"
+    )
     repo = MarketDataRepository(con)
 
     repo.insert_bars(sample_bars())
 
     catalog = repo.list_datasets()
+    summary = repo.dataset_summary()
 
     assert len(catalog) == 2
+
+    catalog_xauusd = catalog.loc[
+        catalog["symbol"].eq("XAUUSD")
+    ].iloc[0]
+    summary_xauusd = summary.loc[
+        summary["symbol"].eq("XAUUSD")
+    ].iloc[0]
+
+    assert catalog_xauusd["first_bar"] == (
+        summary_xauusd["first_bar"]
+    )
+    assert catalog_xauusd["last_bar"] == (
+        summary_xauusd["last_bar"]
+    )
+    assert catalog_xauusd["first_bar"] == datetime(
+        2024,
+        1,
+        1,
+        0,
+        0,
+    )
+    assert catalog_xauusd["last_bar"] == datetime(
+        2024,
+        1,
+        1,
+        1,
+        0,
+    )
 
 
 def test_repository_list_symbols():

@@ -1,3 +1,5 @@
+from datetime import datetime
+
 import duckdb
 import pandas as pd
 
@@ -6,6 +8,9 @@ from src.database.catalog import update_dataset_catalog
 
 def test_update_dataset_catalog():
     con = duckdb.connect(":memory:")
+    con.execute(
+        "SET TimeZone = 'Asia/Bangkok'"
+    )
 
     con.execute(
         """
@@ -44,9 +49,34 @@ def test_update_dataset_catalog():
 
     result = con.sql(
         """
-        SELECT symbol, timeframe, source, row_count
+        SELECT
+            symbol,
+            timeframe,
+            source,
+            first_bar,
+            last_bar,
+            row_count
         FROM dataset
         """
     ).fetchone()
 
-    assert result == ("XAUUSD", "1h", "histdata", 2)
+    assert result == (
+        "XAUUSD",
+        "1h",
+        "histdata",
+        datetime(
+            2024,
+            1,
+            1,
+            0,
+            0,
+        ),
+        datetime(
+            2024,
+            1,
+            1,
+            1,
+            0,
+        ),
+        2,
+    )

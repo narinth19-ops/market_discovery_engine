@@ -3,6 +3,10 @@ from __future__ import annotations
 import duckdb
 import pandas as pd
 
+from src.database.timestamp import (
+    canonicalize_utc_for_duckdb,
+)
+
 
 def update_dataset_catalog(
     con: duckdb.DuckDBPyConnection,
@@ -56,8 +60,12 @@ def update_dataset_catalog(
                 row.timeframe,
                 row.source,
                 timezone,
-                row.first_bar,
-                row.last_bar,
+                canonicalize_utc_for_duckdb(
+                    row.first_bar
+                ),
+                canonicalize_utc_for_duckdb(
+                    row.last_bar
+                ),
                 int(row.row_count),
             ],
         )
