@@ -29,7 +29,17 @@ def insert_price_bars(
 
     con.execute(
         """
-        INSERT INTO price_bar
+        INSERT INTO price_bar (
+            symbol,
+            timeframe,
+            timestamp,
+            open,
+            high,
+            low,
+            close,
+            volume,
+            source
+        )
         SELECT
             symbol,
             timeframe,

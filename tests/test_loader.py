@@ -30,18 +30,21 @@ def test_insert_into_duckdb():
     con.execute(
         """
         CREATE TABLE price_bar(
-            symbol TEXT,
-            timeframe TEXT,
-            timestamp TIMESTAMP,
-            open DOUBLE,
-            high DOUBLE,
-            low DOUBLE,
-            close DOUBLE,
+            symbol TEXT NOT NULL,
+            timeframe TEXT NOT NULL,
+            timestamp TIMESTAMP NOT NULL,
+            open DOUBLE NOT NULL,
+            high DOUBLE NOT NULL,
+            low DOUBLE NOT NULL,
+            close DOUBLE NOT NULL,
             volume DOUBLE,
-            source TEXT
+            source TEXT NOT NULL,
+            ingested_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
         """
     )
+
+    assert "ingested_at" not in df.columns
 
     rows = insert_price_bars(con, df)
 
@@ -52,3 +55,13 @@ def test_insert_into_duckdb():
     ).fetchone()[0]
 
     assert count == len(df)
+
+    ingested_count = con.sql(
+        """
+        SELECT COUNT(*)
+        FROM price_bar
+        WHERE ingested_at IS NOT NULL
+        """
+    ).fetchone()[0]
+
+    assert ingested_count == len(df)
