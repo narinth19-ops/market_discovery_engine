@@ -18,10 +18,25 @@ domain documentation describing how the system works.
 ## Current Decision Record State
 
 `docs/decisions/README.md` defines ADR policy and format. No accepted
-`ADR-NNNN-*.md` files were found during discovery. Therefore current
-architectural and methodological decisions must be inferred from
-Constitution, implementation, tests, configuration, and artifacts, with that
-lower evidentiary confidence stated explicitly.
+`ADR-NNNN-*.md` files were found during the original repository discovery.
+ADR-0001 has since been accepted to define canonical UTC timestamp storage for
+covered timezone-naive DuckDB columns. Other architectural and methodological
+decisions still lack accepted ADRs and must be inferred from Constitution,
+implementation, tests, configuration, and artifacts, with that lower
+evidentiary confidence stated explicitly.
+
+## Accepted Decisions
+
+### ADR-0001: Canonical UTC Timestamp Storage
+
+[ADR-0001](../decisions/ADR-0001-canonical-utc-timestamp-storage.md) defines
+UTC-instant input semantics and timezone-naive UTC wall-clock storage for the
+covered DuckDB market-data columns. Canonicalization belongs at the insertion
+boundary; repository readers do not compensate for session-local conversion.
+
+The ADR does not authorize historical-row migration and does not declare
+standalone direct SQL import paths, audit timestamps, research-run timestamps,
+or annual observation Parquet timestamps compliant.
 
 ## Decisions Evidenced by Current Implementation
 
@@ -91,7 +106,7 @@ Before accepting a durable change:
 ## Known Missing Decisions
 
 No ADR currently explains the triple-barrier baseline, annual walk-forward
-policy, FDR choice, scoring/selection thresholds, canonicalization,
-clustering, registry lifecycle, observation artifact contract, or active
-baseline supersession. These are documentation gaps; their rationale is
-unknown rather than safely inferable.
+policy, FDR choice, scoring/selection thresholds, candidate or pattern
+canonicalization, clustering, registry lifecycle, observation artifact
+contract, or active baseline supersession. These are documentation gaps; their
+rationale is unknown rather than safely inferable.

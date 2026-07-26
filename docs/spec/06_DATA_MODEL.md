@@ -26,13 +26,26 @@ recorded rather than silently deleted. Every row retains provenance through
 ### `dataset`
 
 Catalog fields: integer ID, symbol, timeframe, source, timezone, first/last
-bar, row count, and creation time.
+bar, row count, and creation time. `first_bar` and `last_bar` are
+timezone-naive DuckDB `TIMESTAMP` values whose wall-clock fields represent UTC.
 
 ### `price_bar`
 
 Canonical price-bar fields matching the data contract. The table schema does
 not declare a uniqueness constraint even though the documentation requires
-unique bar identity.
+unique bar identity. `timestamp` is a timezone-naive DuckDB `TIMESTAMP` whose
+wall-clock fields represent UTC.
+
+Application-supplied aware market timestamps are converted to UTC and stripped
+of timezone metadata exactly once at the DuckDB insertion boundary. Already
+naive values are treated as canonical UTC. Repository readers do not apply a
+second conversion. See
+[ADR-0001](../decisions/ADR-0001-canonical-utc-timestamp-storage.md).
+
+This contract currently covers `price_bar.timestamp`, `dataset.first_bar`, and
+`dataset.last_bar`. It does not declare database-generated audit timestamps,
+research-run timestamps, standalone direct SQL import paths, or historical
+rows compliant without separate evidence.
 
 ### `research_run`
 
@@ -53,11 +66,18 @@ timestamp, open, high, low, close, volume
 ```
 
 The loader assigns column names, parses timestamp, and uses timestamp as the
-index before feature construction.
+index before feature construction. The active research loader produces a
+timezone-naive `DatetimeIndex`. This is distinct from the DuckDB insertion
+contract.
 
 ## Observation Model
 
 Annual Parquet observation files contain 47 columns. They combine:
+
+Observation DataFrames and the current annual Parquet files use
+timezone-naive timestamp values. They are consumed without timezone conversion
+by the annual cache repository and statistical pipeline. ADR-0001 does not
+migrate, reinterpret, or declare these files equivalent to DuckDB storage.
 
 ### Core event identity
 
