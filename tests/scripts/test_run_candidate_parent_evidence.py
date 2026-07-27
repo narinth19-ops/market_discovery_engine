@@ -107,6 +107,7 @@ def test_run_publishes_deterministic_parent_evidence_package(
                 {
                     "candidate": candidate.name,
                     "test_year": 2016,
+                    "count": 1,
                     "mean_r": 0.01,
                 }
                 for candidate in candidates
@@ -304,3 +305,103 @@ def test_run_rejects_mismatched_child_provenance_before_evaluation(
 
     assert calls == []
     assert not (tmp_path / "invalid-run").exists()
+
+
+def test_run_records_unsupported_parent_folds_without_imputation(
+    tmp_path: Path,
+) -> None:
+    paths = _write_inputs(tmp_path)
+
+    def discovery_runner(**kwargs) -> None:
+        candidates = (
+            kwargs["candidate_source"].get_candidates()
+        )
+        rows = [
+            {
+                "candidate": candidate.name,
+                "test_year": 2016,
+                "count": 1,
+                "mean_r": 0.25,
+            }
+            for candidate in candidates
+        ]
+        rows.extend(
+            [
+                {
+                    "candidate": candidates[0].name,
+                    "test_year": 2017,
+                    "count": 0,
+                    "mean_r": None,
+                },
+                {
+                    "candidate": candidates[1].name,
+                    "test_year": 2018,
+                    "count": 2,
+                    "mean_r": float("inf"),
+                },
+            ]
+        )
+        pd.DataFrame(rows).to_csv(
+            kwargs["output_path"],
+            index=False,
+        )
+
+    output_dir = tmp_path / "unsupported-folds"
+    run(
+        child_source_path=paths["child_source"],
+        child_provenance_path=paths[
+            "child_provenance"
+        ],
+        candidate_config_path=paths["config"],
+        output_dir=output_dir,
+        discovery_runner=discovery_runner,
+        git_commit="fixed-commit",
+    )
+
+    folds = pd.read_csv(
+        output_dir
+        / "parent_evidence_walk_forward.csv"
+    )
+    exclusions = pd.read_csv(
+        output_dir
+        / "parent_evidence_fold_exclusions.csv"
+    )
+
+    assert len(folds) == 7
+    assert folds["mean_r"].notna().all()
+    assert exclusions[
+        [
+            "parent_candidate",
+            "test_year",
+            "reason",
+        ]
+    ].to_dict("records") == [
+        {
+            "parent_candidate": (
+                sorted(
+                    {
+                        candidate
+                        for candidate in folds[
+                            "parent_candidate"
+                        ]
+                    }
+                )[0]
+            ),
+            "test_year": 2017,
+            "reason": "zero_trade",
+        },
+        {
+            "parent_candidate": (
+                sorted(
+                    {
+                        candidate
+                        for candidate in folds[
+                            "parent_candidate"
+                        ]
+                    }
+                )[1]
+            ),
+            "test_year": 2018,
+            "reason": "nonfinite_mean_r",
+        },
+    ]

@@ -77,6 +77,12 @@ PARENT_COLUMNS = [
     "lattice_run_id",
     "contract_version",
 ]
+FOLD_EXCLUSION_COLUMNS = [
+    "parent_candidate",
+    "test_year",
+    "reason",
+    "parent_source_run_id",
+]
 
 
 def hash_file(
@@ -225,6 +231,7 @@ def build_identity(
             "lattice": 1,
             "parent_candidates": 1,
             "parent_fold_evidence": 1,
+            "parent_fold_exclusions": 1,
         },
     }
 
@@ -244,8 +251,13 @@ def _validate_fold_evidence(
     frame: pd.DataFrame,
     *,
     expected_parents: set[str],
-) -> pd.DataFrame:
-    required = {"candidate", "test_year", "mean_r"}
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    required = {
+        "candidate",
+        "test_year",
+        "count",
+        "mean_r",
+    }
     missing = required - set(frame.columns)
     if missing:
         raise ValueError(
@@ -286,14 +298,44 @@ def _validate_fold_evidence(
         result["mean_r"],
         errors="coerce",
     )
-    if not numeric_mean_r.map(math.isfinite).all():
+    numeric_count = pd.to_numeric(
+        result["count"],
+        errors="coerce",
+    )
+    if (
+        not numeric_count.map(math.isfinite).all()
+        or (numeric_count < 0).any()
+    ):
         raise ValueError(
-            "parent fold evidence contains non-finite mean_r"
+            "parent fold evidence contains invalid count"
         )
-    return result.sort_values(
+    finite_mean_r = numeric_mean_r.map(math.isfinite)
+    zero_trade = numeric_count.eq(0)
+    unsupported = zero_trade | ~finite_mean_r
+    exclusions = result.loc[
+        unsupported,
         ["parent_candidate", "test_year"],
-        kind="stable",
-    ).reset_index(drop=True)
+    ].copy()
+    exclusions["reason"] = "nonfinite_mean_r"
+    exclusions.loc[
+        zero_trade.loc[unsupported].to_numpy(),
+        "reason",
+    ] = "zero_trade"
+
+    supported = result.loc[~unsupported].copy()
+    supported["mean_r"] = numeric_mean_r.loc[
+        ~unsupported
+    ]
+    return (
+        supported.sort_values(
+            ["parent_candidate", "test_year"],
+            kind="stable",
+        ).reset_index(drop=True),
+        exclusions.sort_values(
+            ["parent_candidate", "test_year"],
+            kind="stable",
+        ).reset_index(drop=True),
+    )
 
 
 def run(
@@ -455,14 +497,19 @@ def run(
                 / "parent_evidence_exclusions.csv"
             ),
         )
-        folds = _validate_fold_evidence(
-            pd.read_csv(raw_fold_path),
-            expected_parents={
-                parent.parent_candidate
-                for parent in lattice.parents
-            },
+        folds, fold_exclusions = (
+            _validate_fold_evidence(
+                pd.read_csv(raw_fold_path),
+                expected_parents={
+                    parent.parent_candidate
+                    for parent in lattice.parents
+                },
+            )
         )
         folds["parent_source_run_id"] = (
+            lattice_run_id
+        )
+        fold_exclusions["parent_source_run_id"] = (
             lattice_run_id
         )
         fold_path = (
@@ -473,10 +520,22 @@ def run(
             folds,
             fold_path,
         )
+        fold_exclusion_path = (
+            temporary_dir
+            / "parent_evidence_fold_exclusions.csv"
+        )
+        _write_csv(
+            fold_exclusions.loc[
+                :,
+                FOLD_EXCLUSION_COLUMNS,
+            ],
+            fold_exclusion_path,
+        )
         raw_fold_path.unlink()
 
         retained_auxiliary_names = {
             "parent_evidence_exclusions.csv",
+            "parent_evidence_fold_exclusions.csv",
         }
         for auxiliary_path in temporary_dir.iterdir():
             if (
@@ -499,6 +558,9 @@ def run(
             "parent_evidence_lattice.csv": lattice_path,
             "parent_evidence_candidates.csv": parent_path,
             "parent_evidence_walk_forward.csv": fold_path,
+            "parent_evidence_fold_exclusions.csv": (
+                fold_exclusion_path
+            ),
         }
         exclusion_path = (
             temporary_dir
