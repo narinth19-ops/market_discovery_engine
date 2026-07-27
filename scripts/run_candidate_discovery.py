@@ -1,6 +1,7 @@
 from pathlib import Path
 import sys
 import gc
+import csv
 from time import perf_counter
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -74,6 +75,9 @@ FEATURE_IMPORTANCE_OUTPUT_PATH = (
 )
 INTERACTION_SURVIVAL_OUTPUT_PATH = (
     RESULTS_DIR / "interaction_survival_report.csv"
+)
+EXCLUSION_OUTPUT_PATH = (
+    RESULTS_DIR / "candidate_discovery_exclusions.csv"
 )
 
 CANDIDATE_BATCH_SIZE = 5
@@ -257,6 +261,56 @@ def append_candidate_timing_csv(
         index=False,
     )
 
+
+def initialize_candidate_exclusion_csv(
+    output_path: Path,
+) -> None:
+    output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    with output_path.open(
+        "w",
+        encoding="utf-8",
+        newline="",
+    ) as output_file:
+        writer = csv.DictWriter(
+            output_file,
+            fieldnames=[
+                "candidate",
+                "reason",
+            ],
+        )
+        writer.writeheader()
+
+
+def append_candidate_exclusion_csv(
+    *,
+    candidate: str,
+    reason: str,
+    output_path: Path,
+) -> None:
+    with output_path.open(
+        "a",
+        encoding="utf-8",
+        newline="",
+    ) as output_file:
+        writer = csv.DictWriter(
+            output_file,
+            fieldnames=[
+                "candidate",
+                "reason",
+            ],
+        )
+        writer.writerow(
+            {
+                "candidate": candidate,
+                "reason": reason,
+            }
+        )
+
+
 def build_candidate_timing_record(
     candidate: str,
     filter_seconds: float,
@@ -307,6 +361,7 @@ def run_candidate_discovery(
     feature_summary_output_path: Path,
     feature_importance_output_path: Path,
     interaction_survival_output_path: Path,
+    exclusion_output_path: Path,
 ) -> None:
     candidates = candidate_source.get_candidates()
     candidate_filter = CandidateFilter()
@@ -324,6 +379,9 @@ def run_candidate_discovery(
     )
     timing_output_path.unlink(
         missing_ok=True,
+    )
+    initialize_candidate_exclusion_csv(
+        exclusion_output_path
     )
 
     for batch_start in range(
@@ -426,12 +484,19 @@ def run_candidate_discovery(
                 - finalize_started
             )
 
-            summary["candidate"] = candidate.name
+            if summary.empty:
+                append_candidate_exclusion_csv(
+                    candidate=candidate.name,
+                    reason="zero_support",
+                    output_path=exclusion_output_path,
+                )
+            else:
+                summary["candidate"] = candidate.name
 
-            append_summary_csv(
-                summary=summary,
-                output_path=summary_stream_path,
-            )
+                append_summary_csv(
+                    summary=summary,
+                    output_path=summary_stream_path,
+                )
 
             append_candidate_timing_csv(
                 record=build_candidate_timing_record(
@@ -542,6 +607,7 @@ def main() -> None:
         interaction_survival_output_path=(
             INTERACTION_SURVIVAL_OUTPUT_PATH
         ),
+        exclusion_output_path=EXCLUSION_OUTPUT_PATH,
     )
 
 def build_interaction_survival_report(

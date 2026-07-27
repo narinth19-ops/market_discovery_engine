@@ -58,6 +58,9 @@ def test_main_loads_manifest_and_calls_shared_runner(
             "interaction_survival_output_path": (
                 runner.INTERACTION_SURVIVAL_OUTPUT_PATH
             ),
+            "exclusion_output_path": (
+                runner.EXCLUSION_OUTPUT_PATH
+            ),
         }
     ]
 

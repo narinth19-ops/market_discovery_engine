@@ -30,6 +30,9 @@ def test_main_delegates_to_shared_runner(
         {
             "candidate_source": source,
             "output_path": runner.OUTPUT_PATH,
+            "exclusion_output_path": (
+                runner.EXCLUSION_OUTPUT_PATH
+            ),
             "summary_stream_path": runner.SUMMARY_STREAM_PATH,
             "timing_output_path": runner.TIMING_OUTPUT_PATH,
             "ranking_output_path": runner.RANKING_OUTPUT_PATH,

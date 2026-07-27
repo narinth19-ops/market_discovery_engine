@@ -45,6 +45,9 @@ FEATURE_IMPORTANCE_OUTPUT_PATH = Path(
 INTERACTION_SURVIVAL_OUTPUT_PATH = Path(
     "results/focused_interaction_survival_report.csv"
 )
+EXCLUSION_OUTPUT_PATH = Path(
+    "results/focused_candidate_discovery_exclusions.csv"
+)
 
 
 def main() -> None:
@@ -69,6 +72,7 @@ def main() -> None:
         interaction_survival_output_path=(
             INTERACTION_SURVIVAL_OUTPUT_PATH
         ),
+        exclusion_output_path=EXCLUSION_OUTPUT_PATH,
     )
 
 

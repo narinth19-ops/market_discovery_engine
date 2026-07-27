@@ -182,6 +182,11 @@ def test_main_opens_lazy_cache_stream_for_each_candidate(
     )
     monkeypatch.setattr(
         runner,
+        "EXCLUSION_OUTPUT_PATH",
+        tmp_path / "candidate_discovery_exclusions.csv",
+    )
+    monkeypatch.setattr(
+        runner,
         "RANKING_OUTPUT_PATH",
         tmp_path / "ranking.csv",
     )

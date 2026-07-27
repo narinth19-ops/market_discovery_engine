@@ -116,7 +116,7 @@ def test_load_summary_csv_reads_streamed_summaries(
     )
 
 
-def test_main_streams_candidate_summaries_without_pd_concat(
+def test_main_streams_complete_candidate_lineage_without_pd_concat(
     monkeypatch,
     tmp_path,
 ) -> None:
@@ -133,14 +133,20 @@ def test_main_streams_candidate_summaries_without_pd_concat(
         }
     )
 
-    candidate = SimpleNamespace(
-        name="session=London",
-        filters={},
-    )
+    candidates = [
+        SimpleNamespace(
+            name="candidate-output",
+            filters={},
+        ),
+        SimpleNamespace(
+            name="candidate-zero-support",
+            filters={},
+        ),
+    ]
 
     class FakeCandidateSource:
         def get_candidates(self):
-            return [candidate]
+            return candidates
 
     class FakeObservationRepository:
         def __init__(self, cache_dir) -> None:
@@ -161,10 +167,22 @@ def test_main_streams_candidate_summaries_without_pd_concat(
             return observations
 
     class FakeIncrementalWalkForward:
+        instance_count = 0
+
+        def __init__(self) -> None:
+            self.has_output = (
+                self.__class__.instance_count
+                == 0
+            )
+            self.__class__.instance_count += 1
+
         def process_year(self, year, observations) -> None:
             pass
 
         def finalize(self) -> pd.DataFrame:
+            if not self.has_output:
+                return pd.DataFrame()
+
             return pd.DataFrame(
                 {
                     "test_year": [2021],
@@ -284,6 +302,18 @@ def test_main_streams_candidate_summaries_without_pd_concat(
     )
     monkeypatch.setattr(
         runner,
+        "TIMING_OUTPUT_PATH",
+        tmp_path / "candidate_timing.csv",
+        raising=False,
+    )
+    monkeypatch.setattr(
+        runner,
+        "EXCLUSION_OUTPUT_PATH",
+        tmp_path / "candidate_exclusions.csv",
+        raising=False,
+    )
+    monkeypatch.setattr(
+        runner,
         "OUTPUT_PATH",
         tmp_path / "candidate_discovery_walk_forward.csv",
     )
@@ -312,7 +342,6 @@ def test_main_streams_candidate_summaries_without_pd_concat(
         "INTERACTION_SURVIVAL_OUTPUT_PATH",
         tmp_path / "interaction_survival_report.csv",
     )
-
     runner.main()
 
     assert len(appended_summaries) == 1
@@ -321,8 +350,43 @@ def test_main_streams_candidate_summaries_without_pd_concat(
 
     assert appended_path == streamed_path
     assert appended_summary["candidate"].tolist() == [
-        "session=London"
+        "candidate-output"
     ]
+
+    exclusions = pd.read_csv(
+        runner.EXCLUSION_OUTPUT_PATH
+    )
+    expected_exclusions = pd.DataFrame(
+        [
+            {
+                "candidate": "candidate-zero-support",
+                "reason": "zero_support",
+            }
+        ]
+    )
+    pd.testing.assert_frame_equal(
+        exclusions,
+        expected_exclusions,
+    )
+
+    loaded_candidates = {
+        candidate.name
+        for candidate in candidates
+    }
+    output_candidates = set(
+        appended_summary["candidate"]
+    )
+    excluded_candidates = set(
+        exclusions["candidate"]
+    )
+
+    assert loaded_candidates == (
+        output_candidates
+        | excluded_candidates
+    )
+    assert output_candidates.isdisjoint(
+        excluded_candidates
+    )
 
 
 def test_build_candidate_timing_record_returns_expected_schema() -> None:
@@ -579,6 +643,11 @@ def test_main_writes_candidate_timing_record(
     )
     monkeypatch.setattr(
         runner,
+        "EXCLUSION_OUTPUT_PATH",
+        tmp_path / "candidate_discovery_exclusions.csv",
+    )
+    monkeypatch.setattr(
+        runner,
         "OUTPUT_PATH",
         tmp_path / "candidate_discovery_walk_forward.csv",
     )
@@ -827,6 +896,11 @@ def test_main_reuses_mask_index_for_each_observation_year(
         "INTERACTION_SURVIVAL_OUTPUT_PATH",
         tmp_path / "interaction_survival.csv",
     )
+    monkeypatch.setattr(
+        runner,
+        "EXCLUSION_OUTPUT_PATH",
+        tmp_path / "candidate_exclusions.csv",
+    )
 
     runner.main()
 
@@ -1072,6 +1146,11 @@ def test_main_scopes_prefix_mask_state_to_each_observation_year(
         "INTERACTION_SURVIVAL_OUTPUT_PATH",
         tmp_path / "interaction_survival.csv",
     )
+    monkeypatch.setattr(
+        runner,
+        "EXCLUSION_OUTPUT_PATH",
+        tmp_path / "candidate_exclusions.csv",
+    )
 
     runner.main()
 
@@ -1308,6 +1387,11 @@ def test_main_separates_walk_forward_regime_filters_before_masking(
         runner,
         "INTERACTION_SURVIVAL_OUTPUT_PATH",
         tmp_path / "interaction_survival.csv",
+    )
+    monkeypatch.setattr(
+        runner,
+        "EXCLUSION_OUTPUT_PATH",
+        tmp_path / "candidate_exclusions.csv",
     )
 
     runner.main()

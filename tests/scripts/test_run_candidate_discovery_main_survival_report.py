@@ -157,6 +157,11 @@ def test_main_builds_and_exports_interaction_survival_report(
     )
     monkeypatch.setattr(
         runner,
+        "EXCLUSION_OUTPUT_PATH",
+        tmp_path / "candidate_discovery_exclusions.csv",
+    )
+    monkeypatch.setattr(
+        runner,
         "RANKING_OUTPUT_PATH",
         tmp_path / "ranking.csv",
     )
