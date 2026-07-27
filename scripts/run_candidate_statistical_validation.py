@@ -279,7 +279,7 @@ def main(
         identity = build_provenance_identity(
             ranking_input_path=ranking_input_path,
             observation_paths=list(
-                repository.cache_files
+                repository.cache_files()
             ),
         )
         export_provenance_sidecar(

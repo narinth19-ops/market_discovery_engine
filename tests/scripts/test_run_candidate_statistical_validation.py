@@ -788,9 +788,11 @@ def test_main_writes_provenance_sidecar_for_validated_edge_report(
         b"fixed-observations-2016"
     )
 
+    cache_file_calls = []
+
     class StubRepository:
-        @property
         def cache_files(self) -> list[Path]:
+            cache_file_calls.append(True)
             return [
                 observation_2015_path,
                 observation_2016_path,
@@ -864,6 +866,8 @@ def test_main_writes_provenance_sidecar_for_validated_edge_report(
             report_output_path
         ),
     )
+
+    assert cache_file_calls == [True]
 
     persisted_report = pd.read_csv(
         report_output_path,
