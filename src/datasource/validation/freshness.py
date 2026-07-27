@@ -35,6 +35,14 @@ class DatasetFreshnessAnalyzer:
                 "maximum_allowed_lag must not be negative"
             )
 
+        if (
+            reference_time.tzinfo is None
+            or reference_time.utcoffset() is None
+        ):
+            raise ValueError(
+                "reference_time must be timezone-aware"
+            )
+
         row = self._connection.sql(
             """
             SELECT MAX(timestamp)
