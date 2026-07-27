@@ -20,10 +20,12 @@ domain documentation describing how the system works.
 `docs/decisions/README.md` defines ADR policy and format. No accepted
 `ADR-NNNN-*.md` files were found during the original repository discovery.
 ADR-0001 has since been accepted to define canonical UTC timestamp storage for
-covered timezone-naive DuckDB columns. Other architectural and methodological
-decisions still lack accepted ADRs and must be inferred from Constitution,
-implementation, tests, configuration, and artifacts, with that lower
-evidentiary confidence stated explicitly.
+covered timezone-naive DuckDB columns. ADR-0002 defines descriptive lineage
+between candidates, canonical patterns, and clusters without candidate-level
+dominance inference. Other architectural and methodological decisions still
+lack accepted ADRs and must be inferred from Constitution, implementation,
+tests, configuration, and artifacts, with that lower evidentiary confidence
+stated explicitly.
 
 ## Accepted Decisions
 
@@ -37,6 +39,17 @@ boundary; repository readers do not compensate for session-local conversion.
 The ADR does not authorize historical-row migration and does not declare
 standalone direct SQL import paths, audit timestamps, research-run timestamps,
 or annual observation Parquet timestamps compliant.
+
+### ADR-0002: Candidate to Canonical Pattern and Cluster Lineage
+
+[ADR-0002](../decisions/ADR-0002-candidate-canonical-pattern-cluster-lineage.md)
+defines deterministic, descriptive lineage from complete candidate identities
+to canonical patterns and their clusters. Membership is normalized set
+containment and does not imply candidate dominance, equivalence, redundancy,
+statistical superiority, causal contribution, or replacement.
+
+Candidate registry, canonical-pattern, and cluster semantics remain separate
+and unchanged.
 
 ## Decisions Evidenced by Current Implementation
 

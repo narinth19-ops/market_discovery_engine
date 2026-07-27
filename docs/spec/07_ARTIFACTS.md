@@ -65,8 +65,13 @@ the baseline filenames.
 | `validated_edge_pattern_dominance.csv` | parent-child incremental comparisons |
 | `validated_edge_canonical_patterns.csv` | selected canonical patterns |
 | `validated_edge_clusters.csv` | pattern clusters and representatives |
+| `validated_edge_candidate_pattern_lineage.csv` | descriptive candidate-to-canonical-pattern-to-cluster membership with complete candidate dispositions |
+| `validated_edge_candidate_pattern_lineage.provenance.json` | deterministic lineage identity, source run, input hashes, parameters, and Git revision |
 
 Contribution artifacts cover single features, pairs, triples, and frequency.
+
+Lineage membership is descriptive only. It does not assign candidate
+dominance, equivalence, redundancy, superiority, or replacement status.
 
 ## Expansion and Refinement Artifacts
 

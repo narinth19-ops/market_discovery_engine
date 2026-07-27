@@ -134,6 +134,13 @@ after parent-child dominance and redundancy analysis.
 **Cluster**<br>
 A group of similar canonical patterns associated with a representative.
 
+**Candidate-pattern lineage**<br>
+A deterministic descriptive relation recording that a normalized canonical
+pattern predicate set is contained in a normalized candidate predicate set,
+plus that pattern's cluster assignment. Membership does not imply candidate
+dominance, equivalence, redundancy, superiority, causal contribution, or
+replacement.
+
 **Dominance**<br>
 Comparison of parent/base and child/refined evidence to determine whether the
 added predicate contributes meaningful incremental value.
