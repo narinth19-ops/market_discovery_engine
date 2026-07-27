@@ -22,7 +22,9 @@ domain documentation describing how the system works.
 ADR-0001 has since been accepted to define canonical UTC timestamp storage for
 covered timezone-naive DuckDB columns. ADR-0002 defines descriptive lineage
 between candidates, canonical patterns, and clusters without candidate-level
-dominance inference. Other architectural and methodological decisions still
+dominance inference. ADR-0003 defines threshold-free candidate-property
+attribution from paired hierarchical evidence without practical-importance
+classification. Other architectural and methodological decisions still
 lack accepted ADRs and must be inferred from Constitution, implementation,
 tests, configuration, and artifacts, with that lower evidentiary confidence
 stated explicitly.
@@ -50,6 +52,18 @@ statistical superiority, causal contribution, or replacement.
 
 Candidate registry, canonical-pattern, and cluster semantics remain separate
 and unchanged.
+
+### ADR-0003: Threshold-Free Evidence-First HP-LOPO Attribution
+
+[ADR-0003](../decisions/ADR-0003-threshold-free-evidence-first-hp-lopo.md)
+defines deterministic candidate-property contribution as the equal-year
+child-minus-immediate-parent `mean_r` contrast. It reports continuous
+magnitude, uncertainty, exact zero-null p-values, and continuous global-family
+BH q-values without PEM, equivalence, importance, significance, redundancy,
+dominance, causality, or registry decisions.
+
+Version 1 requires complete finite evidence for all 11 scheduled test years and
+defers second-order interactions.
 
 ## Decisions Evidenced by Current Implementation
 

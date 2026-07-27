@@ -67,11 +67,18 @@ the baseline filenames.
 | `validated_edge_clusters.csv` | pattern clusters and representatives |
 | `validated_edge_candidate_pattern_lineage.csv` | descriptive candidate-to-canonical-pattern-to-cluster membership with complete candidate dispositions |
 | `validated_edge_candidate_pattern_lineage.provenance.json` | deterministic lineage identity, source run, input hashes, parameters, and Git revision |
+| `validated_candidate_property_contribution.csv` | threshold-free candidate-property contribution summaries from complete paired child-parent fold evidence |
+| `validated_candidate_property_contribution_folds.csv` | signed annual child-parent `mean_r` differences underlying supported contribution summaries |
+| `validated_candidate_property_contribution.provenance.json` | deterministic HP-LOPO identity, immutable child/parent evidence, input hashes, methods, and schema versions |
 
 Contribution artifacts cover single features, pairs, triples, and frequency.
 
 Lineage membership is descriptive only. It does not assign candidate
 dominance, equivalence, redundancy, superiority, or replacement status.
+
+Threshold-free contribution artifacts report continuous descriptive evidence.
+They do not assign practical importance, significance, equivalence,
+redundancy, dominance, causality, trading usefulness, or registry eligibility.
 
 ## Expansion and Refinement Artifacts
 

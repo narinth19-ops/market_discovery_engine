@@ -141,6 +141,18 @@ plus that pattern's cluster assignment. Membership does not imply candidate
 dominance, equivalence, redundancy, superiority, causal contribution, or
 replacement.
 
+**Threshold-Free Evidence-First HP-LOPO**<br>
+A descriptive candidate-property attribution method comparing a candidate with
+the exact immediate parent obtained by removing one non-base property. It
+reports continuous paired fold evidence and uncertainty without practical
+importance, equivalence, significance, redundancy, dominance, causal, or
+trading-usefulness decisions.
+
+**Parent-evidence lattice**<br>
+The deterministic graded DAG of canonical child-property-parent edges and
+deduplicated parents used by HP-LOPO. The name does not imply global
+order-theoretic meet/join closure.
+
 **Dominance**<br>
 Comparison of parent/base and child/refined evidence to determine whether the
 added predicate contributes meaningful incremental value.

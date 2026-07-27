@@ -85,6 +85,23 @@ Interaction/property survival analyzes years, rows, mean R and dispersion,
 average/minimum profit factor, survival ratio, and robustness. Edge stability
 and baseline quality form separate readiness/acceptance evidence.
 
+## Threshold-Free Candidate-Property Attribution
+
+Threshold-Free Evidence-First HP-LOPO compares each focused depth-4 candidate
+with its exact depth-3 immediate parent on the same 11 scheduled test years.
+The primary estimand is the equal-year mean of signed child-minus-parent
+`mean_r` differences.
+
+Supported inference requires all 11 annual pairs to be aligned and finite. The
+exact two-sided sign-flip test evaluates a zero-change null over all 2,048 sign
+assignments. A deterministic 1,000-resample 95% percentile bootstrap reports
+descriptive uncertainty. All supported first-order contrasts form one global
+BH family, and q-values remain continuous evidence.
+
+The method emits no significance, practical-importance, equivalence,
+redundancy, dominance, causal, or trading-usefulness decision. Second-order
+interactions are deferred.
+
 ## Selection and Organization
 
 The validated-edge selection process joins ranking, statistical, forward,
