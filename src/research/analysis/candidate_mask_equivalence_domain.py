@@ -390,6 +390,7 @@ class CandidateMaskEquivalenceSummary:
 
 @dataclass(frozen=True, order=True)
 class CandidateMaskEquivalenceReconciliation:
+    reconciliation_identity_sha256: str
     scientific_universe_identity_sha256: str
     expected_candidate_count: int
     observed_candidate_count: int
@@ -397,7 +398,12 @@ class CandidateMaskEquivalenceReconciliation:
     observed_member_count: int
     group_count: int
     representative_count: int
+    orphan_representative_assignment_count: int
+    verified_edge_count: int
+    grouped_edge_count: int
+    orphan_edge_count: int
     relationship_count: int
+    covered_relationship_count: int
     duplicate_member_count: int
     missing_member_count: int
     overlapping_member_count: int
@@ -406,10 +412,11 @@ class CandidateMaskEquivalenceReconciliation:
     reconciled: bool
 
     def __post_init__(self) -> None:
-        _require_sha256(
-            self.scientific_universe_identity_sha256,
+        for field_name in (
+            "reconciliation_identity_sha256",
             "scientific_universe_identity_sha256",
-        )
+        ):
+            _require_sha256(getattr(self, field_name), field_name)
         for field_name in (
             "expected_candidate_count",
             "observed_candidate_count",
@@ -417,7 +424,12 @@ class CandidateMaskEquivalenceReconciliation:
             "observed_member_count",
             "group_count",
             "representative_count",
+            "orphan_representative_assignment_count",
+            "verified_edge_count",
+            "grouped_edge_count",
+            "orphan_edge_count",
             "relationship_count",
+            "covered_relationship_count",
             "duplicate_member_count",
             "missing_member_count",
             "overlapping_member_count",
@@ -435,6 +447,11 @@ class CandidateMaskEquivalenceReconciliation:
             or self.expected_candidate_count
             != self.expected_member_count
             or self.group_count != self.representative_count
+            or self.orphan_representative_assignment_count != 0
+            or self.verified_edge_count != self.grouped_edge_count
+            or self.orphan_edge_count != 0
+            or self.relationship_count
+            != self.covered_relationship_count
             or self.duplicate_member_count != 0
             or self.missing_member_count != 0
             or self.overlapping_member_count != 0

@@ -123,6 +123,7 @@ def _records() -> tuple[object, ...]:
             representative_count=1,
         ),
         CandidateMaskEquivalenceReconciliation(
+            reconciliation_identity_sha256=_sha("a"),
             scientific_universe_identity_sha256=(
                 _universe().universe_identity_sha256
             ),
@@ -132,7 +133,12 @@ def _records() -> tuple[object, ...]:
             observed_member_count=2,
             group_count=1,
             representative_count=1,
+            orphan_representative_assignment_count=0,
+            verified_edge_count=1,
+            grouped_edge_count=1,
+            orphan_edge_count=0,
             relationship_count=1,
+            covered_relationship_count=1,
             duplicate_member_count=0,
             missing_member_count=0,
             overlapping_member_count=0,
@@ -150,6 +156,122 @@ def test_domain_records_are_immutable_value_objects() -> None:
     assert first == second
     with pytest.raises(FrozenInstanceError):
         first.member_candidates = ()  # type: ignore[misc]
+
+
+def test_reconciliation_represents_complete_immutable_coverage() -> None:
+    reconciliation = CandidateMaskEquivalenceReconciliation(
+        reconciliation_identity_sha256=_sha("a"),
+        scientific_universe_identity_sha256=(
+            _universe().universe_identity_sha256
+        ),
+        expected_candidate_count=2,
+        observed_candidate_count=2,
+        expected_member_count=2,
+        observed_member_count=2,
+        group_count=1,
+        representative_count=1,
+        orphan_representative_assignment_count=0,
+        verified_edge_count=1,
+        grouped_edge_count=1,
+        orphan_edge_count=0,
+        relationship_count=1,
+        covered_relationship_count=1,
+        duplicate_member_count=0,
+        missing_member_count=0,
+        overlapping_member_count=0,
+        orphan_relationship_count=0,
+        irreversible_mapping_count=0,
+        reconciled=True,
+    )
+
+    assert reconciliation.reconciliation_identity_sha256 == _sha("a")
+    assert reconciliation.verified_edge_count == 1
+    assert reconciliation.grouped_edge_count == 1
+    assert reconciliation.covered_relationship_count == 1
+
+
+@pytest.mark.parametrize(
+    ("field_name", "value"),
+    [
+        ("reconciliation_identity_sha256", "invalid"),
+        ("orphan_representative_assignment_count", -1),
+        ("verified_edge_count", -1),
+        ("grouped_edge_count", -1),
+        ("orphan_edge_count", -1),
+        ("covered_relationship_count", -1),
+    ],
+)
+def test_reconciliation_rejects_invalid_required_fields(
+    field_name: str,
+    value: object,
+) -> None:
+    values = {
+        "reconciliation_identity_sha256": _sha("a"),
+        "scientific_universe_identity_sha256": _sha("1"),
+        "expected_candidate_count": 2,
+        "observed_candidate_count": 2,
+        "expected_member_count": 2,
+        "observed_member_count": 2,
+        "group_count": 1,
+        "representative_count": 1,
+        "orphan_representative_assignment_count": 0,
+        "verified_edge_count": 1,
+        "grouped_edge_count": 1,
+        "orphan_edge_count": 0,
+        "relationship_count": 1,
+        "covered_relationship_count": 1,
+        "duplicate_member_count": 0,
+        "missing_member_count": 0,
+        "overlapping_member_count": 0,
+        "orphan_relationship_count": 0,
+        "irreversible_mapping_count": 0,
+        "reconciled": True,
+    }
+    values[field_name] = value
+
+    with pytest.raises(ValueError):
+        CandidateMaskEquivalenceReconciliation(**values)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    ("field_name", "value"),
+    [
+        ("orphan_representative_assignment_count", 1),
+        ("grouped_edge_count", 0),
+        ("orphan_edge_count", 1),
+        ("covered_relationship_count", 0),
+    ],
+)
+def test_reconciled_state_requires_complete_coverage(
+    field_name: str,
+    value: int,
+) -> None:
+    values = {
+        "reconciliation_identity_sha256": _sha("a"),
+        "scientific_universe_identity_sha256": _sha("1"),
+        "expected_candidate_count": 2,
+        "observed_candidate_count": 2,
+        "expected_member_count": 2,
+        "observed_member_count": 2,
+        "group_count": 1,
+        "representative_count": 1,
+        "orphan_representative_assignment_count": 0,
+        "verified_edge_count": 1,
+        "grouped_edge_count": 1,
+        "orphan_edge_count": 0,
+        "relationship_count": 1,
+        "covered_relationship_count": 1,
+        "duplicate_member_count": 0,
+        "missing_member_count": 0,
+        "overlapping_member_count": 0,
+        "orphan_relationship_count": 0,
+        "irreversible_mapping_count": 0,
+        "reconciled": True,
+    }
+    values[field_name] = value
+
+    with pytest.raises(ValueError, match="reconciled equivalence state"):
+        CandidateMaskEquivalenceReconciliation(**values)  # type: ignore[arg-type]
 
 
 def test_all_records_are_json_compatible_without_execution_state() -> None:
