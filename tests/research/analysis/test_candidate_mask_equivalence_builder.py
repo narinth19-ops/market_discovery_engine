@@ -59,13 +59,14 @@ def _relationship(
     identity: str,
     candidate_a: str | None = None,
     candidate_b: str | None = None,
+    explanation: str = "Empirical implication",
 ) -> CandidateMaskEquivalenceRelationship:
     return CandidateMaskEquivalenceRelationship(
         relationship_identity_sha256=_sha(identity),
         edge_identity_sha256=edge.edge_identity_sha256,
         candidate_a=candidate_a or edge.candidate_a,
         candidate_b=candidate_b or edge.candidate_b,
-        explanation="Empirical implication",
+        explanation=explanation,
         implication_direction="not_applicable",
         evidence_run_ids=(edge.evidence_run_id,),
     )
@@ -258,16 +259,42 @@ def test_build_rejects_relationship_endpoint_mismatch() -> None:
         _build((a, b, c), (edge,), (relationship,))
 
 
-def test_build_rejects_duplicate_relationship_for_edge() -> None:
+def test_build_accepts_multiple_descriptive_relationships_for_edge() -> None:
     a, b = _candidate("A"), _candidate("B")
     edge = _edge(a, b, identity="a")
+    empirical = _relationship(edge, identity="b")
+    contextual = _relationship(
+        edge,
+        identity="c",
+        explanation="Contextual non-binding",
+    )
 
-    with pytest.raises(ValueError, match="duplicate relationship"):
+    forward = _build(
+        (a, b),
+        (edge,),
+        (empirical, contextual),
+    )
+    reverse = _build(
+        (b, a),
+        (edge,),
+        (contextual, empirical),
+    )
+
+    assert forward == reverse
+    assert forward[0].member_candidates == (a, b)
+    assert forward[0].relationship_edge_identities == (
+        edge.edge_identity_sha256,
+    )
+
+
+def test_build_rejects_duplicate_relationship_identity() -> None:
+    a, b = _candidate("A"), _candidate("B")
+    edge = _edge(a, b, identity="a")
+    relationship = _relationship(edge, identity="b")
+
+    with pytest.raises(ValueError, match="duplicate relationship identity"):
         _build(
             (a, b),
             (edge,),
-            (
-                _relationship(edge, identity="b"),
-                _relationship(edge, identity="c"),
-            ),
+            (relationship, relationship),
         )

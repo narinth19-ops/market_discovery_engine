@@ -180,7 +180,6 @@ class CandidateMaskEquivalenceBuilder:
             edge.edge_identity_sha256: edge for edge in edges
         }
         seen_relationships: set[str] = set()
-        seen_edges: set[str] = set()
         for relationship in relationships:
             if not isinstance(
                 relationship,
@@ -189,8 +188,6 @@ class CandidateMaskEquivalenceBuilder:
                 raise ValueError("relationship has invalid type")
             if relationship.relationship_identity_sha256 in seen_relationships:
                 raise ValueError("duplicate relationship identity")
-            if relationship.edge_identity_sha256 in seen_edges:
-                raise ValueError("duplicate relationship for verified edge")
             if not {
                 relationship.candidate_a,
                 relationship.candidate_b,
@@ -211,7 +208,6 @@ class CandidateMaskEquivalenceBuilder:
             seen_relationships.add(
                 relationship.relationship_identity_sha256
             )
-            seen_edges.add(relationship.edge_identity_sha256)
 
     def _validate_partition(
         self,
