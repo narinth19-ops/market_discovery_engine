@@ -3,11 +3,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import os
-import shutil
 import subprocess
 import sys
-import tempfile
 from dataclasses import asdict
 from pathlib import Path
 from typing import Iterable, Mapping
@@ -32,6 +29,10 @@ from src.research.observations.repository import (
 )
 from src.research.provenance.canonical import (
     compute_research_run_id,
+)
+from src.research.reporting.immutable_research_publication import (
+    ImmutableResearchPublisher,
+    hash_file,
 )
 
 
@@ -104,21 +105,6 @@ SUMMARY_COLUMNS = [
     "first_unequal_year",
     "evidence_status",
 ]
-
-
-def hash_file(
-    path: Path,
-    *,
-    chunk_size: int = 1024 * 1024,
-) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as source:
-        for chunk in iter(
-            lambda: source.read(chunk_size),
-            b"",
-        ):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def get_git_commit() -> str:
@@ -632,10 +618,7 @@ def run(
     auditor: ExactZeroMaskIdentityAuditor | None = None,
 ) -> dict[str, object]:
     output_dir = Path(output_dir)
-    if output_dir.exists():
-        raise FileExistsError(
-            f"immutable output already exists: {output_dir}"
-        )
+    publisher = ImmutableResearchPublisher(output_dir)
     paths = {
         "contribution_summary": Path(
             contribution_summary_path
@@ -861,14 +844,7 @@ def run(
     }
     run_id = compute_research_run_id(identity)
 
-    output_dir.parent.mkdir(parents=True, exist_ok=True)
-    temporary_dir = Path(
-        tempfile.mkdtemp(
-            prefix=f".{output_dir.name}.",
-            dir=output_dir.parent,
-        )
-    )
-    try:
+    with publisher as temporary_dir:
         summary_path = temporary_dir / SUMMARY_NAME
         detail_path = temporary_dir / DETAIL_NAME
         _write_csv(summary, summary_path)
@@ -965,18 +941,15 @@ def run(
             + "\n",
             encoding="utf-8",
         )
-        for name, digest in manifest_hashes.items():
-            if hash_file(temporary_dir / name) != digest:
-                raise ValueError(
-                    f"artifact hash mismatch: {name}"
-                )
-        os.replace(temporary_dir, output_dir)
-    except BaseException:
-        shutil.rmtree(
-            temporary_dir,
-            ignore_errors=True,
+        verified = publisher.verify(
+            tuple(manifest_hashes)
         )
-        raise
+        for record in verified:
+            if manifest_hashes[record.name] != record.sha256:
+                raise ValueError(
+                    f"artifact hash mismatch: {record.name}"
+                )
+        publisher.promote()
 
     return {
         "run_id": run_id,
