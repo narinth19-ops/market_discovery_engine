@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import struct
 
 import numpy as np
 import pandas as pd
@@ -112,7 +113,17 @@ class ContextualSupportAccountant:
                 f"Missing required distance column: {distance_column}"
             )
 
-        records: list[RelaxationAccountingRecord] = []
+        relaxation_evidence: list[
+            tuple[
+                int,
+                str,
+                str,
+                pd.Series,
+                pd.Series,
+                pd.Series,
+                frozenset[int],
+            ]
+        ] = []
         for ordinal, predicate_name in enumerate(
             edge.relaxation_predicates
         ):
@@ -134,6 +145,48 @@ class ContextualSupportAccountant:
             ).copy()
             added_mask = relaxed_mask & ~parent_mask
             removed_mask = parent_mask & ~relaxed_mask
+            violation_mask = (
+                added_mask
+                & predicate_resolved
+                & ~predicate_mask
+            )
+            violation_identities = (
+                self._identity_set_for_mask(
+                    observations=transformed,
+                    mask=violation_mask,
+                )
+            )
+            relaxation_evidence.append(
+                (
+                    ordinal,
+                    predicate_name,
+                    predicate_value,
+                    relaxed_mask,
+                    added_mask,
+                    removed_mask,
+                    violation_identities,
+                )
+            )
+
+        witness_intersection = (
+            relaxation_evidence[0][-1]
+            & relaxation_evidence[1][-1]
+        )
+        witness_intersection_identity_sha256 = (
+            self._identity_set_hash(
+                witness_intersection
+            )
+        )
+        records: list[RelaxationAccountingRecord] = []
+        for (
+            ordinal,
+            predicate_name,
+            predicate_value,
+            relaxed_mask,
+            added_mask,
+            removed_mask,
+            violation_identities,
+        ) in relaxation_evidence:
             records.append(
                 self._record(
                     edge=edge,
@@ -151,6 +204,13 @@ class ContextualSupportAccountant:
                     predicate_mask=predicate_mask,
                     predicate_resolved=predicate_resolved,
                     distance_column=distance_column,
+                    violation_identities=violation_identities,
+                    witness_intersection=(
+                        witness_intersection
+                    ),
+                    witness_intersection_identity_sha256=(
+                        witness_intersection_identity_sha256
+                    ),
                 )
             )
 
@@ -229,6 +289,9 @@ class ContextualSupportAccountant:
         predicate_mask: pd.Series,
         predicate_resolved: pd.Series,
         distance_column: str,
+        violation_identities: frozenset[int],
+        witness_intersection: frozenset[int],
+        witness_intersection_identity_sha256: str,
     ) -> RelaxationAccountingRecord:
         parent_support = int(parent_mask.sum())
         child_support = int(child_mask.sum())
@@ -245,6 +308,10 @@ class ContextualSupportAccountant:
             observations.loc[added_mask, "timestamp"],
             errors="raise",
         )
+        partition_timestamps = pd.to_datetime(
+            observations["timestamp"],
+            errors="raise",
+        )
 
         return RelaxationAccountingRecord(
             edge_identity_hash=edge.edge_identity_hash,
@@ -254,6 +321,38 @@ class ContextualSupportAccountant:
             predicate_value=predicate_value,
             partition_identity=partition_identity,
             boundary_identity=boundary_identity,
+            parent_mask_identity_sha256=(
+                cls._mask_identity_hash(
+                    observations=observations,
+                    mask=parent_mask,
+                )
+            ),
+            child_mask_identity_sha256=(
+                cls._mask_identity_hash(
+                    observations=observations,
+                    mask=child_mask,
+                )
+            ),
+            relaxed_mask_identity_sha256=(
+                cls._mask_identity_hash(
+                    observations=observations,
+                    mask=relaxed_mask,
+                )
+            ),
+            violation_witness_identity_sha256=(
+                cls._identity_set_hash(
+                    violation_identities
+                )
+            ),
+            violation_witness_identity_count=len(
+                violation_identities
+            ),
+            witness_overlap_count=len(
+                witness_intersection
+            ),
+            witness_intersection_identity_sha256=(
+                witness_intersection_identity_sha256
+            ),
             parent_support=parent_support,
             child_support=child_support,
             relaxed_support=relaxed_support,
@@ -319,6 +418,9 @@ class ContextualSupportAccountant:
             duplicate_count=int(
                 added_timestamps.duplicated().sum()
             ),
+            partition_duplicate_identity_count=int(
+                partition_timestamps.duplicated().sum()
+            ),
             off_parent_support=added_support,
             ordered_observation_identity_sha256=(
                 cls._ordered_identity_hash(
@@ -346,6 +448,57 @@ class ContextualSupportAccountant:
             + hashlib.sha256(
                 values.tobytes(order="C")
             ).hexdigest()
+        )
+
+    @classmethod
+    def _mask_identity_hash(
+        cls,
+        *,
+        observations: pd.DataFrame,
+        mask: pd.Series,
+    ) -> str:
+        return cls._identity_set_hash(
+            cls._identity_set_for_mask(
+                observations=observations,
+                mask=mask,
+            )
+        )
+
+    @staticmethod
+    def _identity_set_for_mask(
+        *,
+        observations: pd.DataFrame,
+        mask: pd.Series,
+    ) -> frozenset[int]:
+        timestamps = pd.to_datetime(
+            observations.loc[mask, "timestamp"],
+            errors="raise",
+        )
+        if timestamps.isna().any():
+            raise ValueError(
+                "observation timestamps must not be null"
+            )
+        return frozenset(
+            int(value)
+            for value in timestamps.astype("int64")
+        )
+
+    @staticmethod
+    def _identity_set_hash(
+        identities: frozenset[int],
+    ) -> str:
+        ordered = sorted(identities)
+        payload = (
+            b"MDE-OBSERVATION-IDENTITY-SET\0"
+            + struct.pack(">Q", len(ordered))
+            + b"".join(
+                struct.pack(">q", identity)
+                for identity in ordered
+            )
+        )
+        return (
+            "sha256:"
+            + hashlib.sha256(payload).hexdigest()
         )
 
     @staticmethod

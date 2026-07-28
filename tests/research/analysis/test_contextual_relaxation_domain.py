@@ -54,6 +54,17 @@ def _accounting() -> RelaxationAccountingRecord:
         predicate_value="London",
         partition_identity=_partition(),
         boundary_identity="sha256:" + "c" * 64,
+        parent_mask_identity_sha256="sha256:" + "e" * 64,
+        child_mask_identity_sha256="sha256:" + "e" * 64,
+        relaxed_mask_identity_sha256="sha256:" + "f" * 64,
+        violation_witness_identity_sha256=(
+            "sha256:" + "1" * 64
+        ),
+        violation_witness_identity_count=2,
+        witness_overlap_count=0,
+        witness_intersection_identity_sha256=(
+            "sha256:" + "2" * 64
+        ),
         parent_support=10,
         child_support=10,
         relaxed_support=12,
@@ -76,6 +87,7 @@ def _accounting() -> RelaxationAccountingRecord:
         unresolved_count=0,
         warmup_count=0,
         duplicate_count=0,
+        partition_duplicate_identity_count=0,
         off_parent_support=2,
         ordered_observation_identity_sha256=(
             "sha256:" + "d" * 64
@@ -238,6 +250,14 @@ def test_all_contextual_domain_records_serialize_without_execution_state() -> No
                 removed_support=1,
             ),
             "removed_support",
+        ),
+        (
+            lambda: replace(
+                _accounting(),
+                violation_witness_identity_count=1,
+                witness_overlap_count=2,
+            ),
+            "witness_overlap_count",
         ),
         (
             lambda: EdgeMechanismClassification(

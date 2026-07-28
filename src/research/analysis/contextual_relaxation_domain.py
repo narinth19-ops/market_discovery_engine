@@ -191,6 +191,13 @@ class RelaxationAccountingRecord:
     predicate_value: str
     partition_identity: ObservationPartitionIdentity
     boundary_identity: str
+    parent_mask_identity_sha256: str
+    child_mask_identity_sha256: str
+    relaxed_mask_identity_sha256: str
+    violation_witness_identity_sha256: str
+    violation_witness_identity_count: int
+    witness_overlap_count: int
+    witness_intersection_identity_sha256: str
     parent_support: int
     child_support: int
     relaxed_support: int
@@ -213,6 +220,7 @@ class RelaxationAccountingRecord:
     unresolved_count: int
     warmup_count: int
     duplicate_count: int
+    partition_duplicate_identity_count: int
     off_parent_support: int
     ordered_observation_identity_sha256: str
     evidence_status: EvidenceStatus
@@ -228,6 +236,17 @@ class RelaxationAccountingRecord:
             self.boundary_identity,
             "boundary_identity",
         )
+        for field_name in (
+            "parent_mask_identity_sha256",
+            "child_mask_identity_sha256",
+            "relaxed_mask_identity_sha256",
+            "violation_witness_identity_sha256",
+            "witness_intersection_identity_sha256",
+        ):
+            _require_sha256(
+                getattr(self, field_name),
+                field_name,
+            )
         _require_sha256(
             self.ordered_observation_identity_sha256,
             "ordered_observation_identity_sha256",
@@ -237,6 +256,8 @@ class RelaxationAccountingRecord:
         for field_name in (
             "test_year",
             "relaxation_ordinal",
+            "violation_witness_identity_count",
+            "witness_overlap_count",
             "parent_support",
             "child_support",
             "relaxed_support",
@@ -257,6 +278,7 @@ class RelaxationAccountingRecord:
             "unresolved_count",
             "warmup_count",
             "duplicate_count",
+            "partition_duplicate_identity_count",
             "off_parent_support",
             "contract_version",
         ):
@@ -276,6 +298,14 @@ class RelaxationAccountingRecord:
             raise ValueError(
                 "removed_support must be zero for "
                 "monotone relaxation"
+            )
+        if (
+            self.witness_overlap_count
+            > self.violation_witness_identity_count
+        ):
+            raise ValueError(
+                "witness_overlap_count cannot exceed "
+                "violation_witness_identity_count"
             )
         if self.support_delta != (
             self.relaxed_support - self.parent_support
