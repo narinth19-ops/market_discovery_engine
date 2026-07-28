@@ -13,6 +13,7 @@ from src.research.analysis.candidate_mask_equivalence_domain import (
     CandidateMaskEquivalenceRelationship,
     CandidateMaskEquivalenceSummary,
     CandidateRepresentative,
+    CandidateRepresentativeAssignment,
     CandidateScientificUniverseIdentity,
 )
 
@@ -62,7 +63,6 @@ def _group() -> CandidateMaskEquivalenceGroup:
             "atr_regime=high",
             "atr_regime=high__session=London",
         ),
-        representative_candidate="atr_regime=high",
         relationship_edge_identities=(
             _edge().edge_identity_sha256,
         ),
@@ -78,30 +78,32 @@ def _records() -> tuple[object, ...]:
         CandidateMaskEquivalenceMember(
             group_identity_sha256=group.group_identity_sha256,
             candidate="atr_regime=high",
-            representative_candidate="atr_regime=high",
             member_ordinal=0,
-            is_representative=True,
-            relationship_path=(),
         ),
         CandidateMaskEquivalenceMember(
             group_identity_sha256=group.group_identity_sha256,
             candidate="atr_regime=high__session=London",
-            representative_candidate="atr_regime=high",
             member_ordinal=1,
-            is_representative=False,
-            relationship_path=(_edge().edge_identity_sha256,),
         ),
         CandidateRepresentative(
             representative_identity_sha256=_sha("9"),
             group_identity_sha256=group.group_identity_sha256,
-            candidate=group.representative_candidate,
+            candidate="atr_regime=high",
             predicate_count=1,
             member_count=2,
             selection_rule="fewest_predicates_then_lexicographic",
         ),
+        CandidateRepresentativeAssignment(
+            assignment_identity_sha256=_sha("0"),
+            group_identity_sha256=group.group_identity_sha256,
+            representative_identity_sha256=_sha("9"),
+            representative_candidate="atr_regime=high",
+            member_candidates=group.member_candidates,
+            selection_rule="fewest_predicates_then_lexicographic",
+            tie_break_reason="fewest_predicates",
+        ),
         CandidateMaskEquivalenceRelationship(
             relationship_identity_sha256=_sha("f"),
-            group_identity_sha256=group.group_identity_sha256,
             edge_identity_sha256=_edge().edge_identity_sha256,
             candidate_a=_edge().candidate_a,
             candidate_b=_edge().candidate_b,
@@ -147,7 +149,7 @@ def test_domain_records_are_immutable_value_objects() -> None:
 
     assert first == second
     with pytest.raises(FrozenInstanceError):
-        first.representative_candidate = "changed"  # type: ignore[misc]
+        first.member_candidates = ()  # type: ignore[misc]
 
 
 def test_all_records_are_json_compatible_without_execution_state() -> None:
@@ -218,22 +220,12 @@ def test_ordered_identity_records_have_deterministic_equality() -> None:
             "canonical order",
         ),
         (
-            lambda: replace(
-                _group(),
-                representative_candidate="unknown",
-            ),
-            "group member",
-        ),
-        (
             lambda: CandidateMaskEquivalenceMember(
                 group_identity_sha256=_group().group_identity_sha256,
-                candidate="atr_regime=high__session=London",
-                representative_candidate="atr_regime=high",
-                member_ordinal=1,
-                is_representative=False,
-                relationship_path=(),
+                candidate="",
+                member_ordinal=0,
             ),
-            "reversible",
+            "candidate",
         ),
         (
             lambda: CandidateRepresentative(
@@ -245,6 +237,20 @@ def test_ordered_identity_records_have_deterministic_equality() -> None:
                 selection_rule="unknown",  # type: ignore[arg-type]
             ),
             "selection rule",
+        ),
+        (
+            lambda: CandidateRepresentativeAssignment(
+                assignment_identity_sha256=_sha("0"),
+                group_identity_sha256=_group().group_identity_sha256,
+                representative_identity_sha256=_sha("9"),
+                representative_candidate="unknown",
+                member_candidates=_group().member_candidates,
+                selection_rule=(
+                    "fewest_predicates_then_lexicographic"
+                ),
+                tie_break_reason="fewest_predicates",
+            ),
+            "assigned member",
         ),
         (
             lambda: replace(

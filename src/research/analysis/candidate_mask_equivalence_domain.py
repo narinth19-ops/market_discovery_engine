@@ -25,6 +25,11 @@ ImplicationDirection = Literal[
 RepresentativeSelectionRule = Literal[
     "fewest_predicates_then_lexicographic",
 ]
+RepresentativeTieBreakReason = Literal[
+    "singleton",
+    "fewest_predicates",
+    "lexicographic_tie_break",
+]
 
 
 def _require_nonempty(value: str, field_name: str) -> None:
@@ -177,7 +182,6 @@ class CandidateMaskEquivalenceGroup:
     group_identity_sha256: str
     scientific_universe_identity_sha256: str
     member_candidates: tuple[str, ...]
-    representative_candidate: str
     relationship_edge_identities: tuple[str, ...]
     contract_version: int = 1
 
@@ -194,14 +198,6 @@ class CandidateMaskEquivalenceGroup:
             self.member_candidates,
             "member_candidates",
         )
-        _require_nonempty(
-            self.representative_candidate,
-            "representative_candidate",
-        )
-        if self.representative_candidate not in self.member_candidates:
-            raise ValueError(
-                "representative candidate must be a group member"
-            )
         _require_ordered_unique_strings(
             self.relationship_edge_identities,
             "relationship_edge_identities",
@@ -230,46 +226,15 @@ class CandidateMaskEquivalenceGroup:
 class CandidateMaskEquivalenceMember:
     group_identity_sha256: str
     candidate: str
-    representative_candidate: str
     member_ordinal: int
-    is_representative: bool
-    relationship_path: tuple[str, ...]
 
     def __post_init__(self) -> None:
         _require_sha256(
             self.group_identity_sha256,
             "group_identity_sha256",
         )
-        for field_name in ("candidate", "representative_candidate"):
-            _require_nonempty(getattr(self, field_name), field_name)
+        _require_nonempty(self.candidate, "candidate")
         _require_nonnegative(self.member_ordinal, "member_ordinal")
-        if not isinstance(self.is_representative, bool):
-            raise ValueError("is_representative must be boolean")
-        _require_ordered_unique_strings(
-            self.relationship_path,
-            "relationship_path",
-            allow_empty=True,
-        )
-        for identity in self.relationship_path:
-            _require_sha256(identity, "relationship path identity")
-        if self.is_representative != (
-            self.candidate == self.representative_candidate
-        ):
-            raise ValueError(
-                "representative membership is inconsistent"
-            )
-        if self.is_representative and (
-            self.member_ordinal != 0 or self.relationship_path
-        ):
-            raise ValueError(
-                "representative member must have ordinal zero "
-                "and an empty relationship path"
-            )
-        if not self.is_representative and not self.relationship_path:
-            raise ValueError(
-                "non-representative member requires a reversible "
-                "relationship path"
-            )
 
 
 @dataclass(frozen=True, order=True)
@@ -301,9 +266,56 @@ class CandidateRepresentative:
 
 
 @dataclass(frozen=True, order=True)
+class CandidateRepresentativeAssignment:
+    assignment_identity_sha256: str
+    group_identity_sha256: str
+    representative_identity_sha256: str
+    representative_candidate: str
+    member_candidates: tuple[str, ...]
+    selection_rule: RepresentativeSelectionRule
+    tie_break_reason: RepresentativeTieBreakReason
+
+    def __post_init__(self) -> None:
+        for field_name in (
+            "assignment_identity_sha256",
+            "group_identity_sha256",
+            "representative_identity_sha256",
+        ):
+            _require_sha256(getattr(self, field_name), field_name)
+        _require_nonempty(
+            self.representative_candidate,
+            "representative_candidate",
+        )
+        _require_ordered_unique_strings(
+            self.member_candidates,
+            "member_candidates",
+        )
+        if self.representative_candidate not in self.member_candidates:
+            raise ValueError(
+                "representative candidate must be an assigned member"
+            )
+        if (
+            self.selection_rule
+            != "fewest_predicates_then_lexicographic"
+        ):
+            raise ValueError("invalid representative selection rule")
+        if self.tie_break_reason not in (
+            "singleton",
+            "fewest_predicates",
+            "lexicographic_tie_break",
+        ):
+            raise ValueError("invalid representative tie-break reason")
+        if (
+            len(self.member_candidates) == 1
+        ) != (self.tie_break_reason == "singleton"):
+            raise ValueError(
+                "singleton tie-break reason must match group size"
+            )
+
+
+@dataclass(frozen=True, order=True)
 class CandidateMaskEquivalenceRelationship:
     relationship_identity_sha256: str
-    group_identity_sha256: str
     edge_identity_sha256: str
     candidate_a: str
     candidate_b: str
@@ -314,7 +326,6 @@ class CandidateMaskEquivalenceRelationship:
     def __post_init__(self) -> None:
         for field_name in (
             "relationship_identity_sha256",
-            "group_identity_sha256",
             "edge_identity_sha256",
         ):
             _require_sha256(getattr(self, field_name), field_name)
