@@ -8,9 +8,11 @@ import pytest
 from src.research.analysis.publication_builder import PublicationBuilder
 from src.research.analysis.publication_package_builder import (
     PublicationPackageBuilder,
-    verify_immutable_publication_package,
 )
 from src.research.analysis.publication_package_identity import hash_bytes
+from src.research.analysis.publication_package_verifier import (
+    verify_publication_package,
+)
 from src.research.analysis.publication_serializer import (
     SerializedPublication,
     serialize_publication,
@@ -79,7 +81,7 @@ def test_builder_maps_exact_artifacts_metadata_and_manifest() -> None:
     for artifact in package.artifacts:
         assert artifact.byte_count == len(artifact.content)
         assert artifact.sha256 == hash_bytes(artifact.content)
-    assert verify_immutable_publication_package(package) is package
+    assert verify_publication_package(package) is package
 
 
 def test_builder_extracts_publication_metadata() -> None:
@@ -119,12 +121,12 @@ def test_verifier_detects_artifact_and_manifest_mutation() -> None:
     package = PublicationPackageBuilder().build(_serialized())
     object.__setattr__(package.artifacts[0], "content", b"changed\n")
     with pytest.raises(ValueError, match="artifact"):
-        verify_immutable_publication_package(package)
+        verify_publication_package(package)
 
     package = PublicationPackageBuilder().build(_serialized())
     object.__setattr__(package.manifest, "manifest_identity", hash_bytes(b"x"))
     with pytest.raises(ValueError, match="manifest identity"):
-        verify_immutable_publication_package(package)
+        verify_publication_package(package)
 
 
 def test_verifier_rejects_duplicate_artifact() -> None:
@@ -135,7 +137,7 @@ def test_verifier_rejects_duplicate_artifact() -> None:
         (package.artifacts[0],) * 9,
     )
     with pytest.raises(ValueError, match="duplicate"):
-        verify_immutable_publication_package(package)
+        verify_publication_package(package)
 
 
 def test_builder_rejects_unsupported_publication_version() -> None:
