@@ -194,6 +194,87 @@ def _relationship() -> CandidateRelationship:
     )
 
 
+def _frozen_relationship_case(
+    relationship_type: RelationshipType,
+) -> tuple[tuple[str, ...], str, str]:
+    subject = "subject-candidate"
+    object_identity = "object-identity"
+    schemas = {
+        RelationshipType.EXACT_MASK_EQUIVALENCE: (
+            relationship_type.value,
+            subject,
+            object_identity,
+            "equivalence-group",
+        ),
+        RelationshipType.EQUIVALENCE_REPRESENTATIVE: (
+            relationship_type.value,
+            subject,
+            "equivalence-group",
+            object_identity,
+            "representative-policy",
+        ),
+        RelationshipType.PARENT_LINEAGE: (
+            relationship_type.value,
+            subject,
+            object_identity,
+            _sha("a"),
+        ),
+        RelationshipType.PATTERN_MEMBERSHIP: (
+            relationship_type.value,
+            subject,
+            object_identity,
+            _sha("a"),
+        ),
+        RelationshipType.CLUSTER_MEMBERSHIP: (
+            relationship_type.value,
+            subject,
+            object_identity,
+            _sha("a"),
+        ),
+    }
+    return schemas[relationship_type], subject, object_identity
+
+
+def _relationship_with_key(
+    *,
+    relationship_type: RelationshipType,
+    semantic_key: tuple[str, ...],
+    subject: str,
+    object_identity: str,
+    completeness_policy: RelationshipCompletenessPolicy = (
+        RelationshipCompletenessPolicy.MANDATORY_COMPLETE
+    ),
+    binding: RelationshipEvidenceBinding | None = None,
+) -> CandidateRelationship:
+    selected_binding = binding or _binding()
+    authority = selected_binding.evidence_authority_identity
+    semantic_identity = compute_research_run_id(
+        {
+            "relationship_type": relationship_type.value,
+            "semantic_key": list(semantic_key),
+        }
+    )
+    return replace(
+        _relationship(),
+        record_identity=_relationship_record_identity(
+            semantic_identity=semantic_identity,
+            authority=authority,
+            completeness_policy=completeness_policy,
+            evidence_binding_identity=(
+                selected_binding.evidence_binding_identity
+            ),
+        ),
+        semantic_relationship_identity=semantic_identity,
+        semantic_key=semantic_key,
+        relationship_type=relationship_type,
+        subject_candidate_identity=subject,
+        object_identity=object_identity,
+        relationship_authority_identity=authority,
+        completeness_policy=completeness_policy,
+        evidence_binding=selected_binding,
+    )
+
+
 def test_registry_disposition_records_are_immutable_value_objects() -> None:
     records = (
         _reference(),
@@ -393,39 +474,240 @@ def test_disposition_record_rejects_unrecognized_state() -> None:
         )
 
 
-def test_relationship_accepts_each_frozen_type() -> None:
-    for relationship_type in RelationshipType:
-        semantic_key = (
-            relationship_type.value,
-            "subject",
-            "object",
-        )
-        semantic_identity = compute_research_run_id(
-            {
-                "relationship_type": relationship_type.value,
-                "semantic_key": list(semantic_key),
-            }
-        )
-        relationship = replace(
-            _relationship(),
-            record_identity=_relationship_record_identity(
-                semantic_identity=semantic_identity,
-                authority=_sha("a"),
-                completeness_policy=(
-                    RelationshipCompletenessPolicy.MANDATORY_COMPLETE
-                ),
-                evidence_binding_identity=(
-                    _binding().evidence_binding_identity
-                ),
-            ),
-            semantic_relationship_identity=semantic_identity,
-            semantic_key=semantic_key,
+def test_valid_representative_key_uses_representative_as_object() -> None:
+    semantic_key, subject, representative = _frozen_relationship_case(
+        RelationshipType.EQUIVALENCE_REPRESENTATIVE
+    )
+
+    relationship = _relationship_with_key(
+        relationship_type=(
+            RelationshipType.EQUIVALENCE_REPRESENTATIVE
+        ),
+        semantic_key=semantic_key,
+        subject=subject,
+        object_identity=representative,
+    )
+
+    assert relationship.object_identity == semantic_key[3]
+    assert relationship.object_identity != semantic_key[2]
+
+
+@pytest.mark.parametrize("relationship_type", tuple(RelationshipType))
+def test_relationship_accepts_each_complete_frozen_semantic_key(
+    relationship_type: RelationshipType,
+) -> None:
+    semantic_key, subject, object_identity = (
+        _frozen_relationship_case(relationship_type)
+    )
+
+    relationship = _relationship_with_key(
+        relationship_type=relationship_type,
+        semantic_key=semantic_key,
+        subject=subject,
+        object_identity=object_identity,
+    )
+
+    assert relationship.semantic_key == semantic_key
+
+
+@pytest.mark.parametrize("relationship_type", tuple(RelationshipType))
+@pytest.mark.parametrize("length_change", ("shorter", "longer"))
+def test_relationship_rejects_incorrect_family_key_length(
+    relationship_type: RelationshipType,
+    length_change: str,
+) -> None:
+    semantic_key, subject, object_identity = (
+        _frozen_relationship_case(relationship_type)
+    )
+    invalid_key = (
+        semantic_key[:-1]
+        if length_change == "shorter"
+        else semantic_key + ("undeclared-extra-field",)
+    )
+
+    with pytest.raises(ValueError, match="semantic_key"):
+        _relationship_with_key(
             relationship_type=relationship_type,
-            subject_candidate_identity="subject",
+            semantic_key=invalid_key,
+            subject=subject,
+            object_identity=object_identity,
+        )
+
+
+@pytest.mark.parametrize("relationship_type", tuple(RelationshipType))
+def test_relationship_rejects_subject_mismatch_for_every_family(
+    relationship_type: RelationshipType,
+) -> None:
+    semantic_key, _, object_identity = _frozen_relationship_case(
+        relationship_type
+    )
+
+    with pytest.raises(ValueError, match="semantic_key"):
+        _relationship_with_key(
+            relationship_type=relationship_type,
+            semantic_key=semantic_key,
+            subject="different-subject",
+            object_identity=object_identity,
+        )
+
+
+@pytest.mark.parametrize(
+    "relationship_type",
+    (
+        RelationshipType.EXACT_MASK_EQUIVALENCE,
+        RelationshipType.PARENT_LINEAGE,
+        RelationshipType.PATTERN_MEMBERSHIP,
+        RelationshipType.CLUSTER_MEMBERSHIP,
+    ),
+)
+def test_relationship_rejects_index_two_object_mismatch(
+    relationship_type: RelationshipType,
+) -> None:
+    semantic_key, subject, _ = _frozen_relationship_case(
+        relationship_type
+    )
+
+    with pytest.raises(ValueError, match="semantic_key"):
+        _relationship_with_key(
+            relationship_type=relationship_type,
+            semantic_key=semantic_key,
+            subject=subject,
+            object_identity="different-object",
+        )
+
+
+def test_representative_relationship_rejects_index_three_object_mismatch(
+) -> None:
+    semantic_key, subject, _ = _frozen_relationship_case(
+        RelationshipType.EQUIVALENCE_REPRESENTATIVE
+    )
+
+    with pytest.raises(ValueError, match="semantic_key"):
+        _relationship_with_key(
+            relationship_type=(
+                RelationshipType.EQUIVALENCE_REPRESENTATIVE
+            ),
+            semantic_key=semantic_key,
+            subject=subject,
+            object_identity="different-representative",
+        )
+
+
+@pytest.mark.parametrize("relationship_type", tuple(RelationshipType))
+def test_relationship_rejects_generic_three_field_key(
+    relationship_type: RelationshipType,
+) -> None:
+    semantic_key = (
+        relationship_type.value,
+        "subject",
+        "object",
+    )
+
+    with pytest.raises(ValueError, match="semantic_key"):
+        _relationship_with_key(
+            relationship_type=relationship_type,
+            semantic_key=semantic_key,
+            subject="subject",
             object_identity="object",
         )
 
-        assert relationship.relationship_type is relationship_type
+
+@pytest.mark.parametrize("relationship_type", tuple(RelationshipType))
+def test_relationship_does_not_reorder_or_normalize_semantic_key(
+    relationship_type: RelationshipType,
+) -> None:
+    semantic_key, subject, object_identity = (
+        _frozen_relationship_case(relationship_type)
+    )
+    reordered_key = (
+        semantic_key[0],
+        semantic_key[2],
+        semantic_key[1],
+        *semantic_key[3:],
+    )
+
+    with pytest.raises(ValueError, match="semantic_key"):
+        _relationship_with_key(
+            relationship_type=relationship_type,
+            semantic_key=reordered_key,
+            subject=subject,
+            object_identity=object_identity,
+        )
+
+
+@pytest.mark.parametrize("relationship_type", tuple(RelationshipType))
+def test_valid_frozen_key_has_deterministic_semantic_identity(
+    relationship_type: RelationshipType,
+) -> None:
+    semantic_key, subject, object_identity = (
+        _frozen_relationship_case(relationship_type)
+    )
+    first = _relationship_with_key(
+        relationship_type=relationship_type,
+        semantic_key=semantic_key,
+        subject=subject,
+        object_identity=object_identity,
+    )
+    second = _relationship_with_key(
+        relationship_type=relationship_type,
+        semantic_key=semantic_key,
+        subject=subject,
+        object_identity=object_identity,
+    )
+    expected = compute_research_run_id(
+        {
+            "relationship_type": relationship_type.value,
+            "semantic_key": list(semantic_key),
+        }
+    )
+
+    assert first.semantic_relationship_identity == expected
+    assert second.semantic_relationship_identity == expected
+
+
+def test_record_context_does_not_change_semantic_relationship_identity(
+) -> None:
+    semantic_key, subject, object_identity = (
+        _frozen_relationship_case(
+            RelationshipType.PATTERN_MEMBERSHIP
+        )
+    )
+    baseline = _relationship_with_key(
+        relationship_type=RelationshipType.PATTERN_MEMBERSHIP,
+        semantic_key=semantic_key,
+        subject=subject,
+        object_identity=object_identity,
+    )
+    changed_policy = _relationship_with_key(
+        relationship_type=RelationshipType.PATTERN_MEMBERSHIP,
+        semantic_key=semantic_key,
+        subject=subject,
+        object_identity=object_identity,
+        completeness_policy=(
+            RelationshipCompletenessPolicy
+            .OPTIONAL_RECONCILED_IF_PRESENT
+        ),
+    )
+    changed_binding = _relationship_with_key(
+        relationship_type=RelationshipType.PATTERN_MEMBERSHIP,
+        semantic_key=semantic_key,
+        subject=subject,
+        object_identity=object_identity,
+        binding=_binding(
+            (_reference(object_key=("LINEAGE_000002",)),)
+        ),
+    )
+
+    assert (
+        baseline.semantic_relationship_identity
+        == changed_policy.semantic_relationship_identity
+        == changed_binding.semantic_relationship_identity
+    )
+    assert (
+        baseline.record_identity
+        != changed_policy.record_identity
+        != changed_binding.record_identity
+    )
 
 
 def test_relationship_rejects_unrecognized_type_or_policy() -> None:

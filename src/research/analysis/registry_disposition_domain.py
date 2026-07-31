@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
+from types import MappingProxyType
 
 from src.research.provenance.canonical import compute_research_run_id
 
@@ -28,6 +29,61 @@ class RegistryDisposition(str, Enum):
     )
     NON_MEMBER = "NON_MEMBER"
     UNRESOLVED_MEMBERSHIP = "UNRESOLVED_MEMBERSHIP"
+
+
+@dataclass(frozen=True)
+class _RelationshipSemanticKeySchema:
+    exact_length: int
+    subject_index: int
+    object_index: int
+    contextual_indices: tuple[int, ...] = ()
+    authority_indices: tuple[int, ...] = ()
+    policy_indices: tuple[int, ...] = ()
+
+
+_RELATIONSHIP_SEMANTIC_KEY_SCHEMAS = MappingProxyType({
+    RelationshipType.EXACT_MASK_EQUIVALENCE: (
+        _RelationshipSemanticKeySchema(
+            exact_length=4,
+            subject_index=1,
+            object_index=2,
+            contextual_indices=(3,),
+        )
+    ),
+    RelationshipType.EQUIVALENCE_REPRESENTATIVE: (
+        _RelationshipSemanticKeySchema(
+            exact_length=5,
+            subject_index=1,
+            object_index=3,
+            contextual_indices=(2,),
+            policy_indices=(4,),
+        )
+    ),
+    RelationshipType.PARENT_LINEAGE: (
+        _RelationshipSemanticKeySchema(
+            exact_length=4,
+            subject_index=1,
+            object_index=2,
+            authority_indices=(3,),
+        )
+    ),
+    RelationshipType.PATTERN_MEMBERSHIP: (
+        _RelationshipSemanticKeySchema(
+            exact_length=4,
+            subject_index=1,
+            object_index=2,
+            authority_indices=(3,),
+        )
+    ),
+    RelationshipType.CLUSTER_MEMBERSHIP: (
+        _RelationshipSemanticKeySchema(
+            exact_length=4,
+            subject_index=1,
+            object_index=2,
+            authority_indices=(3,),
+        )
+    ),
+})
 
 
 def _require_nonempty(value: str, field_name: str) -> None:
@@ -449,16 +505,33 @@ class CandidateRelationship:
             self.semantic_key,
             "semantic_key",
         )
+        schema = _RELATIONSHIP_SEMANTIC_KEY_SCHEMAS[
+            self.relationship_type
+        ]
         if (
-            len(self.semantic_key) < 3
+            len(self.semantic_key) != schema.exact_length
             or self.semantic_key[0] != self.relationship_type.value
-            or self.semantic_key[1]
+            or self.semantic_key[schema.subject_index]
             != self.subject_candidate_identity
-            or self.semantic_key[2] != self.object_identity
+            or self.semantic_key[schema.object_index]
+            != self.object_identity
         ):
             raise ValueError(
-                "semantic_key must contain relationship type, "
-                "subject, and object identities"
+                "semantic_key must match the exact family-specific "
+                "relationship schema"
+            )
+        for index in schema.authority_indices:
+            _require_sha256(
+                self.semantic_key[index],
+                "semantic_key authority field",
+            )
+        for index in (
+            *schema.contextual_indices,
+            *schema.policy_indices,
+        ):
+            _require_nonempty(
+                self.semantic_key[index],
+                "semantic_key contextual field",
             )
         _require_sha256(
             self.semantic_relationship_identity,
