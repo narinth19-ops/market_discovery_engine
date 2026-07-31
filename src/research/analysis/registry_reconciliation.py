@@ -84,6 +84,26 @@ class RegistryReconciliationReport:
 
 
 class RegistryReconciler:
+    def reconcile_successfully(
+        self,
+        *,
+        registry: RegistryDispositionRegistry,
+        authority: RegistryReconciliationAuthority,
+    ):
+        from src.research.analysis.reconciled_registry_attestation import (
+            _create_reconciled_registry,
+        )
+
+        report = self.reconcile(
+            registry=registry,
+            authority=authority,
+        )
+        return _create_reconciled_registry(
+            registry=registry,
+            authority=authority,
+            report=report,
+        )
+
     def reconcile(
         self,
         *,
