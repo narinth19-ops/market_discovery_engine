@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "package_name": "generation_2_temporal_stability_a1_authoritative_source_contract_44bd7ded",
+  "package_identity": "sha256:44bd7ded8b89be02dfc486dc7c8ab10ec97c01a7ec95b6afe323667aeda7f260",
+  "package_identity_authority": "RFC 8785 canonical authoritative_source_contract.json then SHA-256",
+  "manifest_self_tracking": false,
+  "ordered_artifacts": [
+    "authoritative_source_contract.json",
+    "independent_review.json"
+  ],
+  "artifacts": {
+    "authoritative_source_contract.json": {
+      "bytes": 32956,
+      "sha256": "83bedcfe702e0ba4c571e147400b2e6ab285d3cc77551421f3d725c0153893f2"
+    },
+    "independent_review.json": {
+      "bytes": 3745,
+      "sha256": "72377bb3be8d9e8bfe8a33384b92cc82fb88d69fa64302b6001098f6ace4905e"
+    }
+  }
+}
