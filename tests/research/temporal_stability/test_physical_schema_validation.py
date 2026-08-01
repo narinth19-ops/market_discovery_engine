@@ -1,0 +1,658 @@
+from __future__ import annotations
+
+import csv
+import hashlib
+import io
+import inspect
+from dataclasses import FrozenInstanceError, replace
+from pathlib import Path
+
+import pytest
+
+from src.research.temporal_stability.physical_schema_validation import (
+    PhysicalSchemaValidationError,
+    ValidatedPhysicalDataset,
+    validate_physical_schema,
+)
+from src.research.temporal_stability.source_authority import (
+    ValidatedAuthorityResult,
+)
+from src.research.temporal_stability.source_contract_domain import (
+    A1FailureCode,
+)
+from src.research.temporal_stability.source_contract_registry import (
+    get_contract_version,
+    get_source_contract,
+)
+
+
+def _authority(
+    source_id: str,
+    raw_bytes: bytes,
+    *,
+    sha256: str | None = None,
+    authority_type: str | None = None,
+    contract_version: int | None = None,
+) -> ValidatedAuthorityResult:
+    contract = get_source_contract(source_id)
+    return ValidatedAuthorityResult(
+        source_id=source_id,
+        artifact_path=Path(f"/frozen/a1/{contract.canonical_name}"),
+        raw_bytes=raw_bytes,
+        sha256=sha256 or hashlib.sha256(raw_bytes).hexdigest(),
+        byte_count=len(raw_bytes),
+        authority_type=(
+            authority_type
+            if authority_type is not None
+            else contract.authority.authority_type
+        ),
+        contract_version=(
+            contract_version
+            if contract_version is not None
+            else get_contract_version()
+        ),
+    )
+
+
+def _valid_s18_bytes() -> bytes:
+    return (
+        b'{"final_newline":true,"newline":"LF",'
+        b'"template_version":"v1","templates":{}}\n'
+    )
+
+
+def _nested_s18_bytes() -> bytes:
+    return (
+        b'{"final_newline":true,"newline":"LF",'
+        b'"template_version":"v1","templates":'
+        b'{"alpha":{"items":[{"value":1}]}}}\n'
+    )
+
+
+def _assert_deeply_immutable(value: object) -> None:
+    assert not isinstance(value, (dict, list, set))
+    if isinstance(value, tuple):
+        for item in value:
+            _assert_deeply_immutable(item)
+
+
+_S11_HEADER = (
+    "edge_identity_hash,child_candidate,child_depth,parent_candidate,"
+    "parent_depth,removed_property,removed_property_value,"
+    "scheduled_year_count,completed_comparison_count,identical_year_count,"
+    "unequal_year_count,all_years_identical,total_differing_positions,"
+    "first_unequal_year,evidence_status"
+)
+
+
+def _s11_row(index: int, **replacements: str) -> list[str]:
+    values = {
+        "edge_identity_hash": f"sha256:{index:064x}",
+        "child_candidate": f"atr_regime=high__hour_bucket={index:04d}",
+        "child_depth": "2",
+        "parent_candidate": "atr_regime=high",
+        "parent_depth": "1",
+        "removed_property": "hour_bucket",
+        "removed_property_value": f"{index:04d}",
+        "scheduled_year_count": "11",
+        "completed_comparison_count": "11",
+        "identical_year_count": "11",
+        "unequal_year_count": "0",
+        "all_years_identical": "True",
+        "total_differing_positions": "0",
+        "first_unequal_year": "",
+        "evidence_status": "Completed",
+    }
+    values.update(replacements)
+    return [
+        values[name]
+        for name in _S11_HEADER.split(",")
+    ]
+
+
+def _s11_bytes(
+    *,
+    rows: list[list[str]] | None = None,
+    header: str = _S11_HEADER,
+    final_newline: bool = True,
+) -> bytes:
+    records = rows if rows is not None else [
+        _s11_row(index)
+        for index in range(203)
+    ]
+    text = "\n".join(
+        [header, *("\x1f".join(row).replace("\x1f", ",") for row in records)]
+    )
+    if final_newline:
+        text += "\n"
+    return text.encode("utf-8")
+
+
+def _s11_bytes_with_first_row(first_row: str) -> bytes:
+    rows = [first_row, *(",".join(_s11_row(index)) for index in range(1, 203))]
+    return ("\n".join([_S11_HEADER, *rows]) + "\n").encode("utf-8")
+
+
+def _canonical_s11_bytes(rows: list[list[str]]) -> bytes:
+    output = io.StringIO(newline="")
+    writer = csv.writer(
+        output,
+        delimiter=",",
+        quotechar='"',
+        quoting=csv.QUOTE_MINIMAL,
+        lineterminator="\n",
+    )
+    writer.writerow(_S11_HEADER.split(","))
+    writer.writerows(rows)
+    return output.getvalue().encode("utf-8")
+
+
+_S04_HEADER = (
+    "candidate,years_tested,total_trades,mean_profit_factor,"
+    "median_profit_factor,mean_r,profitable_years,consistency,"
+    "robustness_score,sample_size,mean_return,effect_size,"
+    "statistical_power,p_value,fdr_rank,fdr_threshold,"
+    "adjusted_p_value,is_significant"
+)
+
+
+def _s04_bytes(
+    *,
+    first_row_replacements: dict[str, str] | None = None,
+) -> bytes:
+    names = _S04_HEADER.split(",")
+    rows: list[str] = []
+    for index in range(1125):
+        values = {
+            "candidate": f"atr_regime=high__hour_bucket={index:04d}",
+            "years_tested": "10",
+            "total_trades": "100",
+            "mean_profit_factor": "1.1",
+            "median_profit_factor": "1.1",
+            "mean_r": "0.1",
+            "profitable_years": "8",
+            "consistency": "0.8",
+            "robustness_score": "10.0",
+            "sample_size": "100",
+            "mean_return": "0.1",
+            "effect_size": "0.2",
+            "statistical_power": "0.8",
+            "p_value": "0.01",
+            "fdr_rank": str(index + 1),
+            "fdr_threshold": "0.01",
+            "adjusted_p_value": "0.02",
+            "is_significant": "True" if index % 2 == 0 else "False",
+        }
+        if index == 0 and first_row_replacements:
+            values.update(first_row_replacements)
+        rows.append(",".join(values[name] for name in names))
+    return ("\n".join([_S04_HEADER, *rows]) + "\n").encode("utf-8")
+
+
+@pytest.mark.parametrize(
+    "invalid_input",
+    (
+        Path("artifact.csv"),
+        b"bytes",
+        "text",
+        {"source_id": "S18"},
+        [("field", "value")],
+        ("parsed", "row"),
+        iter(("arbitrary", "iterable")),
+    ),
+)
+def test_accepts_only_validated_authority_results(invalid_input: object) -> None:
+    with pytest.raises(TypeError, match="ValidatedAuthorityResult"):
+        validate_physical_schema(invalid_input)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("source_id", ("S01", "S08", "S15", "S21"))
+def test_rejects_sources_without_a_physical_schema(source_id: str) -> None:
+    with pytest.raises(
+        PhysicalSchemaValidationError,
+        match="physical schema",
+    ):
+        validate_physical_schema(_authority(source_id, b"opaque"))
+
+
+def test_rejects_authority_binding_mismatch() -> None:
+    with pytest.raises(
+        PhysicalSchemaValidationError,
+        match="authority",
+    ) as error:
+        validate_physical_schema(
+            _authority(
+                "S18",
+                _valid_s18_bytes(),
+                authority_type="wrong_authority",
+            )
+        )
+
+    assert error.value.failure_code is A1FailureCode.BINDING_FAILURE
+
+
+def test_propagates_digest_mismatch_as_authority_failure() -> None:
+    with pytest.raises(
+        PhysicalSchemaValidationError,
+        match="digest",
+    ) as error:
+        validate_physical_schema(
+            _authority("S18", _valid_s18_bytes(), sha256="0" * 64)
+        )
+
+    assert error.value.failure_code is A1FailureCode.AUTHORITY_FAILURE
+
+
+@pytest.mark.parametrize(
+    "raw_bytes",
+    (
+        b"\xff\xfeinvalid utf-8",
+        b"\xef\xbb\xbf" + _valid_s18_bytes(),
+        _valid_s18_bytes().replace(b"\n", b"\r\n"),
+        _valid_s18_bytes().rstrip(b"\n"),
+    ),
+)
+def test_rejects_encoding_bom_and_newline_contract_failures(
+    raw_bytes: bytes,
+) -> None:
+    with pytest.raises(
+        PhysicalSchemaValidationError,
+    ) as error:
+        validate_physical_schema(_authority("S18", raw_bytes))
+
+    assert error.value.failure_code is A1FailureCode.ENCODING_FAILURE
+
+
+@pytest.mark.parametrize(
+    "header",
+    (
+        _S11_HEADER.replace(",evidence_status", ""),
+        _S11_HEADER + ",unexpected",
+        ",".join(reversed(_S11_HEADER.split(","))),
+    ),
+)
+def test_rejects_missing_extra_and_reordered_csv_headers(header: str) -> None:
+    with pytest.raises(
+        PhysicalSchemaValidationError,
+        match="header",
+    ) as error:
+        validate_physical_schema(_authority("S11", _s11_bytes(header=header)))
+
+    assert error.value.failure_code is A1FailureCode.SCHEMA_FAILURE
+
+
+def test_rejects_malformed_csv_quoting() -> None:
+    raw_bytes = (_S11_HEADER + '\n"unterminated\n').encode("utf-8")
+
+    with pytest.raises(
+        PhysicalSchemaValidationError,
+        match="CSV",
+    ) as error:
+        validate_physical_schema(_authority("S11", raw_bytes))
+
+    assert error.value.failure_code is A1FailureCode.SCHEMA_FAILURE
+
+
+@pytest.mark.parametrize(
+    "raw_bytes",
+    (
+        b'{"final_newline":true,"newline":"LF",'
+        b'"template_version":"v1","template_version":"v2",'
+        b'"templates":{}}\n',
+        b'{"final_newline":true,"newline":"LF","templates":{}}\n',
+        b'{"extra":0,"final_newline":true,"newline":"LF",'
+        b'"template_version":"v1","templates":{}}\n',
+        b'{"newline":"LF","final_newline":true,'
+        b'"template_version":"v1","templates":{}}\n',
+    ),
+)
+def test_rejects_duplicate_missing_extra_or_reordered_json_properties(
+    raw_bytes: bytes,
+) -> None:
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(_authority("S18", raw_bytes))
+
+    assert error.value.failure_code is A1FailureCode.SCHEMA_FAILURE
+
+
+def test_rejects_noncanonical_lexical_forms() -> None:
+    rows = [_s11_row(index) for index in range(203)]
+    rows[0] = _s11_row(0, child_depth="02")
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(_authority("S11", _s11_bytes(rows=rows)))
+
+    assert error.value.failure_code is A1FailureCode.VALUE_FAILURE
+
+
+def test_enforces_nullability() -> None:
+    raw_bytes = _valid_s18_bytes().replace(
+        b'"template_version":"v1"',
+        b'"template_version":null',
+    )
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(_authority("S18", raw_bytes))
+
+    assert error.value.failure_code is A1FailureCode.VALUE_FAILURE
+
+
+@pytest.mark.parametrize("token", ("NaN", "Infinity", "-Infinity"))
+def test_rejects_nonfinite_values_for_finite_only_fields(token: str) -> None:
+    raw_bytes = _s04_bytes(first_row_replacements={"mean_return": token})
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(_authority("S04", raw_bytes))
+
+    assert error.value.failure_code is A1FailureCode.VALUE_FAILURE
+
+
+def test_rejects_values_outside_enum_domains() -> None:
+    rows = [_s11_row(index) for index in range(203)]
+    rows[0] = _s11_row(0, evidence_status="WarningOnly")
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(_authority("S11", _s11_bytes(rows=rows)))
+
+    assert error.value.failure_code is A1FailureCode.VALUE_FAILURE
+
+
+def test_rejects_values_outside_numeric_ranges() -> None:
+    rows = [_s11_row(index) for index in range(203)]
+    rows[0] = _s11_row(0, completed_comparison_count="-1")
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(_authority("S11", _s11_bytes(rows=rows)))
+
+    assert error.value.failure_code is A1FailureCode.VALUE_FAILURE
+
+
+def test_rejects_duplicate_identical_physical_keys() -> None:
+    rows = [_s11_row(index) for index in range(203)]
+    rows[-1] = rows[0].copy()
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(_authority("S11", _s11_bytes(rows=rows)))
+
+    assert error.value.failure_code is A1FailureCode.CONFLICT_FAILURE
+
+
+def test_rejects_duplicate_conflicting_physical_keys() -> None:
+    rows = [_s11_row(index) for index in range(203)]
+    rows[-1] = _s11_row(
+        0,
+        completed_comparison_count="10",
+        identical_year_count="10",
+        unequal_year_count="1",
+        all_years_identical="False",
+        total_differing_positions="1",
+        first_unequal_year="2016",
+    )
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(_authority("S11", _s11_bytes(rows=rows)))
+
+    assert error.value.failure_code is A1FailureCode.CONFLICT_FAILURE
+
+
+def test_rejects_incorrect_physical_cardinality() -> None:
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(
+            _authority("S11", _s11_bytes(rows=[_s11_row(0)]))
+        )
+
+    assert error.value.failure_code is A1FailureCode.CARDINALITY_FAILURE
+
+
+def test_preserves_declared_row_order_in_immutable_typed_output() -> None:
+    raw_bytes = _s11_bytes()
+
+    result = validate_physical_schema(_authority("S11", raw_bytes))
+
+    assert isinstance(result, ValidatedPhysicalDataset)
+    assert isinstance(result.rows, tuple)
+    assert len(result.rows) == 203
+    assert result.rows[0][0] == "sha256:" + "0" * 64
+    assert result.rows[-1][0] == f"sha256:{202:064x}"
+
+    with pytest.raises(FrozenInstanceError):
+        result.source_id = "S18"  # type: ignore[misc]
+
+
+def test_preserves_raw_bytes_digest_and_source_identity_exactly() -> None:
+    raw_bytes = _valid_s18_bytes()
+    authority = _authority("S18", raw_bytes)
+
+    result = validate_physical_schema(authority)
+
+    assert result.source_id == authority.source_id
+    assert result.raw_bytes is authority.raw_bytes
+    assert result.raw_bytes == raw_bytes
+    assert result.sha256 == authority.sha256
+    assert result.authority_type == authority.authority_type
+    assert result.contract_version == authority.contract_version
+
+
+def test_validation_does_not_filter_the_physical_candidate_cohort() -> None:
+    raw_bytes = _s04_bytes()
+
+    result = validate_physical_schema(_authority("S04", raw_bytes))
+
+    assert len(result.rows) == 1125
+    assert sum(row[-1] is True for row in result.rows) == 563
+    assert sum(row[-1] is False for row in result.rows) == 562
+
+
+def test_json_object_output_is_immutable_at_the_top_level() -> None:
+    result = validate_physical_schema(_authority("S18", _nested_s18_bytes()))
+
+    templates = result.rows[0][-1]
+    assert isinstance(templates, tuple)
+    with pytest.raises(TypeError):
+        templates[0] = ("replacement", ())  # type: ignore[index]
+
+
+def test_nested_json_objects_are_immutable() -> None:
+    result = validate_physical_schema(_authority("S18", _nested_s18_bytes()))
+
+    templates = result.rows[0][-1]
+    assert isinstance(templates, tuple)
+    nested_object = templates[0][1]  # type: ignore[index]
+    assert isinstance(nested_object, tuple)
+    with pytest.raises(TypeError):
+        nested_object[0] = ("replacement", ())  # type: ignore[index]
+
+
+def test_nested_json_arrays_are_immutable() -> None:
+    result = validate_physical_schema(_authority("S18", _nested_s18_bytes()))
+
+    templates = result.rows[0][-1]
+    assert isinstance(templates, tuple)
+    nested_object = templates[0][1]  # type: ignore[index]
+    assert isinstance(nested_object, tuple)
+    nested_array = nested_object[0][1]  # type: ignore[index]
+    assert isinstance(nested_array, tuple)
+    with pytest.raises(TypeError):
+        nested_array[0] = ()  # type: ignore[index]
+
+
+def test_validated_output_contains_no_reachable_mutable_json_container() -> None:
+    result = validate_physical_schema(_authority("S18", _nested_s18_bytes()))
+
+    _assert_deeply_immutable(result.rows)
+
+
+def test_repeated_json_validation_returns_equal_immutable_values() -> None:
+    raw_bytes = _nested_s18_bytes()
+
+    first = validate_physical_schema(_authority("S18", raw_bytes))
+    second = validate_physical_schema(_authority("S18", raw_bytes))
+
+    assert first.rows == second.rows
+    _assert_deeply_immutable(first.rows)
+    _assert_deeply_immutable(second.rows)
+
+
+def test_registry_ordering_metadata_controls_validation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import src.research.temporal_stability.physical_schema_validation as module
+
+    authority = _authority("S11", _s11_bytes(
+        rows=[
+            _s11_row(0, child_candidate="z_candidate"),
+            _s11_row(1, child_candidate="a_candidate"),
+            *[_s11_row(index) for index in range(2, 203)],
+        ]
+    ))
+    contract = get_source_contract("S11")
+    assert contract.physical_schema is not None
+    dataset = replace(
+        contract.physical_schema.dataset,
+        ordering=("child_candidate ascending",),
+    )
+    replacement = replace(
+        contract,
+        physical_schema=replace(contract.physical_schema, dataset=dataset),
+    )
+    monkeypatch.setattr(
+        module,
+        "get_source_contract",
+        lambda source_id: (
+            replacement
+            if source_id == "S11"
+            else get_source_contract(source_id)
+        ),
+    )
+
+    with pytest.raises(PhysicalSchemaValidationError, match="ordering"):
+        module.validate_physical_schema(authority)
+
+
+def test_non_scientific_source_order_is_not_silently_replaced(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import src.research.temporal_stability.physical_schema_validation as module
+
+    rows = [_s11_row(index) for index in range(203)]
+    rows[0], rows[1] = rows[1], rows[0]
+    authority = _authority("S11", _s11_bytes(rows=rows))
+    contract = get_source_contract("S11")
+    assert contract.physical_schema is not None
+    dataset = replace(
+        contract.physical_schema.dataset,
+        ordering=("source row order; non-scientific",),
+    )
+    replacement = replace(
+        contract,
+        physical_schema=replace(contract.physical_schema, dataset=dataset),
+    )
+    monkeypatch.setattr(
+        module,
+        "get_source_contract",
+        lambda source_id: (
+            replacement
+            if source_id == "S11"
+            else get_source_contract(source_id)
+        ),
+    )
+
+    result = module.validate_physical_schema(authority)
+
+    assert result.rows[0][0] == f"sha256:{1:064x}"
+    assert result.rows[1][0] == f"sha256:{0:064x}"
+
+
+def test_validator_contains_no_source_specific_ordering_authority() -> None:
+    import src.research.temporal_stability.physical_schema_validation as module
+
+    source = inspect.getsource(module._validate_order)
+
+    assert "order_fields" not in source
+    assert all(f'"S{ordinal:02d}"' not in source for ordinal in range(1, 22))
+
+
+def test_rejects_unnecessarily_quoted_integer() -> None:
+    row = _s11_row(0)
+    row[2] = '"2"'
+
+    with pytest.raises(PhysicalSchemaValidationError, match="canonical"):
+        validate_physical_schema(
+            _authority("S11", _s11_bytes_with_first_row(",".join(row)))
+        )
+
+
+def test_rejects_unnecessarily_quoted_plain_string() -> None:
+    row = _s11_row(0)
+    row[5] = '"hour_bucket"'
+
+    with pytest.raises(PhysicalSchemaValidationError, match="canonical"):
+        validate_physical_schema(
+            _authority("S11", _s11_bytes_with_first_row(",".join(row)))
+        )
+
+
+def test_accepts_canonically_required_csv_quoting() -> None:
+    rows = [_s11_row(index) for index in range(203)]
+    rows[0][6] = "hour,bucket"
+    raw_bytes = _canonical_s11_bytes(rows)
+
+    result = validate_physical_schema(_authority("S11", raw_bytes))
+
+    assert result.rows[0][6] == "hour,bucket"
+    assert result.raw_bytes == raw_bytes
+
+
+def test_equivalent_decoded_csv_values_require_canonical_bytes() -> None:
+    canonical_row = _s11_row(0)
+    noncanonical_row = canonical_row.copy()
+    noncanonical_row[2] = '"2"'
+    canonical = _s11_bytes_with_first_row(",".join(canonical_row))
+    noncanonical = _s11_bytes_with_first_row(",".join(noncanonical_row))
+
+    canonical_result = validate_physical_schema(_authority("S11", canonical))
+    with pytest.raises(PhysicalSchemaValidationError, match="canonical"):
+        validate_physical_schema(_authority("S11", noncanonical))
+
+    assert canonical_result.rows[0][2] == 2
+
+
+def test_canonical_csv_reserialization_matches_original_bytes() -> None:
+    rows = [_s11_row(index) for index in range(203)]
+    rows[0][6] = "hour,bucket"
+    raw_bytes = _canonical_s11_bytes(rows)
+
+    result = validate_physical_schema(_authority("S11", raw_bytes))
+
+    assert result.raw_bytes == _canonical_s11_bytes(rows)
+
+
+def test_canonical_csv_quoting_and_final_newline_are_jointly_required() -> None:
+    rows = [_s11_row(index) for index in range(203)]
+    rows[0][6] = "hour,bucket"
+    canonical = _canonical_s11_bytes(rows)
+
+    validate_physical_schema(_authority("S11", canonical))
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(_authority("S11", canonical.rstrip(b"\n")))
+
+    assert error.value.failure_code is A1FailureCode.ENCODING_FAILURE
+
+
+def test_module_has_no_publication_a7_or_logical_view_dependency() -> None:
+    import src.research.temporal_stability.physical_schema_validation as module
+
+    source = Path(module.__file__).read_text(encoding="utf-8")
+    prohibited_dependencies = (
+        "src.research.analysis.publication",
+        "src.research.temporal_stability.logical",
+        "a7",
+        "cohort",
+        "reconciliation",
+        "confirmation",
+    )
+
+    assert all(
+        dependency not in source.lower()
+        for dependency in prohibited_dependencies
+    )
