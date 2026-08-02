@@ -31,6 +31,19 @@ from src.research.temporal_stability.source_contract_domain import (
     LogicalViewScalarValueRepresentation,
     ManifestRole,
     PhysicalSchemaContract,
+    RuntimeAuthorityRequirement,
+    RuntimeByteEvidencePolicy,
+    RuntimeEntryContract,
+    RuntimeEntryOrdering,
+    RuntimeEvidenceAvailability,
+    RuntimeFilesystemEvidencePolicy,
+    RuntimeInventorySource,
+    RuntimeMutationDetectionPolicy,
+    RuntimeMutationEvidenceContract,
+    RuntimeObservationContract,
+    RuntimeObservationRole,
+    RuntimePairCompatibilityContract,
+    RuntimePathContract,
     SerializationContract,
     SourceCategory,
     SourceContract,
@@ -132,6 +145,7 @@ def _contract(
     in_run_identity: bool,
     in_child_package_identity: bool,
     physical_schema: PhysicalSchemaContract | None = None,
+    runtime_observation_contract: RuntimeObservationContract | None = None,
     source_schema_version: int | None = None,
 ) -> SourceContract:
     return SourceContract(
@@ -152,6 +166,7 @@ def _contract(
         in_run_identity=in_run_identity,
         in_child_package_identity=in_child_package_identity,
         physical_schema=physical_schema,
+        runtime_observation_contract=runtime_observation_contract,
     )
 
 
@@ -336,6 +351,186 @@ _S18_SCHEMA = _physical_schema(
 )
 
 
+_RUNTIME_ENTRY_FIELDS: Final = (
+    "relative_path",
+    "byte_count",
+    "sha256",
+    "content_bytes",
+)
+_RUNTIME_PATH_CONTRACT: Final = RuntimePathContract()
+_RUNTIME_ENTRY_CONTRACT: Final = RuntimeEntryContract(
+    contract_version=1,
+    field_order=_RUNTIME_ENTRY_FIELDS,
+    relative_path_type="POSIX_RELATIVE_PATH",
+    byte_count_type="EXACT_NONNEGATIVE_INTEGER",
+    sha256_type="RAW_SHA256",
+    sha256_grammar="[0-9a-f]{64}",
+    content_bytes_type="IMMUTABLE_BYTES",
+    comparison_fields=_RUNTIME_ENTRY_FIELDS,
+    byte_policy=RuntimeByteEvidencePolicy.RETAIN_EXACT_BYTES,
+    path_contract=_RUNTIME_PATH_CONTRACT,
+    persisted=False,
+)
+_RUNTIME_AUTHORITY_REQUIREMENT: Final = RuntimeAuthorityRequirement(
+    authority_contract_version=1,
+    authenticated=True,
+    package_contract_identity_required=True,
+    package_contract_version_required=True,
+    inventory_authority_required=True,
+    required_identity_fields=(
+        "execution_identity",
+        "scientific_run_identity",
+        "implementation_identity",
+        "package_instance_identity",
+        "generation_provenance_identity",
+    ),
+    required_collection_fields=("frozen_input_identities",),
+    required_operational_fields=("operational_root_fingerprint",),
+)
+_RUNTIME_MUTATION_EVIDENCE: Final = RuntimeMutationEvidenceContract(
+    required_steps=(
+        "root_metadata_before",
+        "first_inventory",
+        "file_metadata_before_read",
+        "first_complete_bytes",
+        "file_metadata_after_read",
+        "second_inventory",
+        "second_complete_bytes",
+        "exact_cross_pass_equality",
+    ),
+    file_metadata_fields=(
+        "file_type",
+        "device_identifier",
+        "file_identifier",
+        "size",
+        "mtime_ns",
+    ),
+    root_metadata_fields=(
+        "file_type",
+        "device_identifier",
+        "file_identifier",
+        "mtime_ns",
+    ),
+)
+_RUNTIME_FILESYSTEM_POLICY: Final = RuntimeFilesystemEvidencePolicy(
+    rejected_evidence=(
+        "root_symlink",
+        "artifact_symlink",
+        "fifo",
+        "socket",
+        "block_device",
+        "character_device",
+        "unknown_file_type",
+        "undeclared_file",
+        "undeclared_directory",
+    ),
+    directories_are_traversal_only=True,
+    directories_are_package_entries=False,
+)
+_RUNTIME_PAIR_EQUAL_FIELDS: Final = (
+    "scientific_run_identity",
+    "implementation_identity",
+    "frozen_input_identities",
+    "package_contract_identity",
+    "package_contract_version",
+    "expected_inventory",
+    "entry_ordering",
+)
+_RUNTIME_PAIR_DISTINCT_FIELDS: Final = (
+    "runtime_role",
+    "execution_identity",
+    "package_instance_identity",
+    "generation_provenance_identity",
+    "operational_root_fingerprint",
+)
+
+
+def _runtime_pair(source_id: str, counterpart_source_id: str) -> RuntimePairCompatibilityContract:
+    return RuntimePairCompatibilityContract(
+        source_id=source_id,
+        counterpart_source_id=counterpart_source_id,
+        required_equal_fields=_RUNTIME_PAIR_EQUAL_FIELDS,
+        required_distinct_fields=_RUNTIME_PAIR_DISTINCT_FIELDS,
+        exact_comparison_fields=_RUNTIME_ENTRY_FIELDS,
+        require_symmetric_pair=True,
+    )
+
+
+def _invocation_runtime_contract(
+    role: RuntimeObservationRole,
+    source_id: str,
+    counterpart_source_id: str,
+) -> RuntimeObservationContract:
+    return RuntimeObservationContract(
+        runtime_contract_version=1,
+        role=role,
+        entry_contract=_RUNTIME_ENTRY_CONTRACT,
+        ordering=RuntimeEntryOrdering.UTF8_RELATIVE_PATH,
+        inventory_source=RuntimeInventorySource.AUTHORITY_QUALIFIED_INVOCATION,
+        declared_inventory=(),
+        expected_cardinality=None,
+        manifest_path=None,
+        prohibited_paths=(),
+        authority_requirement=_RUNTIME_AUTHORITY_REQUIREMENT,
+        mutation_policy=RuntimeMutationDetectionPolicy.PORTABLE_TWO_PASS_SNAPSHOT_V1,
+        mutation_evidence_contract=_RUNTIME_MUTATION_EVIDENCE,
+        filesystem_evidence_policy=_RUNTIME_FILESYSTEM_POLICY,
+        availability_when_missing=(
+            RuntimeEvidenceAvailability.NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS
+        ),
+        pair_contract=_runtime_pair(source_id, counterpart_source_id),
+        allow_nested_declared_paths=True,
+    )
+
+
+_S21_DECLARED_INVENTORY: Final = (
+    "temporal_candidate_year_evidence.csv",
+    "temporal_candidate_classification.csv",
+    "temporal_candidate_family_membership.csv",
+    "temporal_family_summary.csv",
+    "temporal_family_year_summary.csv",
+    "temporal_exact_zero_reconciliation.csv",
+    "reconciliation.json",
+    "methodology.md",
+    "input_inventory.json",
+    "provenance.json",
+    "temporal_summary.json",
+    "executive_summary.md",
+    "markdown_templates.json",
+    "manifest.json",
+)
+_S08_RUNTIME_CONTRACT: Final = _invocation_runtime_contract(
+    RuntimeObservationRole.BASELINE,
+    "S08",
+    "S09",
+)
+_S09_RUNTIME_CONTRACT: Final = _invocation_runtime_contract(
+    RuntimeObservationRole.INDEPENDENT_RERUN,
+    "S09",
+    "S08",
+)
+_S21_RUNTIME_CONTRACT: Final = RuntimeObservationContract(
+    runtime_contract_version=1,
+    role=RuntimeObservationRole.FUTURE_TEMPORAL_PACKAGE,
+    entry_contract=_RUNTIME_ENTRY_CONTRACT,
+    ordering=RuntimeEntryOrdering.DECLARED_INVENTORY,
+    inventory_source=RuntimeInventorySource.STATIC_DECLARED,
+    declared_inventory=_S21_DECLARED_INVENTORY,
+    expected_cardinality=len(_S21_DECLARED_INVENTORY),
+    manifest_path="manifest.json",
+    prohibited_paths=("research_manifest.json",),
+    authority_requirement=_RUNTIME_AUTHORITY_REQUIREMENT,
+    mutation_policy=RuntimeMutationDetectionPolicy.PORTABLE_TWO_PASS_SNAPSHOT_V1,
+    mutation_evidence_contract=_RUNTIME_MUTATION_EVIDENCE,
+    filesystem_evidence_policy=_RUNTIME_FILESYSTEM_POLICY,
+    availability_when_missing=(
+        RuntimeEvidenceAvailability.NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS
+    ),
+    pair_contract=None,
+    allow_nested_declared_paths=False,
+)
+
+
 SOURCE_CONTRACTS: Final = (
     _contract("S01", "temporal_candidate_year_evidence.csv", SourceCategory.DERIVED_STUDY_OUTPUT, "temporal annual-evidence stage", persisted=True, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=True),
     _contract("S02", "focused_validated_edge_candidate_pattern_lineage.csv", SourceCategory.PHYSICAL_IMMUTABLE_INPUT, "Generation 1 candidate-pattern lineage", persisted=True, in_scientific_identity=True, in_run_identity=True, in_child_package_identity=False, physical_schema=_S02_SCHEMA, source_schema_version=1),
@@ -344,8 +539,8 @@ SOURCE_CONTRACTS: Final = (
     _contract("S05", "temporal_candidate_family_membership.csv", SourceCategory.DERIVED_STUDY_OUTPUT, "temporal family-projection stage", persisted=True, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=True),
     _contract("S06", "candidate_mask_equivalence_members.csv", SourceCategory.PHYSICAL_IMMUTABLE_INPUT, "Candidate Mask Equivalence publication", persisted=True, in_scientific_identity=True, in_run_identity=True, in_child_package_identity=False, physical_schema=_S06_SCHEMA, source_schema_version=1),
     _contract("S07", "temporal_candidate_classification.csv", SourceCategory.DERIVED_STUDY_OUTPUT, "temporal classification stage", persisted=True, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=True),
-    _contract("S08", "baseline_package_snapshot", SourceCategory.RUNTIME_OBSERVATION, "baseline temporal execution", persisted=False, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=False),
-    _contract("S09", "independent_rerun_package_snapshot", SourceCategory.RUNTIME_OBSERVATION, "independent temporal rerun", persisted=False, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=False),
+    _contract("S08", "baseline_package_snapshot", SourceCategory.RUNTIME_OBSERVATION, "baseline temporal execution", persisted=False, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=False, runtime_observation_contract=_S08_RUNTIME_CONTRACT),
+    _contract("S09", "independent_rerun_package_snapshot", SourceCategory.RUNTIME_OBSERVATION, "independent temporal rerun", persisted=False, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=False, runtime_observation_contract=_S09_RUNTIME_CONTRACT),
     _contract("S10", "parent_evidence_lattice.csv", SourceCategory.PHYSICAL_IMMUTABLE_INPUT, "Parent Evidence publication", persisted=True, in_scientific_identity=True, in_run_identity=True, in_child_package_identity=False, physical_schema=_S10_SCHEMA, source_schema_version=1),
     _contract("S11", "exact_zero_mask_identity_summary.csv", SourceCategory.PHYSICAL_IMMUTABLE_INPUT, "Exact-Zero publication", persisted=True, in_scientific_identity=True, in_run_identity=True, in_child_package_identity=False, physical_schema=_S11_SCHEMA, source_schema_version=1),
     _contract("S12", "temporal_exact_zero_reconciliation.csv", SourceCategory.DERIVED_STUDY_OUTPUT, "temporal Exact-Zero reconciliation stage", persisted=True, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=True),
@@ -357,7 +552,7 @@ SOURCE_CONTRACTS: Final = (
     _contract("S18", "markdown_templates.json", SourceCategory.PHYSICAL_IMMUTABLE_INPUT, "Revision 3 preregistration package", persisted=True, in_scientific_identity=True, in_run_identity=True, in_child_package_identity=False, physical_schema=_S18_SCHEMA, source_schema_version=1),
     _contract("S19", "methodology.md", SourceCategory.RAW_BYTE_OUTPUT, "deterministic Markdown renderer", persisted=True, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=True),
     _contract("S20", "executive_summary.md", SourceCategory.RAW_BYTE_OUTPUT, "deterministic Markdown renderer", persisted=True, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=True),
-    _contract("S21", "future_temporal_package_tree_observation", SourceCategory.RUNTIME_OBSERVATION, "future temporal package observer", persisted=False, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=False),
+    _contract("S21", "future_temporal_package_tree_observation", SourceCategory.RUNTIME_OBSERVATION, "future temporal package observer", persisted=False, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=False, runtime_observation_contract=_S21_RUNTIME_CONTRACT),
 )
 
 
@@ -781,6 +976,61 @@ def _validate_registry() -> None:
             raise RuntimeError(
                 "A1 physical schema and source schema version must coexist"
             )
+
+    expected_runtime_roles = {
+        "S08": RuntimeObservationRole.BASELINE,
+        "S09": RuntimeObservationRole.INDEPENDENT_RERUN,
+        "S21": RuntimeObservationRole.FUTURE_TEMPORAL_PACKAGE,
+    }
+    runtime_contracts = {
+        contract.contract_id: contract.runtime_observation_contract
+        for contract in SOURCE_CONTRACTS
+        if contract.runtime_observation_contract is not None
+    }
+    if set(runtime_contracts) != set(expected_runtime_roles):
+        raise RuntimeError("A1 runtime-observation inventory is invalid")
+    for source_id, expected_role in expected_runtime_roles.items():
+        runtime_contract = runtime_contracts[source_id]
+        if runtime_contract is None or runtime_contract.role is not expected_role:
+            raise RuntimeError("A1 runtime source-to-role binding is invalid")
+        pair_contract = runtime_contract.pair_contract
+        if pair_contract is not None and pair_contract.source_id != source_id:
+            raise RuntimeError(
+                "A1 runtime pair owner mismatch: "
+                f"owner {source_id}, claimed {pair_contract.source_id}"
+            )
+    s08_runtime = runtime_contracts["S08"]
+    s09_runtime = runtime_contracts["S09"]
+    if s08_runtime is None or s09_runtime is None:
+        raise RuntimeError("A1 runtime pair is incomplete")
+    if (
+        s08_runtime.pair_contract is None
+        or s09_runtime.pair_contract is None
+        or s08_runtime.pair_contract.counterpart_source_id != "S09"
+        or s09_runtime.pair_contract.counterpart_source_id != "S08"
+    ):
+        raise RuntimeError("A1 runtime pair is not symmetric")
+    for field_name in (
+        "entry_contract",
+        "ordering",
+        "inventory_source",
+        "authority_requirement",
+        "mutation_policy",
+        "mutation_evidence_contract",
+        "filesystem_evidence_policy",
+        "availability_when_missing",
+    ):
+        if getattr(s08_runtime, field_name) != getattr(s09_runtime, field_name):
+            raise RuntimeError("A1 runtime pair metadata is incompatible")
+    s21_runtime = runtime_contracts["S21"]
+    if (
+        s21_runtime is None
+        or s21_runtime.declared_inventory != _S21_DECLARED_INVENTORY
+        or s21_runtime.expected_cardinality != len(_S21_DECLARED_INVENTORY)
+        or s21_runtime.manifest_path != "manifest.json"
+        or s21_runtime.prohibited_paths != ("research_manifest.json",)
+    ):
+        raise RuntimeError("A1 future-package observation contract is invalid")
 
     expected_view_ids = (
         "VALIDATED_COHORT_VIEW",

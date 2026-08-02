@@ -777,6 +777,439 @@ class LogicalViewContract:
             )
 
 
+class RuntimeObservationRole(str, Enum):
+    BASELINE = "BASELINE"
+    INDEPENDENT_RERUN = "INDEPENDENT_RERUN"
+    FUTURE_TEMPORAL_PACKAGE = "FUTURE_TEMPORAL_PACKAGE"
+
+
+class RuntimeEntryOrdering(str, Enum):
+    UTF8_RELATIVE_PATH = "UTF8_RELATIVE_PATH"
+    DECLARED_INVENTORY = "DECLARED_INVENTORY"
+
+
+class RuntimeInventorySource(str, Enum):
+    AUTHORITY_QUALIFIED_INVOCATION = "AUTHORITY_QUALIFIED_INVOCATION"
+    STATIC_DECLARED = "STATIC_DECLARED"
+
+
+class RuntimeByteEvidencePolicy(str, Enum):
+    RETAIN_EXACT_BYTES = "RETAIN_EXACT_BYTES"
+
+
+class RuntimeMutationDetectionPolicy(str, Enum):
+    PORTABLE_TWO_PASS_SNAPSHOT_V1 = "PORTABLE_TWO_PASS_SNAPSHOT_V1"
+
+
+class RuntimeEvidenceAvailability(str, Enum):
+    NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS = (
+        "NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS"
+    )
+
+
+_RUNTIME_ENTRY_FIELDS = (
+    "relative_path",
+    "byte_count",
+    "sha256",
+    "content_bytes",
+)
+_RUNTIME_AUTHORITY_IDENTITY_FIELDS = (
+    "execution_identity",
+    "scientific_run_identity",
+    "implementation_identity",
+    "package_instance_identity",
+    "generation_provenance_identity",
+)
+_RUNTIME_AUTHORITY_COLLECTION_FIELDS = ("frozen_input_identities",)
+_RUNTIME_AUTHORITY_OPERATIONAL_FIELDS = ("operational_root_fingerprint",)
+_RUNTIME_PAIR_EQUAL_FIELDS = (
+    "scientific_run_identity",
+    "implementation_identity",
+    "frozen_input_identities",
+    "package_contract_identity",
+    "package_contract_version",
+    "expected_inventory",
+    "entry_ordering",
+)
+_RUNTIME_PAIR_DISTINCT_FIELDS = (
+    "runtime_role",
+    "execution_identity",
+    "package_instance_identity",
+    "generation_provenance_identity",
+    "operational_root_fingerprint",
+)
+_RUNTIME_MUTATION_STEPS = (
+    "root_metadata_before",
+    "first_inventory",
+    "file_metadata_before_read",
+    "first_complete_bytes",
+    "file_metadata_after_read",
+    "second_inventory",
+    "second_complete_bytes",
+    "exact_cross_pass_equality",
+)
+_RUNTIME_FILE_METADATA_FIELDS = (
+    "file_type",
+    "device_identifier",
+    "file_identifier",
+    "size",
+    "mtime_ns",
+)
+_RUNTIME_ROOT_METADATA_FIELDS = (
+    "file_type",
+    "device_identifier",
+    "file_identifier",
+    "mtime_ns",
+)
+_RUNTIME_REJECTED_FILESYSTEM_EVIDENCE = (
+    "root_symlink",
+    "artifact_symlink",
+    "fifo",
+    "socket",
+    "block_device",
+    "character_device",
+    "unknown_file_type",
+    "undeclared_file",
+    "undeclared_directory",
+)
+
+
+def _require_exact_positive_int(value: object, field_name: str) -> None:
+    if type(value) is not int or value < 1:
+        raise ValueError(f"{field_name} must be an exact positive integer")
+
+
+def _require_exact_string_tuple(
+    value: object,
+    field_name: str,
+    *,
+    allow_empty: bool = False,
+) -> tuple[str, ...]:
+    if type(value) is not tuple:
+        raise TypeError(f"{field_name} must be an exact tuple")
+    if not allow_empty and not value:
+        raise ValueError(f"{field_name} must be nonempty")
+    if any(type(item) is not str or not item for item in value):
+        raise ValueError(f"{field_name} must contain nonempty exact strings")
+    if len(set(value)) != len(value):
+        raise ValueError(f"{field_name} must not contain duplicates")
+    return value
+
+
+@dataclass(frozen=True)
+class RuntimePathContract:
+    separator: str = "/"
+    case_sensitive: bool = True
+    unicode_normalization: str = "NONE"
+    allow_absolute: bool = False
+    allow_empty: bool = False
+    allow_nul: bool = False
+    allow_backslash: bool = False
+    allow_leading_separator: bool = False
+    allow_trailing_separator: bool = False
+    allow_repeated_separator: bool = False
+    allow_dot_component: bool = False
+    allow_dotdot_component: bool = False
+    allow_hidden_if_declared: bool = True
+    allow_nested_if_declared: bool = True
+    normalize_or_repair: bool = False
+
+    def __post_init__(self) -> None:
+        canonical = {
+            "separator": "/",
+            "case_sensitive": True,
+            "unicode_normalization": "NONE",
+            "allow_absolute": False,
+            "allow_empty": False,
+            "allow_nul": False,
+            "allow_backslash": False,
+            "allow_leading_separator": False,
+            "allow_trailing_separator": False,
+            "allow_repeated_separator": False,
+            "allow_dot_component": False,
+            "allow_dotdot_component": False,
+            "allow_hidden_if_declared": True,
+            "allow_nested_if_declared": True,
+            "normalize_or_repair": False,
+        }
+        if any(getattr(self, name) != expected for name, expected in canonical.items()):
+            raise ValueError("runtime path contract must use the frozen state")
+
+
+@dataclass(frozen=True)
+class RuntimeEntryContract:
+    contract_version: int
+    field_order: tuple[str, ...]
+    relative_path_type: str
+    byte_count_type: str
+    sha256_type: str
+    sha256_grammar: str
+    content_bytes_type: str
+    comparison_fields: tuple[str, ...]
+    byte_policy: RuntimeByteEvidencePolicy
+    path_contract: RuntimePathContract
+    persisted: bool
+
+    def __post_init__(self) -> None:
+        _require_exact_positive_int(self.contract_version, "contract_version")
+        _require_exact_string_tuple(self.field_order, "field_order")
+        _require_exact_string_tuple(self.comparison_fields, "comparison_fields")
+        if self.field_order != _RUNTIME_ENTRY_FIELDS:
+            raise ValueError("runtime entry field order is not canonical")
+        if self.comparison_fields != self.field_order:
+            raise ValueError("comparison fields must equal runtime entry fields")
+        labels = (
+            (self.relative_path_type, "POSIX_RELATIVE_PATH"),
+            (self.byte_count_type, "EXACT_NONNEGATIVE_INTEGER"),
+            (self.sha256_type, "RAW_SHA256"),
+            (self.sha256_grammar, "[0-9a-f]{64}"),
+            (self.content_bytes_type, "IMMUTABLE_BYTES"),
+        )
+        if any(observed != expected for observed, expected in labels):
+            raise ValueError("runtime entry scalar contract is not canonical")
+        if self.byte_policy is not RuntimeByteEvidencePolicy.RETAIN_EXACT_BYTES:
+            raise ValueError("runtime entries must retain exact bytes")
+        if not isinstance(self.path_contract, RuntimePathContract):
+            raise TypeError("path_contract must be a RuntimePathContract")
+        if self.persisted is not False:
+            raise ValueError("runtime entries must not be persisted")
+
+
+@dataclass(frozen=True)
+class RuntimeAuthorityRequirement:
+    authority_contract_version: int
+    authenticated: bool
+    package_contract_identity_required: bool
+    package_contract_version_required: bool
+    inventory_authority_required: bool
+    required_identity_fields: tuple[str, ...]
+    required_collection_fields: tuple[str, ...]
+    required_operational_fields: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        _require_exact_positive_int(
+            self.authority_contract_version,
+            "authority_contract_version",
+        )
+        required = (
+            (self.required_identity_fields, _RUNTIME_AUTHORITY_IDENTITY_FIELDS),
+            (self.required_collection_fields, _RUNTIME_AUTHORITY_COLLECTION_FIELDS),
+            (self.required_operational_fields, _RUNTIME_AUTHORITY_OPERATIONAL_FIELDS),
+        )
+        for observed, expected in required:
+            _require_exact_string_tuple(observed, "authority field inventory")
+            if observed != expected:
+                raise ValueError("runtime authority field inventory is not canonical")
+        if any(
+            value is not True
+            for value in (
+                self.authenticated,
+                self.package_contract_identity_required,
+                self.package_contract_version_required,
+                self.inventory_authority_required,
+            )
+        ):
+            raise ValueError("runtime authority requirements must be enabled")
+
+
+@dataclass(frozen=True)
+class RuntimeMutationEvidenceContract:
+    required_steps: tuple[str, ...]
+    file_metadata_fields: tuple[str, ...]
+    root_metadata_fields: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        required = (
+            (self.required_steps, _RUNTIME_MUTATION_STEPS),
+            (self.file_metadata_fields, _RUNTIME_FILE_METADATA_FIELDS),
+            (self.root_metadata_fields, _RUNTIME_ROOT_METADATA_FIELDS),
+        )
+        for observed, expected in required:
+            _require_exact_string_tuple(observed, "mutation evidence inventory")
+            if observed != expected:
+                raise ValueError("mutation evidence inventory is not canonical")
+
+
+@dataclass(frozen=True)
+class RuntimeFilesystemEvidencePolicy:
+    rejected_evidence: tuple[str, ...]
+    directories_are_traversal_only: bool
+    directories_are_package_entries: bool
+
+    def __post_init__(self) -> None:
+        _require_exact_string_tuple(self.rejected_evidence, "rejected_evidence")
+        if self.rejected_evidence != _RUNTIME_REJECTED_FILESYSTEM_EVIDENCE:
+            raise ValueError("filesystem rejection inventory is not canonical")
+        if self.directories_are_traversal_only is not True:
+            raise ValueError("directories must be traversal structure only")
+        if self.directories_are_package_entries is not False:
+            raise ValueError("directories must not be package entries")
+
+
+@dataclass(frozen=True)
+class RuntimePairCompatibilityContract:
+    source_id: str
+    counterpart_source_id: str
+    required_equal_fields: tuple[str, ...]
+    required_distinct_fields: tuple[str, ...]
+    exact_comparison_fields: tuple[str, ...]
+    require_symmetric_pair: bool
+
+    def __post_init__(self) -> None:
+        _require_nonempty(self.source_id, "source_id")
+        _require_nonempty(self.counterpart_source_id, "counterpart_source_id")
+        if self.source_id == self.counterpart_source_id:
+            raise ValueError("runtime pair must not self-pair")
+        inventories = (
+            (self.required_equal_fields, _RUNTIME_PAIR_EQUAL_FIELDS),
+            (self.required_distinct_fields, _RUNTIME_PAIR_DISTINCT_FIELDS),
+            (self.exact_comparison_fields, _RUNTIME_ENTRY_FIELDS),
+        )
+        for observed, expected in inventories:
+            _require_exact_string_tuple(observed, "runtime pair field inventory")
+            if observed != expected:
+                raise ValueError("runtime pair field inventory is not canonical")
+        if set(self.required_equal_fields) & set(self.required_distinct_fields):
+            raise ValueError("runtime pair equal and distinct fields overlap")
+        if self.require_symmetric_pair is not True:
+            raise ValueError("runtime pair must require symmetry")
+
+
+def _validate_static_runtime_path(path: str, *, allow_nested: bool) -> None:
+    if type(path) is not str or not path or "\x00" in path or "\\" in path:
+        raise ValueError("declared runtime path is invalid")
+    if path.startswith("/") or path.endswith("/") or "//" in path:
+        raise ValueError("declared runtime path is not relative canonical POSIX")
+    components = path.split("/")
+    if any(component in {"", ".", ".."} for component in components):
+        raise ValueError("declared runtime path contains a prohibited component")
+    if not allow_nested and len(components) != 1:
+        raise ValueError("nested declared runtime paths are prohibited")
+    try:
+        path.encode("utf-8", errors="strict")
+    except UnicodeEncodeError as error:
+        raise ValueError("declared runtime path is not valid UTF-8") from error
+
+
+@dataclass(frozen=True)
+class RuntimeObservationContract:
+    runtime_contract_version: int
+    role: RuntimeObservationRole
+    entry_contract: RuntimeEntryContract
+    ordering: RuntimeEntryOrdering
+    inventory_source: RuntimeInventorySource
+    declared_inventory: tuple[str, ...]
+    expected_cardinality: int | None
+    manifest_path: str | None
+    prohibited_paths: tuple[str, ...]
+    authority_requirement: RuntimeAuthorityRequirement
+    mutation_policy: RuntimeMutationDetectionPolicy
+    mutation_evidence_contract: RuntimeMutationEvidenceContract
+    filesystem_evidence_policy: RuntimeFilesystemEvidencePolicy
+    availability_when_missing: RuntimeEvidenceAvailability
+    pair_contract: RuntimePairCompatibilityContract | None
+    allow_nested_declared_paths: bool
+
+    def __post_init__(self) -> None:
+        _require_exact_positive_int(
+            self.runtime_contract_version,
+            "runtime_contract_version",
+        )
+        nested_types = (
+            (self.role, RuntimeObservationRole, "role"),
+            (self.entry_contract, RuntimeEntryContract, "entry_contract"),
+            (self.ordering, RuntimeEntryOrdering, "ordering"),
+            (self.inventory_source, RuntimeInventorySource, "inventory_source"),
+            (
+                self.authority_requirement,
+                RuntimeAuthorityRequirement,
+                "authority_requirement",
+            ),
+            (
+                self.mutation_policy,
+                RuntimeMutationDetectionPolicy,
+                "mutation_policy",
+            ),
+            (
+                self.mutation_evidence_contract,
+                RuntimeMutationEvidenceContract,
+                "mutation_evidence_contract",
+            ),
+            (
+                self.filesystem_evidence_policy,
+                RuntimeFilesystemEvidencePolicy,
+                "filesystem_evidence_policy",
+            ),
+            (
+                self.availability_when_missing,
+                RuntimeEvidenceAvailability,
+                "availability_when_missing",
+            ),
+        )
+        for value, expected_type, field_name in nested_types:
+            if not isinstance(value, expected_type):
+                raise TypeError(f"{field_name} has an invalid type")
+        _require_exact_string_tuple(
+            self.declared_inventory,
+            "declared_inventory",
+            allow_empty=True,
+        )
+        _require_exact_string_tuple(
+            self.prohibited_paths,
+            "prohibited_paths",
+            allow_empty=True,
+        )
+        if set(self.declared_inventory) & set(self.prohibited_paths):
+            raise ValueError("declared and prohibited runtime paths overlap")
+        if (
+            self.mutation_policy
+            is not RuntimeMutationDetectionPolicy.PORTABLE_TWO_PASS_SNAPSHOT_V1
+        ):
+            raise ValueError("unsupported runtime mutation policy")
+        if (
+            self.availability_when_missing
+            is not RuntimeEvidenceAvailability.NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS
+        ):
+            raise ValueError("runtime absence state is not canonical")
+        if type(self.allow_nested_declared_paths) is not bool:
+            raise TypeError("allow_nested_declared_paths must be a boolean")
+
+        if self.inventory_source is RuntimeInventorySource.AUTHORITY_QUALIFIED_INVOCATION:
+            if self.declared_inventory or self.expected_cardinality is not None:
+                raise ValueError("invocation inventory must not be statically declared")
+            if self.ordering is not RuntimeEntryOrdering.UTF8_RELATIVE_PATH:
+                raise ValueError("invocation inventory must use UTF-8 path ordering")
+            if self.pair_contract is None or self.manifest_path is not None:
+                raise ValueError("invocation inventory requires only pair metadata")
+            if self.allow_nested_declared_paths is not True:
+                raise ValueError("invocation inventories permit declared nested paths")
+        elif self.inventory_source is RuntimeInventorySource.STATIC_DECLARED:
+            _require_exact_positive_int(self.expected_cardinality, "expected_cardinality")
+            if not self.declared_inventory:
+                raise ValueError("static runtime inventory must be nonempty")
+            if self.expected_cardinality != len(self.declared_inventory):
+                raise ValueError("static runtime cardinality must equal inventory")
+            if self.ordering is not RuntimeEntryOrdering.DECLARED_INVENTORY:
+                raise ValueError("static runtime inventory must preserve declared order")
+            if self.pair_contract is not None:
+                raise ValueError("static runtime inventory must not have pair metadata")
+            if self.allow_nested_declared_paths is not False:
+                raise ValueError("static runtime inventory prohibits nested paths")
+        else:
+            raise ValueError("unsupported runtime inventory source")
+
+        for path in self.declared_inventory + self.prohibited_paths:
+            _validate_static_runtime_path(
+                path,
+                allow_nested=self.allow_nested_declared_paths,
+            )
+        if self.manifest_path is not None:
+            _validate_static_runtime_path(
+                self.manifest_path,
+                allow_nested=self.allow_nested_declared_paths,
+            )
+
+
 @dataclass(frozen=True)
 class SourceContract:
     contract_id: str
@@ -788,6 +1221,7 @@ class SourceContract:
     in_run_identity: bool
     in_child_package_identity: bool
     physical_schema: PhysicalSchemaContract | None = None
+    runtime_observation_contract: RuntimeObservationContract | None = None
 
     def __post_init__(self) -> None:
         _require_nonempty(self.contract_id, "contract_id")
@@ -803,6 +1237,14 @@ class SourceContract:
             raise TypeError(
                 "physical_schema must be a PhysicalSchemaContract or None"
             )
+        if self.runtime_observation_contract is not None and not isinstance(
+            self.runtime_observation_contract,
+            RuntimeObservationContract,
+        ):
+            raise TypeError(
+                "runtime_observation_contract must be a "
+                "RuntimeObservationContract or None"
+            )
         for field_name in (
             "persisted",
             "in_scientific_identity",
@@ -811,6 +1253,23 @@ class SourceContract:
         ):
             if not isinstance(getattr(self, field_name), bool):
                 raise TypeError(f"{field_name} must be a boolean")
+        is_runtime = self.category is SourceCategory.RUNTIME_OBSERVATION
+        has_runtime_contract = self.runtime_observation_contract is not None
+        if is_runtime != has_runtime_contract:
+            raise ValueError(
+                "runtime category and runtime observation contract must coexist"
+            )
+        if has_runtime_contract:
+            if self.physical_schema is not None:
+                raise ValueError("runtime source must not have a physical schema")
+            if self.persisted:
+                raise ValueError("runtime source must not be persisted")
+            if (
+                self.in_scientific_identity
+                or self.in_run_identity
+                or self.in_child_package_identity
+            ):
+                raise ValueError("runtime source must not participate in identity")
 
 
 @dataclass(frozen=True)

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import FrozenInstanceError, replace
+from dataclasses import FrozenInstanceError, is_dataclass, replace
 
 import pytest
 
@@ -1012,3 +1012,753 @@ def test_exact_integer_one_remains_valid_for_ordinals_and_cardinalities() -> Non
         complete_coverage=True,
         forbid_nonmember_output=True,
     ).record_count == 1
+
+
+RUNTIME_SOURCE_IDS = ("S08", "S09", "S21")
+S21_DECLARED_INVENTORY = (
+    "temporal_candidate_year_evidence.csv",
+    "temporal_candidate_classification.csv",
+    "temporal_candidate_family_membership.csv",
+    "temporal_family_summary.csv",
+    "temporal_family_year_summary.csv",
+    "temporal_exact_zero_reconciliation.csv",
+    "reconciliation.json",
+    "methodology.md",
+    "input_inventory.json",
+    "provenance.json",
+    "temporal_summary.json",
+    "executive_summary.md",
+    "markdown_templates.json",
+    "manifest.json",
+)
+RUNTIME_ENTRY_FIELDS = (
+    "relative_path",
+    "byte_count",
+    "sha256",
+    "content_bytes",
+)
+RUNTIME_REQUIRED_EQUAL_FIELDS = (
+    "scientific_run_identity",
+    "implementation_identity",
+    "frozen_input_identities",
+    "package_contract_identity",
+    "package_contract_version",
+    "expected_inventory",
+    "entry_ordering",
+)
+RUNTIME_REQUIRED_DISTINCT_FIELDS = (
+    "runtime_role",
+    "execution_identity",
+    "package_instance_identity",
+    "generation_provenance_identity",
+    "operational_root_fingerprint",
+)
+
+
+def _runtime_symbol(name: str) -> object:
+    return getattr(domain, name)
+
+
+def _source(source_id: str) -> SourceContract:
+    return next(
+        contract
+        for contract in SOURCE_CONTRACTS
+        if contract.contract_id == source_id
+    )
+
+
+def _runtime_contract(source_id: str) -> object:
+    contract = _source(source_id)
+    return contract.runtime_observation_contract
+
+
+def _registry_with_replaced_source(
+    replacement: SourceContract,
+) -> tuple[SourceContract, ...]:
+    return tuple(
+        replacement if contract.contract_id == replacement.contract_id else contract
+        for contract in SOURCE_CONTRACTS
+    )
+
+
+def test_exact_runtime_observation_contract_inventory() -> None:
+    observed = tuple(
+        contract.contract_id
+        for contract in SOURCE_CONTRACTS
+        if contract.runtime_observation_contract is not None
+    )
+
+    assert observed == RUNTIME_SOURCE_IDS
+
+
+def test_non_runtime_sources_have_no_runtime_observation_contract() -> None:
+    assert all(
+        contract.runtime_observation_contract is None
+        for contract in SOURCE_CONTRACTS
+        if contract.contract_id not in RUNTIME_SOURCE_IDS
+    )
+
+
+def test_runtime_sources_remain_nonpersisted_and_non_identity_bearing() -> None:
+    for source_id in RUNTIME_SOURCE_IDS:
+        contract = _source(source_id)
+        assert contract.category is SourceCategory.RUNTIME_OBSERVATION
+        assert contract.persisted is False
+        assert contract.in_scientific_identity is False
+        assert contract.in_run_identity is False
+        assert contract.in_child_package_identity is False
+
+
+def test_runtime_and_physical_contracts_are_mutually_exclusive() -> None:
+    for contract in SOURCE_CONTRACTS:
+        assert not (
+            contract.runtime_observation_contract is not None
+            and contract.physical_schema is not None
+        )
+
+
+def test_runtime_observation_enum_inventories_are_closed_and_exact() -> None:
+    expected = {
+        "RuntimeObservationRole": (
+            "BASELINE",
+            "INDEPENDENT_RERUN",
+            "FUTURE_TEMPORAL_PACKAGE",
+        ),
+        "RuntimeEntryOrdering": (
+            "UTF8_RELATIVE_PATH",
+            "DECLARED_INVENTORY",
+        ),
+        "RuntimeInventorySource": (
+            "AUTHORITY_QUALIFIED_INVOCATION",
+            "STATIC_DECLARED",
+        ),
+        "RuntimeByteEvidencePolicy": ("RETAIN_EXACT_BYTES",),
+        "RuntimeMutationDetectionPolicy": (
+            "PORTABLE_TWO_PASS_SNAPSHOT_V1",
+        ),
+        "RuntimeEvidenceAvailability": (
+            "NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS",
+        ),
+    }
+
+    for symbol_name, expected_values in expected.items():
+        enum_type = _runtime_symbol(symbol_name)
+        assert tuple(member.value for member in enum_type) == expected_values
+
+
+def test_runtime_metadata_dataclass_symbols_are_public_and_frozen() -> None:
+    for symbol_name in (
+        "RuntimePathContract",
+        "RuntimeEntryContract",
+        "RuntimeAuthorityRequirement",
+        "RuntimeMutationEvidenceContract",
+        "RuntimeFilesystemEvidencePolicy",
+        "RuntimePairCompatibilityContract",
+        "RuntimeObservationContract",
+    ):
+        contract_type = _runtime_symbol(symbol_name)
+        assert is_dataclass(contract_type)
+        assert contract_type.__dataclass_params__.frozen is True
+
+
+def test_runtime_contract_versions_are_explicit_and_separate() -> None:
+    for source_id in RUNTIME_SOURCE_IDS:
+        runtime_contract = _runtime_contract(source_id)
+        assert type(runtime_contract.runtime_contract_version) is int
+        assert runtime_contract.runtime_contract_version == 1
+        assert type(runtime_contract.entry_contract.contract_version) is int
+        assert runtime_contract.entry_contract.contract_version == 1
+        authority = runtime_contract.authority_requirement
+        assert type(authority.authority_contract_version) is int
+        assert authority.authority_contract_version == 1
+        assert not hasattr(runtime_contract, "a1_contract_version")
+        assert not hasattr(runtime_contract, "package_contract_version")
+
+
+@pytest.mark.parametrize("invalid_version", (True, False, 0, -1))
+def test_runtime_contract_versions_require_exact_positive_integers(
+    invalid_version: object,
+) -> None:
+    runtime_contract = _runtime_contract("S08")
+
+    with pytest.raises(ValueError, match="exact positive integer"):
+        replace(runtime_contract, runtime_contract_version=invalid_version)
+    with pytest.raises(ValueError, match="exact positive integer"):
+        replace(
+            runtime_contract.entry_contract,
+            contract_version=invalid_version,
+        )
+    with pytest.raises(ValueError, match="exact positive integer"):
+        replace(
+            runtime_contract.authority_requirement,
+            authority_contract_version=invalid_version,
+        )
+
+
+def test_runtime_path_contract_is_exact() -> None:
+    path = _runtime_contract("S08").entry_contract.path_contract
+
+    assert path.separator == "/"
+    assert path.case_sensitive is True
+    assert path.unicode_normalization == "NONE"
+    assert path.allow_absolute is False
+    assert path.allow_empty is False
+    assert path.allow_nul is False
+    assert path.allow_backslash is False
+    assert path.allow_leading_separator is False
+    assert path.allow_trailing_separator is False
+    assert path.allow_repeated_separator is False
+    assert path.allow_dot_component is False
+    assert path.allow_dotdot_component is False
+    assert path.allow_hidden_if_declared is True
+    assert path.allow_nested_if_declared is True
+    assert path.normalize_or_repair is False
+
+
+def test_runtime_path_contract_is_deeply_immutable() -> None:
+    path = _runtime_contract("S08").entry_contract.path_contract
+
+    _assert_no_mutable_container(path)
+    with pytest.raises(FrozenInstanceError):
+        path.separator = "\\"  # type: ignore[misc]
+
+
+@pytest.mark.parametrize(
+    "changes",
+    (
+        {"separator": "\\"},
+        {"case_sensitive": False},
+        {"unicode_normalization": "NFC"},
+        {"allow_absolute": True},
+        {"allow_dotdot_component": True},
+        {"normalize_or_repair": True},
+    ),
+)
+def test_runtime_path_contract_rejects_contradictory_configuration(
+    changes: dict[str, object],
+) -> None:
+    path = _runtime_contract("S08").entry_contract.path_contract
+
+    with pytest.raises(ValueError):
+        replace(path, **changes)
+
+
+def test_runtime_entry_contract_field_inventory_is_exact() -> None:
+    entry = _runtime_contract("S08").entry_contract
+
+    assert entry.field_order == RUNTIME_ENTRY_FIELDS
+    assert entry.relative_path_type == "POSIX_RELATIVE_PATH"
+    assert entry.byte_count_type == "EXACT_NONNEGATIVE_INTEGER"
+    assert entry.content_bytes_type == "IMMUTABLE_BYTES"
+    assert entry.comparison_fields == RUNTIME_ENTRY_FIELDS
+    assert entry.persisted is False
+
+
+def test_runtime_entry_contract_requires_exact_byte_evidence() -> None:
+    byte_policy = _runtime_symbol("RuntimeByteEvidencePolicy")
+    entry = _runtime_contract("S08").entry_contract
+
+    assert entry.byte_policy is byte_policy.RETAIN_EXACT_BYTES
+    assert "content_bytes" in entry.comparison_fields
+
+
+def test_runtime_entry_contract_uses_raw_sha256_grammar() -> None:
+    entry = _runtime_contract("S08").entry_contract
+
+    assert entry.sha256_type == "RAW_SHA256"
+    assert entry.sha256_grammar == "[0-9a-f]{64}"
+
+
+def test_runtime_entry_contract_is_deeply_immutable() -> None:
+    entry = _runtime_contract("S08").entry_contract
+
+    _assert_no_mutable_container(entry)
+    with pytest.raises(FrozenInstanceError):
+        entry.persisted = True  # type: ignore[misc]
+
+
+@pytest.mark.parametrize(
+    "changes",
+    (
+        {"field_order": RUNTIME_ENTRY_FIELDS[:-1]},
+        {"field_order": RUNTIME_ENTRY_FIELDS + ("extra",)},
+        {"field_order": tuple(reversed(RUNTIME_ENTRY_FIELDS))},
+        {"field_order": ("relative_path",) * 4},
+        {"comparison_fields": RUNTIME_ENTRY_FIELDS[:-1]},
+        {"persisted": True},
+    ),
+)
+def test_runtime_entry_contract_rejects_invalid_field_or_comparison_inventory(
+    changes: dict[str, object],
+) -> None:
+    entry = _runtime_contract("S08").entry_contract
+
+    with pytest.raises(ValueError):
+        replace(entry, **changes)
+
+
+def test_runtime_authority_requirements_are_exact() -> None:
+    authority = _runtime_contract("S08").authority_requirement
+
+    assert authority.required_identity_fields == (
+        "execution_identity",
+        "scientific_run_identity",
+        "implementation_identity",
+        "package_instance_identity",
+        "generation_provenance_identity",
+    )
+    assert authority.required_collection_fields == (
+        "frozen_input_identities",
+    )
+    assert authority.required_operational_fields == (
+        "operational_root_fingerprint",
+    )
+    assert authority.authenticated is True
+    assert authority.package_contract_identity_required is True
+    assert authority.package_contract_version_required is True
+    assert authority.inventory_authority_required is True
+
+
+def test_runtime_authority_requirements_are_deeply_immutable() -> None:
+    authority = _runtime_contract("S08").authority_requirement
+
+    _assert_no_mutable_container(authority)
+    with pytest.raises(FrozenInstanceError):
+        authority.authenticated = False  # type: ignore[misc]
+
+
+@pytest.mark.parametrize(
+    "field_name,invalid_value",
+    (
+        ("required_identity_fields", ("execution_identity",)),
+        (
+            "required_identity_fields",
+            ("execution_identity", "execution_identity"),
+        ),
+        (
+            "required_identity_fields",
+            (
+                "execution_identity",
+                "scientific_run_identity",
+                "implementation_identity",
+                "package_instance_identity",
+                "generation_provenance_identity",
+                "extra",
+            ),
+        ),
+        ("required_collection_fields", ()),
+        ("required_operational_fields", ()),
+    ),
+)
+def test_runtime_authority_requirements_reject_missing_duplicate_or_extra_fields(
+    field_name: str,
+    invalid_value: tuple[str, ...],
+) -> None:
+    authority = _runtime_contract("S08").authority_requirement
+
+    with pytest.raises(ValueError):
+        replace(authority, **{field_name: invalid_value})
+
+
+@pytest.mark.parametrize(
+    "source_id,role_name,counterpart",
+    (
+        ("S08", "BASELINE", "S09"),
+        ("S09", "INDEPENDENT_RERUN", "S08"),
+    ),
+)
+def test_s08_s09_runtime_contracts_are_exact(
+    source_id: str,
+    role_name: str,
+    counterpart: str,
+) -> None:
+    role = _runtime_symbol("RuntimeObservationRole")
+    inventory_source = _runtime_symbol("RuntimeInventorySource")
+    ordering = _runtime_symbol("RuntimeEntryOrdering")
+    runtime_contract = _runtime_contract(source_id)
+
+    assert runtime_contract.role is getattr(role, role_name)
+    assert runtime_contract.inventory_source is inventory_source.AUTHORITY_QUALIFIED_INVOCATION
+    assert runtime_contract.ordering is ordering.UTF8_RELATIVE_PATH
+    assert runtime_contract.declared_inventory == ()
+    assert runtime_contract.expected_cardinality is None
+    assert runtime_contract.pair_contract.counterpart_source_id == counterpart
+
+
+def test_s08_s09_pairing_is_symmetric() -> None:
+    s08_pair = _runtime_contract("S08").pair_contract
+    s09_pair = _runtime_contract("S09").pair_contract
+
+    assert s08_pair.counterpart_source_id == "S09"
+    assert s09_pair.counterpart_source_id == "S08"
+    assert s08_pair.require_symmetric_pair is True
+    assert s09_pair.require_symmetric_pair is True
+
+
+def test_runtime_pair_owner_and_counterpart_bindings_are_exact() -> None:
+    s08_pair = _runtime_contract("S08").pair_contract
+    s09_pair = _runtime_contract("S09").pair_contract
+
+    assert s08_pair.source_id == "S08"
+    assert s08_pair.counterpart_source_id == "S09"
+    assert s09_pair.source_id == "S09"
+    assert s09_pair.counterpart_source_id == "S08"
+
+
+@pytest.mark.parametrize("source_id", ("S08", "S09"))
+def test_runtime_pair_source_id_must_match_owning_source(
+    source_id: str,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    source = _source(source_id)
+    invalid_pair = replace(
+        source.runtime_observation_contract.pair_contract,
+        source_id="S99",
+    )
+    invalid_runtime = replace(
+        source.runtime_observation_contract,
+        pair_contract=invalid_pair,
+    )
+    replacement = replace(
+        source,
+        runtime_observation_contract=invalid_runtime,
+    )
+    monkeypatch.setattr(
+        registry,
+        "SOURCE_CONTRACTS",
+        _registry_with_replaced_source(replacement),
+    )
+
+    with pytest.raises(RuntimeError):
+        registry._validate_registry()
+
+
+def test_runtime_pair_compatibility_fields_are_exact() -> None:
+    for source_id in ("S08", "S09"):
+        pair = _runtime_contract(source_id).pair_contract
+        assert pair.required_equal_fields == RUNTIME_REQUIRED_EQUAL_FIELDS
+        assert pair.required_distinct_fields == RUNTIME_REQUIRED_DISTINCT_FIELDS
+        assert pair.exact_comparison_fields == RUNTIME_ENTRY_FIELDS
+
+
+def test_runtime_pair_contract_requires_authenticated_independence_provenance() -> None:
+    authority = _runtime_contract("S08").authority_requirement
+    pair = _runtime_contract("S08").pair_contract
+
+    assert authority.authenticated is True
+    assert {
+        "execution_identity",
+        "package_instance_identity",
+        "generation_provenance_identity",
+    }.issubset(authority.required_identity_fields)
+    assert "operational_root_fingerprint" in authority.required_operational_fields
+    assert {
+        "execution_identity",
+        "package_instance_identity",
+        "generation_provenance_identity",
+        "operational_root_fingerprint",
+    }.issubset(pair.required_distinct_fields)
+
+
+@pytest.mark.parametrize(
+    "field_name,invalid_value",
+    (
+        ("counterpart_source_id", "S08"),
+        ("required_equal_fields", RUNTIME_REQUIRED_EQUAL_FIELDS[:-1]),
+        ("required_distinct_fields", RUNTIME_REQUIRED_DISTINCT_FIELDS[:-1]),
+        ("exact_comparison_fields", RUNTIME_ENTRY_FIELDS[:-1]),
+        ("require_symmetric_pair", False),
+    ),
+)
+def test_runtime_pair_contract_rejects_contradictory_states(
+    field_name: str,
+    invalid_value: object,
+) -> None:
+    pair = _runtime_contract("S08").pair_contract
+
+    with pytest.raises(ValueError):
+        replace(pair, **{field_name: invalid_value})
+
+
+def test_s21_runtime_contract_is_exact() -> None:
+    role = _runtime_symbol("RuntimeObservationRole")
+    inventory_source = _runtime_symbol("RuntimeInventorySource")
+    ordering = _runtime_symbol("RuntimeEntryOrdering")
+    s21 = _runtime_contract("S21")
+
+    assert s21.role is role.FUTURE_TEMPORAL_PACKAGE
+    assert s21.inventory_source is inventory_source.STATIC_DECLARED
+    assert s21.ordering is ordering.DECLARED_INVENTORY
+    assert s21.expected_cardinality == 14
+    assert s21.pair_contract is None
+
+
+def test_s21_declared_inventory_order_is_exact() -> None:
+    assert _runtime_contract("S21").declared_inventory == S21_DECLARED_INVENTORY
+
+
+def test_s21_manifest_and_prohibited_paths_are_exact() -> None:
+    s21 = _runtime_contract("S21")
+
+    assert s21.manifest_path == "manifest.json"
+    assert s21.declared_inventory[-1] == "manifest.json"
+    assert s21.prohibited_paths == ("research_manifest.json",)
+    assert "research_manifest.json" not in s21.declared_inventory
+    assert all("/" not in path for path in s21.declared_inventory)
+
+
+def test_portable_two_pass_mutation_policy_is_exact() -> None:
+    mutation_policy = _runtime_symbol("RuntimeMutationDetectionPolicy")
+    runtime_contract = _runtime_contract("S08")
+    evidence = runtime_contract.mutation_evidence_contract
+
+    assert runtime_contract.mutation_policy is mutation_policy.PORTABLE_TWO_PASS_SNAPSHOT_V1
+    assert evidence.required_steps == (
+        "root_metadata_before",
+        "first_inventory",
+        "file_metadata_before_read",
+        "first_complete_bytes",
+        "file_metadata_after_read",
+        "second_inventory",
+        "second_complete_bytes",
+        "exact_cross_pass_equality",
+    )
+    assert evidence.file_metadata_fields == (
+        "file_type",
+        "device_identifier",
+        "file_identifier",
+        "size",
+        "mtime_ns",
+    )
+    assert evidence.root_metadata_fields == (
+        "file_type",
+        "device_identifier",
+        "file_identifier",
+        "mtime_ns",
+    )
+
+
+def test_linux_hardening_is_not_a_runtime_semantic_mode() -> None:
+    mutation_policy = _runtime_symbol("RuntimeMutationDetectionPolicy")
+
+    assert not hasattr(mutation_policy, "LINUX_DESCRIPTOR_HARDENED")
+
+
+def test_mutation_policy_metadata_is_deeply_immutable() -> None:
+    runtime_contract = _runtime_contract("S08")
+
+    _assert_no_mutable_container(runtime_contract.mutation_evidence_contract)
+
+
+@pytest.mark.parametrize(
+    "field_name,invalid_value",
+    (
+        ("required_steps", ("first_inventory",)),
+        ("file_metadata_fields", ("file_type",)),
+        ("root_metadata_fields", ("file_type",)),
+        (
+            "required_steps",
+            ("root_metadata_before", "root_metadata_before"),
+        ),
+    ),
+)
+def test_mutation_evidence_contract_rejects_invalid_inventories(
+    field_name: str,
+    invalid_value: tuple[str, ...],
+) -> None:
+    evidence = _runtime_contract("S08").mutation_evidence_contract
+
+    with pytest.raises(ValueError):
+        replace(evidence, **{field_name: invalid_value})
+
+
+def test_runtime_filesystem_evidence_policy_is_exact() -> None:
+    expected_rejections = (
+        "root_symlink",
+        "artifact_symlink",
+        "fifo",
+        "socket",
+        "block_device",
+        "character_device",
+        "unknown_file_type",
+        "undeclared_file",
+        "undeclared_directory",
+    )
+    for source_id in RUNTIME_SOURCE_IDS:
+        runtime_contract = _runtime_contract(source_id)
+        policy = runtime_contract.filesystem_evidence_policy
+        assert policy.rejected_evidence == expected_rejections
+        assert policy.directories_are_traversal_only is True
+        assert policy.directories_are_package_entries is False
+        _assert_no_mutable_container(policy)
+
+    assert _runtime_contract("S08").allow_nested_declared_paths is True
+    assert _runtime_contract("S09").allow_nested_declared_paths is True
+    assert _runtime_contract("S21").allow_nested_declared_paths is False
+
+
+@pytest.mark.parametrize(
+    "changes",
+    (
+        {"rejected_evidence": ("root_symlink",)},
+        {"rejected_evidence": ("root_symlink", "root_symlink")},
+        {"directories_are_traversal_only": False},
+        {"directories_are_package_entries": True},
+    ),
+)
+def test_filesystem_evidence_policy_rejects_contradictory_states(
+    changes: dict[str, object],
+) -> None:
+    policy = _runtime_contract("S08").filesystem_evidence_policy
+
+    with pytest.raises(ValueError):
+        replace(policy, **changes)
+
+
+def test_runtime_contract_owns_normalized_policy_metadata() -> None:
+    for source_id in RUNTIME_SOURCE_IDS:
+        runtime_contract = _runtime_contract(source_id)
+        assert isinstance(
+            runtime_contract.mutation_evidence_contract,
+            _runtime_symbol("RuntimeMutationEvidenceContract"),
+        )
+        assert isinstance(
+            runtime_contract.filesystem_evidence_policy,
+            _runtime_symbol("RuntimeFilesystemEvidencePolicy"),
+        )
+        assert not hasattr(runtime_contract, "mutation_required_steps")
+        assert not hasattr(runtime_contract, "rejected_filesystem_evidence")
+
+
+def test_runtime_pair_shares_normalized_policy_metadata() -> None:
+    s08 = _runtime_contract("S08")
+    s09 = _runtime_contract("S09")
+
+    assert s08.mutation_policy is s09.mutation_policy
+    assert s08.mutation_evidence_contract == s09.mutation_evidence_contract
+    assert s08.filesystem_evidence_policy == s09.filesystem_evidence_policy
+
+
+@pytest.mark.parametrize(
+    "source_id,invalid_value",
+    (("S08", False), ("S09", False), ("S21", True)),
+)
+def test_runtime_contract_rejects_wrong_nested_path_policy(
+    source_id: str,
+    invalid_value: bool,
+) -> None:
+    runtime_contract = _runtime_contract(source_id)
+
+    with pytest.raises(ValueError):
+        replace(runtime_contract, allow_nested_declared_paths=invalid_value)
+
+
+def test_runtime_missing_evidence_state_is_exact() -> None:
+    availability = _runtime_symbol("RuntimeEvidenceAvailability")
+
+    for source_id in RUNTIME_SOURCE_IDS:
+        assert (
+            _runtime_contract(source_id).availability_when_missing
+            is availability.NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS
+        )
+
+
+def test_runtime_observations_define_no_new_identity() -> None:
+    for source_id in RUNTIME_SOURCE_IDS:
+        runtime_contract = _runtime_contract(source_id)
+        assert not hasattr(runtime_contract, "identity_contract")
+        assert not hasattr(runtime_contract, "observation_identity")
+
+
+def test_source_contract_rejects_invalid_runtime_contract_attachments() -> None:
+    runtime_contract = _runtime_contract("S08")
+
+    with pytest.raises(ValueError):
+        replace(_source("S08"), runtime_observation_contract=None)
+    with pytest.raises(ValueError):
+        replace(_source("S01"), runtime_observation_contract=runtime_contract)
+    with pytest.raises(ValueError):
+        replace(
+            _source("S08"),
+            physical_schema=_source("S02").physical_schema,
+        )
+    with pytest.raises(ValueError):
+        replace(_source("S08"), persisted=True)
+    with pytest.raises(ValueError):
+        replace(_source("S08"), in_scientific_identity=True)
+    with pytest.raises(ValueError):
+        replace(_source("S08"), in_run_identity=True)
+    with pytest.raises(ValueError):
+        replace(_source("S08"), in_child_package_identity=True)
+
+
+def test_runtime_registry_cross_entry_invariants_are_enforced(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    replacement = replace(
+        _source("S08"),
+        category=SourceCategory.DERIVED_STUDY_OUTPUT,
+        runtime_observation_contract=None,
+    )
+    monkeypatch.setattr(
+        registry,
+        "SOURCE_CONTRACTS",
+        _registry_with_replaced_source(replacement),
+    )
+
+    with pytest.raises(RuntimeError):
+        registry._validate_registry()
+
+
+def test_runtime_registry_rejects_a_fourth_runtime_contract(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    replacement = replace(
+        _source("S15"),
+        category=SourceCategory.RUNTIME_OBSERVATION,
+        runtime_observation_contract=_runtime_contract("S08"),
+    )
+    monkeypatch.setattr(
+        registry,
+        "SOURCE_CONTRACTS",
+        _registry_with_replaced_source(replacement),
+    )
+
+    with pytest.raises(RuntimeError):
+        registry._validate_registry()
+
+
+def test_runtime_registry_rejects_wrong_source_to_role_mapping(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    s08_runtime = _runtime_contract("S08")
+    s09_runtime = _runtime_contract("S09")
+    replacements = {
+        "S08": replace(_source("S08"), runtime_observation_contract=s09_runtime),
+        "S09": replace(_source("S09"), runtime_observation_contract=s08_runtime),
+    }
+    monkeypatch.setattr(
+        registry,
+        "SOURCE_CONTRACTS",
+        tuple(replacements.get(value.contract_id, value) for value in SOURCE_CONTRACTS),
+    )
+
+    with pytest.raises(RuntimeError):
+        registry._validate_registry()
+
+
+def test_runtime_registry_metadata_has_no_execution_or_publication_dependency() -> None:
+    forbidden_module_roots = {
+        "hashlib",
+        "os",
+        "pathlib",
+        "src.research.analysis",
+        "src.research.temporal_stability.runtime_observations",
+    }
+
+    for module in (domain, registry):
+        imported_modules = {
+            getattr(value, "__module__", "")
+            for value in module.__dict__.values()
+        }
+        assert imported_modules.isdisjoint(forbidden_module_roots)
