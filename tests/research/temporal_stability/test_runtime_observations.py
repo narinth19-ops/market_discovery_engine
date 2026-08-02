@@ -2,7 +2,12 @@ from __future__ import annotations
 
 import hashlib
 import inspect
+import os
+import socket
+import stat
+import tempfile
 from dataclasses import FrozenInstanceError, fields, is_dataclass, replace
+from pathlib import Path
 
 import pytest
 
@@ -18,6 +23,7 @@ from src.research.temporal_stability.runtime_observations import (
 from src.research.temporal_stability.source_contract_domain import (
     A1FailureCode,
     RuntimeEntryOrdering,
+    RuntimeObservationContract,
     RuntimeObservationRole,
     RuntimePathContract,
     SourceCategory,
@@ -32,6 +38,7 @@ PUBLIC_EXPORTS = (
     "RuntimeObservationAuthority",
     "RuntimeObservationValidationError",
     "RuntimePackageObservation",
+    "build_runtime_package_observation",
     "validate_runtime_observation_authority",
     "validate_runtime_package_observation",
 )
@@ -64,7 +71,6 @@ OBSERVATION_FIELDS = (
     "entries",
 )
 DEFERRED_SYMBOLS = (
-    "build_runtime_package_observation",
     "validate_independent_runtime_observation_pair",
     "validate_future_package_observation",
     "ValidatedRuntimeObservationPair",
@@ -670,18 +676,1015 @@ def test_runtime_observation_domain_has_no_filesystem_or_publication_dependency(
         getattr(value, "__module__", "") for value in runtime.__dict__.values()
     }
     forbidden = {
-        "os",
-        "pathlib",
-        "stat",
         "src.research.analysis",
         "src.research.temporal_stability.source_authority",
         "src.research.temporal_stability.physical_schema_validation",
         "src.research.temporal_stability.logical_views",
     }
     assert imported_modules.isdisjoint(forbidden)
-    source = inspect.getsource(runtime)
-    assert "runtime_observations.py" not in source or "Path(" not in source
 
 
 def test_runtime_observation_commit_one_excludes_future_phase_symbols() -> None:
     assert all(not hasattr(runtime, symbol) for symbol in DEFERRED_SYMBOLS)
+
+
+def _builder():
+    builder = runtime.build_runtime_package_observation
+    assert callable(builder)
+    return builder
+
+
+def _write_runtime_tree(root: Path, contents: dict[str, bytes]) -> None:
+    for relative_path, content in contents.items():
+        destination = root / relative_path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(content)
+
+
+def _build_runtime_tree(
+    root: Path,
+    contents: dict[str, bytes],
+    *,
+    source_id: str = "S08",
+    authority: RuntimeObservationAuthority | None = None,
+) -> RuntimePackageObservation:
+    _write_runtime_tree(root, contents)
+    resolved_authority = authority or _authority(
+        source_id,
+        expected_inventory=tuple(contents),
+    )
+    return _builder()(source_id, resolved_authority, root)
+
+
+def _assert_runtime_failure(
+    expected: A1FailureCode,
+    operation,
+) -> None:
+    with pytest.raises(RuntimeObservationValidationError) as error:
+        operation()
+    assert error.value.failure_code is expected
+
+
+def test_runtime_package_observation_builder_is_public() -> None:
+    assert callable(runtime.build_runtime_package_observation)
+
+
+def test_runtime_package_construction_commit_excludes_future_phase_symbols() -> None:
+    assert all(not hasattr(runtime, symbol) for symbol in DEFERRED_SYMBOLS)
+
+
+class _ArbitraryPathLike:
+    def __fspath__(self) -> str:
+        return "."
+
+
+@pytest.mark.parametrize(
+    "source_id,authority,root_factory",
+    (
+        (b"S08", None, lambda path: path),
+        ("", None, lambda path: path),
+        ("S08", object(), lambda path: path),
+        ("S08", None, str),
+        ("S08", None, lambda path: str(path).encode("utf-8")),
+        ("S08", None, lambda path: _ArbitraryPathLike()),
+        ("S08", None, lambda path: object()),
+    ),
+)
+def test_build_runtime_package_observation_rejects_wrong_input_types(
+    tmp_path: Path,
+    source_id: object,
+    authority: object | None,
+    root_factory,
+) -> None:
+    builder = _builder()
+    resolved_authority = authority if authority is not None else _authority()
+    root = root_factory(tmp_path)
+    with pytest.raises(TypeError):
+        builder(source_id, resolved_authority, root)
+
+
+def test_build_runtime_package_observation_constructs_exact_immutable_snapshot(
+    tmp_path: Path,
+) -> None:
+    contents = {"a.txt": b"alpha", "nested/b.bin": b"\x00\xff"}
+    authority = _authority(expected_inventory=tuple(contents))
+    observation = _build_runtime_tree(tmp_path, contents, authority=authority)
+    assert type(observation) is RuntimePackageObservation
+    assert observation.source_id == "S08"
+    assert observation.authority is authority
+    assert tuple(entry.relative_path for entry in observation.entries) == tuple(contents)
+    assert tuple(entry.content_bytes for entry in observation.entries) == tuple(contents.values())
+    assert tuple(entry.byte_count for entry in observation.entries) == (5, 2)
+    assert tuple(entry.sha256 for entry in observation.entries) == tuple(
+        hashlib.sha256(content).hexdigest() for content in contents.values()
+    )
+    assert validate_runtime_package_observation(observation) is observation
+    assert not hasattr(observation, "package_root")
+
+
+def test_runtime_package_builder_accepts_declared_empty_file(tmp_path: Path) -> None:
+    observation = _build_runtime_tree(tmp_path, {"empty.bin": b""})
+    entry = observation.entries[0]
+    assert entry.byte_count == 0
+    assert entry.content_bytes == b""
+    assert entry.sha256 == hashlib.sha256(b"").hexdigest()
+
+
+def test_runtime_package_builder_uses_authority_utf8_order(tmp_path: Path) -> None:
+    ordered = tuple(sorted(("z.txt", "ä.txt", "a.txt"), key=lambda value: value.encode("utf-8")))
+    for path in reversed(ordered):
+        _write_runtime_tree(tmp_path, {path: path.encode("utf-8")})
+    observation = _builder()("S08", _authority(expected_inventory=ordered), tmp_path)
+    assert tuple(entry.relative_path for entry in observation.entries) == ordered
+
+
+def test_runtime_package_builder_constructs_generic_s21_observation(tmp_path: Path) -> None:
+    contract = get_source_contract("S21").runtime_observation_contract
+    assert contract is not None
+    contents = {path: path.encode("utf-8") for path in reversed(contract.declared_inventory)}
+    _write_runtime_tree(tmp_path, contents)
+    observation = _builder()(
+        "S21",
+        _authority("S21", expected_inventory=contract.declared_inventory),
+        tmp_path,
+    )
+    assert observation.role is RuntimeObservationRole.FUTURE_TEMPORAL_PACKAGE
+    assert tuple(entry.relative_path for entry in observation.entries) == contract.declared_inventory
+    assert observation.record_count == 14
+    assert observation.entries[-1].relative_path == "manifest.json"
+    assert observation.entries[-1].content_bytes == b"manifest.json"
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    ("missing_file", "extra_file", "hidden_file", "nested_file", "empty_directory", "nonempty_directory"),
+)
+def test_runtime_package_builder_rejects_inventory_mismatch(
+    tmp_path: Path,
+    mutation: str,
+) -> None:
+    builder = _builder()
+    authority = _authority(expected_inventory=("a.txt",))
+    if mutation != "missing_file":
+        _write_runtime_tree(tmp_path, {"a.txt": b"a"})
+    if mutation == "extra_file":
+        _write_runtime_tree(tmp_path, {"extra.txt": b"x"})
+    elif mutation == "hidden_file":
+        _write_runtime_tree(tmp_path, {".extra": b"x"})
+    elif mutation == "nested_file":
+        _write_runtime_tree(tmp_path, {"extra/x.txt": b"x"})
+    elif mutation == "empty_directory":
+        (tmp_path / "extra").mkdir()
+    elif mutation == "nonempty_directory":
+        _write_runtime_tree(tmp_path, {"extra/x.txt": b"x"})
+    _assert_runtime_failure(
+        A1FailureCode.CARDINALITY_FAILURE,
+        lambda: builder("S08", authority, tmp_path),
+    )
+
+
+def test_runtime_package_builder_allows_only_required_parent_directories(tmp_path: Path) -> None:
+    observation = _build_runtime_tree(tmp_path, {"nested/deep/a.txt": b"a"})
+    assert tuple(entry.relative_path for entry in observation.entries) == ("nested/deep/a.txt",)
+    assert all(type(entry) is PackageTreeEntry for entry in observation.entries)
+
+
+def test_runtime_package_builder_rejects_undeclared_sibling_directory(tmp_path: Path) -> None:
+    builder = _builder()
+    _write_runtime_tree(tmp_path, {"nested/a.txt": b"a"})
+    (tmp_path / "sibling").mkdir()
+    _assert_runtime_failure(
+        A1FailureCode.CARDINALITY_FAILURE,
+        lambda: builder("S08", _authority(expected_inventory=("nested/a.txt",)), tmp_path),
+    )
+
+
+def test_runtime_package_builder_rejects_nested_directory_for_static_top_level_source(
+    tmp_path: Path,
+) -> None:
+    builder = _builder()
+    contract = get_source_contract("S21").runtime_observation_contract
+    assert contract is not None
+    _write_runtime_tree(tmp_path, {path: b"x" for path in contract.declared_inventory})
+    (tmp_path / "nested").mkdir()
+    _assert_runtime_failure(
+        A1FailureCode.CARDINALITY_FAILURE,
+        lambda: builder(
+            "S21",
+            _authority("S21", expected_inventory=contract.declared_inventory),
+            tmp_path,
+        ),
+    )
+
+
+@pytest.mark.parametrize("declared", (".hidden", ".hidden/a.txt"))
+def test_runtime_package_builder_accepts_declared_hidden_evidence(
+    tmp_path: Path,
+    declared: str,
+) -> None:
+    observation = _build_runtime_tree(tmp_path, {declared: b"hidden"})
+    assert observation.entries[0].relative_path == declared
+
+
+@pytest.mark.parametrize("hidden", (".extra", ".extra/a.txt"))
+def test_runtime_package_builder_rejects_undeclared_hidden_evidence(
+    tmp_path: Path,
+    hidden: str,
+) -> None:
+    builder = _builder()
+    _write_runtime_tree(tmp_path, {"a.txt": b"a", hidden: b"hidden"})
+    _assert_runtime_failure(
+        A1FailureCode.CARDINALITY_FAILURE,
+        lambda: builder("S08", _authority(), tmp_path),
+    )
+
+
+@pytest.mark.parametrize("root_kind", ("missing", "file"))
+def test_runtime_package_builder_rejects_missing_or_nondirectory_root(
+    tmp_path: Path,
+    root_kind: str,
+) -> None:
+    builder = _builder()
+    root = tmp_path / "root"
+    if root_kind == "file":
+        root.write_bytes(b"file")
+    _assert_runtime_failure(
+        A1FailureCode.UNSUPPORTED_EVIDENCE,
+        lambda: builder("S08", _authority(), root),
+    )
+
+
+def test_runtime_package_builder_rejects_root_symlink(tmp_path: Path) -> None:
+    builder = _builder()
+    target = tmp_path / "target"
+    target.mkdir()
+    _write_runtime_tree(target, {"a.txt": b"a"})
+    link = tmp_path / "link"
+    link.symlink_to(target, target_is_directory=True)
+    _assert_runtime_failure(
+        A1FailureCode.UNSUPPORTED_EVIDENCE,
+        lambda: builder("S08", _authority(), link),
+    )
+
+
+@pytest.mark.parametrize("field_name,invalid", (("device_identifier", True), ("file_identifier", None), ("mtime_ns", "1")))
+def test_runtime_package_builder_requires_exact_root_metadata(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    field_name: str,
+    invalid: object,
+) -> None:
+    builder = _builder()
+    _write_runtime_tree(tmp_path, {"a.txt": b"a"})
+    original = runtime._snapshot_root_metadata
+
+    def invalid_snapshot(path: Path):
+        return replace(original(path), **{field_name: invalid})
+
+    monkeypatch.setattr(runtime, "_snapshot_root_metadata", invalid_snapshot)
+    _assert_runtime_failure(
+        A1FailureCode.UNSUPPORTED_EVIDENCE,
+        lambda: builder("S08", _authority(), tmp_path),
+    )
+
+
+@pytest.mark.parametrize("entry_kind", ("symlink", "directory", "fifo", "socket"))
+def test_runtime_package_builder_rejects_nonregular_declared_entry(
+    tmp_path: Path,
+    entry_kind: str,
+) -> None:
+    builder = _builder()
+    root = tmp_path
+    declared = root / "a.txt"
+    cleanup_socket = None
+    cleanup_directory = None
+    try:
+        if entry_kind == "symlink":
+            target = root / "target"
+            target.write_bytes(b"a")
+            declared.symlink_to(target)
+        elif entry_kind == "directory":
+            declared.mkdir()
+        elif entry_kind == "fifo":
+            os.mkfifo(declared)
+        else:
+            cleanup_directory = tempfile.TemporaryDirectory(
+                dir="/tmp",
+                prefix="mde-",
+            )
+            root = Path(cleanup_directory.name)
+            declared = root / "s"
+            assert len(os.fsencode(declared)) < 100
+            cleanup_socket = socket.socket(socket.AF_UNIX)
+            cleanup_socket.bind(str(declared))
+        _assert_runtime_failure(
+            A1FailureCode.UNSUPPORTED_EVIDENCE,
+            lambda: builder(
+                "S08",
+                _authority(expected_inventory=(declared.name,)),
+                root,
+            ),
+        )
+    finally:
+        if cleanup_socket is not None:
+            cleanup_socket.close()
+        if cleanup_directory is not None:
+            if declared.exists() or declared.is_symlink():
+                declared.unlink()
+            cleanup_directory.cleanup()
+
+
+def test_runtime_package_builder_rejects_required_parent_prefix_nondirectory(
+    tmp_path: Path,
+) -> None:
+    builder = _builder()
+    (tmp_path / "nested").write_bytes(b"not-a-directory")
+    _assert_runtime_failure(
+        A1FailureCode.UNSUPPORTED_EVIDENCE,
+        lambda: builder(
+            "S08",
+            _authority(expected_inventory=("nested/file.txt",)),
+            tmp_path,
+        ),
+    )
+
+
+def test_runtime_package_builder_rejects_absent_required_parent_directory(
+    tmp_path: Path,
+) -> None:
+    builder = _builder()
+    _assert_runtime_failure(
+        A1FailureCode.CARDINALITY_FAILURE,
+        lambda: builder(
+            "S08",
+            _authority(expected_inventory=("nested/file.txt",)),
+            tmp_path,
+        ),
+    )
+
+
+@pytest.mark.parametrize("file_type", (stat.S_IFBLK, stat.S_IFCHR, 0))
+def test_runtime_package_builder_rejects_simulated_unsupported_file_types(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    file_type: int,
+) -> None:
+    builder = _builder()
+    _write_runtime_tree(tmp_path, {"a.txt": b"a"})
+    original = runtime._classify_entry
+
+    def classified(entry):
+        result = original(entry)
+        return replace(result, file_type=file_type)
+
+    monkeypatch.setattr(runtime, "_classify_entry", classified)
+    _assert_runtime_failure(
+        A1FailureCode.UNSUPPORTED_EVIDENCE,
+        lambda: builder("S08", _authority(), tmp_path),
+    )
+
+
+@pytest.mark.parametrize(
+    "field_name,invalid",
+    (("device_identifier", None), ("file_identifier", True), ("size", -1), ("mtime_ns", 1.0)),
+)
+def test_runtime_package_builder_requires_exact_file_metadata(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    field_name: str,
+    invalid: object,
+) -> None:
+    builder = _builder()
+    _write_runtime_tree(tmp_path, {"a.txt": b"a"})
+    original = runtime._read_file_evidence
+
+    def invalid_evidence(path: Path):
+        evidence = original(path)
+        return replace(evidence, metadata=replace(evidence.metadata, **{field_name: invalid}))
+
+    monkeypatch.setattr(runtime, "_read_file_evidence", invalid_evidence)
+    _assert_runtime_failure(
+        A1FailureCode.UNSUPPORTED_EVIDENCE,
+        lambda: builder("S08", _authority(), tmp_path),
+    )
+
+
+@pytest.mark.parametrize("mutation", ("post_metadata", "descriptor_metadata", "size"))
+def test_runtime_package_builder_rejects_read_evidence_inconsistency(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    mutation: str,
+) -> None:
+    builder = _builder()
+    _write_runtime_tree(tmp_path, {"a.txt": b"a"})
+    original = runtime._read_file_evidence
+
+    def inconsistent(path: Path):
+        evidence = original(path)
+        if mutation == "post_metadata":
+            return replace(evidence, post_metadata=replace(evidence.post_metadata, mtime_ns=evidence.post_metadata.mtime_ns + 1))
+        if mutation == "descriptor_metadata":
+            return replace(evidence, descriptor_metadata=replace(evidence.descriptor_metadata, file_identifier=evidence.descriptor_metadata.file_identifier + 1))
+        return replace(evidence, content_bytes=evidence.content_bytes + b"x")
+
+    monkeypatch.setattr(runtime, "_read_file_evidence", inconsistent)
+    _assert_runtime_failure(
+        A1FailureCode.UNSUPPORTED_EVIDENCE,
+        lambda: builder("S08", _authority(), tmp_path),
+    )
+
+
+def test_runtime_package_builder_performs_exactly_two_tree_passes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    builder = _builder()
+    _write_runtime_tree(tmp_path, {"a.txt": b"a"})
+    original = runtime._acquire_tree_pass
+    calls = 0
+
+    def counted(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(runtime, "_acquire_tree_pass", counted)
+    builder("S08", _authority(), tmp_path)
+    assert calls == 2
+
+
+def test_runtime_package_builder_reads_each_file_exactly_twice(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    builder = _builder()
+    _write_runtime_tree(tmp_path, {"a.txt": b"a", "b.txt": b"b"})
+    original = runtime._read_file_evidence
+    calls: list[str] = []
+
+    def counted(path: Path):
+        calls.append(path.name)
+        return original(path)
+
+    monkeypatch.setattr(runtime, "_read_file_evidence", counted)
+    builder("S08", _authority(expected_inventory=("a.txt", "b.txt")), tmp_path)
+    assert calls == ["a.txt", "b.txt", "a.txt", "b.txt"]
+
+
+@pytest.mark.parametrize("mutation", ("add_file", "remove_file", "add_directory", "remove_directory"))
+def test_runtime_package_builder_rejects_inventory_change_between_passes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    mutation: str,
+) -> None:
+    builder = _builder()
+    _write_runtime_tree(tmp_path, {"nested/a.txt": b"a"})
+    original = runtime._acquire_tree_pass
+    calls = 0
+
+    def mutate_between(*args, **kwargs):
+        nonlocal calls
+        result = original(*args, **kwargs)
+        calls += 1
+        if calls == 1:
+            if mutation == "add_file":
+                (tmp_path / "extra.txt").write_bytes(b"x")
+            elif mutation == "remove_file":
+                (tmp_path / "nested/a.txt").unlink()
+            elif mutation == "add_directory":
+                (tmp_path / "extra").mkdir()
+            else:
+                (tmp_path / "nested/a.txt").unlink()
+                (tmp_path / "nested").rmdir()
+        return result
+
+    monkeypatch.setattr(runtime, "_acquire_tree_pass", mutate_between)
+    _assert_runtime_failure(
+        A1FailureCode.UNSUPPORTED_EVIDENCE,
+        lambda: builder("S08", _authority(expected_inventory=("nested/a.txt",)), tmp_path),
+    )
+
+
+@pytest.mark.parametrize("second_bytes", (b"b", b"longer"))
+def test_runtime_package_builder_rejects_byte_change_between_passes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    second_bytes: bytes,
+) -> None:
+    builder = _builder()
+    _write_runtime_tree(tmp_path, {"a.txt": b"a"})
+    original = runtime._read_file_evidence
+    calls = 0
+
+    def changed(path: Path):
+        nonlocal calls
+        evidence = original(path)
+        calls += 1
+        return evidence if calls == 1 else replace(evidence, content_bytes=second_bytes)
+
+    monkeypatch.setattr(runtime, "_read_file_evidence", changed)
+    _assert_runtime_failure(
+        A1FailureCode.UNSUPPORTED_EVIDENCE,
+        lambda: builder("S08", _authority(), tmp_path),
+    )
+
+
+@pytest.mark.parametrize("field_name", ("file_type", "device_identifier", "file_identifier", "size", "mtime_ns"))
+def test_runtime_package_builder_rejects_file_metadata_change_between_passes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    field_name: str,
+) -> None:
+    builder = _builder()
+    _write_runtime_tree(tmp_path, {"a.txt": b"a"})
+    original = runtime._read_file_evidence
+    calls = 0
+
+    def changed(path: Path):
+        nonlocal calls
+        evidence = original(path)
+        calls += 1
+        if calls == 1:
+            return evidence
+        metadata = evidence.metadata
+        return replace(evidence, metadata=replace(metadata, **{field_name: getattr(metadata, field_name) + 1}))
+
+    monkeypatch.setattr(runtime, "_read_file_evidence", changed)
+    _assert_runtime_failure(
+        A1FailureCode.UNSUPPORTED_EVIDENCE,
+        lambda: builder("S08", _authority(), tmp_path),
+    )
+
+
+def test_runtime_package_builder_captures_exactly_two_root_snapshots(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    builder = _builder()
+    _write_runtime_tree(tmp_path, {"a.txt": b"a"})
+    original = runtime._snapshot_root_metadata
+    calls = 0
+
+    def counted(path: Path):
+        nonlocal calls
+        calls += 1
+        return original(path)
+
+    monkeypatch.setattr(runtime, "_snapshot_root_metadata", counted)
+    builder("S08", _authority(), tmp_path)
+    assert calls == 2
+
+
+def test_runtime_package_builder_rejects_root_change_before_second_pass(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    builder = _builder()
+    _write_runtime_tree(tmp_path, {"a.txt": b"a"})
+    original = runtime._snapshot_root_metadata
+    calls = 0
+
+    def changed(path: Path):
+        nonlocal calls
+        metadata = original(path)
+        calls += 1
+        return metadata if calls == 1 else replace(metadata, mtime_ns=metadata.mtime_ns + 1)
+
+    monkeypatch.setattr(runtime, "_snapshot_root_metadata", changed)
+    _assert_runtime_failure(
+        A1FailureCode.UNSUPPORTED_EVIDENCE,
+        lambda: builder("S08", _authority(), tmp_path),
+    )
+
+
+@pytest.mark.parametrize("failure", (PermissionError("denied"), FileNotFoundError("gone"), OSError("unsupported")))
+def test_runtime_package_builder_translates_filesystem_acquisition_failures(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    failure: OSError,
+) -> None:
+    builder = _builder()
+    _write_runtime_tree(tmp_path, {"a.txt": b"a"})
+    monkeypatch.setattr(runtime, "_acquire_tree_pass", lambda *args, **kwargs: (_ for _ in ()).throw(failure))
+    _assert_runtime_failure(
+        A1FailureCode.UNSUPPORTED_EVIDENCE,
+        lambda: builder("S08", _authority(), tmp_path),
+    )
+
+
+def test_runtime_package_builder_does_not_rewrite_programming_errors(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    builder = _builder()
+    _write_runtime_tree(tmp_path, {"a.txt": b"a"})
+    monkeypatch.setattr(runtime, "_acquire_tree_pass", lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("bug")))
+    with pytest.raises(AssertionError, match="bug"):
+        builder("S08", _authority(), tmp_path)
+
+
+def test_runtime_package_builder_does_not_require_o_nofollow_semantic_mode(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    builder = _builder()
+    _write_runtime_tree(tmp_path, {"a.txt": b"a"})
+    monkeypatch.delattr(runtime.os, "O_NOFOLLOW", raising=False)
+    assert builder("S08", _authority(), tmp_path).record_count == 1
+
+
+def test_runtime_package_builder_preserves_upstream_operational_fingerprint(
+    tmp_path: Path,
+) -> None:
+    builder = _builder()
+    _write_runtime_tree(tmp_path, {"a.txt": b"a"})
+    first = replace(_authority(), operational_root_fingerprint="opaque-one")
+    second = replace(_authority(), operational_root_fingerprint="opaque-two")
+    first_observation = builder("S08", first, tmp_path)
+    second_observation = builder("S08", second, tmp_path)
+    assert first_observation.authority is first
+    assert second_observation.authority is second
+    assert first_observation.authority.operational_root_fingerprint == "opaque-one"
+    assert second_observation.authority.operational_root_fingerprint == "opaque-two"
+
+
+def test_runtime_package_builder_does_not_expose_operational_root(tmp_path: Path) -> None:
+    observation = _build_runtime_tree(tmp_path, {"a.txt": b"a"})
+    for name in ("package_root", "root_path", "resolved_root", "filesystem_metadata"):
+        assert not hasattr(observation, name)
+    assert all(not isinstance(value, Path) for value in observation.__dict__.values())
+
+
+def test_runtime_package_builder_consumes_resolved_runtime_contract(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    builder = _builder()
+    source = get_source_contract("S08")
+    contract = source.runtime_observation_contract
+    assert contract is not None
+    replacement = replace(contract, role=RuntimeObservationRole.INDEPENDENT_RERUN)
+    monkeypatch.setattr(runtime, "get_source_contract", lambda source_id: replace(source, runtime_observation_contract=replacement))
+    _write_runtime_tree(tmp_path, {"a.txt": b"a"})
+    observation = builder("S08", _authority(), tmp_path)
+    assert observation.role is RuntimeObservationRole.INDEPENDENT_RERUN
+
+
+@pytest.mark.parametrize("policy_name", ("mutation_policy", "filesystem_evidence_policy"))
+def test_runtime_package_builder_rejects_unsupported_registry_policy(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    policy_name: str,
+) -> None:
+    builder = _builder()
+    source = get_source_contract("S08")
+    contract = source.runtime_observation_contract
+    assert contract is not None
+    replacement = replace(contract)
+    object.__setattr__(replacement, policy_name, object())
+    monkeypatch.setattr(runtime, "get_source_contract", lambda source_id: replace(source, runtime_observation_contract=replacement))
+    _write_runtime_tree(tmp_path, {"a.txt": b"a"})
+    _assert_runtime_failure(
+        A1FailureCode.SCHEMA_FAILURE,
+        lambda: builder("S08", _authority(), tmp_path),
+    )
+
+
+def _runtime_contract_copy():
+    contract = get_source_contract("S08").runtime_observation_contract
+    assert contract is not None
+    return replace(contract)
+
+
+def _set_frozen(value, field_name: str, replacement):
+    object.__setattr__(value, field_name, replacement)
+    return value
+
+
+def _contract_with_nested_mutation(
+    contract: RuntimeObservationContract,
+    family: str,
+    field_name: str,
+    replacement,
+):
+    result = replace(contract)
+    if family == "runtime":
+        return _set_frozen(result, field_name, replacement)
+    nested = replace(getattr(contract, family))
+    if family == "entry_contract" and field_name.startswith("path_contract."):
+        path_contract = replace(contract.entry_contract.path_contract)
+        _set_frozen(path_contract, field_name.removeprefix("path_contract."), replacement)
+        _set_frozen(nested, "path_contract", path_contract)
+    else:
+        _set_frozen(nested, field_name, replacement)
+    return _set_frozen(result, family, nested)
+
+
+def _assert_registry_schema_failure_before_filesystem(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    malformed_contract,
+) -> None:
+    authority = _authority()
+    source = replace(get_source_contract("S08"))
+    object.__setattr__(source, "runtime_observation_contract", malformed_contract)
+    monkeypatch.setattr(runtime, "get_source_contract", lambda source_id: source)
+    filesystem_entered = False
+
+    def forbidden_filesystem_access(path: Path):
+        nonlocal filesystem_entered
+        filesystem_entered = True
+        raise AssertionError("filesystem acquisition must not begin")
+
+    monkeypatch.setattr(runtime, "_snapshot_root_metadata", forbidden_filesystem_access)
+    with pytest.raises(RuntimeObservationValidationError) as error:
+        _builder()("S08", authority, tmp_path)
+    _assert_code(error, A1FailureCode.SCHEMA_FAILURE)
+    assert filesystem_entered is False
+
+
+def test_runtime_package_builder_registry_policy_rejects_invalid_runtime_contract_type(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _assert_registry_schema_failure_before_filesystem(tmp_path, monkeypatch, object())
+
+
+@pytest.mark.parametrize(
+    "field_name,invalid",
+    (
+        ("entry_contract", object()),
+        ("authority_requirement", object()),
+        ("mutation_evidence_contract", object()),
+        ("filesystem_evidence_policy", object()),
+        ("pair_contract", object()),
+    ),
+)
+def test_runtime_package_builder_registry_policy_rejects_invalid_nested_contract_type(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    field_name: str,
+    invalid: object,
+) -> None:
+    contract = _set_frozen(_runtime_contract_copy(), field_name, invalid)
+    _assert_registry_schema_failure_before_filesystem(tmp_path, monkeypatch, contract)
+
+
+def test_runtime_package_builder_registry_policy_rejects_invalid_nested_path_contract_type(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    contract = _runtime_contract_copy()
+    entry_contract = _set_frozen(replace(contract.entry_contract), "path_contract", object())
+    _set_frozen(contract, "entry_contract", entry_contract)
+    _assert_registry_schema_failure_before_filesystem(tmp_path, monkeypatch, contract)
+
+
+@pytest.mark.parametrize(
+    "field_name,invalid",
+    (
+        ("contract_version", 2),
+        ("field_order", ("relative_path", "byte_count", "sha256")),
+        ("comparison_fields", ("content_bytes", "sha256", "byte_count", "relative_path")),
+        ("byte_policy", object()),
+        ("persisted", True),
+        ("relative_path_type", "UNSUPPORTED"),
+        ("byte_count_type", "UNSUPPORTED"),
+        ("sha256_type", "UNSUPPORTED"),
+        ("sha256_grammar", "UNSUPPORTED"),
+        ("content_bytes_type", "UNSUPPORTED"),
+    ),
+)
+def test_runtime_package_builder_registry_policy_rejects_unsupported_entry_contract_metadata(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    field_name: str,
+    invalid: object,
+) -> None:
+    contract = _contract_with_nested_mutation(
+        _runtime_contract_copy(),
+        "entry_contract",
+        field_name,
+        invalid,
+    )
+    _assert_registry_schema_failure_before_filesystem(tmp_path, monkeypatch, contract)
+
+
+@pytest.mark.parametrize(
+    "field_name,invalid",
+    (
+        ("separator", "::"),
+        ("case_sensitive", False),
+        ("unicode_normalization", "NFC"),
+        ("allow_absolute", True),
+        ("allow_empty", True),
+        ("allow_nul", True),
+        ("allow_backslash", True),
+        ("allow_leading_separator", True),
+        ("allow_trailing_separator", True),
+        ("allow_repeated_separator", True),
+        ("allow_dot_component", True),
+        ("allow_dotdot_component", True),
+        ("allow_hidden_if_declared", False),
+        ("allow_nested_if_declared", False),
+        ("normalize_or_repair", True),
+    ),
+)
+def test_runtime_package_builder_registry_policy_rejects_unsupported_nested_path_contract(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    field_name: str,
+    invalid: object,
+) -> None:
+    contract = _contract_with_nested_mutation(
+        _runtime_contract_copy(),
+        "entry_contract",
+        f"path_contract.{field_name}",
+        invalid,
+    )
+    _assert_registry_schema_failure_before_filesystem(tmp_path, monkeypatch, contract)
+
+
+@pytest.mark.parametrize(
+    ("field_name", "invalid"),
+    (
+        ("allow_hidden_if_declared", 1),
+        ("allow_absolute", 0),
+        ("allow_nested_if_declared", _IntegerSubclass(1)),
+        ("allow_empty", _IntegerSubclass(0)),
+    ),
+)
+def test_runtime_package_builder_rejects_nonboolean_path_policy_carriers(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    field_name: str,
+    invalid: object,
+) -> None:
+    contract = _contract_with_nested_mutation(
+        _runtime_contract_copy(),
+        "entry_contract",
+        f"path_contract.{field_name}",
+        invalid,
+    )
+    _assert_registry_schema_failure_before_filesystem(tmp_path, monkeypatch, contract)
+
+
+@pytest.mark.parametrize(
+    "field_name,mutation",
+    (
+        ("required_steps", "missing"),
+        ("required_steps", "extra"),
+        ("required_steps", "reordered"),
+        ("file_metadata_fields", "missing"),
+        ("file_metadata_fields", "extra"),
+        ("file_metadata_fields", "duplicate"),
+        ("root_metadata_fields", "missing"),
+        ("root_metadata_fields", "extra"),
+        ("root_metadata_fields", "duplicate"),
+    ),
+)
+def test_runtime_package_builder_registry_policy_rejects_unsupported_mutation_evidence_contract(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    field_name: str,
+    mutation: str,
+) -> None:
+    contract = _runtime_contract_copy()
+    original = getattr(contract.mutation_evidence_contract, field_name)
+    if mutation == "missing":
+        invalid = original[:-1]
+    elif mutation == "extra":
+        invalid = original + ("unsupported",)
+    elif mutation == "reordered":
+        invalid = tuple(reversed(original))
+    else:
+        invalid = original + (original[0],)
+    malformed = _contract_with_nested_mutation(
+        contract,
+        "mutation_evidence_contract",
+        field_name,
+        invalid,
+    )
+    _assert_registry_schema_failure_before_filesystem(tmp_path, monkeypatch, malformed)
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    ("missing", "extra", "reordered", "duplicate"),
+)
+def test_runtime_package_builder_registry_policy_rejects_unsupported_filesystem_evidence_policy(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    mutation: str,
+) -> None:
+    contract = _runtime_contract_copy()
+    original = contract.filesystem_evidence_policy.rejected_evidence
+    if mutation == "missing":
+        invalid = original[:-1]
+    elif mutation == "extra":
+        invalid = original + ("unsupported",)
+    elif mutation == "reordered":
+        invalid = tuple(reversed(original))
+    else:
+        invalid = original + (original[0],)
+    malformed = _contract_with_nested_mutation(
+        contract,
+        "filesystem_evidence_policy",
+        "rejected_evidence",
+        invalid,
+    )
+    _assert_registry_schema_failure_before_filesystem(tmp_path, monkeypatch, malformed)
+
+
+@pytest.mark.parametrize(
+    "family,field_name,invalid",
+    (
+        ("runtime", "runtime_contract_version", 2),
+        ("authority_requirement", "authority_contract_version", 2),
+        ("runtime", "ordering", object()),
+        ("runtime", "declared_inventory", ("a.txt",)),
+        ("runtime", "expected_cardinality", 1),
+        ("runtime", "manifest_path", "manifest.json"),
+        ("runtime", "prohibited_paths", ("a.txt",)),
+        ("runtime", "allow_nested_declared_paths", False),
+        ("runtime", "pair_contract", None),
+    ),
+)
+def test_runtime_package_builder_registry_policy_rejects_internally_inconsistent_runtime_contract(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    family: str,
+    field_name: str,
+    invalid: object,
+) -> None:
+    malformed = _contract_with_nested_mutation(
+        _runtime_contract_copy(),
+        family,
+        field_name,
+        invalid,
+    )
+    _assert_registry_schema_failure_before_filesystem(tmp_path, monkeypatch, malformed)
+
+
+@pytest.mark.parametrize(
+    "family,field_name",
+    (
+        ("runtime", "entry_contract"),
+        ("entry_contract", "path_contract"),
+        ("runtime", "mutation_evidence_contract"),
+        ("runtime", "filesystem_evidence_policy"),
+    ),
+)
+def test_runtime_package_builder_registry_policy_normalizes_nested_contract_failures_to_schema_failure(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    family: str,
+    field_name: str,
+) -> None:
+    malformed = _contract_with_nested_mutation(
+        _runtime_contract_copy(),
+        family,
+        field_name,
+        object(),
+    )
+    _assert_registry_schema_failure_before_filesystem(tmp_path, monkeypatch, malformed)
+
+
+def test_runtime_package_builder_registry_policy_rejects_invalid_metadata_before_filesystem_access(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    contract = _contract_with_nested_mutation(
+        _runtime_contract_copy(),
+        "mutation_evidence_contract",
+        "required_steps",
+        (),
+    )
+    _assert_registry_schema_failure_before_filesystem(tmp_path, monkeypatch, contract)
+
+
+def test_runtime_package_builder_registry_policy_accepts_exact_committed_contract(
+    tmp_path: Path,
+) -> None:
+    observation = _build_runtime_tree(tmp_path, {"a.txt": b"a"})
+    assert observation.source_id == "S08"
+    assert observation.record_count == 1
+
+
+@pytest.mark.parametrize("source_id,expected", (("UNKNOWN", A1FailureCode.CONTRACT_UNAVAILABLE), ("S01", A1FailureCode.BINDING_FAILURE)))
+def test_runtime_package_builder_preserves_source_failure_taxonomy(
+    tmp_path: Path,
+    source_id: str,
+    expected: A1FailureCode,
+) -> None:
+    builder = _builder()
+    _assert_runtime_failure(expected, lambda: builder(source_id, _authority(), tmp_path))
+
+
+def test_runtime_package_builder_has_no_publication_or_a7_dependency() -> None:
+    _builder()
+    imported_modules = {getattr(value, "__module__", "") for value in runtime.__dict__.values()}
+    assert all(not module.startswith("src.research.analysis") for module in imported_modules)
+    source = inspect.getsource(runtime)
+    for forbidden in ("source_authority", "physical_schema_validation", "logical_views", "reconciliation", "confirmation"):
+        assert forbidden not in source

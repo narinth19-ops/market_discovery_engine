@@ -2,14 +2,23 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
+import os
 import re
+import stat
+from pathlib import Path
 
 from .source_contract_domain import (
     A1FailureCode,
+    RuntimeAuthorityRequirement,
+    RuntimeEntryContract,
     RuntimeEntryOrdering,
+    RuntimeFilesystemEvidencePolicy,
     RuntimeInventorySource,
+    RuntimeMutationDetectionPolicy,
+    RuntimeMutationEvidenceContract,
     RuntimeObservationContract,
     RuntimeObservationRole,
+    RuntimePairCompatibilityContract,
     RuntimePathContract,
     SourceCategory,
 )
@@ -21,14 +30,61 @@ __all__ = (
     "RuntimeObservationAuthority",
     "RuntimeObservationValidationError",
     "RuntimePackageObservation",
+    "build_runtime_package_observation",
     "validate_runtime_observation_authority",
     "validate_runtime_package_observation",
 )
 
 
+@dataclass(frozen=True)
+class _FilesystemMetadata:
+    file_type: int
+    device_identifier: int
+    file_identifier: int
+    size: int | None
+    mtime_ns: int
+
+
+@dataclass(frozen=True)
+class _ClassifiedEntry:
+    relative_path: str
+    file_type: int
+
+
+@dataclass(frozen=True)
+class _FileEvidence:
+    metadata: _FilesystemMetadata
+    pre_metadata: _FilesystemMetadata
+    descriptor_metadata: _FilesystemMetadata
+    post_metadata: _FilesystemMetadata
+    content_bytes: bytes
+
+
+@dataclass(frozen=True)
+class _TreePass:
+    files: tuple[str, ...]
+    directories: tuple[str, ...]
+    evidence: tuple[_FileEvidence, ...]
+
+
 _PREFIXED_SHA256 = re.compile(r"sha256:[0-9a-f]{64}\Z")
 _RAW_SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 _MESSAGE_OMITTED = object()
+_RUNTIME_PATH_BOOLEAN_FIELDS = (
+    "case_sensitive",
+    "allow_absolute",
+    "allow_empty",
+    "allow_nul",
+    "allow_backslash",
+    "allow_leading_separator",
+    "allow_trailing_separator",
+    "allow_repeated_separator",
+    "allow_dot_component",
+    "allow_dotdot_component",
+    "allow_hidden_if_declared",
+    "allow_nested_if_declared",
+    "normalize_or_repair",
+)
 
 
 def _require_positive_integer(value: object, field_name: str) -> None:
@@ -39,6 +95,16 @@ def _require_positive_integer(value: object, field_name: str) -> None:
 def _require_prefixed_sha256(value: object, field_name: str) -> None:
     if type(value) is not str or _PREFIXED_SHA256.fullmatch(value) is None:
         raise ValueError(f"{field_name} must be a prefixed lowercase SHA-256")
+
+
+def _validate_runtime_path_boolean_carriers(
+    path_contract: RuntimePathContract,
+) -> None:
+    if any(
+        type(getattr(path_contract, field_name)) is not bool
+        for field_name in _RUNTIME_PATH_BOOLEAN_FIELDS
+    ):
+        raise TypeError("runtime path contract booleans must have exact bool carriers")
 
 
 def _require_canonical_path(
@@ -403,3 +469,407 @@ def validate_runtime_package_observation(
     if paths != observation.authority.expected_inventory:
         raise _error("authority inventory mismatch", A1FailureCode.CARDINALITY_FAILURE)
     return observation
+
+
+def _metadata_from_stat(
+    value: os.stat_result,
+    *,
+    include_size: bool,
+) -> _FilesystemMetadata:
+    try:
+        metadata = _FilesystemMetadata(
+            file_type=stat.S_IFMT(value.st_mode),
+            device_identifier=value.st_dev,
+            file_identifier=value.st_ino,
+            size=value.st_size if include_size else None,
+            mtime_ns=value.st_mtime_ns,
+        )
+    except (AttributeError, TypeError, ValueError) as error:
+        raise _error(
+            "required filesystem metadata is unavailable",
+            A1FailureCode.UNSUPPORTED_EVIDENCE,
+        ) from error
+    _validate_metadata(metadata, include_size=include_size)
+    return metadata
+
+
+def _validate_metadata(
+    metadata: object,
+    *,
+    include_size: bool,
+) -> _FilesystemMetadata:
+    if type(metadata) is not _FilesystemMetadata:
+        raise _error(
+            "filesystem metadata has an unsupported representation",
+            A1FailureCode.UNSUPPORTED_EVIDENCE,
+        )
+    required = (
+        metadata.file_type,
+        metadata.device_identifier,
+        metadata.file_identifier,
+        metadata.mtime_ns,
+    )
+    if any(type(value) is not int for value in required):
+        raise _error(
+            "filesystem metadata must contain exact integers",
+            A1FailureCode.UNSUPPORTED_EVIDENCE,
+        )
+    if include_size:
+        if type(metadata.size) is not int or metadata.size < 0:
+            raise _error(
+                "file size must be an exact nonnegative integer",
+                A1FailureCode.UNSUPPORTED_EVIDENCE,
+            )
+    elif metadata.size is not None:
+        raise _error(
+            "root metadata must not include size",
+            A1FailureCode.UNSUPPORTED_EVIDENCE,
+        )
+    return metadata
+
+
+def _snapshot_root_metadata(path: Path) -> _FilesystemMetadata:
+    metadata = _metadata_from_stat(path.lstat(), include_size=False)
+    if not stat.S_ISDIR(metadata.file_type) or stat.S_ISLNK(metadata.file_type):
+        raise _error(
+            "package root must be a nonsymlink directory",
+            A1FailureCode.UNSUPPORTED_EVIDENCE,
+        )
+    return metadata
+
+
+def _classify_entry(entry: os.DirEntry[str]) -> _ClassifiedEntry:
+    metadata = _metadata_from_stat(entry.stat(follow_symlinks=False), include_size=True)
+    return _ClassifiedEntry(relative_path=entry.name, file_type=metadata.file_type)
+
+
+def _scan_complete_tree(package_root: Path) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    files: list[str] = []
+    directories: list[str] = []
+    discovered: set[str] = set()
+
+    def scan(directory: Path, prefix: str) -> None:
+        with os.scandir(directory) as entries:
+            for entry in entries:
+                classified = _classify_entry(entry)
+                relative_path = (
+                    f"{prefix}/{classified.relative_path}"
+                    if prefix
+                    else classified.relative_path
+                )
+                if relative_path in discovered:
+                    raise _error(
+                        "duplicate filesystem path",
+                        A1FailureCode.CONFLICT_FAILURE,
+                    )
+                discovered.add(relative_path)
+                file_type = classified.file_type
+                if stat.S_ISLNK(file_type):
+                    raise _error(
+                        "symlink evidence is unsupported",
+                        A1FailureCode.UNSUPPORTED_EVIDENCE,
+                    )
+                if stat.S_ISDIR(file_type):
+                    directories.append(relative_path)
+                    scan(Path(entry.path), relative_path)
+                elif stat.S_ISREG(file_type):
+                    files.append(relative_path)
+                else:
+                    raise _error(
+                        "special filesystem evidence is unsupported",
+                        A1FailureCode.UNSUPPORTED_EVIDENCE,
+                    )
+
+    scan(package_root, "")
+    key = lambda value: value.encode("utf-8")
+    return tuple(sorted(files, key=key)), tuple(sorted(directories, key=key))
+
+
+def _read_file_evidence(path: Path) -> _FileEvidence:
+    pre_metadata = _metadata_from_stat(path.lstat(), include_size=True)
+    if not stat.S_ISREG(pre_metadata.file_type) or stat.S_ISLNK(pre_metadata.file_type):
+        raise _error(
+            "artifact must be a nonsymlink regular file",
+            A1FailureCode.UNSUPPORTED_EVIDENCE,
+        )
+    flags = os.O_RDONLY
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    descriptor = os.open(path, flags)
+    try:
+        descriptor_metadata = _metadata_from_stat(os.fstat(descriptor), include_size=True)
+        chunks: list[bytes] = []
+        while True:
+            chunk = os.read(descriptor, 1024 * 1024)
+            if not chunk:
+                break
+            chunks.append(chunk)
+        content_bytes = b"".join(chunks)
+    finally:
+        os.close(descriptor)
+    post_metadata = _metadata_from_stat(path.lstat(), include_size=True)
+    evidence = _FileEvidence(
+        metadata=pre_metadata,
+        pre_metadata=pre_metadata,
+        descriptor_metadata=descriptor_metadata,
+        post_metadata=post_metadata,
+        content_bytes=content_bytes,
+    )
+    return evidence
+
+
+def _validate_file_evidence(evidence: object) -> _FileEvidence:
+    if type(evidence) is not _FileEvidence or type(evidence.content_bytes) is not bytes:
+        raise _error(
+            "file evidence has an unsupported representation",
+            A1FailureCode.UNSUPPORTED_EVIDENCE,
+        )
+    metadata = _validate_metadata(evidence.metadata, include_size=True)
+    pre = _validate_metadata(evidence.pre_metadata, include_size=True)
+    descriptor = _validate_metadata(evidence.descriptor_metadata, include_size=True)
+    post = _validate_metadata(evidence.post_metadata, include_size=True)
+    if not all(stat.S_ISREG(value.file_type) for value in (metadata, pre, descriptor, post)):
+        raise _error(
+            "artifact metadata is not regular-file evidence",
+            A1FailureCode.UNSUPPORTED_EVIDENCE,
+        )
+    if metadata != pre or pre != descriptor or descriptor != post:
+        raise _error(
+            "file metadata changed during acquisition",
+            A1FailureCode.UNSUPPORTED_EVIDENCE,
+        )
+    if metadata.size != len(evidence.content_bytes):
+        raise _error(
+            "file size changed during acquisition",
+            A1FailureCode.UNSUPPORTED_EVIDENCE,
+        )
+    return evidence
+
+
+def _allowed_directories(expected_paths: tuple[str, ...]) -> tuple[str, ...]:
+    allowed: set[str] = set()
+    for path in expected_paths:
+        components = path.split("/")
+        for end in range(1, len(components)):
+            allowed.add("/".join(components[:end]))
+    return tuple(sorted(allowed, key=lambda value: value.encode("utf-8")))
+
+
+def _acquire_tree_pass(
+    package_root: Path,
+    expected_paths: tuple[str, ...],
+    allowed_directories: tuple[str, ...],
+) -> _TreePass:
+    files, directories = _scan_complete_tree(package_root)
+    expected_file_set = set(expected_paths)
+    expected_directory_set = set(allowed_directories)
+    discovered_paths = set(files) | set(directories)
+    for relative_path in allowed_directories:
+        if relative_path in discovered_paths and relative_path not in directories:
+            raise _error(
+                "required runtime parent is not a directory",
+                A1FailureCode.UNSUPPORTED_EVIDENCE,
+            )
+    for relative_path in expected_paths:
+        if relative_path not in discovered_paths:
+            raise _error(
+                "declared runtime artifact is absent",
+                A1FailureCode.CARDINALITY_FAILURE,
+            )
+        if relative_path not in files:
+            raise _error(
+                "declared runtime artifact is not a regular file",
+                A1FailureCode.UNSUPPORTED_EVIDENCE,
+            )
+    for relative_path in allowed_directories:
+        if relative_path not in discovered_paths:
+            raise _error(
+                "required runtime parent directory is absent",
+                A1FailureCode.CARDINALITY_FAILURE,
+            )
+    if set(files) != expected_file_set or set(directories) != expected_directory_set:
+        raise _error(
+            "runtime package inventory does not match its authority",
+            A1FailureCode.CARDINALITY_FAILURE,
+        )
+    evidence = tuple(
+        _validate_file_evidence(_read_file_evidence(package_root / relative_path))
+        for relative_path in expected_paths
+    )
+    return _TreePass(files=files, directories=directories, evidence=evidence)
+
+
+def _validate_complete_builder_contract(contract: object) -> None:
+    if type(contract) is not RuntimeObservationContract:
+        raise TypeError("runtime contract must have the exact domain type")
+    if contract.runtime_contract_version != 1:
+        raise ValueError("runtime contract version is unsupported")
+
+    entry_contract = contract.entry_contract
+    if type(entry_contract) is not RuntimeEntryContract:
+        raise TypeError("entry contract must have the exact domain type")
+    if entry_contract.contract_version != 1:
+        raise ValueError("entry contract version is unsupported")
+    if type(entry_contract.path_contract) is not RuntimePathContract:
+        raise TypeError("path contract must have the exact domain type")
+    _validate_runtime_path_boolean_carriers(entry_contract.path_contract)
+
+    authority_requirement = contract.authority_requirement
+    if type(authority_requirement) is not RuntimeAuthorityRequirement:
+        raise TypeError("authority requirement must have the exact domain type")
+    if authority_requirement.authority_contract_version != 1:
+        raise ValueError("authority contract version is unsupported")
+
+    mutation_evidence = contract.mutation_evidence_contract
+    if type(mutation_evidence) is not RuntimeMutationEvidenceContract:
+        raise TypeError("mutation evidence must have the exact domain type")
+    if (
+        contract.mutation_policy
+        is not RuntimeMutationDetectionPolicy.PORTABLE_TWO_PASS_SNAPSHOT_V1
+    ):
+        raise ValueError("runtime mutation policy is unsupported")
+
+    filesystem_policy = contract.filesystem_evidence_policy
+    if type(filesystem_policy) is not RuntimeFilesystemEvidencePolicy:
+        raise TypeError("filesystem policy must have the exact domain type")
+
+    pair_contract = contract.pair_contract
+    if pair_contract is not None and type(pair_contract) is not RuntimePairCompatibilityContract:
+        raise TypeError("pair contract must have the exact domain type")
+
+    entry_contract.path_contract.__post_init__()
+    entry_contract.__post_init__()
+    authority_requirement.__post_init__()
+    mutation_evidence.__post_init__()
+    filesystem_policy.__post_init__()
+    if pair_contract is not None:
+        pair_contract.__post_init__()
+    contract.__post_init__()
+
+    if contract.inventory_source is RuntimeInventorySource.AUTHORITY_QUALIFIED_INVOCATION:
+        if contract.prohibited_paths:
+            raise ValueError("invocation runtime contract must not prohibit paths")
+    elif contract.inventory_source is RuntimeInventorySource.STATIC_DECLARED:
+        if (
+            contract.manifest_path is None
+            or contract.manifest_path not in contract.declared_inventory
+        ):
+            raise ValueError("static runtime manifest binding is unsupported")
+    else:
+        raise ValueError("runtime inventory source is unsupported")
+
+
+def _validate_builder_contract(contract: object) -> None:
+    try:
+        _validate_complete_builder_contract(contract)
+    except RuntimeObservationValidationError:
+        raise
+    except (AttributeError, KeyError, TypeError, ValueError) as error:
+        raise _error(
+            "unsupported runtime observation contract metadata",
+            A1FailureCode.SCHEMA_FAILURE,
+        ) from error
+
+
+def build_runtime_package_observation(
+    source_id: str,
+    authority: RuntimeObservationAuthority,
+    package_root: Path,
+) -> RuntimePackageObservation:
+    if type(source_id) is not str or not source_id:
+        raise TypeError("source_id must be a nonempty exact string")
+    if type(authority) is not RuntimeObservationAuthority:
+        raise TypeError("authority must be an exact RuntimeObservationAuthority")
+    if not isinstance(package_root, Path):
+        raise TypeError("package_root must be a pathlib.Path")
+
+    contract = _resolve_runtime_contract(source_id)
+    _validate_builder_contract(contract)
+    validate_runtime_observation_authority(source_id, authority)
+    expected_paths = (
+        authority.expected_inventory
+        if contract.inventory_source is RuntimeInventorySource.AUTHORITY_QUALIFIED_INVOCATION
+        else contract.declared_inventory
+    )
+    allowed_directories = _allowed_directories(expected_paths)
+
+    try:
+        root_one = _validate_metadata(
+            _snapshot_root_metadata(package_root),
+            include_size=False,
+        )
+        pass_one = _acquire_tree_pass(package_root, expected_paths, allowed_directories)
+        root_two = _validate_metadata(
+            _snapshot_root_metadata(package_root),
+            include_size=False,
+        )
+        if root_one != root_two:
+            raise _error(
+                "package root changed between passes",
+                A1FailureCode.UNSUPPORTED_EVIDENCE,
+            )
+        try:
+            pass_two = _acquire_tree_pass(package_root, expected_paths, allowed_directories)
+        except RuntimeObservationValidationError as error:
+            if error.failure_code is A1FailureCode.CARDINALITY_FAILURE:
+                raise _error(
+                    "runtime inventory changed between passes",
+                    A1FailureCode.UNSUPPORTED_EVIDENCE,
+                ) from error
+            raise
+    except (PermissionError, FileNotFoundError, OSError) as error:
+        raise _error(
+            "filesystem evidence could not be acquired",
+            A1FailureCode.UNSUPPORTED_EVIDENCE,
+        ) from error
+
+    if pass_one.files != pass_two.files or pass_one.directories != pass_two.directories:
+        raise _error(
+            "runtime inventory changed between passes",
+            A1FailureCode.UNSUPPORTED_EVIDENCE,
+        )
+
+    pass_one_entries: list[PackageTreeEntry] = []
+    for relative_path, first, second in zip(
+        expected_paths,
+        pass_one.evidence,
+        pass_two.evidence,
+        strict=True,
+    ):
+        first = _validate_file_evidence(first)
+        second = _validate_file_evidence(second)
+        first_digest = hashlib.sha256(first.content_bytes).hexdigest()
+        second_digest = hashlib.sha256(second.content_bytes).hexdigest()
+        if (
+            first.metadata != second.metadata
+            or first.content_bytes != second.content_bytes
+            or len(first.content_bytes) != len(second.content_bytes)
+            or first_digest != second_digest
+        ):
+            raise _error(
+                "artifact evidence changed between passes",
+                A1FailureCode.UNSUPPORTED_EVIDENCE,
+            )
+        try:
+            pass_one_entries.append(
+                PackageTreeEntry(
+                    relative_path=relative_path,
+                    byte_count=len(first.content_bytes),
+                    sha256=first_digest,
+                    content_bytes=first.content_bytes,
+                )
+            )
+        except (TypeError, ValueError) as error:
+            raise _error(
+                "runtime entry is internally inconsistent",
+                A1FailureCode.VALUE_FAILURE,
+            ) from error
+
+    observation = RuntimePackageObservation(
+        source_id=source_id,
+        runtime_contract_version=contract.runtime_contract_version,
+        role=contract.role,
+        authority=authority,
+        entries=tuple(pass_one_entries),
+    )
+    return validate_runtime_package_observation(observation)
