@@ -4,12 +4,15 @@ import csv
 import hashlib
 import io
 import inspect
+import json
 from dataclasses import FrozenInstanceError, replace
 from pathlib import Path
 
 import pytest
 
 from src.research.temporal_stability.physical_schema_validation import (
+    ImmutableJSONArray,
+    ImmutableJSONObject,
     PhysicalSchemaValidationError,
     ValidatedPhysicalDataset,
     validate_physical_schema,
@@ -69,8 +72,44 @@ def _nested_s18_bytes() -> bytes:
     )
 
 
+def _s18_bytes_with_templates(templates: object) -> bytes:
+    document = {
+        "final_newline": True,
+        "newline": "LF",
+        "template_version": "v1",
+        "templates": templates,
+    }
+    return (
+        json.dumps(
+            document,
+            ensure_ascii=False,
+            allow_nan=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        )
+        + "\n"
+    ).encode("utf-8")
+
+
+def _validated_templates(templates: object) -> object:
+    raw_bytes = _s18_bytes_with_templates(templates)
+    return validate_physical_schema(_authority("S18", raw_bytes)).rows[0][-1]
+
+
+def _immutable_json_object_member(value: object, key: str) -> object:
+    items = getattr(value, "items", None)
+    assert isinstance(items, tuple)
+    matches = [item for item in items if item[0] == key]
+    assert len(matches) == 1
+    return matches[0][1]
+
+
 def _assert_deeply_immutable(value: object) -> None:
     assert not isinstance(value, (dict, list, set))
+    if isinstance(value, ImmutableJSONObject):
+        _assert_deeply_immutable(value.items)
+    elif isinstance(value, ImmutableJSONArray):
+        _assert_deeply_immutable(value.items)
     if isinstance(value, tuple):
         for item in value:
             _assert_deeply_immutable(item)
@@ -447,33 +486,47 @@ def test_json_object_output_is_immutable_at_the_top_level() -> None:
     result = validate_physical_schema(_authority("S18", _nested_s18_bytes()))
 
     templates = result.rows[0][-1]
-    assert isinstance(templates, tuple)
+    assert isinstance(templates, ImmutableJSONObject)
+    assert type(templates.items) is tuple
+    assert tuple(key for key, _ in templates.items) == ("alpha",)
+    _assert_deeply_immutable(templates)
+    with pytest.raises(FrozenInstanceError):
+        templates.items = ()  # type: ignore[misc]
     with pytest.raises(TypeError):
-        templates[0] = ("replacement", ())  # type: ignore[index]
+        templates.items[0] = ("replacement", None)  # type: ignore[index]
 
 
 def test_nested_json_objects_are_immutable() -> None:
     result = validate_physical_schema(_authority("S18", _nested_s18_bytes()))
 
     templates = result.rows[0][-1]
-    assert isinstance(templates, tuple)
-    nested_object = templates[0][1]  # type: ignore[index]
-    assert isinstance(nested_object, tuple)
+    assert isinstance(templates, ImmutableJSONObject)
+    nested_object = _immutable_json_object_member(templates, "alpha")
+    assert isinstance(nested_object, ImmutableJSONObject)
+    assert type(nested_object.items) is tuple
+    _assert_deeply_immutable(nested_object)
+    with pytest.raises(FrozenInstanceError):
+        nested_object.items = ()  # type: ignore[misc]
     with pytest.raises(TypeError):
-        nested_object[0] = ("replacement", ())  # type: ignore[index]
+        nested_object.items[0] = ("replacement", None)  # type: ignore[index]
 
 
 def test_nested_json_arrays_are_immutable() -> None:
     result = validate_physical_schema(_authority("S18", _nested_s18_bytes()))
 
     templates = result.rows[0][-1]
-    assert isinstance(templates, tuple)
-    nested_object = templates[0][1]  # type: ignore[index]
-    assert isinstance(nested_object, tuple)
-    nested_array = nested_object[0][1]  # type: ignore[index]
-    assert isinstance(nested_array, tuple)
+    assert isinstance(templates, ImmutableJSONObject)
+    nested_object = _immutable_json_object_member(templates, "alpha")
+    assert isinstance(nested_object, ImmutableJSONObject)
+    nested_array = _immutable_json_object_member(nested_object, "items")
+    assert isinstance(nested_array, ImmutableJSONArray)
+    assert type(nested_array.items) is tuple
+    assert isinstance(nested_array.items[0], ImmutableJSONObject)
+    _assert_deeply_immutable(nested_array)
+    with pytest.raises(FrozenInstanceError):
+        nested_array.items = ()  # type: ignore[misc]
     with pytest.raises(TypeError):
-        nested_array[0] = ()  # type: ignore[index]
+        nested_array.items[0] = None  # type: ignore[index]
 
 
 def test_validated_output_contains_no_reachable_mutable_json_container() -> None:
@@ -491,6 +544,156 @@ def test_repeated_json_validation_returns_equal_immutable_values() -> None:
     assert first.rows == second.rows
     _assert_deeply_immutable(first.rows)
     _assert_deeply_immutable(second.rows)
+
+
+def test_immutable_json_preserves_empty_object_vs_empty_array_kind() -> None:
+    object_value = _validated_templates({"value": {}})
+    array_value = _validated_templates({"value": []})
+
+    assert object_value != array_value
+    nested_object = _immutable_json_object_member(object_value, "value")
+    nested_array = _immutable_json_object_member(array_value, "value")
+    assert type(nested_object) is not type(nested_array)
+
+
+def test_immutable_json_preserves_object_vs_pair_shaped_array_kind() -> None:
+    object_value = _validated_templates({"value": {"alpha": 1}})
+    array_value = _validated_templates({"value": [["alpha", 1]]})
+
+    assert object_value != array_value
+    nested_object = _immutable_json_object_member(object_value, "value")
+    nested_array = _immutable_json_object_member(array_value, "value")
+    assert type(nested_object) is not type(nested_array)
+
+
+def test_immutable_json_preserves_nested_container_kinds() -> None:
+    object_value = _validated_templates(
+        {"outer": {"inner": {"leaf": []}}}
+    )
+    array_value = _validated_templates(
+        {"outer": {"inner": {"leaf": {}}}}
+    )
+
+    assert object_value != array_value
+    outer = _immutable_json_object_member(object_value, "outer")
+    inner = _immutable_json_object_member(outer, "inner")
+    leaf_array = _immutable_json_object_member(inner, "leaf")
+    other_outer = _immutable_json_object_member(array_value, "outer")
+    other_inner = _immutable_json_object_member(other_outer, "inner")
+    leaf_object = _immutable_json_object_member(other_inner, "leaf")
+    assert type(leaf_array) is not type(leaf_object)
+
+
+def test_immutable_json_preserves_deeply_nested_container_kinds() -> None:
+    object_value = _validated_templates(
+        {"level_1": [{"level_2": [{"level_3": {}}]}]}
+    )
+    array_value = _validated_templates(
+        {"level_1": [{"level_2": [{"level_3": []}]}]}
+    )
+
+    assert object_value != array_value
+
+
+def test_immutable_json_uses_explicit_deeply_immutable_container_types() -> None:
+    value = _validated_templates(
+        {"object": {"nested": []}, "array": [{"nested": {}}]}
+    )
+
+    assert not isinstance(value, tuple)
+    _assert_deeply_immutable(value)
+    nested_object = _immutable_json_object_member(value, "object")
+    nested_array = _immutable_json_object_member(value, "array")
+    assert not isinstance(nested_object, (dict, list, set, tuple))
+    assert not isinstance(nested_array, (dict, list, set, tuple))
+
+
+def test_repeated_json_validation_is_equal_without_erasing_container_kind() -> None:
+    object_bytes = _s18_bytes_with_templates({"value": {}})
+    array_bytes = _s18_bytes_with_templates({"value": []})
+
+    first_object = validate_physical_schema(_authority("S18", object_bytes))
+    second_object = validate_physical_schema(_authority("S18", object_bytes))
+    first_array = validate_physical_schema(_authority("S18", array_bytes))
+    second_array = validate_physical_schema(_authority("S18", array_bytes))
+
+    assert first_object.rows == second_object.rows
+    assert first_array.rows == second_array.rows
+    assert first_object.rows != first_array.rows
+
+
+def test_immutable_json_object_key_order_is_deterministic() -> None:
+    value = _validated_templates({"alpha": 1, "beta": 2, "gamma": 3})
+
+    items = getattr(value, "items", None)
+    assert isinstance(items, tuple)
+    assert tuple(key for key, _ in items) == ("alpha", "beta", "gamma")
+
+
+@pytest.mark.parametrize(
+    "items",
+    [
+        pytest.param([], id="list-storage"),
+        pytest.param({}, id="dictionary-storage"),
+        pytest.param(([],), id="mutable-nested-list"),
+        pytest.param(({},), id="mutable-nested-dictionary"),
+        pytest.param((set(),), id="mutable-nested-set"),
+        pytest.param((float("nan"),), id="nan"),
+        pytest.param((float("inf"),), id="positive-infinity"),
+        pytest.param((float("-inf"),), id="negative-infinity"),
+    ],
+)
+def test_immutable_json_array_rejects_invalid_items(items: object) -> None:
+    with pytest.raises((TypeError, ValueError)):
+        ImmutableJSONArray(items)  # type: ignore[arg-type]
+
+
+def test_immutable_json_array_accepts_supported_immutable_items() -> None:
+    nested_object = ImmutableJSONObject((("value", 1),))
+    nested_array = ImmutableJSONArray((None, True, 1, 1.5, "text"))
+
+    assert ImmutableJSONArray(()).items == ()
+    assert ImmutableJSONArray((nested_object, nested_array)).items == (
+        nested_object,
+        nested_array,
+    )
+
+
+@pytest.mark.parametrize(
+    "items",
+    [
+        pytest.param([], id="list-storage"),
+        pytest.param(("not-an-entry",), id="entry-not-tuple"),
+        pytest.param((("key",),), id="entry-too-short"),
+        pytest.param((("key", 1, 2),), id="entry-too-long"),
+        pytest.param(((1, "value"),), id="non-string-key"),
+        pytest.param((("key", []),), id="mutable-nested-list"),
+        pytest.param((("key", {}),), id="mutable-nested-dictionary"),
+        pytest.param((("key", float("nan")),), id="nonfinite-value"),
+    ],
+)
+def test_immutable_json_object_rejects_invalid_entries(items: object) -> None:
+    with pytest.raises((TypeError, ValueError)):
+        ImmutableJSONObject(items)  # type: ignore[arg-type]
+
+
+def test_immutable_json_object_rejects_duplicate_keys() -> None:
+    with pytest.raises(ValueError, match="unique"):
+        ImmutableJSONObject((("key", 1), ("key", 2)))
+
+
+def test_immutable_json_object_accepts_ordered_supported_items() -> None:
+    nested_array = ImmutableJSONArray((1, 2))
+    nested_object = ImmutableJSONObject((("nested", None),))
+    value = ImmutableJSONObject(
+        (("beta", nested_array), ("alpha", nested_object))
+    )
+
+    assert ImmutableJSONObject(()).items == ()
+    assert value.items == (
+        ("beta", nested_array),
+        ("alpha", nested_object),
+    )
 
 
 def test_registry_ordering_metadata_controls_validation(

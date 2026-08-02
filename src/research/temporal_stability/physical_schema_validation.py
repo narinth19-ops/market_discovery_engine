@@ -57,8 +57,53 @@ class ValidatedPhysicalDataset:
     rows: tuple[tuple[object, ...], ...]
 
 
+@dataclass(frozen=True)
+class ImmutableJSONArray:
+    items: tuple[object, ...]
+
+    def __post_init__(self) -> None:
+        if type(self.items) is not tuple:
+            raise TypeError("immutable JSON array items must be an exact tuple")
+        for item in self.items:
+            _validate_immutable_json_value(item)
+
+
+@dataclass(frozen=True)
+class ImmutableJSONObject:
+    items: tuple[tuple[str, object], ...]
+
+    def __post_init__(self) -> None:
+        if type(self.items) is not tuple:
+            raise TypeError("immutable JSON object items must be an exact tuple")
+        observed_keys: set[str] = set()
+        for entry in self.items:
+            if type(entry) is not tuple or len(entry) != 2:
+                raise TypeError(
+                    "immutable JSON object entries must be exact two-item tuples"
+                )
+            key, value = entry
+            if type(key) is not str:
+                raise TypeError("immutable JSON object keys must be exact strings")
+            if key in observed_keys:
+                raise ValueError("immutable JSON object keys must be unique")
+            observed_keys.add(key)
+            _validate_immutable_json_value(value)
+
+
 class _JSONObjectPairs(list[tuple[str, Any]]):
     pass
+
+
+def _validate_immutable_json_value(value: object) -> None:
+    if value is None or type(value) in {bool, int, str}:
+        return
+    if type(value) is float:
+        if not math.isfinite(value):
+            raise ValueError("immutable JSON float must be finite")
+        return
+    if isinstance(value, (ImmutableJSONArray, ImmutableJSONObject)):
+        return
+    raise TypeError("unsupported immutable JSON value")
 
 
 def _fail(message: str, failure_code: A1FailureCode) -> None:
@@ -176,11 +221,16 @@ def _check_range(value: int | float, field: FieldContract) -> None:
 
 def _freeze_json(value: Any) -> object:
     if isinstance(value, _JSONObjectPairs):
-        return tuple((key, _freeze_json(item)) for key, item in value)
+        return ImmutableJSONObject(
+            tuple((key, _freeze_json(item)) for key, item in value)
+        )
     if isinstance(value, dict):
-        return tuple((key, _freeze_json(item)) for key, item in value.items())
+        return ImmutableJSONObject(
+            tuple((key, _freeze_json(item)) for key, item in value.items())
+        )
     if isinstance(value, list):
-        return tuple(_freeze_json(item) for item in value)
+        return ImmutableJSONArray(tuple(_freeze_json(item) for item in value))
+    _validate_immutable_json_value(value)
     return value
 
 
