@@ -7,6 +7,7 @@ from src.research.temporal_stability.source_contract_domain import (
     AuthorityBinding,
     DatasetContract,
     FieldContract,
+    FuturePackageContractAuthority,
     LogicalViewCardinalityContract,
     LogicalViewContract,
     LogicalViewDuplicateAction,
@@ -480,24 +481,42 @@ def _invocation_runtime_contract(
         ),
         pair_contract=_runtime_pair(source_id, counterpart_source_id),
         allow_nested_declared_paths=True,
+        future_package_contract_authority=None,
     )
 
 
-_S21_DECLARED_INVENTORY: Final = (
-    "temporal_candidate_year_evidence.csv",
-    "temporal_candidate_classification.csv",
-    "temporal_candidate_family_membership.csv",
-    "temporal_family_summary.csv",
-    "temporal_family_year_summary.csv",
-    "temporal_exact_zero_reconciliation.csv",
-    "reconciliation.json",
-    "methodology.md",
-    "input_inventory.json",
-    "provenance.json",
-    "temporal_summary.json",
-    "executive_summary.md",
-    "markdown_templates.json",
-    "manifest.json",
+_FUTURE_PACKAGE_CONTRACT_AUTHORITY: Final = FuturePackageContractAuthority(
+    contract_identity=(
+        "sha256:d5d6128fbef86af3a7f9d951bfad4ed20224c3803756a1237912e719a59d88b1"
+    ),
+    contract_version=1,
+    source_contract_id="S13",
+    source_artifact_sha256=(
+        "283556191a0e960f7c1817c3805ea3facef3830fa4fe2cb5d99d1486245d2d10"
+    ),
+    source_json_pointer="/future_publication_contract",
+    role=RuntimeObservationRole.FUTURE_TEMPORAL_PACKAGE,
+    declared_inventory=(
+        "temporal_candidate_year_evidence.csv",
+        "temporal_candidate_classification.csv",
+        "temporal_candidate_family_membership.csv",
+        "temporal_family_summary.csv",
+        "temporal_family_year_summary.csv",
+        "temporal_exact_zero_reconciliation.csv",
+        "reconciliation.json",
+        "methodology.md",
+        "input_inventory.json",
+        "provenance.json",
+        "temporal_summary.json",
+        "executive_summary.md",
+        "markdown_templates.json",
+        "manifest.json",
+    ),
+    ordering=RuntimeEntryOrdering.DECLARED_INVENTORY,
+    expected_cardinality=14,
+    manifest_path="manifest.json",
+    prohibited_paths=("research_manifest.json",),
+    allow_nested_declared_paths=False,
 )
 _S08_RUNTIME_CONTRACT: Final = _invocation_runtime_contract(
     RuntimeObservationRole.BASELINE,
@@ -510,15 +529,15 @@ _S09_RUNTIME_CONTRACT: Final = _invocation_runtime_contract(
     "S08",
 )
 _S21_RUNTIME_CONTRACT: Final = RuntimeObservationContract(
-    runtime_contract_version=1,
-    role=RuntimeObservationRole.FUTURE_TEMPORAL_PACKAGE,
+    runtime_contract_version=2,
+    role=_FUTURE_PACKAGE_CONTRACT_AUTHORITY.role,
     entry_contract=_RUNTIME_ENTRY_CONTRACT,
-    ordering=RuntimeEntryOrdering.DECLARED_INVENTORY,
+    ordering=_FUTURE_PACKAGE_CONTRACT_AUTHORITY.ordering,
     inventory_source=RuntimeInventorySource.STATIC_DECLARED,
-    declared_inventory=_S21_DECLARED_INVENTORY,
-    expected_cardinality=len(_S21_DECLARED_INVENTORY),
-    manifest_path="manifest.json",
-    prohibited_paths=("research_manifest.json",),
+    declared_inventory=_FUTURE_PACKAGE_CONTRACT_AUTHORITY.declared_inventory,
+    expected_cardinality=_FUTURE_PACKAGE_CONTRACT_AUTHORITY.expected_cardinality,
+    manifest_path=_FUTURE_PACKAGE_CONTRACT_AUTHORITY.manifest_path,
+    prohibited_paths=_FUTURE_PACKAGE_CONTRACT_AUTHORITY.prohibited_paths,
     authority_requirement=_RUNTIME_AUTHORITY_REQUIREMENT,
     mutation_policy=RuntimeMutationDetectionPolicy.PORTABLE_TWO_PASS_SNAPSHOT_V1,
     mutation_evidence_contract=_RUNTIME_MUTATION_EVIDENCE,
@@ -527,7 +546,10 @@ _S21_RUNTIME_CONTRACT: Final = RuntimeObservationContract(
         RuntimeEvidenceAvailability.NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS
     ),
     pair_contract=None,
-    allow_nested_declared_paths=False,
+    allow_nested_declared_paths=(
+        _FUTURE_PACKAGE_CONTRACT_AUTHORITY.allow_nested_declared_paths
+    ),
+    future_package_contract_authority=_FUTURE_PACKAGE_CONTRACT_AUTHORITY,
 )
 
 
@@ -1023,14 +1045,30 @@ def _validate_registry() -> None:
         if getattr(s08_runtime, field_name) != getattr(s09_runtime, field_name):
             raise RuntimeError("A1 runtime pair metadata is incompatible")
     s21_runtime = runtime_contracts["S21"]
+    authority = _FUTURE_PACKAGE_CONTRACT_AUTHORITY
     if (
         s21_runtime is None
-        or s21_runtime.declared_inventory != _S21_DECLARED_INVENTORY
-        or s21_runtime.expected_cardinality != len(_S21_DECLARED_INVENTORY)
-        or s21_runtime.manifest_path != "manifest.json"
-        or s21_runtime.prohibited_paths != ("research_manifest.json",)
+        or type(authority) is not FuturePackageContractAuthority
+        or s21_runtime.runtime_contract_version != 2
+        or s21_runtime.future_package_contract_authority is not authority
+        or s21_runtime.role is not authority.role
+        or s21_runtime.declared_inventory != authority.declared_inventory
+        or s21_runtime.ordering is not authority.ordering
+        or s21_runtime.expected_cardinality != authority.expected_cardinality
+        or s21_runtime.manifest_path != authority.manifest_path
+        or s21_runtime.prohibited_paths != authority.prohibited_paths
+        or s21_runtime.allow_nested_declared_paths
+        is not authority.allow_nested_declared_paths
     ):
         raise RuntimeError("A1 future-package observation contract is invalid")
+    for source_id in ("S08", "S09"):
+        runtime_contract = runtime_contracts[source_id]
+        if (
+            runtime_contract is None
+            or runtime_contract.runtime_contract_version != 1
+            or runtime_contract.future_package_contract_authority is not None
+        ):
+            raise RuntimeError("A1 invocation runtime authority binding is invalid")
 
     expected_view_ids = (
         "VALIDATED_COHORT_VIEW",
@@ -1087,3 +1125,7 @@ def get_logical_views() -> tuple[LogicalViewContract, ...]:
 
 def get_contract_version() -> int:
     return _CONTRACT_VERSION
+
+
+def get_future_package_contract_authority() -> FuturePackageContractAuthority:
+    return _FUTURE_PACKAGE_CONTRACT_AUTHORITY

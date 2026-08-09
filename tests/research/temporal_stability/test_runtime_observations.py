@@ -144,6 +144,65 @@ def _assert_code(
     assert error.value.failure_code is expected
 
 
+SUPPORTED_RUNTIME_VERSION_BY_ROLE = {
+    RuntimeObservationRole.BASELINE: 1,
+    RuntimeObservationRole.INDEPENDENT_RERUN: 1,
+    RuntimeObservationRole.FUTURE_TEMPORAL_PACKAGE: 2,
+}
+
+
+def _inject_runtime_contract(
+    monkeypatch: pytest.MonkeyPatch,
+    source_id: str,
+    *,
+    runtime_contract_version: int,
+) -> RuntimeObservationContract:
+    source = get_source_contract(source_id)
+    contract = source.runtime_observation_contract
+    assert contract is not None
+    replacement = replace(
+        contract,
+        runtime_contract_version=runtime_contract_version,
+    )
+    replacement_source = replace(
+        source,
+        runtime_observation_contract=replacement,
+    )
+    monkeypatch.setattr(
+        runtime,
+        "get_source_contract",
+        lambda requested_source_id: (
+            replacement_source
+            if requested_source_id == source_id
+            else get_source_contract(requested_source_id)
+        ),
+    )
+    return replacement
+
+
+def _entries_for_runtime_contract(
+    contract: RuntimeObservationContract,
+) -> tuple[PackageTreeEntry, ...]:
+    paths = contract.declared_inventory or ("a.txt",)
+    return tuple(_entry(path, path.encode("utf-8")) for path in paths)
+
+
+def _matching_observation_for_runtime_contract(
+    source_id: str,
+    contract: RuntimeObservationContract,
+) -> RuntimePackageObservation:
+    return RuntimePackageObservation(
+        source_id=source_id,
+        runtime_contract_version=contract.runtime_contract_version,
+        role=contract.role,
+        authority=_authority(
+            source_id,
+            expected_inventory=contract.declared_inventory or ("a.txt",),
+        ),
+        entries=_entries_for_runtime_contract(contract),
+    )
+
+
 def test_runtime_observation_public_exports_are_exact() -> None:
     assert runtime.__all__ == PUBLIC_EXPORTS
     assert all(hasattr(runtime, symbol) for symbol in PUBLIC_EXPORTS)
@@ -1624,6 +1683,163 @@ def test_runtime_package_builder_registry_policy_rejects_internally_inconsistent
         invalid,
     )
     _assert_registry_schema_failure_before_filesystem(tmp_path, monkeypatch, malformed)
+
+
+@pytest.mark.parametrize("source_id", ("S08", "S09", "S21"))
+def test_supported_runtime_version_capability_matrix_accepts_registry_contract(
+    source_id: str,
+) -> None:
+    contract = get_source_contract(source_id).runtime_observation_contract
+    assert contract is not None
+    assert (
+        contract.runtime_contract_version
+        == SUPPORTED_RUNTIME_VERSION_BY_ROLE[contract.role]
+    )
+    authority = _authority(
+        source_id,
+        expected_inventory=contract.declared_inventory or ("a.txt",),
+    )
+
+    assert validate_runtime_observation_authority(source_id, authority) is authority
+    observation = _matching_observation_for_runtime_contract(source_id, contract)
+    assert validate_runtime_package_observation(observation) is observation
+
+
+@pytest.mark.parametrize("source_id", ("S08", "S09"))
+def test_supported_runtime_version_builder_preserves_invocation_version_one(
+    tmp_path: Path,
+    source_id: str,
+) -> None:
+    _write_runtime_tree(tmp_path, {"a.txt": b"a"})
+
+    observation = _builder()(source_id, _authority(source_id), tmp_path)
+
+    assert observation.runtime_contract_version == 1
+
+
+def test_supported_runtime_version_builder_accepts_s21_version_two_without_provenance_upgrade(
+    tmp_path: Path,
+) -> None:
+    contract = get_source_contract("S21").runtime_observation_contract
+    assert contract is not None
+    _write_runtime_tree(
+        tmp_path,
+        {path: path.encode("utf-8") for path in contract.declared_inventory},
+    )
+    authority = _authority(
+        "S21",
+        expected_inventory=contract.declared_inventory,
+    )
+    assert authority.package_contract_identity != (
+        contract.future_package_contract_authority.contract_identity
+    )
+
+    observation = _builder()("S21", authority, tmp_path)
+
+    assert observation.runtime_contract_version == 2
+    assert validate_runtime_package_observation(observation) is observation
+
+
+UNSUPPORTED_RUNTIME_VERSION_CASES = (
+    ("S08", 2),
+    ("S09", 2),
+    ("S21", 1),
+    ("S21", 3),
+    ("S21", 99),
+)
+
+
+@pytest.mark.parametrize(
+    "source_id,unsupported_version",
+    UNSUPPORTED_RUNTIME_VERSION_CASES,
+)
+def test_runtime_version_capability_authority_validator_rejects_unsupported_pair(
+    monkeypatch: pytest.MonkeyPatch,
+    source_id: str,
+    unsupported_version: int,
+) -> None:
+    contract = _inject_runtime_contract(
+        monkeypatch,
+        source_id,
+        runtime_contract_version=unsupported_version,
+    )
+    authority = _authority(
+        source_id,
+        expected_inventory=contract.declared_inventory or ("a.txt",),
+    )
+
+    with pytest.raises(RuntimeObservationValidationError) as error:
+        validate_runtime_observation_authority(source_id, authority)
+
+    _assert_code(error, A1FailureCode.SCHEMA_FAILURE)
+    assert str(error.value) == "unsupported runtime observation contract metadata"
+
+
+@pytest.mark.parametrize(
+    "source_id,unsupported_version",
+    UNSUPPORTED_RUNTIME_VERSION_CASES,
+)
+def test_runtime_version_capability_observation_validator_rejects_matching_unsupported_registry(
+    monkeypatch: pytest.MonkeyPatch,
+    source_id: str,
+    unsupported_version: int,
+) -> None:
+    contract = _inject_runtime_contract(
+        monkeypatch,
+        source_id,
+        runtime_contract_version=unsupported_version,
+    )
+    observation = _matching_observation_for_runtime_contract(source_id, contract)
+
+    with pytest.raises(RuntimeObservationValidationError) as error:
+        validate_runtime_package_observation(observation)
+
+    _assert_code(error, A1FailureCode.SCHEMA_FAILURE)
+    assert str(error.value) == "unsupported runtime observation contract metadata"
+
+
+@pytest.mark.parametrize(
+    "source_id,unsupported_version",
+    UNSUPPORTED_RUNTIME_VERSION_CASES,
+)
+def test_runtime_version_capability_builder_rejects_before_filesystem(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    source_id: str,
+    unsupported_version: int,
+) -> None:
+    contract = _inject_runtime_contract(
+        monkeypatch,
+        source_id,
+        runtime_contract_version=unsupported_version,
+    )
+    filesystem_entered = False
+
+    def forbidden_filesystem_access(path: Path):
+        nonlocal filesystem_entered
+        filesystem_entered = True
+        raise AssertionError("filesystem acquisition must not begin")
+
+    monkeypatch.setattr(runtime, "_snapshot_root_metadata", forbidden_filesystem_access)
+    authority = _authority(
+        source_id,
+        expected_inventory=contract.declared_inventory or ("a.txt",),
+    )
+
+    with pytest.raises(RuntimeObservationValidationError) as error:
+        _builder()(source_id, authority, tmp_path)
+
+    _assert_code(error, A1FailureCode.SCHEMA_FAILURE)
+    assert str(error.value) == "unsupported runtime observation contract metadata"
+    assert filesystem_entered is False
+
+
+def test_runtime_version_capability_preserves_entry_and_authority_subversions() -> None:
+    for source_id in ("S08", "S09", "S21"):
+        contract = get_source_contract(source_id).runtime_observation_contract
+        assert contract is not None
+        assert contract.entry_contract.contract_version == 1
+        assert contract.authority_requirement.authority_contract_version == 1
 
 
 @pytest.mark.parametrize(

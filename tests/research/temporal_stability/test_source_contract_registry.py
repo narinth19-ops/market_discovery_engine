@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from dataclasses import FrozenInstanceError, is_dataclass, replace
+import ast
+from dataclasses import FrozenInstanceError, fields, is_dataclass, replace
+import hashlib
 
 import pytest
 
@@ -1162,10 +1164,14 @@ def test_runtime_metadata_dataclass_symbols_are_public_and_frozen() -> None:
 
 
 def test_runtime_contract_versions_are_explicit_and_separate() -> None:
+    expected_runtime_versions = {"S08": 1, "S09": 1, "S21": 2}
     for source_id in RUNTIME_SOURCE_IDS:
         runtime_contract = _runtime_contract(source_id)
         assert type(runtime_contract.runtime_contract_version) is int
-        assert runtime_contract.runtime_contract_version == 1
+        assert (
+            runtime_contract.runtime_contract_version
+            == expected_runtime_versions[source_id]
+        )
         assert type(runtime_contract.entry_contract.contract_version) is int
         assert runtime_contract.entry_contract.contract_version == 1
         authority = runtime_contract.authority_requirement
@@ -1762,3 +1768,330 @@ def test_runtime_registry_metadata_has_no_execution_or_publication_dependency() 
             for value in module.__dict__.values()
         }
         assert imported_modules.isdisjoint(forbidden_module_roots)
+
+
+FUTURE_PACKAGE_CONTRACT_IDENTITY = (
+    "sha256:d5d6128fbef86af3a7f9d951bfad4ed20224c3803756a1237912e719a59d88b1"
+)
+FUTURE_PACKAGE_SOURCE_DIGEST = (
+    "283556191a0e960f7c1817c3805ea3facef3830fa4fe2cb5d99d1486245d2d10"
+)
+FUTURE_PACKAGE_AUTHORITY_FIELDS = (
+    "contract_identity",
+    "contract_version",
+    "source_contract_id",
+    "source_artifact_sha256",
+    "source_json_pointer",
+    "role",
+    "declared_inventory",
+    "ordering",
+    "expected_cardinality",
+    "manifest_path",
+    "prohibited_paths",
+    "allow_nested_declared_paths",
+)
+FUTURE_PACKAGE_CANONICAL_BYTES = (
+    b'{"authority_kind":"MDE_FUTURE_TEMPORAL_PACKAGE_CONTRACT",'
+    b'"package_contract_version":1,'
+    b'"source_artifact_sha256":"283556191a0e960f7c1817c3805ea3facef3830fa4fe2cb5d99d1486245d2d10",'
+    b'"source_contract_id":"S13",'
+    b'"source_json_pointer":"/future_publication_contract"}'
+)
+
+
+class _FuturePackageIntSubclass(int):
+    pass
+
+
+def _future_package_authority() -> object:
+    return registry.get_future_package_contract_authority()
+
+
+def test_future_package_contract_authority_is_public_frozen_domain_type() -> None:
+    authority_type = getattr(domain, "FuturePackageContractAuthority")
+    authority = _future_package_authority()
+
+    assert is_dataclass(authority_type)
+    assert authority_type.__dataclass_params__.frozen is True
+    assert type(authority) is authority_type
+    assert tuple(field.name for field in fields(authority_type)) == (
+        FUTURE_PACKAGE_AUTHORITY_FIELDS
+    )
+
+    with pytest.raises(FrozenInstanceError):
+        authority.contract_version = 2  # type: ignore[misc]
+
+
+def test_future_package_contract_authority_source_and_identity_are_exact() -> None:
+    authority = _future_package_authority()
+
+    assert authority.contract_identity == FUTURE_PACKAGE_CONTRACT_IDENTITY
+    assert type(authority.contract_version) is int
+    assert authority.contract_version == 1
+    assert authority.source_contract_id == "S13"
+    assert authority.source_artifact_sha256 == FUTURE_PACKAGE_SOURCE_DIGEST
+    assert authority.source_json_pointer == "/future_publication_contract"
+
+
+def test_future_package_contract_identity_preimage_is_independently_reproducible() -> None:
+    expected_text = (
+        '{"authority_kind":"MDE_FUTURE_TEMPORAL_PACKAGE_CONTRACT",'
+        '"package_contract_version":1,'
+        '"source_artifact_sha256":"'
+        + FUTURE_PACKAGE_SOURCE_DIGEST
+        + '","source_contract_id":"S13",'
+        '"source_json_pointer":"/future_publication_contract"}'
+    )
+
+    assert expected_text.encode("utf-8") == FUTURE_PACKAGE_CANONICAL_BYTES
+    assert (
+        "sha256:" + hashlib.sha256(FUTURE_PACKAGE_CANONICAL_BYTES).hexdigest()
+        == FUTURE_PACKAGE_CONTRACT_IDENTITY
+    )
+
+
+def test_future_package_contract_authority_owns_exact_s21_package_shape() -> None:
+    role = _runtime_symbol("RuntimeObservationRole")
+    ordering = _runtime_symbol("RuntimeEntryOrdering")
+    authority = _future_package_authority()
+
+    assert authority.role is role.FUTURE_TEMPORAL_PACKAGE
+    assert authority.declared_inventory == S21_DECLARED_INVENTORY
+    assert type(authority.declared_inventory) is tuple
+    assert len(set(authority.declared_inventory)) == 14
+    assert authority.ordering is ordering.DECLARED_INVENTORY
+    assert type(authority.expected_cardinality) is int
+    assert authority.expected_cardinality == 14
+    assert authority.manifest_path == "manifest.json"
+    assert authority.declared_inventory[-1] == authority.manifest_path
+    assert authority.prohibited_paths == ("research_manifest.json",)
+    assert type(authority.prohibited_paths) is tuple
+    assert type(authority.allow_nested_declared_paths) is bool
+    assert authority.allow_nested_declared_paths is False
+    assert all("/" not in path for path in authority.declared_inventory)
+
+
+def test_future_package_contract_authority_is_deeply_immutable_and_deterministic() -> None:
+    first = _future_package_authority()
+    second = _future_package_authority()
+
+    assert first == second
+    assert first is second
+    _assert_no_mutable_container(first)
+    assert not any(
+        hasattr(first, attribute)
+        for attribute in ("path", "file", "handle", "parser")
+    )
+
+
+@pytest.mark.parametrize(
+    "changes",
+    (
+        {"contract_identity": "0" * 64},
+        {"contract_identity": "sha256:" + "A" * 64},
+        {"contract_version": True},
+        {"contract_version": _FuturePackageIntSubclass(1)},
+        {"contract_version": 0},
+        {"source_contract_id": ""},
+        {"source_contract_id": b"S13"},
+        {"source_artifact_sha256": "sha256:" + "0" * 64},
+        {"source_artifact_sha256": "A" * 64},
+        {"source_json_pointer": "#/future_publication_contract"},
+        {"role": None},
+        {"ordering": None},
+        {"expected_cardinality": True},
+        {"expected_cardinality": _FuturePackageIntSubclass(14)},
+        {"expected_cardinality": 13},
+        {"manifest_path": "other.json"},
+        {"prohibited_paths": ["research_manifest.json"]},
+        {"prohibited_paths": ("other.json", "other.json")},
+        {"allow_nested_declared_paths": 0},
+    ),
+)
+def test_future_package_contract_authority_rejects_invalid_values(
+    changes: dict[str, object],
+) -> None:
+    with pytest.raises((TypeError, ValueError)):
+        replace(_future_package_authority(), **changes)
+
+
+def test_future_package_contract_authority_rejects_invalid_inventory() -> None:
+    authority = _future_package_authority()
+
+    for inventory in (
+        list(S21_DECLARED_INVENTORY),
+        S21_DECLARED_INVENTORY[:-1],
+        S21_DECLARED_INVENTORY[:-1] + (S21_DECLARED_INVENTORY[0],),
+        S21_DECLARED_INVENTORY[:-1] + (1,),
+        S21_DECLARED_INVENTORY[:-1] + ("nested/manifest.json",),
+    ):
+        with pytest.raises((TypeError, ValueError)):
+            replace(authority, declared_inventory=inventory)
+
+
+LOCALLY_VALID_NONCANONICAL_FUTURE_PACKAGE_AUTHORITIES = (
+    {"contract_identity": "sha256:" + "0" * 64},
+    {"contract_version": 2},
+    {"source_contract_id": "S12"},
+    {"source_artifact_sha256": "0" * 64},
+    {"source_json_pointer": "/another_contract"},
+    {"role": domain.RuntimeObservationRole.BASELINE},
+    {
+        "declared_inventory": (
+            "another_artifact.csv",
+        )
+        + S21_DECLARED_INVENTORY[1:],
+    },
+    {"ordering": domain.RuntimeEntryOrdering.UTF8_RELATIVE_PATH},
+    {
+        "declared_inventory": ("manifest.json",),
+        "expected_cardinality": 1,
+    },
+    {
+        "declared_inventory": S21_DECLARED_INVENTORY[:-1]
+        + ("another_manifest.json",),
+        "manifest_path": "another_manifest.json",
+    },
+    {"prohibited_paths": ("another_prohibited.json",)},
+    {"allow_nested_declared_paths": True},
+)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    LOCALLY_VALID_NONCANONICAL_FUTURE_PACKAGE_AUTHORITIES,
+)
+def test_future_package_authority_locally_valid_noncanonical_values_construct(
+    changes: dict[str, object],
+) -> None:
+    authority = replace(_future_package_authority(), **changes)
+
+    assert type(authority) is type(_future_package_authority())
+    for field_name, expected in changes.items():
+        assert getattr(authority, field_name) == expected
+
+
+def test_s21_runtime_contract_references_canonical_package_authority() -> None:
+    s21 = _runtime_contract("S21")
+    authority = _future_package_authority()
+
+    assert s21.future_package_contract_authority is authority
+    assert s21.future_package_contract_authority.contract_identity == (
+        FUTURE_PACKAGE_CONTRACT_IDENTITY
+    )
+    assert s21.future_package_contract_authority.contract_version == 1
+
+
+def test_s21_runtime_contract_agrees_with_package_authority() -> None:
+    s21 = _runtime_contract("S21")
+    authority = _future_package_authority()
+
+    for field_name in (
+        "role",
+        "declared_inventory",
+        "ordering",
+        "expected_cardinality",
+        "manifest_path",
+        "prohibited_paths",
+        "allow_nested_declared_paths",
+    ):
+        assert getattr(s21, field_name) == getattr(authority, field_name)
+
+
+def test_s08_and_s09_have_no_s21_package_contract_authority_binding() -> None:
+    for source_id in ("S08", "S09"):
+        runtime_contract = _runtime_contract(source_id)
+        assert runtime_contract.runtime_contract_version == 1
+        assert runtime_contract.future_package_contract_authority is None
+        assert runtime_contract.authority_requirement.package_contract_identity_required
+        assert runtime_contract.authority_requirement.package_contract_version_required
+
+
+@pytest.mark.parametrize(
+    "authority_changes",
+    LOCALLY_VALID_NONCANONICAL_FUTURE_PACKAGE_AUTHORITIES,
+)
+def test_registry_rejects_mutated_s21_package_authority_binding(
+    monkeypatch: pytest.MonkeyPatch,
+    authority_changes: dict[str, object],
+) -> None:
+    authority = _future_package_authority()
+    mutated_authority = replace(authority, **authority_changes)
+    mutated_runtime = replace(
+        _runtime_contract("S21"),
+        future_package_contract_authority=mutated_authority,
+    )
+    mutated_source = replace(
+        _source("S21"),
+        runtime_observation_contract=mutated_runtime,
+    )
+    monkeypatch.setattr(
+        registry,
+        "SOURCE_CONTRACTS",
+        _registry_with_replaced_source(mutated_source),
+    )
+
+    with pytest.raises(RuntimeError):
+        registry._validate_registry()
+
+
+def test_registry_rejects_missing_or_wrong_s21_package_authority_type() -> None:
+    s21 = _runtime_contract("S21")
+
+    for invalid_authority in (None, object()):
+        with pytest.raises((TypeError, ValueError)):
+            replace(
+                s21,
+                future_package_contract_authority=invalid_authority,
+            )
+
+
+def _imported_module_names(source: str) -> tuple[str, ...]:
+    names: list[str] = []
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import):
+            names.extend(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module is not None:
+            names.append(node.module)
+    return tuple(names)
+
+
+def _is_forbidden_s21_dependency(module_name: str) -> bool:
+    if module_name == "src.research.analysis" or module_name.startswith(
+        "src.research.analysis."
+    ):
+        return True
+    segments = tuple(segment.lower() for segment in module_name.split("."))
+    return any(segment in {"a7", "a7_primitives"} for segment in segments)
+
+
+def test_s21_registry_metadata_has_no_publication_core_or_a7_dependency() -> None:
+    assert _is_forbidden_s21_dependency(
+        "src.research.analysis.publication_package_contract"
+    )
+    assert _is_forbidden_s21_dependency(
+        "src.research.analysis.publication_package_domain"
+    )
+    assert _is_forbidden_s21_dependency(
+        "src.research.analysis.publication_package_identity"
+    )
+    assert _is_forbidden_s21_dependency(
+        "src.research.analysis.publication_package_verifier"
+    )
+    assert _is_forbidden_s21_dependency(
+        "src.research.analysis.publication_filesystem_publisher"
+    )
+    assert _is_forbidden_s21_dependency("src.research.temporal_stability.a7")
+    assert _is_forbidden_s21_dependency(
+        "src.research.temporal_stability.a7_primitives"
+    )
+    assert not _is_forbidden_s21_dependency(FUTURE_PACKAGE_CONTRACT_IDENTITY)
+    assert not _is_forbidden_s21_dependency("comment containing a7 is data")
+
+    for module_path in (domain.__file__, registry.__file__):
+        assert module_path is not None
+        with open(module_path, encoding="utf-8") as source_file:
+            imported_modules = _imported_module_names(source_file.read())
+        assert not any(
+            _is_forbidden_s21_dependency(name) for name in imported_modules
+        )

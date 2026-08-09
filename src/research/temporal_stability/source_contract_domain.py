@@ -1092,6 +1092,78 @@ def _validate_static_runtime_path(path: str, *, allow_nested: bool) -> None:
 
 
 @dataclass(frozen=True)
+class FuturePackageContractAuthority:
+    contract_identity: str
+    contract_version: int
+    source_contract_id: str
+    source_artifact_sha256: str
+    source_json_pointer: str
+    role: RuntimeObservationRole
+    declared_inventory: tuple[str, ...]
+    ordering: RuntimeEntryOrdering
+    expected_cardinality: int
+    manifest_path: str
+    prohibited_paths: tuple[str, ...]
+    allow_nested_declared_paths: bool
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.contract_identity) is not str
+            or len(self.contract_identity) != 71
+            or not self.contract_identity.startswith("sha256:")
+            or any(
+                character not in "0123456789abcdef"
+                for character in self.contract_identity[7:]
+            )
+        ):
+            raise ValueError("contract_identity must be prefixed lowercase SHA-256")
+        _require_exact_positive_int(self.contract_version, "contract_version")
+        if type(self.source_contract_id) is not str or not self.source_contract_id:
+            raise ValueError("source_contract_id must be an exact non-empty string")
+        if (
+            type(self.source_artifact_sha256) is not str
+            or len(self.source_artifact_sha256) != 64
+            or any(
+                character not in "0123456789abcdef"
+                for character in self.source_artifact_sha256
+            )
+        ):
+            raise ValueError("source_artifact_sha256 must be raw lowercase SHA-256")
+        if (
+            type(self.source_json_pointer) is not str
+            or not self.source_json_pointer.startswith("/")
+        ):
+            raise ValueError("source_json_pointer must be an absolute JSON Pointer")
+        if type(self.role) is not RuntimeObservationRole:
+            raise TypeError("role must be an exact RuntimeObservationRole")
+        if type(self.ordering) is not RuntimeEntryOrdering:
+            raise TypeError("ordering must be an exact RuntimeEntryOrdering")
+        _require_exact_string_tuple(self.declared_inventory, "declared_inventory")
+        _require_exact_positive_int(self.expected_cardinality, "expected_cardinality")
+        if self.expected_cardinality != len(self.declared_inventory):
+            raise ValueError("expected_cardinality must equal declared inventory")
+        if type(self.manifest_path) is not str or not self.manifest_path:
+            raise ValueError("manifest_path must be an exact non-empty string")
+        _require_exact_string_tuple(self.prohibited_paths, "prohibited_paths")
+        if type(self.allow_nested_declared_paths) is not bool:
+            raise TypeError("allow_nested_declared_paths must be an exact boolean")
+        if set(self.declared_inventory) & set(self.prohibited_paths):
+            raise ValueError("declared and prohibited package paths overlap")
+        for path in self.declared_inventory + self.prohibited_paths:
+            _validate_static_runtime_path(
+                path,
+                allow_nested=self.allow_nested_declared_paths,
+            )
+        _validate_static_runtime_path(
+            self.manifest_path,
+            allow_nested=self.allow_nested_declared_paths,
+        )
+
+        if self.declared_inventory[-1] != self.manifest_path:
+            raise ValueError("future package manifest must be the final inventory entry")
+
+
+@dataclass(frozen=True)
 class RuntimeObservationContract:
     runtime_contract_version: int
     role: RuntimeObservationRole
@@ -1109,6 +1181,7 @@ class RuntimeObservationContract:
     availability_when_missing: RuntimeEvidenceAvailability
     pair_contract: RuntimePairCompatibilityContract | None
     allow_nested_declared_paths: bool
+    future_package_contract_authority: FuturePackageContractAuthority | None
 
     def __post_init__(self) -> None:
         _require_exact_positive_int(
@@ -1183,6 +1256,8 @@ class RuntimeObservationContract:
                 raise ValueError("invocation inventory requires only pair metadata")
             if self.allow_nested_declared_paths is not True:
                 raise ValueError("invocation inventories permit declared nested paths")
+            if self.future_package_contract_authority is not None:
+                raise ValueError("invocation inventory must not bind future package authority")
         elif self.inventory_source is RuntimeInventorySource.STATIC_DECLARED:
             _require_exact_positive_int(self.expected_cardinality, "expected_cardinality")
             if not self.declared_inventory:
@@ -1195,6 +1270,8 @@ class RuntimeObservationContract:
                 raise ValueError("static runtime inventory must not have pair metadata")
             if self.allow_nested_declared_paths is not False:
                 raise ValueError("static runtime inventory prohibits nested paths")
+            if type(self.future_package_contract_authority) is not FuturePackageContractAuthority:
+                raise TypeError("static runtime inventory requires future package authority")
         else:
             raise ValueError("unsupported runtime inventory source")
 

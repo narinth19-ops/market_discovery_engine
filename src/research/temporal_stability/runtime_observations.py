@@ -87,6 +87,13 @@ _RUNTIME_PATH_BOOLEAN_FIELDS = (
     "allow_nested_if_declared",
     "normalize_or_repair",
 )
+_SUPPORTED_RUNTIME_CONTRACT_CAPABILITIES = frozenset(
+    {
+        (RuntimeObservationRole.BASELINE, 1),
+        (RuntimeObservationRole.INDEPENDENT_RERUN, 1),
+        (RuntimeObservationRole.FUTURE_TEMPORAL_PACKAGE, 2),
+    }
+)
 
 
 def _require_positive_integer(value: object, field_name: str) -> None:
@@ -531,6 +538,22 @@ def _error(message: str, failure_code: A1FailureCode) -> RuntimeObservationValid
     return RuntimeObservationValidationError(message, failure_code=failure_code)
 
 
+def _validate_supported_runtime_contract_version(
+    role: RuntimeObservationRole,
+    runtime_contract_version: int,
+) -> None:
+    if (
+        type(role) is not RuntimeObservationRole
+        or type(runtime_contract_version) is not int
+        or (role, runtime_contract_version)
+        not in _SUPPORTED_RUNTIME_CONTRACT_CAPABILITIES
+    ):
+        raise _error(
+            "unsupported runtime observation contract metadata",
+            A1FailureCode.SCHEMA_FAILURE,
+        )
+
+
 def _resolve_runtime_contract(source_id: str) -> RuntimeObservationContract:
     try:
         source = get_source_contract(source_id)
@@ -590,6 +613,10 @@ def validate_runtime_observation_authority(
     if type(authority) is not RuntimeObservationAuthority:
         raise TypeError("authority must be an exact RuntimeObservationAuthority")
     contract = _resolve_runtime_contract(source_id)
+    _validate_supported_runtime_contract_version(
+        contract.role,
+        contract.runtime_contract_version,
+    )
     requirement = contract.authority_requirement
     if authority.authority_contract_version != requirement.authority_contract_version:
         raise _error("authority version mismatch", A1FailureCode.BINDING_FAILURE)
@@ -627,6 +654,10 @@ def validate_runtime_package_observation(
     if type(observation) is not RuntimePackageObservation:
         raise TypeError("observation must be an exact RuntimePackageObservation")
     contract = _resolve_runtime_contract(observation.source_id)
+    _validate_supported_runtime_contract_version(
+        contract.role,
+        contract.runtime_contract_version,
+    )
     if observation.runtime_contract_version != contract.runtime_contract_version:
         raise _error("runtime contract version mismatch", A1FailureCode.BINDING_FAILURE)
     if observation.role is not contract.role:
@@ -884,8 +915,10 @@ def _acquire_tree_pass(
 def _validate_complete_builder_contract(contract: object) -> None:
     if type(contract) is not RuntimeObservationContract:
         raise TypeError("runtime contract must have the exact domain type")
-    if contract.runtime_contract_version != 1:
-        raise ValueError("runtime contract version is unsupported")
+    _validate_supported_runtime_contract_version(
+        contract.role,
+        contract.runtime_contract_version,
+    )
 
     entry_contract = contract.entry_contract
     if type(entry_contract) is not RuntimeEntryContract:
