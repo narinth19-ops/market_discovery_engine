@@ -30,7 +30,9 @@ __all__ = (
     "RuntimeObservationAuthority",
     "RuntimeObservationValidationError",
     "RuntimePackageObservation",
+    "ValidatedRuntimeObservationPair",
     "build_runtime_package_observation",
+    "validate_independent_runtime_observation_pair",
     "validate_runtime_observation_authority",
     "validate_runtime_package_observation",
 )
@@ -343,6 +345,186 @@ class RuntimePackageObservation:
     @property
     def total_byte_count(self) -> int:
         return sum(entry.byte_count for entry in self.entries)
+
+
+_PAIR_EQUAL_FIELDS = (
+    "scientific_run_identity",
+    "implementation_identity",
+    "frozen_input_identities",
+    "package_contract_identity",
+    "package_contract_version",
+    "expected_inventory",
+    "entry_ordering",
+)
+_PAIR_DISTINCT_FIELDS = (
+    "runtime_role",
+    "execution_identity",
+    "package_instance_identity",
+    "generation_provenance_identity",
+    "operational_root_fingerprint",
+)
+_PAIR_ENTRY_FIELDS = (
+    "relative_path",
+    "byte_count",
+    "sha256",
+    "content_bytes",
+)
+_PAIR_AUTHORITY_FIELDS = frozenset(
+    _PAIR_EQUAL_FIELDS + tuple(
+        field_name
+        for field_name in _PAIR_DISTINCT_FIELDS
+        if field_name != "runtime_role"
+    )
+)
+
+
+def _pair_schema_error() -> RuntimeObservationValidationError:
+    return RuntimeObservationValidationError(
+        "unsupported runtime pair contract metadata",
+        failure_code=A1FailureCode.SCHEMA_FAILURE,
+    )
+
+
+def _resolve_pair_value(
+    observation: RuntimePackageObservation,
+    field_name: str,
+) -> object:
+    if field_name == "runtime_role":
+        return observation.role
+    if field_name in _PAIR_AUTHORITY_FIELDS:
+        return getattr(observation.authority, field_name)
+    raise _pair_schema_error()
+
+
+def _resolve_entry_value(entry: PackageTreeEntry, field_name: str) -> object:
+    if field_name == "relative_path":
+        return entry.relative_path
+    if field_name == "byte_count":
+        return entry.byte_count
+    if field_name == "sha256":
+        return entry.sha256
+    if field_name == "content_bytes":
+        return entry.content_bytes
+    raise _pair_schema_error()
+
+
+def _resolve_pair_contract(
+    source_id: str,
+    counterpart_source_id: str,
+) -> RuntimePairCompatibilityContract:
+    try:
+        source = get_source_contract(source_id)
+        runtime_contract = source.runtime_observation_contract
+        pair_contract = runtime_contract.pair_contract
+        if type(pair_contract) is not RuntimePairCompatibilityContract:
+            raise TypeError("pair contract has an unsupported carrier")
+        pair_contract.__post_init__()
+        if (
+            pair_contract.source_id != source_id
+            or pair_contract.counterpart_source_id != counterpart_source_id
+            or pair_contract.required_equal_fields != _PAIR_EQUAL_FIELDS
+            or pair_contract.required_distinct_fields != _PAIR_DISTINCT_FIELDS
+            or pair_contract.exact_comparison_fields != _PAIR_ENTRY_FIELDS
+            or pair_contract.require_symmetric_pair is not True
+        ):
+            raise ValueError("pair contract is unsupported")
+        return pair_contract
+    except RuntimeObservationValidationError:
+        raise
+    except (AttributeError, KeyError, TypeError, ValueError) as error:
+        raise _pair_schema_error() from error
+
+
+def _validate_pair_members(
+    baseline: RuntimePackageObservation,
+    independent_rerun: RuntimePackageObservation,
+) -> None:
+    if type(baseline) is not RuntimePackageObservation:
+        raise TypeError("baseline must be an exact RuntimePackageObservation")
+    if type(independent_rerun) is not RuntimePackageObservation:
+        raise TypeError(
+            "independent_rerun must be an exact RuntimePackageObservation"
+        )
+
+    if (
+        baseline.source_id != "S08"
+        or baseline.role is not RuntimeObservationRole.BASELINE
+        or independent_rerun.source_id != "S09"
+        or independent_rerun.role is not RuntimeObservationRole.INDEPENDENT_RERUN
+    ):
+        raise RuntimeObservationValidationError(
+            "runtime observation pair binding mismatch",
+            failure_code=A1FailureCode.BINDING_FAILURE,
+        )
+
+    validate_runtime_package_observation(baseline)
+    validate_runtime_package_observation(independent_rerun)
+
+    baseline_contract = _resolve_pair_contract("S08", "S09")
+    rerun_contract = _resolve_pair_contract("S09", "S08")
+    if (
+        baseline_contract.required_equal_fields
+        != rerun_contract.required_equal_fields
+        or baseline_contract.required_distinct_fields
+        != rerun_contract.required_distinct_fields
+        or baseline_contract.exact_comparison_fields
+        != rerun_contract.exact_comparison_fields
+        or baseline_contract.require_symmetric_pair
+        is not rerun_contract.require_symmetric_pair
+    ):
+        raise _pair_schema_error()
+
+    provenance_mismatch = False
+    for field_name in baseline_contract.required_equal_fields:
+        baseline_value = _resolve_pair_value(baseline, field_name)
+        rerun_value = _resolve_pair_value(independent_rerun, field_name)
+        if type(baseline_value) is not type(rerun_value) or baseline_value != rerun_value:
+            provenance_mismatch = True
+    for field_name in baseline_contract.required_distinct_fields:
+        baseline_value = _resolve_pair_value(baseline, field_name)
+        rerun_value = _resolve_pair_value(independent_rerun, field_name)
+        if type(baseline_value) is not type(rerun_value) or baseline_value == rerun_value:
+            provenance_mismatch = True
+    if provenance_mismatch:
+        raise RuntimeObservationValidationError(
+            "runtime observation pair provenance mismatch",
+            failure_code=A1FailureCode.PROVENANCE_FAILURE,
+        )
+
+    tree_mismatch = len(baseline.entries) != len(independent_rerun.entries)
+    for baseline_entry, rerun_entry in zip(
+        baseline.entries,
+        independent_rerun.entries,
+    ):
+        for field_name in baseline_contract.exact_comparison_fields:
+            baseline_value = _resolve_entry_value(baseline_entry, field_name)
+            rerun_value = _resolve_entry_value(rerun_entry, field_name)
+            if (
+                type(baseline_value) is not type(rerun_value)
+                or baseline_value != rerun_value
+            ):
+                tree_mismatch = True
+    if tree_mismatch:
+        raise RuntimeObservationValidationError(
+            "runtime observation package-tree mismatch",
+            failure_code=A1FailureCode.PROVENANCE_FAILURE,
+        )
+
+
+@dataclass(frozen=True)
+class ValidatedRuntimeObservationPair:
+    baseline: RuntimePackageObservation
+    independent_rerun: RuntimePackageObservation
+
+    def __post_init__(self) -> None:
+        _validate_pair_members(self.baseline, self.independent_rerun)
+
+
+def validate_independent_runtime_observation_pair(
+    baseline: RuntimePackageObservation,
+    independent_rerun: RuntimePackageObservation,
+) -> ValidatedRuntimeObservationPair:
+    return ValidatedRuntimeObservationPair(baseline, independent_rerun)
 
 
 def _error(message: str, failure_code: A1FailureCode) -> RuntimeObservationValidationError:

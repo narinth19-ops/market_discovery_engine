@@ -38,7 +38,9 @@ PUBLIC_EXPORTS = (
     "RuntimeObservationAuthority",
     "RuntimeObservationValidationError",
     "RuntimePackageObservation",
+    "ValidatedRuntimeObservationPair",
     "build_runtime_package_observation",
+    "validate_independent_runtime_observation_pair",
     "validate_runtime_observation_authority",
     "validate_runtime_package_observation",
 )
@@ -71,9 +73,7 @@ OBSERVATION_FIELDS = (
     "entries",
 )
 DEFERRED_SYMBOLS = (
-    "validate_independent_runtime_observation_pair",
     "validate_future_package_observation",
-    "ValidatedRuntimeObservationPair",
     "ValidatedFuturePackageObservation",
     "RuntimeObservationEvaluation",
 )
@@ -1687,4 +1687,536 @@ def test_runtime_package_builder_has_no_publication_or_a7_dependency() -> None:
     assert all(not module.startswith("src.research.analysis") for module in imported_modules)
     source = inspect.getsource(runtime)
     for forbidden in ("source_authority", "physical_schema_validation", "logical_views", "reconciliation", "confirmation"):
+        assert forbidden not in source
+
+
+def _pair_symbols():
+    assert hasattr(runtime, "ValidatedRuntimeObservationPair")
+    assert hasattr(runtime, "validate_independent_runtime_observation_pair")
+    return (
+        runtime.ValidatedRuntimeObservationPair,
+        runtime.validate_independent_runtime_observation_pair,
+    )
+
+
+def _valid_runtime_pair_members():
+    baseline = _observation("S08")
+    rerun_authority = replace(
+        baseline.authority,
+        execution_identity=_identity("rerun-execution"),
+        package_instance_identity=_identity("rerun-package-instance"),
+        generation_provenance_identity=_identity("rerun-generation-provenance"),
+        operational_root_fingerprint="rerun-root-fingerprint",
+    )
+    rerun = _observation("S09", authority=rerun_authority, entries=baseline.entries)
+    return baseline, rerun
+
+
+def _assert_pair_failure(
+    expected_code: A1FailureCode,
+    expected_message: str,
+    operation,
+) -> None:
+    with pytest.raises(RuntimeObservationValidationError) as error:
+        operation()
+    _assert_code(error, expected_code)
+    assert type(str(error.value)) is str
+    assert str(error.value) == expected_message
+
+
+def _runtime_source_with_pair_mutation(source_id: str, field_name: str, value: object):
+    source = replace(get_source_contract(source_id))
+    contract = replace(source.runtime_observation_contract)
+    pair = replace(contract.pair_contract)
+    object.__setattr__(pair, field_name, value)
+    object.__setattr__(contract, "pair_contract", pair)
+    object.__setattr__(source, "runtime_observation_contract", contract)
+    return source
+
+
+def test_independent_runtime_pair_public_api_is_exact() -> None:
+    assert runtime.__all__ == PUBLIC_EXPORTS
+    pair_type, validator = _pair_symbols()
+    assert pair_type.__name__ == "ValidatedRuntimeObservationPair"
+    assert list(inspect.signature(validator).parameters) == [
+        "baseline",
+        "independent_rerun",
+    ]
+    for forbidden in (
+        "validate_future_package_observation",
+        "ValidatedFuturePackageObservation",
+        "RuntimeObservationEvaluation",
+    ):
+        assert not hasattr(runtime, forbidden)
+
+
+def test_validated_runtime_observation_pair_has_exact_frozen_domain() -> None:
+    pair_type, validator = _pair_symbols()
+    baseline, rerun = _valid_runtime_pair_members()
+    result = validator(baseline, rerun)
+    assert is_dataclass(pair_type)
+    assert pair_type.__dataclass_params__.frozen is True
+    assert tuple(field.name for field in fields(pair_type)) == (
+        "baseline",
+        "independent_rerun",
+    )
+    assert result.baseline is baseline
+    assert result.independent_rerun is rerun
+    with pytest.raises(FrozenInstanceError):
+        result.baseline = rerun
+
+
+def test_validated_runtime_observation_pair_exposes_no_identity_or_claim_fields() -> None:
+    _, validator = _pair_symbols()
+    result = validator(*_valid_runtime_pair_members())
+    for name in (
+        "identity",
+        "digest",
+        "is_independent",
+        "is_valid",
+        "independent_computation_proven",
+        "publication_valid",
+        "confirmed",
+        "reconciled",
+        "temporal_classification",
+        "serialize",
+        "to_dict",
+    ):
+        assert not hasattr(result, name)
+
+
+def test_validated_runtime_observation_pair_equality_is_structural() -> None:
+    pair_type, validator = _pair_symbols()
+    baseline, rerun = _valid_runtime_pair_members()
+    first = validator(baseline, rerun)
+    second = validator(baseline, rerun)
+    assert first == second
+    assert first == pair_type(baseline=baseline, independent_rerun=rerun)
+
+
+@pytest.mark.parametrize("member", ("same", "reversed", "provenance", "tree"))
+def test_validated_runtime_observation_pair_direct_construction_cannot_bypass_validation(member: str) -> None:
+    pair_type, _ = _pair_symbols()
+    baseline, rerun = _valid_runtime_pair_members()
+    if member == "same":
+        invalid = (baseline, baseline)
+    elif member == "reversed":
+        invalid = (rerun, baseline)
+    elif member == "provenance":
+        invalid = (baseline, replace(rerun, authority=baseline.authority))
+    else:
+        different = _entry(content=b"different")
+        invalid = (baseline, replace(rerun, entries=(different,)))
+    with pytest.raises(RuntimeObservationValidationError):
+        pair_type(baseline=invalid[0], independent_rerun=invalid[1])
+
+
+class _RuntimeObservationSubclass(RuntimePackageObservation):
+    pass
+
+
+@pytest.mark.parametrize("invalid", (None, {}, [], (), b"x", "x", object()))
+def test_independent_runtime_pair_validator_requires_exact_baseline_type(invalid: object) -> None:
+    _, validator = _pair_symbols()
+    _, rerun = _valid_runtime_pair_members()
+    with pytest.raises(TypeError):
+        validator(invalid, rerun)
+
+
+@pytest.mark.parametrize("invalid", (None, {}, [], (), b"x", "x", object()))
+def test_independent_runtime_pair_validator_requires_exact_rerun_type(invalid: object) -> None:
+    _, validator = _pair_symbols()
+    baseline, _ = _valid_runtime_pair_members()
+    with pytest.raises(TypeError):
+        validator(baseline, invalid)
+
+
+@pytest.mark.parametrize("position", ("baseline", "rerun"))
+def test_independent_runtime_pair_validator_rejects_observation_subclasses(position: str) -> None:
+    _, validator = _pair_symbols()
+    baseline, rerun = _valid_runtime_pair_members()
+    source = baseline if position == "baseline" else rerun
+    subclass = _RuntimeObservationSubclass(**source.__dict__)
+    with pytest.raises(TypeError):
+        validator(subclass, rerun) if position == "baseline" else validator(baseline, subclass)
+
+
+def test_independent_runtime_pair_validation_validates_baseline_before_rerun(monkeypatch: pytest.MonkeyPatch) -> None:
+    _, validator = _pair_symbols()
+    baseline, rerun = _valid_runtime_pair_members()
+    calls = []
+
+    def observed(value):
+        calls.append(value)
+        return value
+
+    monkeypatch.setattr(runtime, "validate_runtime_package_observation", observed)
+    validator(baseline, rerun)
+    assert calls == [baseline, rerun]
+
+
+@pytest.mark.parametrize(
+    "case",
+    (
+        "wrong_baseline_source",
+        "wrong_baseline_role",
+        "wrong_rerun_source",
+        "wrong_rerun_role",
+        "reversed",
+    ),
+)
+def test_independent_runtime_pair_binding_preflight_precedes_constituent_validation(
+    monkeypatch: pytest.MonkeyPatch,
+    case: str,
+) -> None:
+    _, validator = _pair_symbols()
+    baseline, rerun = _valid_runtime_pair_members()
+    if case == "wrong_baseline_source":
+        members = (replace(baseline, source_id="S09"), rerun)
+    elif case == "wrong_baseline_role":
+        members = (
+            replace(baseline, role=RuntimeObservationRole.INDEPENDENT_RERUN),
+            rerun,
+        )
+    elif case == "wrong_rerun_source":
+        members = (baseline, replace(rerun, source_id="S08"))
+    elif case == "wrong_rerun_role":
+        members = (baseline, replace(rerun, role=RuntimeObservationRole.BASELINE))
+    else:
+        members = (rerun, baseline)
+    calls = []
+
+    def observed(value):
+        calls.append(value)
+        return value
+
+    monkeypatch.setattr(runtime, "validate_runtime_package_observation", observed)
+    _assert_pair_failure(
+        A1FailureCode.BINDING_FAILURE,
+        "runtime observation pair binding mismatch",
+        lambda: validator(*members),
+    )
+    assert calls == []
+
+
+@pytest.mark.parametrize(
+    ("failing_member", "code"),
+    (("baseline", A1FailureCode.BINDING_FAILURE), ("rerun", A1FailureCode.PROVENANCE_FAILURE)),
+)
+def test_independent_runtime_pair_validation_preserves_constituent_failure_code(
+    monkeypatch: pytest.MonkeyPatch,
+    failing_member: str,
+    code: A1FailureCode,
+) -> None:
+    _, validator = _pair_symbols()
+    baseline, rerun = _valid_runtime_pair_members()
+    calls = []
+
+    def observed(value):
+        calls.append(value)
+        if value is (baseline if failing_member == "baseline" else rerun):
+            raise RuntimeObservationValidationError("constituent", failure_code=code)
+        return value
+
+    monkeypatch.setattr(runtime, "validate_runtime_package_observation", observed)
+    _assert_pair_failure(code, "constituent", lambda: validator(baseline, rerun))
+    assert calls == [baseline] if failing_member == "baseline" else [baseline, rerun]
+
+
+@pytest.mark.parametrize("case", ("reversed", "baseline_twice", "rerun_twice", "baseline_role", "rerun_role"))
+def test_independent_runtime_pair_rejects_invalid_s08_s09_binding(case: str) -> None:
+    _, validator = _pair_symbols()
+    baseline, rerun = _valid_runtime_pair_members()
+    if case == "reversed":
+        members = (rerun, baseline)
+    elif case == "baseline_twice":
+        members = (baseline, baseline)
+    elif case == "rerun_twice":
+        members = (rerun, rerun)
+    elif case == "baseline_role":
+        members = (replace(baseline, role=RuntimeObservationRole.INDEPENDENT_RERUN), rerun)
+    else:
+        members = (baseline, replace(rerun, role=RuntimeObservationRole.BASELINE))
+    _assert_pair_failure(
+        A1FailureCode.BINDING_FAILURE,
+        "runtime observation pair binding mismatch",
+        lambda: validator(*members),
+    )
+
+
+@pytest.mark.parametrize("source_id", ("S08", "S09"))
+@pytest.mark.parametrize(
+    ("field_name", "mutation"),
+    (
+        ("pair_contract", "wrong_type"),
+        ("pair_contract", "missing"),
+        ("source_id", "owner"),
+        ("counterpart_source_id", "counterpart"),
+        ("require_symmetric_pair", "false"),
+        ("required_equal_fields", "missing"),
+        ("required_equal_fields", "extra"),
+        ("required_equal_fields", "reordered"),
+        ("required_equal_fields", "duplicate"),
+        ("required_distinct_fields", "missing"),
+        ("required_distinct_fields", "extra"),
+        ("required_distinct_fields", "reordered"),
+        ("required_distinct_fields", "duplicate"),
+        ("exact_comparison_fields", "missing"),
+        ("exact_comparison_fields", "extra"),
+        ("exact_comparison_fields", "reordered"),
+        ("exact_comparison_fields", "duplicate"),
+    ),
+)
+def test_independent_runtime_pair_validator_rejects_corrupted_registry_pair_metadata(
+    monkeypatch: pytest.MonkeyPatch,
+    source_id: str,
+    field_name: str,
+    mutation: str,
+) -> None:
+    _, validator = _pair_symbols()
+    baseline, rerun = _valid_runtime_pair_members()
+    original_get = runtime.get_source_contract
+    source = replace(get_source_contract(source_id))
+    contract = replace(source.runtime_observation_contract)
+    if field_name == "pair_contract" and mutation == "wrong_type":
+        object.__setattr__(contract, "pair_contract", object())
+    elif field_name == "pair_contract" and mutation == "missing":
+        object.__setattr__(contract, "pair_contract", None)
+    else:
+        pair = replace(contract.pair_contract)
+        original = getattr(pair, field_name)
+        if mutation == "owner":
+            invalid = "S99"
+        elif mutation == "counterpart":
+            invalid = source_id
+        elif mutation == "false":
+            invalid = False
+        elif mutation == "missing":
+            invalid = original[:-1]
+        elif mutation == "extra":
+            invalid = original + ("unknown_pair_field",)
+        elif mutation == "reordered":
+            invalid = tuple(reversed(original))
+        else:
+            invalid = original + (original[0],)
+        object.__setattr__(pair, field_name, invalid)
+        object.__setattr__(contract, "pair_contract", pair)
+    object.__setattr__(source, "runtime_observation_contract", contract)
+    monkeypatch.setattr(
+        runtime,
+        "get_source_contract",
+        lambda requested: source if requested == source_id else original_get(requested),
+    )
+    _assert_pair_failure(
+        A1FailureCode.SCHEMA_FAILURE,
+        "unsupported runtime pair contract metadata",
+        lambda: validator(baseline, rerun),
+    )
+
+
+@pytest.mark.parametrize(
+    "field_name",
+    get_source_contract("S08").runtime_observation_contract.pair_contract.required_equal_fields,
+)
+def test_independent_runtime_pair_rejects_required_equal_field_mismatch(
+    monkeypatch: pytest.MonkeyPatch,
+    field_name: str,
+) -> None:
+    _, validator = _pair_symbols()
+    baseline, rerun = _valid_runtime_pair_members()
+    replacements = {
+        "scientific_run_identity": _identity("other-scientific-run"),
+        "implementation_identity": _identity("other-implementation"),
+        "frozen_input_identities": (_identity("other-input"),),
+        "package_contract_identity": _identity("other-package-contract"),
+        "package_contract_version": 2,
+        "expected_inventory": ("other.txt",),
+        "entry_ordering": RuntimeEntryOrdering.DECLARED_INVENTORY,
+    }
+    rerun = replace(rerun, authority=replace(rerun.authority, **{field_name: replacements[field_name]}))
+    monkeypatch.setattr(runtime, "validate_runtime_package_observation", lambda value: value)
+    _assert_pair_failure(
+        A1FailureCode.PROVENANCE_FAILURE,
+        "runtime observation pair provenance mismatch",
+        lambda: validator(baseline, rerun),
+    )
+
+
+@pytest.mark.parametrize(
+    "field_name",
+    tuple(
+        field
+        for field in get_source_contract("S08").runtime_observation_contract.pair_contract.required_distinct_fields
+        if field != "runtime_role"
+    ),
+)
+def test_independent_runtime_pair_requires_every_authority_distinct_field_to_differ(field_name: str) -> None:
+    _, validator = _pair_symbols()
+    baseline, rerun = _valid_runtime_pair_members()
+    rerun = replace(
+        rerun,
+        authority=replace(
+            rerun.authority,
+            **{field_name: getattr(baseline.authority, field_name)},
+        ),
+    )
+    _assert_pair_failure(
+        A1FailureCode.PROVENANCE_FAILURE,
+        "runtime observation pair provenance mismatch",
+        lambda: validator(baseline, rerun),
+    )
+
+
+@pytest.mark.parametrize("field_name", ("unknown_authority_field", "relative_path"))
+def test_independent_runtime_pair_validator_rejects_unknown_or_invalid_pair_field_ownership(
+    monkeypatch: pytest.MonkeyPatch,
+    field_name: str,
+) -> None:
+    _, validator = _pair_symbols()
+    baseline, rerun = _valid_runtime_pair_members()
+    source = _runtime_source_with_pair_mutation(
+        "S08",
+        "required_equal_fields",
+        (field_name,),
+    )
+    original_get = runtime.get_source_contract
+    monkeypatch.setattr(
+        runtime,
+        "get_source_contract",
+        lambda requested: source if requested == "S08" else original_get(requested),
+    )
+    _assert_pair_failure(
+        A1FailureCode.SCHEMA_FAILURE,
+        "unsupported runtime pair contract metadata",
+        lambda: validator(baseline, rerun),
+    )
+
+
+@pytest.mark.parametrize("mismatch", ("count", "order", "relative_path", "byte_count", "sha256", "same_length_bytes", "different_length_bytes"))
+def test_independent_runtime_pair_rejects_package_tree_mismatch(
+    monkeypatch: pytest.MonkeyPatch,
+    mismatch: str,
+) -> None:
+    _, validator = _pair_symbols()
+    first = _entry("a.txt", b"a")
+    second = _entry("b.txt", b"b")
+    baseline, rerun = _valid_runtime_pair_members()
+    baseline = replace(baseline, entries=(first, second))
+    rerun = replace(rerun, entries=(first, second))
+    if mismatch == "count":
+        entries = (first,)
+    elif mismatch == "order":
+        entries = (second, first)
+    else:
+        changed = replace(first)
+        replacement = {
+            "relative_path": "c.txt",
+            "byte_count": 2,
+            "sha256": "0" * 64,
+            "same_length_bytes": b"z",
+            "different_length_bytes": b"longer",
+        }[mismatch]
+        target = "content_bytes" if mismatch.endswith("bytes") else mismatch
+        object.__setattr__(changed, target, replacement)
+        entries = (changed, second)
+    rerun = replace(rerun, entries=entries)
+    monkeypatch.setattr(runtime, "validate_runtime_package_observation", lambda value: value)
+    _assert_pair_failure(
+        A1FailureCode.PROVENANCE_FAILURE,
+        "runtime observation package-tree mismatch",
+        lambda: validator(baseline, rerun),
+    )
+
+
+def test_independent_runtime_pair_returns_original_validated_observations() -> None:
+    pair_type, validator = _pair_symbols()
+    baseline, rerun = _valid_runtime_pair_members()
+    result = validator(baseline, rerun)
+    assert type(result) is pair_type
+    assert result.baseline is baseline
+    assert result.independent_rerun is rerun
+
+
+def test_independent_runtime_pair_adds_no_sort_hash_io_or_rebuild_work(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _, validator = _pair_symbols()
+    baseline, rerun = _valid_runtime_pair_members()
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("pair validation must remain in memory")
+
+    for name in (
+        "build_runtime_package_observation",
+        "_snapshot_root_metadata",
+        "_scan_complete_tree",
+        "_acquire_tree_pass",
+    ):
+        monkeypatch.setattr(runtime, name, forbidden)
+    monkeypatch.setattr(
+        runtime,
+        "validate_runtime_package_observation",
+        lambda observation: observation,
+    )
+    monkeypatch.setattr(runtime, "sorted", forbidden, raising=False)
+    monkeypatch.setattr(runtime.hashlib, "sha256", forbidden)
+    result = validator(baseline, rerun)
+    assert result.baseline is baseline
+    assert result.independent_rerun is rerun
+
+
+def test_independent_runtime_pair_uses_bounded_incremental_entry_comparison(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _, validator = _pair_symbols()
+    baseline, rerun = _valid_runtime_pair_members()
+    entries = (
+        _entry("a.txt", b"a"),
+        _entry("b.txt", b"b"),
+        _entry("c.txt", b"c"),
+    )
+    baseline = replace(baseline, entries=entries)
+    rerun = replace(rerun, entries=entries)
+    calls = []
+    original_resolver = runtime._resolve_entry_value
+
+    def observed(entry, field_name):
+        calls.append((id(entry), field_name))
+        return original_resolver(entry, field_name)
+
+    monkeypatch.setattr(
+        runtime,
+        "validate_runtime_package_observation",
+        lambda observation: observation,
+    )
+    monkeypatch.setattr(runtime, "_resolve_entry_value", observed)
+    result = validator(baseline, rerun)
+    assert result.baseline is baseline
+    assert result.independent_rerun is rerun
+    assert len(calls) == 2 * len(entries) * len(ENTRY_FIELDS)
+    for entry in entries:
+        for field_name in ENTRY_FIELDS:
+            assert calls.count((id(entry), field_name)) == 2
+
+    source = inspect.getsource(runtime._validate_pair_members)
+    assert "sorted(" not in source
+    assert "build_runtime_package_observation" not in source
+    assert "_scan_complete_tree" not in source
+    assert "hashlib" not in source
+    assert source.count("for baseline_entry, rerun_entry in zip(") == 1
+
+
+def test_independent_runtime_pair_has_no_deferred_or_scientific_claim_dependency() -> None:
+    _, validator = _pair_symbols()
+    source = inspect.getsource(validator)
+    for forbidden in (
+        "future_package",
+        "manifest",
+        "publication",
+        "reconciliation",
+        "temporal_classification",
+        "confirmation",
+        "Generation 1",
+        "independent_computation_proven",
+    ):
         assert forbidden not in source
