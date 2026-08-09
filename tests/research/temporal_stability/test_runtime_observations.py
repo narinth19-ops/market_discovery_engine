@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ast
 import hashlib
 import inspect
 import os
@@ -22,6 +23,7 @@ from src.research.temporal_stability.runtime_observations import (
 )
 from src.research.temporal_stability.source_contract_domain import (
     A1FailureCode,
+    FuturePackageContractAuthority,
     RuntimeEntryOrdering,
     RuntimeObservationContract,
     RuntimeObservationRole,
@@ -29,6 +31,7 @@ from src.research.temporal_stability.source_contract_domain import (
     SourceCategory,
 )
 from src.research.temporal_stability.source_contract_registry import (
+    get_future_package_contract_authority,
     get_source_contract,
 )
 
@@ -38,8 +41,10 @@ PUBLIC_EXPORTS = (
     "RuntimeObservationAuthority",
     "RuntimeObservationValidationError",
     "RuntimePackageObservation",
+    "ValidatedFuturePackageObservation",
     "ValidatedRuntimeObservationPair",
     "build_runtime_package_observation",
+    "validate_future_package_observation",
     "validate_independent_runtime_observation_pair",
     "validate_runtime_observation_authority",
     "validate_runtime_package_observation",
@@ -73,8 +78,6 @@ OBSERVATION_FIELDS = (
     "entries",
 )
 DEFERRED_SYMBOLS = (
-    "validate_future_package_observation",
-    "ValidatedFuturePackageObservation",
     "RuntimeObservationEvaluation",
 )
 
@@ -1959,8 +1962,6 @@ def test_independent_runtime_pair_public_api_is_exact() -> None:
         "independent_rerun",
     ]
     for forbidden in (
-        "validate_future_package_observation",
-        "ValidatedFuturePackageObservation",
         "RuntimeObservationEvaluation",
     ):
         assert not hasattr(runtime, forbidden)
@@ -2436,3 +2437,548 @@ def test_independent_runtime_pair_has_no_deferred_or_scientific_claim_dependency
         "independent_computation_proven",
     ):
         assert forbidden not in source
+
+
+FUTURE_PACKAGE_CONTRACT_IDENTITY = (
+    "sha256:d5d6128fbef86af3a7f9d951bfad4ed20224c3803756a1237912e719a59d88b1"
+)
+FUTURE_PACKAGE_CONTRACT_VERSION = 1
+FUTURE_RESULT_FORBIDDEN_FIELDS = (
+    "identity",
+    "digest",
+    "package_identity",
+    "manifest",
+    "manifest_valid",
+    "is_valid",
+    "is_reconciled",
+    "reconciliation_result",
+    "classification",
+    "is_confirmed",
+    "confirmed",
+    "scientific_status",
+)
+
+
+def _future_symbols():
+    assert hasattr(runtime, "ValidatedFuturePackageObservation")
+    assert hasattr(runtime, "validate_future_package_observation")
+    return (
+        runtime.ValidatedFuturePackageObservation,
+        runtime.validate_future_package_observation,
+    )
+
+
+def _future_package_observation(
+    *,
+    package_contract_identity: str = FUTURE_PACKAGE_CONTRACT_IDENTITY,
+    package_contract_version: int = FUTURE_PACKAGE_CONTRACT_VERSION,
+    manifest_bytes: bytes = b"not-json",
+) -> RuntimePackageObservation:
+    contract = get_source_contract("S21").runtime_observation_contract
+    assert contract is not None
+    entries = tuple(
+        _entry(
+            path,
+            manifest_bytes if path == contract.manifest_path else path.encode("utf-8"),
+        )
+        for path in contract.declared_inventory
+    )
+    authority = replace(
+        _authority("S21", expected_inventory=contract.declared_inventory),
+        package_contract_identity=package_contract_identity,
+        package_contract_version=package_contract_version,
+    )
+    observation = RuntimePackageObservation(
+        source_id="S21",
+        runtime_contract_version=2,
+        role=RuntimeObservationRole.FUTURE_TEMPORAL_PACKAGE,
+        authority=authority,
+        entries=entries,
+    )
+    assert validate_runtime_package_observation(observation) is observation
+    return observation
+
+
+def _assert_future_failure(
+    operation,
+    code: A1FailureCode,
+    message: str,
+) -> None:
+    with pytest.raises(RuntimeObservationValidationError) as error:
+        operation()
+    _assert_code(error, code)
+    assert str(error.value) == message
+
+
+@pytest.mark.parametrize(
+    "symbol",
+    ("ValidatedFuturePackageObservation", "validate_future_package_observation"),
+)
+def test_future_package_observation_public_symbols_are_required(symbol: str) -> None:
+    assert runtime.__all__ == PUBLIC_EXPORTS
+    assert hasattr(runtime, symbol)
+
+
+def test_future_package_observation_public_validator_signature_is_exact() -> None:
+    wrapper_type, validator = _future_symbols()
+    signature = inspect.signature(validator)
+    assert tuple(signature.parameters) == ("observation",)
+    parameter = signature.parameters["observation"]
+    assert parameter.kind is inspect.Parameter.POSITIONAL_OR_KEYWORD
+    assert parameter.default is inspect.Parameter.empty
+    assert parameter.annotation in (RuntimePackageObservation, "RuntimePackageObservation")
+    assert signature.return_annotation in (
+        wrapper_type,
+        "ValidatedFuturePackageObservation",
+    )
+
+
+def test_validated_future_package_observation_has_exact_frozen_domain() -> None:
+    wrapper_type, validator = _future_symbols()
+    observation = _future_package_observation()
+    result = validator(observation)
+    assert is_dataclass(wrapper_type)
+    assert wrapper_type.__dataclass_params__.frozen is True
+    assert tuple(field.name for field in fields(wrapper_type)) == ("observation",)
+    assert fields(wrapper_type)[0].type in (
+        RuntimePackageObservation,
+        "RuntimePackageObservation",
+    )
+    assert result.observation is observation
+    with pytest.raises(FrozenInstanceError):
+        result.observation = observation
+
+
+class _RuntimePackageObservationSubclass(RuntimePackageObservation):
+    pass
+
+
+@pytest.mark.parametrize(
+    "invalid_factory",
+    (
+        lambda: None,
+        lambda: "S21",
+        lambda: b"S21",
+        lambda: {},
+        lambda: (),
+        lambda: [],
+        object,
+        lambda: _RuntimePackageObservationSubclass(
+            **{
+                field.name: getattr(_future_package_observation(), field.name)
+                for field in fields(RuntimePackageObservation)
+            }
+        ),
+        lambda: runtime.ValidatedRuntimeObservationPair(*_valid_runtime_pair_members()),
+    ),
+)
+def test_future_package_observation_rejects_nonexact_input(invalid_factory) -> None:
+    _, validator = _future_symbols()
+    with pytest.raises(TypeError) as error:
+        validator(invalid_factory())
+    assert str(error.value) == "observation must be an exact RuntimePackageObservation"
+
+
+def test_future_package_observation_preserves_generic_failure_precedence(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _, validator = _future_symbols()
+    observation = _future_package_observation()
+    expected = RuntimeObservationValidationError(
+        "generic constituent failure",
+        failure_code=A1FailureCode.CARDINALITY_FAILURE,
+    )
+    lookups = []
+
+    def fail_generic(value):
+        assert value is observation
+        raise expected
+
+    monkeypatch.setattr(runtime, "validate_runtime_package_observation", fail_generic)
+    monkeypatch.setattr(
+        runtime,
+        "get_source_contract",
+        lambda source_id: lookups.append(source_id),
+    )
+    monkeypatch.setattr(
+        runtime,
+        "get_future_package_contract_authority",
+        lambda: lookups.append("authority"),
+        raising=False,
+    )
+    with pytest.raises(RuntimeObservationValidationError) as error:
+        validator(observation)
+    assert error.value is expected
+    assert lookups == []
+
+
+def test_future_package_observation_preserves_wrong_role_generic_failure() -> None:
+    _, validator = _future_symbols()
+    observation = replace(
+        _future_package_observation(),
+        role=RuntimeObservationRole.BASELINE,
+    )
+    _assert_future_failure(
+        lambda: validator(observation),
+        A1FailureCode.BINDING_FAILURE,
+        "runtime observation role mismatch",
+    )
+
+
+@pytest.mark.parametrize("source_id", ("S08", "S09"))
+def test_future_package_observation_rejects_valid_other_runtime_binding(
+    source_id: str,
+) -> None:
+    _, validator = _future_symbols()
+    observation = _observation(source_id)
+    assert validate_runtime_package_observation(observation) is observation
+    _assert_future_failure(
+        lambda: validator(observation),
+        A1FailureCode.BINDING_FAILURE,
+        "future package observation binding mismatch",
+    )
+
+
+def test_future_package_observation_generic_noncanonical_provenance_is_positive_control() -> None:
+    observation = _future_package_observation(
+        package_contract_identity=_identity("noncanonical-future-contract"),
+    )
+    assert validate_runtime_package_observation(observation) is observation
+
+
+@pytest.mark.parametrize(
+    "field_name,replacement_value",
+    (
+        ("package_contract_identity", _identity("noncanonical-future-contract")),
+        ("package_contract_version", 2),
+    ),
+)
+def test_future_package_observation_rejects_noncanonical_provenance(
+    field_name: str,
+    replacement_value: object,
+) -> None:
+    _, validator = _future_symbols()
+    observation = _future_package_observation()
+    observation = replace(
+        observation,
+        authority=replace(
+            observation.authority,
+            **{field_name: replacement_value},
+        ),
+    )
+    assert validate_runtime_package_observation(observation) is observation
+    _assert_future_failure(
+        lambda: validator(observation),
+        A1FailureCode.PROVENANCE_FAILURE,
+        "future package contract authority mismatch",
+    )
+
+
+def _alternate_future_authority(field_name: str) -> FuturePackageContractAuthority:
+    authority = get_future_package_contract_authority()
+    changes = {
+        "role": {"role": RuntimeObservationRole.BASELINE},
+        "declared_inventory": {
+            "declared_inventory": ("another.csv",) + authority.declared_inventory[1:]
+        },
+        "ordering": {"ordering": RuntimeEntryOrdering.UTF8_RELATIVE_PATH},
+        "expected_cardinality": {
+            "declared_inventory": (authority.manifest_path,),
+            "expected_cardinality": 1,
+        },
+        "manifest_path": {
+            "declared_inventory": authority.declared_inventory[:-1]
+            + ("another_manifest.json",),
+            "manifest_path": "another_manifest.json",
+        },
+        "prohibited_paths": {"prohibited_paths": ("other_manifest.json",)},
+        "allow_nested_declared_paths": {"allow_nested_declared_paths": True},
+    }[field_name]
+    return replace(authority, **changes)
+
+
+@pytest.mark.parametrize(
+    "field_name",
+    (
+        "role",
+        "declared_inventory",
+        "ordering",
+        "expected_cardinality",
+        "manifest_path",
+        "prohibited_paths",
+        "allow_nested_declared_paths",
+    ),
+)
+def test_future_package_observation_rejects_registry_authority_metadata_disagreement(
+    monkeypatch: pytest.MonkeyPatch,
+    field_name: str,
+) -> None:
+    _, validator = _future_symbols()
+    observation = _future_package_observation()
+    monkeypatch.setattr(
+        runtime,
+        "validate_runtime_package_observation",
+        lambda value: value,
+    )
+    alternate = _alternate_future_authority(field_name)
+    monkeypatch.setattr(
+        runtime,
+        "get_future_package_contract_authority",
+        lambda: alternate,
+        raising=False,
+    )
+    _assert_future_failure(
+        lambda: validator(observation),
+        A1FailureCode.SCHEMA_FAILURE,
+        "unsupported future package observation contract metadata",
+    )
+
+
+@pytest.mark.parametrize("mutation", ("runtime_version", "authority_binding"))
+def test_future_package_observation_rejects_mutated_s21_registry_binding(
+    monkeypatch: pytest.MonkeyPatch,
+    mutation: str,
+) -> None:
+    _, validator = _future_symbols()
+    observation = _future_package_observation()
+    source = get_source_contract("S21")
+    contract = source.runtime_observation_contract
+    assert contract is not None
+    changes = (
+        {"runtime_contract_version": 3}
+        if mutation == "runtime_version"
+        else {
+            "future_package_contract_authority": replace(
+                get_future_package_contract_authority(),
+                contract_identity=_identity("alternate-authority"),
+            )
+        }
+    )
+    mutated_source = replace(
+        source,
+        runtime_observation_contract=replace(contract, **changes),
+    )
+    monkeypatch.setattr(
+        runtime,
+        "validate_runtime_package_observation",
+        lambda value: value,
+    )
+    monkeypatch.setattr(
+        runtime,
+        "get_source_contract",
+        lambda source_id: mutated_source,
+    )
+    _assert_future_failure(
+        lambda: validator(observation),
+        A1FailureCode.SCHEMA_FAILURE,
+        "unsupported future package observation contract metadata",
+    )
+
+
+def test_future_package_observation_reports_missing_call_time_contract(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _, validator = _future_symbols()
+    observation = _future_package_observation()
+    monkeypatch.setattr(
+        runtime,
+        "validate_runtime_package_observation",
+        lambda value: value,
+    )
+    monkeypatch.setattr(
+        runtime,
+        "get_source_contract",
+        lambda source_id: (_ for _ in ()).throw(KeyError(source_id)),
+    )
+    _assert_future_failure(
+        lambda: validator(observation),
+        A1FailureCode.CONTRACT_UNAVAILABLE,
+        "future package observation contract is unavailable",
+    )
+
+
+def test_future_package_observation_reports_missing_canonical_authority(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _, validator = _future_symbols()
+    observation = _future_package_observation()
+    monkeypatch.setattr(
+        runtime,
+        "get_future_package_contract_authority",
+        lambda: (_ for _ in ()).throw(KeyError("authority")),
+        raising=False,
+    )
+    _assert_future_failure(
+        lambda: validator(observation),
+        A1FailureCode.CONTRACT_UNAVAILABLE,
+        "future package observation contract is unavailable",
+    )
+
+
+class _FuturePackageContractAuthoritySubclass(FuturePackageContractAuthority):
+    pass
+
+
+def _future_authority_subclass() -> FuturePackageContractAuthority:
+    authority = get_future_package_contract_authority()
+    return _FuturePackageContractAuthoritySubclass(
+        **{field.name: getattr(authority, field.name) for field in fields(authority)}
+    )
+
+
+@pytest.mark.parametrize(
+    "invalid_factory",
+    (lambda: None, object, lambda: {}, _future_authority_subclass),
+)
+def test_future_package_observation_rejects_wrong_canonical_authority_carrier(
+    monkeypatch: pytest.MonkeyPatch,
+    invalid_factory,
+) -> None:
+    _, validator = _future_symbols()
+    observation = _future_package_observation()
+    invalid = invalid_factory()
+    monkeypatch.setattr(
+        runtime,
+        "get_future_package_contract_authority",
+        lambda: invalid,
+        raising=False,
+    )
+    _assert_future_failure(
+        lambda: validator(observation),
+        A1FailureCode.SCHEMA_FAILURE,
+        "unsupported future package observation contract metadata",
+    )
+
+
+def test_future_package_observation_canonical_success_retains_original_observation() -> None:
+    wrapper_type, validator = _future_symbols()
+    observation = _future_package_observation()
+    result = validator(observation)
+    assert type(result) is wrapper_type
+    assert result.observation is observation
+
+
+def test_validated_future_package_observation_direct_construction_is_protected() -> None:
+    wrapper_type, validator = _future_symbols()
+    canonical = _future_package_observation()
+    assert wrapper_type(canonical) == validator(canonical)
+    noncanonical = replace(
+        canonical,
+        authority=replace(
+            canonical.authority,
+            package_contract_identity=_identity("noncanonical-direct"),
+        ),
+    )
+    _assert_future_failure(
+        lambda: wrapper_type(noncanonical),
+        A1FailureCode.PROVENANCE_FAILURE,
+        "future package contract authority mismatch",
+    )
+
+
+@pytest.mark.parametrize("source_id", ("S08", "S09"))
+def test_validated_future_package_observation_direct_construction_rejects_other_roles(
+    source_id: str,
+) -> None:
+    wrapper_type, _ = _future_symbols()
+    _assert_future_failure(
+        lambda: wrapper_type(_observation(source_id)),
+        A1FailureCode.BINDING_FAILURE,
+        "future package observation binding mismatch",
+    )
+
+
+def test_validated_future_package_observation_is_deterministic_and_claim_free() -> None:
+    _, validator = _future_symbols()
+    observation = _future_package_observation()
+    first = validator(observation)
+    second = validator(replace(observation))
+    assert first == second
+    assert tuple(field.name for field in fields(first)) == ("observation",)
+    for field_name in FUTURE_RESULT_FORBIDDEN_FIELDS:
+        assert not hasattr(first, field_name)
+
+
+def test_future_package_observation_accepts_opaque_non_json_manifest() -> None:
+    _, validator = _future_symbols()
+    observation = _future_package_observation(manifest_bytes=b"not-json")
+    result = validator(observation)
+    manifest = result.observation.entries[-1]
+    assert manifest.relative_path == "manifest.json"
+    assert manifest.content_bytes == b"not-json"
+
+
+def test_future_package_observation_adds_no_io_hash_sort_or_rebuild_work(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _, validator = _future_symbols()
+    observation = _future_package_observation()
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("future-package validation must remain in memory")
+
+    for name in (
+        "build_runtime_package_observation",
+        "_snapshot_root_metadata",
+        "_scan_complete_tree",
+        "_acquire_tree_pass",
+        "_read_stable_file",
+    ):
+        if hasattr(runtime, name):
+            monkeypatch.setattr(runtime, name, forbidden)
+    monkeypatch.setattr(runtime, "sorted", forbidden, raising=False)
+    monkeypatch.setattr(runtime.hashlib, "sha256", forbidden)
+    result = validator(observation)
+    assert result.observation is observation
+
+
+def _future_forbidden_import(module_name: str) -> bool:
+    forbidden_prefixes = (
+        "src.research.analysis",
+        "src.research.temporal_stability.source_authority",
+        "src.research.temporal_stability.physical_schema_validation",
+        "src.research.temporal_stability.logical_views",
+        "src.research.temporal_stability.reconciliation",
+        "src.research.temporal_stability.temporal_classification",
+        "src.research.temporal_stability.confirmation",
+        "src.research.temporal_stability.a7",
+        "src.research.temporal_stability.a7_primitives",
+    )
+    return any(
+        module_name == prefix or module_name.startswith(prefix + ".")
+        for prefix in forbidden_prefixes
+    )
+
+
+def test_future_package_observation_has_no_forbidden_dependency_or_claim_surface() -> None:
+    wrapper_type, validator = _future_symbols()
+    with open(runtime.__file__, encoding="utf-8") as source_file:
+        tree = ast.parse(source_file.read())
+    imports = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imports.extend(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module is not None:
+            imports.append(node.module)
+    assert not any(_future_forbidden_import(name) for name in imports)
+    source = inspect.getsource(validator)
+    for forbidden in (
+        "json.loads",
+        "manifest_valid",
+        "reconciliation",
+        "classification",
+        "confirmation",
+        "publication",
+    ):
+        assert forbidden not in source
+    assert tuple(field.name for field in fields(wrapper_type)) == ("observation",)
+
+
+def test_future_package_observation_does_not_change_pair_api_or_semantics() -> None:
+    _future_symbols()
+    pair_type, pair_validator = _pair_symbols()
+    baseline, rerun = _valid_runtime_pair_members()
+    pair = pair_validator(baseline, rerun)
+    assert type(pair) is pair_type
+    assert pair.baseline is baseline
+    assert pair.independent_rerun is rerun

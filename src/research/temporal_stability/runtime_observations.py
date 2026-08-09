@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .source_contract_domain import (
     A1FailureCode,
+    FuturePackageContractAuthority,
     RuntimeAuthorityRequirement,
     RuntimeEntryContract,
     RuntimeEntryOrdering,
@@ -22,7 +23,11 @@ from .source_contract_domain import (
     RuntimePathContract,
     SourceCategory,
 )
-from .source_contract_registry import get_source_contract, get_source_contracts
+from .source_contract_registry import (
+    get_future_package_contract_authority,
+    get_source_contract,
+    get_source_contracts,
+)
 
 
 __all__ = (
@@ -30,8 +35,10 @@ __all__ = (
     "RuntimeObservationAuthority",
     "RuntimeObservationValidationError",
     "RuntimePackageObservation",
+    "ValidatedFuturePackageObservation",
     "ValidatedRuntimeObservationPair",
     "build_runtime_package_observation",
+    "validate_future_package_observation",
     "validate_independent_runtime_observation_pair",
     "validate_runtime_observation_authority",
     "validate_runtime_package_observation",
@@ -682,6 +689,110 @@ def validate_runtime_package_observation(
     if paths != observation.authority.expected_inventory:
         raise _error("authority inventory mismatch", A1FailureCode.CARDINALITY_FAILURE)
     return observation
+
+
+def _future_contract_unavailable() -> RuntimeObservationValidationError:
+    return _error(
+        "future package observation contract is unavailable",
+        A1FailureCode.CONTRACT_UNAVAILABLE,
+    )
+
+
+def _future_contract_schema_error() -> RuntimeObservationValidationError:
+    return _error(
+        "unsupported future package observation contract metadata",
+        A1FailureCode.SCHEMA_FAILURE,
+    )
+
+
+def _resolve_future_package_governing_contract(
+) -> tuple[RuntimeObservationContract, FuturePackageContractAuthority]:
+    try:
+        source = get_source_contract("S21")
+    except KeyError as error:
+        raise _future_contract_unavailable() from error
+    except (AttributeError, TypeError, ValueError) as error:
+        raise _future_contract_schema_error() from error
+
+    try:
+        authority = get_future_package_contract_authority()
+    except KeyError as error:
+        raise _future_contract_unavailable() from error
+    except (AttributeError, TypeError, ValueError) as error:
+        raise _future_contract_schema_error() from error
+
+    try:
+        contract = source.runtime_observation_contract
+        if (
+            source.contract_id != "S21"
+            or source.category is not SourceCategory.RUNTIME_OBSERVATION
+            or type(contract) is not RuntimeObservationContract
+            or type(authority) is not FuturePackageContractAuthority
+        ):
+            raise TypeError("future package governing metadata has invalid carriers")
+        contract.__post_init__()
+        authority.__post_init__()
+        if (
+            contract.runtime_contract_version != 2
+            or contract.role is not authority.role
+            or contract.declared_inventory != authority.declared_inventory
+            or contract.ordering is not authority.ordering
+            or contract.expected_cardinality != authority.expected_cardinality
+            or contract.manifest_path != authority.manifest_path
+            or contract.prohibited_paths != authority.prohibited_paths
+            or contract.allow_nested_declared_paths
+            is not authority.allow_nested_declared_paths
+            or contract.future_package_contract_authority is not authority
+        ):
+            raise ValueError("future package governing metadata disagrees")
+    except (AttributeError, TypeError, ValueError) as error:
+        raise _future_contract_schema_error() from error
+    return contract, authority
+
+
+def _validate_future_package_observation(
+    observation: RuntimePackageObservation,
+) -> None:
+    if type(observation) is not RuntimePackageObservation:
+        raise TypeError("observation must be an exact RuntimePackageObservation")
+
+    validate_runtime_package_observation(observation)
+    if (
+        observation.source_id != "S21"
+        or observation.role is not RuntimeObservationRole.FUTURE_TEMPORAL_PACKAGE
+    ):
+        raise _error(
+            "future package observation binding mismatch",
+            A1FailureCode.BINDING_FAILURE,
+        )
+
+    _, authority = _resolve_future_package_governing_contract()
+    observed_identity = observation.authority.package_contract_identity
+    observed_version = observation.authority.package_contract_version
+    if (
+        type(observed_identity) is not type(authority.contract_identity)
+        or observed_identity != authority.contract_identity
+        or type(observed_version) is not type(authority.contract_version)
+        or observed_version != authority.contract_version
+    ):
+        raise _error(
+            "future package contract authority mismatch",
+            A1FailureCode.PROVENANCE_FAILURE,
+        )
+
+
+@dataclass(frozen=True)
+class ValidatedFuturePackageObservation:
+    observation: RuntimePackageObservation
+
+    def __post_init__(self) -> None:
+        _validate_future_package_observation(self.observation)
+
+
+def validate_future_package_observation(
+    observation: RuntimePackageObservation,
+) -> ValidatedFuturePackageObservation:
+    return ValidatedFuturePackageObservation(observation)
 
 
 def _metadata_from_stat(
