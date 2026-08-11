@@ -1,0 +1,249 @@
+{
+  "authority_kind": "MDE_A7_REGISTRY_TRANSCRIPTION_CLOSURE_VERIFICATION",
+  "schema_version": 1,
+  "verification_contract_version": 1,
+  "target_artifact": "a7_registry_transcription_closure.json",
+  "target_artifact_sha256": "10275914ba50ea49fe58ab61ddb3768f88f8717089954288d47bf19d0525bce0",
+  "target_authority_identity": "sha256:10275914ba50ea49fe58ab61ddb3768f88f8717089954288d47bf19d0525bce0",
+  "parent_hash_verification": [
+    {
+      "artifact": "a7_ledger_primitive_bindings.json",
+      "sha256": "851a25f0baff918c1ec2472d4655b470d611987bb274ef2052ba5fa81ccd8219",
+      "result": "PASS"
+    },
+    {
+      "artifact": "a7_resource_policy.json",
+      "sha256": "a34cdbdf7e91d9d13453f452ffc5000ed451045a1497686cdd0f581600085022",
+      "result": "PASS"
+    },
+    {
+      "artifact": "a7_output_shape_owner_decisions.json",
+      "sha256": "e30d1f6ee961743e583802c59fa18458a17d13eeb3576ef595f8067b85e6a3d0",
+      "result": "PASS"
+    },
+    {
+      "artifact": "a7_semantic_core.json",
+      "sha256": "bd549806a2562a8eb712c975568974aa9163da46dbb659ddd64d3617db51c3c6",
+      "result": "PASS"
+    },
+    {
+      "artifact": "closed_primitive_contracts.json",
+      "sha256": "f2d45a0868ba1e9a4342fe690002fba222160b06e54b20492df018387cbff2b1",
+      "result": "PASS"
+    },
+    {
+      "artifact": "closed_primitive_contracts_verification.json",
+      "sha256": "6ad3d403efd269a23c2dce48fca92251868182a9f9084e04346b27b0b09bc5e8",
+      "result": "PASS"
+    },
+    {
+      "artifact": "executable_reconciliation_ledger.json",
+      "sha256": "df117b5b4d970f9b25f48defdef242f6d05efc926c4345a49da7dea90e386718",
+      "result": "PASS"
+    },
+    {
+      "artifact": "authoritative_source_contract.json",
+      "sha256": "83bedcfe702e0ba4c571e147400b2e6ab285d3cc77551421f3d725c0153893f2",
+      "result": "PASS"
+    },
+    {
+      "artifact": "preregistration_contract.json",
+      "sha256": "283556191a0e960f7c1817c3805ea3facef3830fa4fe2cb5d99d1486245d2d10",
+      "result": "PASS"
+    },
+    {
+      "artifact": "canonical_candidate_grammar.json",
+      "sha256": "ddb1e2e626ef176d270455f7e5952ea9b1a61b0734796f5aba206e71abf86d40",
+      "result": "PASS"
+    },
+    {
+      "artifact": "markdown_templates.json",
+      "sha256": "cb0a955d48e9367fecae987b151d4d6882fcb9a336efce2e130fc3cb6eddbe2f",
+      "result": "PASS"
+    }
+  ],
+  "independent_checks": [
+    {
+      "check": "EXACT_AUTHORITY_SCHEMA",
+      "observed": "MDE_A7_REGISTRY_TRANSCRIPTION_CLOSURE/schema_version=1/transcription_contract_version=1",
+      "result": "PASS"
+    },
+    {
+      "check": "PRIMITIVE_NORMATIVE_AUTHORITY_BINDINGS",
+      "observed": "13/13",
+      "result": "PASS"
+    },
+    {
+      "check": "PARAMETER_ONLY_AUTHORITY_BINDINGS",
+      "observed": "1/1",
+      "result": "PASS"
+    },
+    {
+      "check": "TOTAL_AUTHORITY_REFERENCE_BINDINGS",
+      "observed": "14/14",
+      "result": "PASS"
+    },
+    {
+      "check": "NO_FALLBACK_OR_FABRICATED_IDENTITY",
+      "observed": {
+        "fallback": 0,
+        "fabricated": 0
+      },
+      "result": "PASS"
+    },
+    {
+      "check": "VERSIONLESS_LEDGER",
+      "observed": {
+        "authority_version_field": null,
+        "authority_version": null,
+        "selector_kind": "WHOLE_ARTIFACT"
+      },
+      "result": "PASS"
+    },
+    {
+      "check": "SELECTOR_CORRECTNESS",
+      "observed": "all 14 selector carriers valid",
+      "result": "PASS"
+    },
+    {
+      "check": "SIGNED_ZERO_POINTER_UNIQUENESS",
+      "observed": {
+        "pointer": "/normalized_record_equality_contract",
+        "matches": 1
+      },
+      "result": "PASS"
+    },
+    {
+      "check": "SIGNED_ZERO_POLICY_TEXT",
+      "observed": "finite_binary64 signed zeros equal where neutral",
+      "result": "PASS"
+    },
+    {
+      "check": "GENERIC_METADATA_CLASSES",
+      "observed": "9 exact classes",
+      "result": "PASS"
+    },
+    {
+      "check": "GENERIC_METADATA_RELATIONS",
+      "observed": "22 exact relations",
+      "result": "PASS"
+    },
+    {
+      "check": "GENERIC_RAW_ENTRY_OCCURRENCES",
+      "observed": "30/30",
+      "result": "PASS"
+    },
+    {
+      "check": "GENERIC_DISTINCT_RAW_ENTRIES",
+      "observed": "23/23",
+      "result": "PASS"
+    },
+    {
+      "check": "ACTUAL_TYPE_VARIABLES",
+      "observed": "7/7: S,E,K,L,R,P,J",
+      "result": "PASS"
+    },
+    {
+      "check": "UNRESOLVED_GENERIC_ENTRIES",
+      "observed": 0,
+      "result": "PASS"
+    },
+    {
+      "check": "SPECIALIZATION_INVENTORY",
+      "observed": "11/11 authority-observed closed tokens",
+      "result": "PASS"
+    },
+    {
+      "check": "EXPECTED_TYPE_BINDING",
+      "observed": {
+        "INTEGER": "INTEGER",
+        "SHA256_HEX": "SHA256_HEX"
+      },
+      "result": "PASS"
+    },
+    {
+      "check": "PRIMITIVE_CONTRACTS_WITH_PARAMETERS",
+      "observed": "20/20",
+      "result": "PASS"
+    },
+    {
+      "check": "EXECUTABLE_PARAMETER_OCCURRENCES",
+      "observed": "36/36 independently recounted",
+      "result": "PASS"
+    },
+    {
+      "check": "PARAMETER_EXPANSION_ORDER_AND_IDENTITY",
+      "observed": "36/36 exact primitive, ordinal, name",
+      "result": "PASS"
+    },
+    {
+      "check": "ENUM_LITERAL_DOMAINS",
+      "observed": "all frozen finite domains exact",
+      "result": "PASS"
+    },
+    {
+      "check": "AUTHORITY_BOUND_PARAMETERS",
+      "observed": "4/4",
+      "result": "PASS"
+    },
+    {
+      "check": "BINDING_RULE_VOCABULARY",
+      "observed": "11/11, no unknown use",
+      "result": "PASS"
+    },
+    {
+      "check": "CROSS_PARAMETER_CONSTRAINT_VOCABULARY",
+      "observed": "6/6, no unknown use",
+      "result": "PASS"
+    },
+    {
+      "check": "CANONICAL_PROJECTION_FIELDS",
+      "observed": "15/15",
+      "result": "PASS"
+    },
+    {
+      "check": "SCIENTIFIC_INVARIANCE",
+      "observed": "all change counters zero",
+      "result": "PASS"
+    },
+    {
+      "check": "UTF8_WITHOUT_BOM",
+      "observed": true,
+      "result": "PASS"
+    },
+    {
+      "check": "EXACTLY_ONE_FINAL_LF",
+      "observed": true,
+      "result": "PASS"
+    },
+    {
+      "check": "REPRODUCIBLE_TARGET_SHA256",
+      "observed": "10275914ba50ea49fe58ab61ddb3768f88f8717089954288d47bf19d0525bce0",
+      "result": "PASS"
+    }
+  ],
+  "coverage": {
+    "parent_hashes_verified": 11,
+    "primitive_normative_authority_bindings_verified": 13,
+    "parameter_only_authority_bindings_verified": 1,
+    "total_authority_reference_bindings_verified": 14,
+    "authority_bound_parameters_verified": 4,
+    "executable_parameters_verified": 36,
+    "distinct_generic_entries_verified": 23,
+    "type_variables_verified": 7,
+    "failed_checks": 0
+  },
+  "scientific_invariance": {
+    "scientific_policy_changes": 0,
+    "primitive_semantic_changes": 0,
+    "reconciliation_semantic_changes": 0,
+    "signed_zero_policy_changes": 0
+  },
+  "result": "PASS",
+  "authority_revision": {
+    "authority_package_version": 3,
+    "revision": "A7_VALIDATED_MANIFEST_TREE_BRIDGE",
+    "upstream_inventory_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+    "added_primitive_id": "LOAD_VALIDATED_MANIFEST_TREE"
+  }
+}

@@ -1,0 +1,627 @@
+{
+  "authority_kind": "MDE_A7_SEMANTIC_CORE",
+  "schema_version": 1,
+  "semantic_core_contract_version": 1,
+  "ledger_binding_authority_reference": {
+    "authority_kind": "MDE_A7_LEDGER_PRIMITIVE_BINDINGS",
+    "identity": "sha256:851a25f0baff918c1ec2472d4655b470d611987bb274ef2052ba5fa81ccd8219",
+    "binding_contract_version": 1
+  },
+  "resource_policy_authority_reference": {
+    "authority_kind": "MDE_A7_RESOURCE_POLICY",
+    "identity": "sha256:a34cdbdf7e91d9d13453f452ffc5000ed451045a1497686cdd0f581600085022",
+    "resource_policy_version": 1
+  },
+  "output_shape_authority_reference": {
+    "authority_kind": "MDE_A7_OUTPUT_SHAPE_OWNER_DECISIONS",
+    "identity": "sha256:e30d1f6ee961743e583802c59fa18458a17d13eeb3576ef595f8067b85e6a3d0",
+    "owner_decision_version": 1
+  },
+  "execution_value_kinds": {
+    "inventory": [
+      "BOOLEAN",
+      "INTEGER",
+      "BINARY64",
+      "UTF8_STRING",
+      "ENUM_VALUE",
+      "RAW_BYTES",
+      "SHA256_HEX",
+      "JSON_NULL",
+      "JSON_BOOLEAN",
+      "JSON_INTEGER",
+      "JSON_BINARY64",
+      "JSON_STRING",
+      "JSON_ARRAY",
+      "JSON_OBJECT",
+      "ORDERED_SEQUENCE",
+      "MATHEMATICAL_SET",
+      "TABLE_SCHEMA",
+      "ROW",
+      "TABLE",
+      "GROUPED_TABLE",
+      "PACKAGE_TREE",
+      "VALIDATED_MANIFEST_TREE",
+      "VALIDATED_PHYSICAL_DATASET",
+      "VALIDATED_LOGICAL_VIEW",
+      "VALIDATED_RUNTIME_OBSERVATION_PAIR",
+      "VALIDATED_FUTURE_PACKAGE_OBSERVATION",
+      "VALIDATED_EXTERNAL_ATTESTATION",
+      "AUTHORITY_QUALIFIED_BYTE_EVIDENCE"
+    ],
+    "scalar": [
+      "BOOLEAN",
+      "INTEGER",
+      "BINARY64",
+      "UTF8_STRING",
+      "ENUM_VALUE",
+      "RAW_BYTES",
+      "SHA256_HEX"
+    ],
+    "json": [
+      "JSON_NULL",
+      "JSON_BOOLEAN",
+      "JSON_INTEGER",
+      "JSON_BINARY64",
+      "JSON_STRING",
+      "JSON_ARRAY",
+      "JSON_OBJECT"
+    ],
+    "containers": [
+      "ORDERED_SEQUENCE",
+      "MATHEMATICAL_SET",
+      "ROW",
+      "TABLE",
+      "GROUPED_TABLE"
+    ],
+    "stronger_state": [
+      "PACKAGE_TREE",
+      "VALIDATED_MANIFEST_TREE",
+      "VALIDATED_PHYSICAL_DATASET",
+      "VALIDATED_LOGICAL_VIEW",
+      "VALIDATED_RUNTIME_OBSERVATION_PAIR",
+      "VALIDATED_FUTURE_PACKAGE_OBSERVATION",
+      "VALIDATED_EXTERNAL_ATTESTATION",
+      "AUTHORITY_QUALIFIED_BYTE_EVIDENCE"
+    ],
+    "common": {
+      "immutable": true,
+      "subclass_substitution": false,
+      "implicit_coercion": false,
+      "nullability": "EXPLICIT_CONTRACT_ONLY"
+    },
+    "ordered_identity_kinds": [
+      "UTF8_STRING",
+      "RAW_BYTES",
+      "JSON_ARRAY",
+      "JSON_OBJECT",
+      "ORDERED_SEQUENCE",
+      "TABLE_SCHEMA",
+      "ROW",
+      "TABLE",
+      "GROUPED_TABLE",
+      "PACKAGE_TREE",
+      "VALIDATED_MANIFEST_TREE"
+    ],
+    "unordered_identity_kinds": [
+      "MATHEMATICAL_SET"
+    ],
+    "generic_argument_eligible": [
+      "BOOLEAN",
+      "INTEGER",
+      "BINARY64",
+      "UTF8_STRING",
+      "ENUM_VALUE",
+      "RAW_BYTES",
+      "SHA256_HEX",
+      "JSON_NULL",
+      "JSON_BOOLEAN",
+      "JSON_INTEGER",
+      "JSON_BINARY64",
+      "JSON_STRING",
+      "JSON_ARRAY",
+      "JSON_OBJECT",
+      "ORDERED_SEQUENCE",
+      "MATHEMATICAL_SET",
+      "ROW"
+    ],
+    "canonical_traversal": {
+      "MATHEMATICAL_SET": "CANONICAL_MEMBER_VALUE_ORDER",
+      "GROUPED_TABLE": "FIRST_OCCURRENCE_GROUP_ORDER",
+      "PACKAGE_TREE": "UPSTREAM_PACKAGE_ORDER",
+      "VALIDATED_MANIFEST_TREE": "UPSTREAM_MANIFEST_ORDER"
+    }
+  },
+  "configuration_value_kinds": {
+    "inventory": [
+      "FIELD_REFERENCE",
+      "FIELD_REFERENCE_SEQUENCE",
+      "TYPED_LITERAL",
+      "ENUM_LITERAL",
+      "JSON_POINTER",
+      "PREDICATE_AST",
+      "SOURCE_BINDING",
+      "SCHEMA_BINDING",
+      "IDENTITY_BINDING",
+      "NULL_POLICY",
+      "CARDINALITY_POLICY",
+      "COLLISION_POLICY",
+      "PATH_SET",
+      "MEMBER_ROLE",
+      "TEMPLATE_ID",
+      "MAPPING_BINDING",
+      "AUTHORITY_REFERENCE"
+    ],
+    "common": {
+      "immutable": true,
+      "execution_value": false,
+      "exact_equality": true
+    },
+    "ordered": [
+      "FIELD_REFERENCE_SEQUENCE",
+      "TYPED_LITERAL",
+      "JSON_POINTER",
+      "PREDICATE_AST"
+    ],
+    "unique_members": [
+      "FIELD_REFERENCE_SEQUENCE",
+      "PATH_SET"
+    ],
+    "empty_allowed": [
+      "JSON_POINTER",
+      "PATH_SET"
+    ],
+    "authority_bound": [
+      "SOURCE_BINDING",
+      "SCHEMA_BINDING",
+      "IDENTITY_BINDING",
+      "TEMPLATE_ID",
+      "MAPPING_BINDING",
+      "AUTHORITY_REFERENCE"
+    ],
+    "caller_supplied": [
+      "FIELD_REFERENCE",
+      "FIELD_REFERENCE_SEQUENCE",
+      "TYPED_LITERAL",
+      "ENUM_LITERAL",
+      "JSON_POINTER",
+      "PREDICATE_AST",
+      "PATH_SET",
+      "MEMBER_ROLE"
+    ],
+    "member_role_literals": [
+      "BASELINE",
+      "INDEPENDENT_RERUN"
+    ]
+  },
+  "exact_typing_rules": [
+    "NO_IMPLICIT_COERCION",
+    "NO_SUBCLASS_SUBSTITUTION",
+    "BOOLEAN_NOT_INTEGER",
+    "ENUM_NOT_UTF8_STRING",
+    "SHA256_HEX_NOT_IDENTITY_BINDING",
+    "RAW_BYTES_NOT_UTF8_STRING",
+    "CONFIGURATION_NOT_EXECUTION",
+    "JSON_INTEGER_NOT_JSON_BINARY64",
+    "NO_NUMERIC_WIDENING",
+    "NO_NUMERIC_NARROWING",
+    "NO_TRUTHINESS_CONVERSION",
+    "NO_UNICODE_NORMALIZATION",
+    "NO_TRIMMING",
+    "NO_CASE_FOLDING",
+    "NO_SCALAR_SEQUENCE_CONVERSION",
+    "NO_TABLE_MAPPING_CONVERSION",
+    "NO_SET_SEQUENCE_CONVERSION"
+  ],
+  "generic_binding_rules": {
+    "constructors": [
+      "ORDERED_SEQUENCE<T>",
+      "MATHEMATICAL_SET<T>",
+      "ROW<Schema>",
+      "TABLE<Schema>",
+      "GROUPED_TABLE<Schema,Keys>"
+    ],
+    "rules": [
+      "BIND_ONCE_PER_INVOCATION",
+      "INVARIANT_TYPE_ARGUMENTS",
+      "HOMOGENEOUS_MEMBERS",
+      "EXACT_SCHEMA_BINDING",
+      "EXACT_BINARY_OPERAND_KIND_COMPATIBILITY",
+      "NO_UNRESOLVED_ANY_VALUE_SCALAR_OR_GENERIC_PLACEHOLDER"
+    ],
+    "binding_failure": "INPUT_TYPE_FAILURE",
+    "configuration_failure": "PARAMETER_SCHEMA_FAILURE"
+  },
+  "scalar_semantics": {
+    "BOOLEAN": {
+      "two_valued": true,
+      "truthiness": false
+    },
+    "INTEGER": {
+      "arbitrary_precision": true,
+      "bool_prohibited": true,
+      "subclasses_prohibited": true
+    },
+    "BINARY64": {
+      "nan_equality": "OWNER_AUTHORITY_ONLY",
+      "signed_zero_neutrality": "OWNER_AUTHORITY_ONLY",
+      "integer_coercion": false
+    },
+    "UTF8_STRING": {
+      "unicode_scalar_sequence": true,
+      "utf8_encodable": true,
+      "normalization": false,
+      "case_folding": false,
+      "trimming": false
+    },
+    "SHA256_HEX": {
+      "grammar": "[0-9a-f]{64}"
+    },
+    "IDENTITY_BINDING": {
+      "grammar": "sha256:[0-9a-f]{64}"
+    }
+  },
+  "null_missing_evidence_semantics": {
+    "states": [
+      "NULL_VALUE",
+      "MISSING_FIELD",
+      "MISSING_JSON_POINTER",
+      "ABSENT_EVIDENCE"
+    ],
+    "pairwise_disjoint": true,
+    "null_requires_nullable": true,
+    "absence_after_contract_validation": true
+  },
+  "json_semantics": {
+    "kinds": [
+      "JSON_NULL",
+      "JSON_BOOLEAN",
+      "JSON_INTEGER",
+      "JSON_BINARY64",
+      "JSON_STRING",
+      "JSON_ARRAY",
+      "JSON_OBJECT"
+    ],
+    "exact_tags": true,
+    "immutable": true,
+    "array_order_significant": true,
+    "object_keys_unique_exact": true,
+    "object_order_owner": "VALIDATED_REPRESENTATION_AUTHORITY",
+    "a7_parsing": false,
+    "numeric_coercion": false
+  },
+  "json_pointer_semantics": {
+    "standard": "RFC_6901",
+    "root_pointer": "",
+    "required_prefix": "/",
+    "token_separator": "/",
+    "escape_rules": {
+      "~0": "~",
+      "~1": "/"
+    },
+    "invalid_escape_failure": "PARAMETER_SCHEMA_FAILURE",
+    "array_index_grammar": "0|[1-9][0-9]*",
+    "dash_token_policy": "PROHIBITED",
+    "negative_index_policy": "PROHIBITED",
+    "missing_target_failure": "VALUE_FAILURE",
+    "scalar_traversal_failure": "VALUE_FAILURE",
+    "expected_kind_mismatch_failure": "INPUT_TYPE_FAILURE"
+  },
+  "predicate_ast_contract": {
+    "grammar": "NON_RECURSIVE_BINARY_PREDICATE",
+    "operators": [
+      "EQ",
+      "NOT_EQ",
+      "GT",
+      "SEQUENCE_EQUAL"
+    ],
+    "operand_kinds": [
+      "FIELD_REFERENCE",
+      "TYPED_LITERAL"
+    ],
+    "at_least_one_field_reference": true,
+    "result": "BOOLEAN",
+    "boolean_composition": false
+  },
+  "field_reference_contract": {
+    "forms": [
+      "UNQUALIFIED_FIELD_REFERENCE",
+      "ORIGIN_QUALIFIED_FIELD_REFERENCE"
+    ],
+    "qualified_grammar": "origin_alias.field_name",
+    "unqualified_resolution": "EXACTLY_ONE_DISPLAY_NAME_MATCH",
+    "qualified_resolution": "EXACT_FIELD_IDENTITY_MATCH",
+    "fallback": false,
+    "normalization": false,
+    "zero_match_failure": "PARAMETER_SCHEMA_FAILURE",
+    "multiple_match_failure": "CONFLICT_FAILURE",
+    "sequence_nonempty_unique_ordered": true,
+    "output_shape_owner": "sha256:e30d1f6ee961743e583802c59fa18458a17d13eeb3576ef595f8067b85e6a3d0"
+  },
+  "table_semantics": {
+    "schema_fields_ordered_unique": true,
+    "field_kinds_exact": true,
+    "nullability_explicit": true,
+    "row_width_exact": true,
+    "duplicate_rows_preserved": true,
+    "table_equality": "EXACT_SCHEMA_AND_ORDERED_ROWS",
+    "group_keys": "EXACT_TYPED_TUPLE",
+    "group_order": "FIRST_OCCURRENCE_GROUP_ORDER",
+    "group_member_order": "PRESERVE_INPUT_ORDER",
+    "join_order": "LEFT_INPUT_ORDER_THEN_RIGHT_MATCH_ORDER"
+  },
+  "set_sequence_semantics": {
+    "ORDERED_SEQUENCE": {
+      "order_in_equality": true,
+      "duplicates_preserved": true,
+      "homogeneous": true
+    },
+    "MATHEMATICAL_SET": {
+      "membership_in_equality": true,
+      "enumeration_in_identity": false,
+      "duplicates_collapse": true
+    },
+    "deterministic_traversal": [
+      "CANONICAL_MEMBER_VALUE_ORDER",
+      "INPUT_DOMAIN_CARTESIAN_ENUMERATION"
+    ],
+    "owner": "sha256:e30d1f6ee961743e583802c59fa18458a17d13eeb3576ef595f8067b85e6a3d0"
+  },
+  "failure_taxonomy": [
+    {
+      "code": "CONTRACT_UNAVAILABLE",
+      "retryable": true,
+      "scientific_failure": false,
+      "partial_output_permitted": false
+    },
+    {
+      "code": "PARAMETER_SCHEMA_FAILURE",
+      "retryable": false,
+      "scientific_failure": false,
+      "partial_output_permitted": false
+    },
+    {
+      "code": "INPUT_TYPE_FAILURE",
+      "retryable": false,
+      "scientific_failure": false,
+      "partial_output_permitted": false
+    },
+    {
+      "code": "CARDINALITY_FAILURE",
+      "retryable": false,
+      "scientific_failure": false,
+      "partial_output_permitted": false
+    },
+    {
+      "code": "VALUE_FAILURE",
+      "retryable": false,
+      "scientific_failure": false,
+      "partial_output_permitted": false
+    },
+    {
+      "code": "CONFLICT_FAILURE",
+      "retryable": false,
+      "scientific_failure": false,
+      "partial_output_permitted": false
+    },
+    {
+      "code": "UNSUPPORTED_EVIDENCE",
+      "retryable": false,
+      "scientific_failure": false,
+      "partial_output_permitted": false
+    },
+    {
+      "code": "NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS",
+      "retryable": true,
+      "scientific_failure": false,
+      "partial_output_permitted": false
+    },
+    {
+      "code": "RESOURCE_LIMIT_FAILURE",
+      "retryable": true,
+      "scientific_failure": false,
+      "partial_output_permitted": false
+    }
+  ],
+  "failure_precedence": {
+    "ordered_stages": [
+      "CONTRACT_AVAILABILITY",
+      "CONTRACT_METADATA_VALIDITY",
+      "PARAMETER_INVENTORY",
+      "PARAMETER_CARRIER_AND_LITERAL_VALIDITY",
+      "PARAMETER_CROSS_FIELD_AND_FIELD_RESOLUTION",
+      "INPUT_ARITY",
+      "EXACT_INPUT_AND_GENERIC_KIND",
+      "EVIDENCE_AVAILABILITY",
+      "AUTHORITY_AND_SCHEMA_BINDING",
+      "NULL_KEY_VALUE_PRECONDITIONS",
+      "SCIENTIFIC_CARDINALITY",
+      "CONTRACT_MAXIMUM",
+      "PROSPECTIVE_RESOURCE_CALCULATION",
+      "OPERATIONAL_CAPACITY",
+      "PRIMITIVE_SEMANTIC_EVALUATION",
+      "CONFLICT_DETECTION",
+      "OUTPUT_INVARIANT_VALIDATION"
+    ],
+    "clarifications": [
+      "MALFORMED_JSON_POINTER_BEFORE_MISSING_TARGET",
+      "VALIDATOR_CONFIGURATION_BEFORE_ROW_INVALIDITY",
+      "JOIN_CARDINALITY_BEFORE_OUTPUT_NAME_CONFLICT",
+      "DUPLICATE_CONFLICTING_IS_SUCCESSFUL_DATA",
+      "PACKAGE_MANIFEST_MISMATCH_IS_SUCCESSFUL_DATA",
+      "MISSING_AUTHORITY_DISTINCT_FROM_UNSUPPORTED_EVIDENCE",
+      "MALFORMED_EVIDENCE_BEFORE_ABSENT_EVIDENCE"
+    ],
+    "execution_failure_absent": true
+  },
+  "diagnostic_contract": {
+    "fields": [
+      "failure_code",
+      "primitive_id",
+      "fixed_message",
+      "optional_reconciliation_id",
+      "optional_node_id"
+    ],
+    "diagnostic_only": [
+      "optional_reconciliation_id",
+      "optional_node_id"
+    ],
+    "exclusions": [
+      "NO_RAW_BYTES",
+      "NO_ABSOLUTE_PATHS",
+      "NO_HOST_ENVIRONMENT_DATA",
+      "NO_UNCONTROLLED_REPR",
+      "NO_SECRETS",
+      "NO_UNORDERED_CONTAINER_RENDERING",
+      "NO_STACK_TRACE_IN_SEMANTIC_DIAGNOSTIC"
+    ]
+  },
+  "versioning_contract": {
+    "semantic_core_schema_version": 1,
+    "semantic_core_contract_version": 1,
+    "primitive_registry_initial_version": 1,
+    "initial_primitive_contract_version": 1,
+    "parameter_level_versions": false,
+    "bump_owners": {
+      "SHARED_SEMANTICS": "SEMANTIC_CORE",
+      "PRIMITIVE_INVENTORY_ORDER": "PRIMITIVE_REGISTRY",
+      "PRIMITIVE_SPECIFIC": "PRIMITIVE_CONTRACT",
+      "RESOURCE_PROFILE": "RESOURCE_AUTHORITY_ONLY",
+      "EDITORIAL_NO_OP": "NO_BUMP"
+    }
+  },
+  "determinism_classes": [
+    "PURE_DETERMINISTIC",
+    "DETERMINISTIC_WITH_AUTHORITY_QUALIFIED_EVIDENCE",
+    "NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS"
+  ],
+  "primitive_determinism_assignments": {
+    "BOOLEAN_ALL": "PURE_DETERMINISTIC",
+    "BOOLEAN_FALSE_TO_INTEGER": "PURE_DETERMINISTIC",
+    "BUILD_PACKAGE_TREE": "DETERMINISTIC_WITH_AUTHORITY_QUALIFIED_EVIDENCE",
+    "CLASSIFY_DUPLICATE_GROUPS": "PURE_DETERMINISTIC",
+    "COMPARE_MANIFEST_TREE": "PURE_DETERMINISTIC",
+    "COMPARE_PACKAGE_TREES": "PURE_DETERMINISTIC",
+    "COMPARE_SCALAR": "PURE_DETERMINISTIC",
+    "COMPARE_SEQUENCE": "PURE_DETERMINISTIC",
+    "COUNT_ROWS": "PURE_DETERMINISTIC",
+    "COUNT_UNIQUE": "PURE_DETERMINISTIC",
+    "EXPAND_EXPECTED_CROSS_PRODUCT": "PURE_DETERMINISTIC",
+    "FILTER_DUPLICATE_CLASS": "PURE_DETERMINISTIC",
+    "FILTER_TABLE": "PURE_DETERMINISTIC",
+    "GROUP_DISTINCT_COUNT": "PURE_DETERMINISTIC",
+    "GROUP_TABLE": "PURE_DETERMINISTIC",
+    "INNER_JOIN": "PURE_DETERMINISTIC",
+    "INTEGER_ADD": "PURE_DETERMINISTIC",
+    "JSON_POINTER_GET": "PURE_DETERMINISTIC",
+    "LOAD_COMPARATIVE_SNAPSHOT": "DETERMINISTIC_WITH_AUTHORITY_QUALIFIED_EVIDENCE",
+    "LOAD_CSV_TYPED": "DETERMINISTIC_WITH_AUTHORITY_QUALIFIED_EVIDENCE",
+    "LOAD_EXTERNAL_ATTESTATION": "NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS",
+    "LOAD_JSON_TYPED": "DETERMINISTIC_WITH_AUTHORITY_QUALIFIED_EVIDENCE",
+    "LOAD_RAW_BYTES": "DETERMINISTIC_WITH_AUTHORITY_QUALIFIED_EVIDENCE",
+    "RENDER_MARKDOWN_TEMPLATE": "PURE_DETERMINISTIC",
+    "SET_DIFFERENCE": "PURE_DETERMINISTIC",
+    "SHA256_BYTES": "PURE_DETERMINISTIC",
+    "SUM_INTEGER": "PURE_DETERMINISTIC",
+    "TABLE_TO_SET": "PURE_DETERMINISTIC",
+    "VALIDATE_ENUM": "PURE_DETERMINISTIC",
+    "VALIDATE_FAMILY_MAPPING": "PURE_DETERMINISTIC",
+    "VALIDATE_PARENT_EDGE_IDENTITY": "PURE_DETERMINISTIC",
+    "LOAD_VALIDATED_MANIFEST_TREE": "DETERMINISTIC_WITH_AUTHORITY_QUALIFIED_EVIDENCE"
+  },
+  "shared_parameter_kinds": {
+    "nonnegative_integer_parameter": {
+      "carrier": "INTEGER",
+      "minimum": 0
+    },
+    "boolean_parameter": {
+      "carrier": "BOOLEAN"
+    },
+    "field_reference_parameter": {
+      "carrier": "FIELD_REFERENCE"
+    },
+    "field_reference_sequence_parameter": {
+      "carrier": "FIELD_REFERENCE_SEQUENCE",
+      "nonempty": true,
+      "unique": true,
+      "ordered": true
+    },
+    "field_name_sequence_parameter": {
+      "carrier": "ORDERED_SEQUENCE<UTF8_STRING>",
+      "nonempty": true,
+      "unique": true,
+      "ordered": true
+    },
+    "enum_literal_parameter": {
+      "carrier": "ENUM_LITERAL"
+    },
+    "enum_literal_sequence_parameter": {
+      "carrier": "ORDERED_SEQUENCE<ENUM_LITERAL>",
+      "nonempty": true,
+      "unique": true,
+      "ordered": true
+    },
+    "path_set_parameter": {
+      "carrier": "PATH_SET",
+      "safe_relative": true
+    },
+    "json_pointer_parameter": {
+      "carrier": "JSON_POINTER"
+    },
+    "predicate_ast_parameter": {
+      "carrier": "PREDICATE_AST"
+    },
+    "authority_reference_parameter": {
+      "carrier": "AUTHORITY_REFERENCE"
+    },
+    "member_role_parameter": {
+      "carrier": "MEMBER_ROLE",
+      "allowed": [
+        "BASELINE",
+        "INDEPENDENT_RERUN"
+      ]
+    },
+    "template_id_parameter": {
+      "carrier": "TEMPLATE_ID"
+    }
+  },
+  "static_ledger_typecheck": {
+    "ledger_items": 65,
+    "primitive_nodes": 317,
+    "ledger_items_typeable": 65,
+    "primitive_nodes_typeable": 317,
+    "unresolved_parameters": 0,
+    "unbound_generics": 0,
+    "unresolved_output_schemas": 0,
+    "unresolved_field_references": 0,
+    "unresolved_legacy_tokens": 0,
+    "undefined_failure_states": 0,
+    "source_ledger_sha256": "df117b5b4d970f9b25f48defdef242f6d05efc926c4345a49da7dea90e386718",
+    "source_expanded_graph_sha256": "78f882ef0ba96db5a81dd55f4dab6d05ffb545dc4ab269faa04beb99af9f0fd4",
+    "claims_execution_success": false
+  },
+  "scientific_invariance": {
+    "result": "PASS",
+    "non_effects": [
+      "NO_CANDIDATE_IDENTITY_CHANGE",
+      "NO_FAMILY_MEMBERSHIP_CHANGE",
+      "NO_RECONCILIATION_PREDICATE_CHANGE",
+      "NO_STATISTICAL_RULE_CHANGE",
+      "NO_TEMPORAL_CLASSIFICATION_CHANGE",
+      "NO_CONFIRMATION_CLAIM",
+      "NO_STRATEGY_SEMANTICS"
+    ]
+  },
+  "provenance": {
+    "production_mode": "SEMANTIC_CORE_AUTHORITY_PRODUCTION",
+    "repository_checkpoint": "cada88ef2a9a39f2da955ea8268e03e3e1aecfdd",
+    "serialization": "UTF-8; no BOM; LF; exactly one final LF; 2-space indentation; schema-defined key order; array order authoritative",
+    "identity_preimage": "exact stored artifact bytes",
+    "historical_authorities_modified": false
+  },
+  "authority_revision": {
+    "authority_package_version": 3,
+    "revision": "A7_VALIDATED_MANIFEST_TREE_BRIDGE",
+    "upstream_inventory_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+    "added_primitive_id": "LOAD_VALIDATED_MANIFEST_TREE"
+  }
+}

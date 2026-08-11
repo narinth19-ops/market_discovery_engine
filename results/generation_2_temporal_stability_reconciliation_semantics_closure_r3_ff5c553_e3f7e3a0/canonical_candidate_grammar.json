@@ -1,0 +1,36 @@
+{
+  "allowed_characters": "any Unicode scalar accepted by Python str except separator effects and trimming constraints",
+  "authority": {
+    "commit": "ff5c553c1ac71e89a30a2df4b917df685c345596",
+    "parser_file": "src/research/candidate/parser.py",
+    "parser_symbol": "CandidateParser.parse",
+    "serializer_file": "src/research/candidate/canonical.py",
+    "serializer_symbol": "canonical_candidate_name"
+  },
+  "canonicalization": {
+    "join": "\"__\"",
+    "render": "property + \"=\" + value",
+    "round_trip": "canonical_candidate_name(parse(candidate)) must byte/code-point equal candidate for canonical identity",
+    "sort": "property names ascending using Python str lexicographic Unicode code-point order at frozen commit"
+  },
+  "evidence_class": "OBSERVED_FROZEN_FACT",
+  "failure": "fail_closed",
+  "forbidden": "property containing =; property/value containing __ as literal; leading/trailing whitespace in canonical form",
+  "parse": {
+    "duplicate_property": "reject",
+    "empty_candidate": "reject",
+    "empty_property_or_value": "reject",
+    "maximum_components": "not frozen",
+    "minimum_components": 1,
+    "split_assignment": "component.split(\"=\", maxsplit=1)",
+    "split_components": "candidate.split(\"__\")",
+    "trim": "strip Unicode whitespace from property and value"
+  },
+  "schema_version": "1.0",
+  "tokens": {
+    "assignment_separator": "=",
+    "component_separator": "__",
+    "encoding": "Unicode string already decoded by caller",
+    "escaping": "none"
+  }
+}

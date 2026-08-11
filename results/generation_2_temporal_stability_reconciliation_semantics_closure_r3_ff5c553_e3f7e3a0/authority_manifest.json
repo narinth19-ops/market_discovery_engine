@@ -1,0 +1,231 @@
+{
+  "authority_package_version": 3,
+  "package_identity": "sha256:e3f7e3a065670d28798cb8711da2b5a2eb7b97326978d9826172848cd53b66a9",
+  "upstream_inventory_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+  "entries": [
+    {
+      "relative_path": "a7_ledger_primitive_bindings.json",
+      "byte_count": 261462,
+      "sha256": "cb5e63a42cd7fdfd0b03225fff9c17248100f183cc4d55af2a91397b88b07b76",
+      "disposition": "REVISED",
+      "upstream_sha256": "851a25f0baff918c1ec2472d4655b470d611987bb274ef2052ba5fa81ccd8219"
+    },
+    {
+      "relative_path": "a7_ledger_primitive_bindings_verification.json",
+      "byte_count": 1624,
+      "sha256": "b39a4d80593dae26281d48c4a80daae643b135fdb4447dc33e6ff7c046bdcad5",
+      "disposition": "REVISED",
+      "upstream_sha256": "1d393a5fc6f9b36a55f35018a5f02dcb17cc742d8344770a367a787b2c26bbf9"
+    },
+    {
+      "relative_path": "a7_manifest_bridge_closure.json",
+      "byte_count": 14176,
+      "sha256": "abe64bf7e7e9a677da36e82567277135a6c08c15a8d115bf990174c4e3cfe8ce",
+      "disposition": "NEW",
+      "upstream_sha256": null
+    },
+    {
+      "relative_path": "a7_output_shape_owner_decisions.json",
+      "byte_count": 19002,
+      "sha256": "8c84d42201f171b95a12099846fa080e1fbdd31d6a33ce3090c61b5136ad0f1d",
+      "disposition": "REVISED",
+      "upstream_sha256": "e30d1f6ee961743e583802c59fa18458a17d13eeb3576ef595f8067b85e6a3d0"
+    },
+    {
+      "relative_path": "a7_output_shape_owner_decisions_verification.json",
+      "byte_count": 2235,
+      "sha256": "dd7e37f443717bd580b51c3999753d3c2f612c9e966a3366ef30e1290e371563",
+      "disposition": "REVISED",
+      "upstream_sha256": "aaff4b12e9d37df1dd8ee28115d7f7af0d9ba30420878d5452b940f0594f65a5"
+    },
+    {
+      "relative_path": "a7_registry_transcription_closure.json",
+      "byte_count": 50345,
+      "sha256": "44e5fcf111c4878ee6462002ffb3f4362a863f38e354d2862cecb04052f1ac48",
+      "disposition": "REVISED",
+      "upstream_sha256": "10275914ba50ea49fe58ab61ddb3768f88f8717089954288d47bf19d0525bce0"
+    },
+    {
+      "relative_path": "a7_registry_transcription_closure_verification.json",
+      "byte_count": 7138,
+      "sha256": "90d3e7e31c015919a749656f6433cb446b70441ecd1a1d2b445c877c5a9f7af8",
+      "disposition": "REVISED",
+      "upstream_sha256": "4119a01be8362582de4b3eaf81645697aeee8f7f171855e0b32526c1dedaba4b"
+    },
+    {
+      "relative_path": "a7_resource_policy.json",
+      "byte_count": 17793,
+      "sha256": "3fc55bfe8db703f8e69fb4b1fc2a9561c661ba274e3c0fe0ec7639a1218b3809",
+      "disposition": "REVISED",
+      "upstream_sha256": "a34cdbdf7e91d9d13453f452ffc5000ed451045a1497686cdd0f581600085022"
+    },
+    {
+      "relative_path": "a7_resource_policy_verification.json",
+      "byte_count": 2504,
+      "sha256": "b0da6b3aa9a01486e4898f41f6af46155b192860e8489a91e554c8447b3590c4",
+      "disposition": "REVISED",
+      "upstream_sha256": "f8c68768172c28817b552d1be1db6cd4e3aae0957890cdbc9ac1ee924a22a341"
+    },
+    {
+      "relative_path": "a7_semantic_core.json",
+      "byte_count": 18257,
+      "sha256": "32d5e798b742e3c995b1cb5a296effec67bc16bdb6d5e69da7eb52b5bbfda92b",
+      "disposition": "REVISED",
+      "upstream_sha256": "bd549806a2562a8eb712c975568974aa9163da46dbb659ddd64d3617db51c3c6"
+    },
+    {
+      "relative_path": "a7_semantic_core_verification.json",
+      "byte_count": 2641,
+      "sha256": "fb682352a17b16d32e25eae6ccae078cf61d176bbaae6c5999f3ec60c49455f3",
+      "disposition": "REVISED",
+      "upstream_sha256": "f1dead3d631397c10b32ed336ada25594b14b6cb3214c334a818c502243ff63b"
+    },
+    {
+      "relative_path": "acquisition_envelopes.json",
+      "byte_count": 1862,
+      "sha256": "0aa5d93b883e7d5b4032832b40e48eef3cd6dd62142a66023b9051de530d6dd2",
+      "disposition": "COPIED_BYTE_IDENTICAL",
+      "upstream_sha256": "0aa5d93b883e7d5b4032832b40e48eef3cd6dd62142a66023b9051de530d6dd2"
+    },
+    {
+      "relative_path": "ambiguity_closure_matrix.json",
+      "byte_count": 1283,
+      "sha256": "7b486f0becc077bdcc40fa6dd125f4fb5deba0a1816ce5c7a00cf1088a3b844b",
+      "disposition": "REVISED",
+      "upstream_sha256": "9e99e510f656ad7642c3fdbb685b0600a4b156a164578b9189a22ecffc84beb4"
+    },
+    {
+      "relative_path": "authority_revision.json",
+      "byte_count": 1913,
+      "sha256": "66a3afb5a13bcd5ecce52a7f5db1a85b37e2418d640bbc143b9835e93c4d966e",
+      "disposition": "NEW",
+      "upstream_sha256": null
+    },
+    {
+      "relative_path": "canonical_candidate_grammar.ebnf",
+      "byte_count": 293,
+      "sha256": "45f330d19ba6f9fa754fa6b499f081b02e74b4e931c733a30ec3a2ce1401a2c7",
+      "disposition": "COPIED_BYTE_IDENTICAL",
+      "upstream_sha256": "45f330d19ba6f9fa754fa6b499f081b02e74b4e931c733a30ec3a2ce1401a2c7"
+    },
+    {
+      "relative_path": "canonical_candidate_grammar.json",
+      "byte_count": 1514,
+      "sha256": "ddb1e2e626ef176d270455f7e5952ea9b1a61b0734796f5aba206e71abf86d40",
+      "disposition": "COPIED_BYTE_IDENTICAL",
+      "upstream_sha256": "ddb1e2e626ef176d270455f7e5952ea9b1a61b0734796f5aba206e71abf86d40"
+    },
+    {
+      "relative_path": "canonical_candidate_test_vectors.json",
+      "byte_count": 1067,
+      "sha256": "96daec2a65fe238abef3978db3eab5f590dfd76c6f8e07e10fb57fa30bc3f261",
+      "disposition": "COPIED_BYTE_IDENTICAL",
+      "upstream_sha256": "96daec2a65fe238abef3978db3eab5f590dfd76c6f8e07e10fb57fa30bc3f261"
+    },
+    {
+      "relative_path": "closed_primitive_contracts.json",
+      "byte_count": 41835,
+      "sha256": "bafb38ac6cef568d21175e1081a672572184acf8fb5d171df85ebcb6e8e80201",
+      "disposition": "REVISED",
+      "upstream_sha256": "f2d45a0868ba1e9a4342fe690002fba222160b06e54b20492df018387cbff2b1"
+    },
+    {
+      "relative_path": "closed_primitive_contracts_verification.json",
+      "byte_count": 2796,
+      "sha256": "84e94f331fc78b175789581b8eea21d4102131be4424d9d0e84e8fd7a69d9e16",
+      "disposition": "REVISED",
+      "upstream_sha256": "6ad3d403efd269a23c2dce48fca92251868182a9f9084e04346b27b0b09bc5e8"
+    },
+    {
+      "relative_path": "closure_summary.md",
+      "byte_count": 1066,
+      "sha256": "cfb6abce3bff8a180ee4b13b2fb3f4be11f70164b82117269d998db79d568bea",
+      "disposition": "REVISED",
+      "upstream_sha256": "58e8afdb46643fc4633b2d9220d70b19300057700e1d23e68ecabfcc117f1dc7"
+    },
+    {
+      "relative_path": "duplicate_check_field_contracts.json",
+      "byte_count": 6301,
+      "sha256": "bf0ff6c60edd1e23035b8dfc041e645facaed09fe935fbf2bb3ec3ae8c126591",
+      "disposition": "COPIED_BYTE_IDENTICAL",
+      "upstream_sha256": "bf0ff6c60edd1e23035b8dfc041e645facaed09fe935fbf2bb3ec3ae8c126591"
+    },
+    {
+      "relative_path": "expanded_ledger_graphs.json",
+      "byte_count": 383778,
+      "sha256": "78f882ef0ba96db5a81dd55f4dab6d05ffb545dc4ab269faa04beb99af9f0fd4",
+      "disposition": "REVISED",
+      "upstream_sha256": "5a144be6ba931374faa28ccc3b548ebaf4c01b45d203c53619968ab5aa917c46"
+    },
+    {
+      "relative_path": "final_architecture_review.json",
+      "byte_count": 1011,
+      "sha256": "b402d8a7a809ccecc7ae0e2bee7a9ee449e023f7d7d2b60f02fab040ac2c4f99",
+      "disposition": "NEW",
+      "upstream_sha256": null
+    },
+    {
+      "relative_path": "independent_implementation_review.json",
+      "byte_count": 1090,
+      "sha256": "2edeb55f4f6e69f273e49847e213dfc49c9bba137da4617f323d121aec18f825",
+      "disposition": "REVISED",
+      "upstream_sha256": "0bcd040bd284c7a6956a08ef521eb1358725c1ed3a3afbaa9a56cc9753ff1aad"
+    },
+    {
+      "relative_path": "ledger_source_schema_coverage.json",
+      "byte_count": 11432,
+      "sha256": "4f65b91389a196f2189977abc39ba041db469971819eec8baf26e04060044586",
+      "disposition": "COPIED_BYTE_IDENTICAL",
+      "upstream_sha256": "4f65b91389a196f2189977abc39ba041db469971819eec8baf26e04060044586"
+    },
+    {
+      "relative_path": "markdown_slot_bindings.json",
+      "byte_count": 5280,
+      "sha256": "ef7fe5e773857545f90d1b91e4062d357c3471ca008b3680cf5e273df5b48ad2",
+      "disposition": "COPIED_BYTE_IDENTICAL",
+      "upstream_sha256": "ef7fe5e773857545f90d1b91e4062d357c3471ca008b3680cf5e273df5b48ad2"
+    },
+    {
+      "relative_path": "missing_decision_register.json",
+      "byte_count": 977,
+      "sha256": "5a8a2689c27f55d5e0ff286c13e2bfa310f160fc76391ad3cb63acf989436c96",
+      "disposition": "REVISED",
+      "upstream_sha256": "cdf61183a5ebfa07987a89e0c33192f73967f15d76f86769b57a774528305229"
+    },
+    {
+      "relative_path": "owner_decision_integration_report.json",
+      "byte_count": 1402,
+      "sha256": "984a5af93d6478d8e50e710997e68e38715a8d9793d0ac1cdeeec78471ec2b04",
+      "disposition": "REVISED",
+      "upstream_sha256": "3ff1387ef5c0c6d945b4523b141b4007b446a441cbfe000f9687cd0d19d208a2"
+    },
+    {
+      "relative_path": "package_tree_contract.json",
+      "byte_count": 1595,
+      "sha256": "6bbd0f5cea36857ff88315fda595dc36ba7c069912664cedbf67859af4af6b93",
+      "disposition": "COPIED_BYTE_IDENTICAL",
+      "upstream_sha256": "6bbd0f5cea36857ff88315fda595dc36ba7c069912664cedbf67859af4af6b93"
+    },
+    {
+      "relative_path": "primitive_parameter_examples.json",
+      "byte_count": 16842,
+      "sha256": "f6082e856ecf7c4b654091e3e419be264213d369bb9c3d2854f876472530dc33",
+      "disposition": "REVISED",
+      "upstream_sha256": "ffabe317ff517df90681b19cadbb5b94b35b0fb4d9de02cd07c7b35e306db28d"
+    },
+    {
+      "relative_path": "primitive_parameter_schemas.json",
+      "byte_count": 25451,
+      "sha256": "bb87dd143642515e237137cf4a3fca5987803bf6b14f8bc20693a375fc72a98a",
+      "disposition": "REVISED",
+      "upstream_sha256": "9b75e4dcef588bdae06cd451820031a3df789d9af8615976910c6bd178966bef"
+    },
+    {
+      "relative_path": "source_schema_registry.json",
+      "byte_count": 43131,
+      "sha256": "629d4819f05706cab1944cf9b7e414fdf9ca68bf540184d3baa7f5c6ba5ed9b4",
+      "disposition": "COPIED_BYTE_IDENTICAL",
+      "upstream_sha256": "629d4819f05706cab1944cf9b7e414fdf9ca68bf540184d3baa7f5c6ba5ed9b4"
+    }
+  ]
+}

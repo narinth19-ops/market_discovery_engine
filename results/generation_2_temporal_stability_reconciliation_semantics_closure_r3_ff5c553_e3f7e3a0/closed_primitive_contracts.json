@@ -1,0 +1,1360 @@
+{
+  "authority_kind": "MDE_A7_CLOSED_PRIMITIVE_CONTRACTS",
+  "schema_version": 1,
+  "primitive_registry_version": 1,
+  "semantic_core_authority_reference": {
+    "identity": "sha256:bd549806a2562a8eb712c975568974aa9163da46dbb659ddd64d3617db51c3c6",
+    "contract_version": 1
+  },
+  "ledger_binding_authority_reference": {
+    "identity": "sha256:851a25f0baff918c1ec2472d4655b470d611987bb274ef2052ba5fa81ccd8219",
+    "contract_version": 1
+  },
+  "resource_policy_authority_reference": {
+    "identity": "sha256:a34cdbdf7e91d9d13453f452ffc5000ed451045a1497686cdd0f581600085022",
+    "contract_version": 1
+  },
+  "output_shape_authority_reference": {
+    "identity": "sha256:e30d1f6ee961743e583802c59fa18458a17d13eeb3576ef595f8067b85e6a3d0",
+    "contract_version": 1
+  },
+  "historical_authority_references": {
+    "primitive_parameter_schemas_sha256": "9b75e4dcef588bdae06cd451820031a3df789d9af8615976910c6bd178966bef",
+    "primitive_parameter_examples_sha256": "ffabe317ff517df90681b19cadbb5b94b35b0fb4d9de02cd07c7b35e306db28d",
+    "executable_reconciliation_ledger_sha256": "df117b5b4d970f9b25f48defdef242f6d05efc926c4345a49da7dea90e386718",
+    "expanded_ledger_graphs_sha256": "5a144be6ba931374faa28ccc3b548ebaf4c01b45d203c53619968ab5aa917c46"
+  },
+  "primitive_order": [
+    "BOOLEAN_ALL",
+    "BOOLEAN_FALSE_TO_INTEGER",
+    "BUILD_PACKAGE_TREE",
+    "CLASSIFY_DUPLICATE_GROUPS",
+    "COMPARE_MANIFEST_TREE",
+    "COMPARE_PACKAGE_TREES",
+    "COMPARE_SCALAR",
+    "COMPARE_SEQUENCE",
+    "COUNT_ROWS",
+    "COUNT_UNIQUE",
+    "EXPAND_EXPECTED_CROSS_PRODUCT",
+    "FILTER_DUPLICATE_CLASS",
+    "FILTER_TABLE",
+    "GROUP_DISTINCT_COUNT",
+    "GROUP_TABLE",
+    "INNER_JOIN",
+    "INTEGER_ADD",
+    "JSON_POINTER_GET",
+    "LOAD_COMPARATIVE_SNAPSHOT",
+    "LOAD_CSV_TYPED",
+    "LOAD_EXTERNAL_ATTESTATION",
+    "LOAD_JSON_TYPED",
+    "LOAD_RAW_BYTES",
+    "RENDER_MARKDOWN_TEMPLATE",
+    "SET_DIFFERENCE",
+    "SHA256_BYTES",
+    "SUM_INTEGER",
+    "TABLE_TO_SET",
+    "VALIDATE_ENUM",
+    "VALIDATE_FAMILY_MAPPING",
+    "VALIDATE_PARENT_EDGE_IDENTITY",
+    "LOAD_VALIDATED_MANIFEST_TREE"
+  ],
+  "common_contract_schema": [
+    "primitive_id",
+    "contract_version",
+    "semantic_family",
+    "ordered_parameters",
+    "ordered_input_contracts",
+    "generic_bindings",
+    "output_contract",
+    "output_schema_rule",
+    "determinism",
+    "evidence_requirement",
+    "allowed_failures",
+    "ordering_semantics",
+    "resource_policy_binding",
+    "normative_authorities",
+    "historical_parameter_supersession",
+    "invariants"
+  ],
+  "parameter_schemas": {
+    "minimum_inputs": {
+      "configuration_kind": "INTEGER",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": null,
+      "authority_reference": null,
+      "binding_rule": "NONNEGATIVE",
+      "cross_parameter_constraints": [
+        "INPUT_ARITY_GTE_VALUE"
+      ]
+    },
+    "field": {
+      "configuration_kind": "FIELD_REFERENCE",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": null,
+      "authority_reference": null,
+      "binding_rule": "EXACT_FIELD_RESOLUTION",
+      "cross_parameter_constraints": []
+    },
+    "fields": {
+      "configuration_kind": "FIELD_REFERENCE_SEQUENCE",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": 1,
+      "maximum_cardinality": null,
+      "unique_members": true,
+      "order_significant": true,
+      "allowed_literals": null,
+      "authority_reference": null,
+      "binding_rule": "EXACT_FIELD_RESOLUTION",
+      "cross_parameter_constraints": []
+    },
+    "authority": {
+      "configuration_kind": "AUTHORITY_REFERENCE",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": null,
+      "authority_reference": "CONTRACT_SPECIFIED",
+      "binding_rule": "EXACT_KIND_IDENTITY_VERSION",
+      "cross_parameter_constraints": []
+    },
+    "boolean": {
+      "configuration_kind": "BOOLEAN",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": [
+        true,
+        false
+      ],
+      "authority_reference": null,
+      "binding_rule": "EXACT_BOOLEAN",
+      "cross_parameter_constraints": []
+    },
+    "predicate": {
+      "configuration_kind": "PREDICATE_AST",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": true,
+      "allowed_literals": null,
+      "authority_reference": null,
+      "binding_rule": "SEMANTIC_CORE_AST",
+      "cross_parameter_constraints": []
+    },
+    "pointer": {
+      "configuration_kind": "JSON_POINTER",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": true,
+      "allowed_literals": null,
+      "authority_reference": null,
+      "binding_rule": "RFC_6901",
+      "cross_parameter_constraints": []
+    }
+  },
+  "structural_specializations": {
+    "ExternalAttestationRole": {
+      "base_kind": "VALIDATED_EXTERNAL_ATTESTATION",
+      "new_execution_kind": false,
+      "formation": "IDENTITY_PRESERVING_LOAD_ADAPTER",
+      "payload_traversal": "EXPLICIT_JSON_POINTER_GET_VARIANT"
+    },
+    "MarkdownTemplateCatalogSchema": {
+      "base_kind": "JSON_OBJECT",
+      "new_execution_kind": false,
+      "formation": "VALIDATED_PHYSICAL_DATASET<S18>_THEN_LOAD_JSON_TYPED",
+      "template_ids": [
+        "methodology",
+        "executive_summary"
+      ],
+      "arbitrary_json_rejected": true
+    },
+    "RenderSlotPayloadSchema": {
+      "base_kind": "JSON_OBJECT",
+      "new_execution_kind": false,
+      "allowed_value_shapes": [
+        "JSON_STRING",
+        "JSON_INTEGER",
+        "JSON_ARRAY<JSON_OBJECT<ClosedTableRowSchema>>"
+      ],
+      "exact_template_slot_inventory": true,
+      "arbitrary_mapping_rejected": true
+    }
+  },
+  "primitive_contracts": [
+    {
+      "primitive_id": "BOOLEAN_ALL",
+      "contract_version": 1,
+      "semantic_family": "BOOLEAN",
+      "ordered_parameters": [
+        "minimum_inputs"
+      ],
+      "ordered_input_contracts": [
+        "VARIADIC<BOOLEAN>"
+      ],
+      "generic_bindings": [],
+      "output_contract": "BOOLEAN",
+      "output_schema_rule": "NONE",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "PARAMETER_SCHEMA_FAILURE",
+        "INPUT_TYPE_FAILURE",
+        "CARDINALITY_FAILURE"
+      ],
+      "ordering_semantics": "INPUT_ORDER_IRRELEVANT",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "SEMANTIC_CORE"
+      ],
+      "historical_parameter_supersession": "NONE",
+      "invariants": [
+        "EMPTY_WITH_MINIMUM_ZERO_TRUE",
+        "NO_TRUTHINESS"
+      ]
+    },
+    {
+      "primitive_id": "BOOLEAN_FALSE_TO_INTEGER",
+      "contract_version": 1,
+      "semantic_family": "BOOLEAN",
+      "ordered_parameters": [],
+      "ordered_input_contracts": [
+        "BOOLEAN"
+      ],
+      "generic_bindings": [],
+      "output_contract": "INTEGER",
+      "output_schema_rule": "NONE",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "INPUT_TYPE_FAILURE"
+      ],
+      "ordering_semantics": "NONE",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "SEMANTIC_CORE"
+      ],
+      "historical_parameter_supersession": "NONE",
+      "invariants": [
+        "FALSE_TO_1",
+        "TRUE_TO_0"
+      ]
+    },
+    {
+      "primitive_id": "BUILD_PACKAGE_TREE",
+      "contract_version": 1,
+      "semantic_family": "PACKAGE",
+      "ordered_parameters": [],
+      "ordered_input_contracts": [
+        "VALIDATED_FUTURE_PACKAGE_OBSERVATION"
+      ],
+      "generic_bindings": [],
+      "output_contract": "PACKAGE_TREE",
+      "output_schema_rule": "S21_ENTRY_PROJECTION",
+      "determinism": "DETERMINISTIC_WITH_AUTHORITY_QUALIFIED_EVIDENCE",
+      "evidence_requirement": "AUTHORITY_QUALIFIED_INPUT",
+      "allowed_failures": [
+        "CONTRACT_UNAVAILABLE",
+        "INPUT_TYPE_FAILURE",
+        "UNSUPPORTED_EVIDENCE",
+        "RESOURCE_LIMIT_FAILURE"
+      ],
+      "ordering_semantics": "S21_AUTHORITY_ORDER",
+      "resource_policy_binding": "BUILD_PACKAGE_TREE",
+      "normative_authorities": [
+        "LEDGER_BINDING",
+        "RESOURCE_POLICY"
+      ],
+      "historical_parameter_supersession": "BINDING_AUTHORITY",
+      "invariants": [
+        "NO_FILESYSTEM",
+        "NO_HASHING",
+        "NO_NORMALIZATION"
+      ]
+    },
+    {
+      "primitive_id": "CLASSIFY_DUPLICATE_GROUPS",
+      "contract_version": 1,
+      "semantic_family": "DUPLICATE",
+      "ordered_parameters": [
+        "comparison_fields:fields",
+        "key_fields:fields",
+        "signed_zero_policy:authority"
+      ],
+      "ordered_input_contracts": [
+        "GROUPED_TABLE<S,K>"
+      ],
+      "generic_bindings": [
+        "S=INPUT_SCHEMA",
+        "K=INPUT_GROUP_KEYS"
+      ],
+      "output_contract": "TABLE<DuplicateClassification<K>>",
+      "output_schema_rule": "OUTPUT_SHAPE_AUTHORITY",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "CONTRACT_UNAVAILABLE",
+        "PARAMETER_SCHEMA_FAILURE",
+        "INPUT_TYPE_FAILURE",
+        "VALUE_FAILURE"
+      ],
+      "ordering_semantics": "FIRST_OCCURRENCE_GROUP_ORDER",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "OUTPUT_SHAPE"
+      ],
+      "historical_parameter_supersession": "NONE",
+      "invariants": [
+        "THREE_CLASS_ENUM",
+        "SURPLUS_MAX_GROUP_SIZE_MINUS_ONE"
+      ]
+    },
+    {
+      "primitive_id": "COMPARE_MANIFEST_TREE",
+      "contract_version": 1,
+      "semantic_family": "COMPARISON",
+      "ordered_parameters": [
+        "manifest_excludes_self:boolean",
+        "mode:ENUM<MISSING,HASH_OR_BYTES,UNEXPECTED>"
+      ],
+      "ordered_input_contracts": [
+        "PACKAGE_TREE",
+        "VALIDATED_MANIFEST_TREE"
+      ],
+      "generic_bindings": [],
+      "output_contract": "TABLE<ManifestMismatchSchema>",
+      "output_schema_rule": "OUTPUT_SHAPE_AUTHORITY",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "PARAMETER_SCHEMA_FAILURE",
+        "INPUT_TYPE_FAILURE",
+        "VALUE_FAILURE",
+        "RESOURCE_LIMIT_FAILURE"
+      ],
+      "ordering_semantics": "MODE_SPECIFIC_AUTHORITY_ORDER",
+      "resource_policy_binding": "COMPARE_MANIFEST_TREE",
+      "normative_authorities": [
+        "OUTPUT_SHAPE",
+        "RESOURCE_POLICY"
+      ],
+      "historical_parameter_supersession": "LEGACY_TOKEN_MAPPING",
+      "invariants": [
+        "MISMATCH_SUCCESSFUL_DATA",
+        "NO_JSON_PARSING"
+      ]
+    },
+    {
+      "primitive_id": "COMPARE_PACKAGE_TREES",
+      "contract_version": 1,
+      "semantic_family": "COMPARISON",
+      "ordered_parameters": [
+        "compare:ORDERED_UNIQUE_ENUM<relative_path,byte_count,sha256,bytes>",
+        "excluded_paths:PATH_SET",
+        "included_paths:PATH_SET_OR_ALL_TRACKED_NON_MANIFEST"
+      ],
+      "ordered_input_contracts": [
+        "PACKAGE_TREE",
+        "PACKAGE_TREE"
+      ],
+      "generic_bindings": [],
+      "output_contract": "TABLE<PackageMismatchSchema>",
+      "output_schema_rule": "OUTPUT_SHAPE_AUTHORITY",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "PARAMETER_SCHEMA_FAILURE",
+        "INPUT_TYPE_FAILURE",
+        "VALUE_FAILURE",
+        "RESOURCE_LIMIT_FAILURE"
+      ],
+      "ordering_semantics": "UPSTREAM_LEFT_PATH_ORDER_THEN_RIGHT_ONLY",
+      "resource_policy_binding": "COMPARE_PACKAGE_TREES",
+      "normative_authorities": [
+        "OUTPUT_SHAPE",
+        "RESOURCE_POLICY"
+      ],
+      "historical_parameter_supersession": "NONE",
+      "invariants": [
+        "EMIT_ALL_MISMATCH_DIMENSIONS",
+        "EXCLUSION_WINS"
+      ]
+    },
+    {
+      "primitive_id": "COMPARE_SCALAR",
+      "contract_version": 1,
+      "semantic_family": "COMPARISON",
+      "ordered_parameters": [
+        "operator:ENUM<EQ>"
+      ],
+      "ordered_input_contracts": [
+        "SCALAR<S>",
+        "SCALAR<S>"
+      ],
+      "generic_bindings": [
+        "S=EXACT_SAME_SCALAR_KIND"
+      ],
+      "output_contract": "BOOLEAN",
+      "output_schema_rule": "NONE",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "PARAMETER_SCHEMA_FAILURE",
+        "INPUT_TYPE_FAILURE",
+        "VALUE_FAILURE"
+      ],
+      "ordering_semantics": "NONE",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "SEMANTIC_CORE"
+      ],
+      "historical_parameter_supersession": "NONE",
+      "invariants": [
+        "EXACT_EQUALITY"
+      ]
+    },
+    {
+      "primitive_id": "COMPARE_SEQUENCE",
+      "contract_version": 1,
+      "semantic_family": "COMPARISON",
+      "ordered_parameters": [],
+      "ordered_input_contracts": [
+        "ORDERED_SEQUENCE<E>",
+        "ORDERED_SEQUENCE<E>"
+      ],
+      "generic_bindings": [
+        "E=EXACT_SAME_ELEMENT_KIND"
+      ],
+      "output_contract": "BOOLEAN",
+      "output_schema_rule": "NONE",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "INPUT_TYPE_FAILURE"
+      ],
+      "ordering_semantics": "POSITIONAL",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "SEMANTIC_CORE"
+      ],
+      "historical_parameter_supersession": "NONE",
+      "invariants": [
+        "SAME_LENGTH_AND_POSITIONAL_EQUALITY"
+      ]
+    },
+    {
+      "primitive_id": "COUNT_ROWS",
+      "contract_version": 1,
+      "semantic_family": "AGGREGATE",
+      "ordered_parameters": [],
+      "ordered_input_contracts": [
+        "CLOSED_UNION<TABLE<S>,MATHEMATICAL_SET<E>>"
+      ],
+      "generic_bindings": [
+        "S_OR_E=INPUT_BOUND"
+      ],
+      "output_contract": "INTEGER",
+      "output_schema_rule": "NONNEGATIVE",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "INPUT_TYPE_FAILURE"
+      ],
+      "ordering_semantics": "NONE",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "LEDGER",
+        "SEMANTIC_CORE"
+      ],
+      "historical_parameter_supersession": "NONE",
+      "invariants": [
+        "EMPTY_TO_ZERO"
+      ]
+    },
+    {
+      "primitive_id": "COUNT_UNIQUE",
+      "contract_version": 1,
+      "semantic_family": "AGGREGATE",
+      "ordered_parameters": [
+        "fields:fields"
+      ],
+      "ordered_input_contracts": [
+        "TABLE<S>"
+      ],
+      "generic_bindings": [
+        "S=INPUT_SCHEMA"
+      ],
+      "output_contract": "INTEGER",
+      "output_schema_rule": "NONNEGATIVE",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "PARAMETER_SCHEMA_FAILURE",
+        "INPUT_TYPE_FAILURE",
+        "VALUE_FAILURE"
+      ],
+      "ordering_semantics": "NONE",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "SEMANTIC_CORE"
+      ],
+      "historical_parameter_supersession": "NONE",
+      "invariants": [
+        "EXACT_TYPED_TUPLE",
+        "NO_NULL_DROPPING"
+      ]
+    },
+    {
+      "primitive_id": "EXPAND_EXPECTED_CROSS_PRODUCT",
+      "contract_version": 1,
+      "semantic_family": "SET",
+      "ordered_parameters": [
+        "field_names:ORDERED_UNIQUE_FIELD_NAMES"
+      ],
+      "ordered_input_contracts": [
+        "VARIADIC<CLOSED_UNION<MATHEMATICAL_SET<ROW<S>>,ORDERED_SEQUENCE<E>>>"
+      ],
+      "generic_bindings": [
+        "EACH_DOMAIN_BINDS_EXACTLY",
+        "INPUT_ARITY=FIELD_NAMES_LENGTH"
+      ],
+      "output_contract": "MATHEMATICAL_SET<ROW<ProductSchema>>",
+      "output_schema_rule": "FIELD_NAMES_AND_BOUND_DOMAIN_KINDS",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "PARAMETER_SCHEMA_FAILURE",
+        "INPUT_TYPE_FAILURE",
+        "CARDINALITY_FAILURE",
+        "RESOURCE_LIMIT_FAILURE"
+      ],
+      "ordering_semantics": "CANONICAL_MEMBER_VALUE_ORDER",
+      "resource_policy_binding": "EXPAND_EXPECTED_CROSS_PRODUCT",
+      "normative_authorities": [
+        "OUTPUT_SHAPE",
+        "RESOURCE_POLICY"
+      ],
+      "historical_parameter_supersession": "NONE",
+      "invariants": [
+        "CHECKED_CARDINALITY_PRODUCT"
+      ]
+    },
+    {
+      "primitive_id": "FILTER_DUPLICATE_CLASS",
+      "contract_version": 1,
+      "semantic_family": "FILTER",
+      "ordered_parameters": [
+        "class:ENUM<NON_DUPLICATE,IDENTICAL,CONFLICTING,ANY_DUPLICATE>"
+      ],
+      "ordered_input_contracts": [
+        "TABLE<DuplicateClassificationSchema>"
+      ],
+      "generic_bindings": [],
+      "output_contract": "TABLE<DuplicateClassificationSchema>",
+      "output_schema_rule": "UNCHANGED",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "PARAMETER_SCHEMA_FAILURE",
+        "INPUT_TYPE_FAILURE"
+      ],
+      "ordering_semantics": "PRESERVE_INPUT_ORDER",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "OUTPUT_SHAPE"
+      ],
+      "historical_parameter_supersession": "LEGACY_TOKEN_MAPPING",
+      "invariants": [
+        "ANY_DUPLICATE_SELECTS_IDENTICAL_AND_CONFLICTING"
+      ]
+    },
+    {
+      "primitive_id": "FILTER_TABLE",
+      "contract_version": 1,
+      "semantic_family": "FILTER",
+      "ordered_parameters": [
+        "predicate_ast:predicate"
+      ],
+      "ordered_input_contracts": [
+        "TABLE<S>"
+      ],
+      "generic_bindings": [
+        "S=INPUT_SCHEMA"
+      ],
+      "output_contract": "TABLE<S>",
+      "output_schema_rule": "UNCHANGED",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "PARAMETER_SCHEMA_FAILURE",
+        "INPUT_TYPE_FAILURE",
+        "VALUE_FAILURE"
+      ],
+      "ordering_semantics": "PRESERVE_INPUT_ORDER",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "SEMANTIC_CORE"
+      ],
+      "historical_parameter_supersession": "NONE",
+      "invariants": [
+        "EXACT_BOOLEAN_RESULT",
+        "NO_REPAIR"
+      ]
+    },
+    {
+      "primitive_id": "GROUP_DISTINCT_COUNT",
+      "contract_version": 1,
+      "semantic_family": "GROUP",
+      "ordered_parameters": [
+        "field:field"
+      ],
+      "ordered_input_contracts": [
+        "GROUPED_TABLE<S,K>"
+      ],
+      "generic_bindings": [
+        "S=INPUT_SCHEMA",
+        "K=INPUT_KEYS"
+      ],
+      "output_contract": "TABLE<GroupDistinctCount<K>>",
+      "output_schema_rule": "OUTPUT_SHAPE_AUTHORITY",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "PARAMETER_SCHEMA_FAILURE",
+        "INPUT_TYPE_FAILURE",
+        "VALUE_FAILURE",
+        "RESOURCE_LIMIT_FAILURE"
+      ],
+      "ordering_semantics": "FIRST_OCCURRENCE_GROUP_ORDER",
+      "resource_policy_binding": "GROUP_DISTINCT_COUNT",
+      "normative_authorities": [
+        "OUTPUT_SHAPE",
+        "RESOURCE_POLICY"
+      ],
+      "historical_parameter_supersession": "NONE",
+      "invariants": [
+        "ONE_ROW_PER_GROUP"
+      ]
+    },
+    {
+      "primitive_id": "GROUP_TABLE",
+      "contract_version": 1,
+      "semantic_family": "GROUP",
+      "ordered_parameters": [
+        "keys:fields",
+        "null_keys:ENUM<REJECT>"
+      ],
+      "ordered_input_contracts": [
+        "TABLE<S>"
+      ],
+      "generic_bindings": [
+        "S=INPUT_SCHEMA",
+        "K=RESOLVED_KEYS"
+      ],
+      "output_contract": "GROUPED_TABLE<S,K>",
+      "output_schema_rule": "INPUT_SCHEMA_AND_KEYS",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "PARAMETER_SCHEMA_FAILURE",
+        "INPUT_TYPE_FAILURE",
+        "VALUE_FAILURE",
+        "RESOURCE_LIMIT_FAILURE"
+      ],
+      "ordering_semantics": "FIRST_OCCURRENCE_GROUP_ORDER",
+      "resource_policy_binding": "GROUP_TABLE",
+      "normative_authorities": [
+        "OUTPUT_SHAPE",
+        "RESOURCE_POLICY"
+      ],
+      "historical_parameter_supersession": "NONE",
+      "invariants": [
+        "NULL_KEY_VALUE_FAILURE",
+        "MEMBER_INPUT_ORDER"
+      ]
+    },
+    {
+      "primitive_id": "INNER_JOIN",
+      "contract_version": 1,
+      "semantic_family": "JOIN",
+      "ordered_parameters": [
+        "cardinality:ENUM<ONE_TO_ONE,ONE_TO_MANY,MANY_TO_ONE,MANY_TO_MANY>",
+        "collision:ENUM<PREFIX_SOURCE_ID>",
+        "left_keys:fields",
+        "null_keys:ENUM<REJECT>",
+        "right_keys:fields"
+      ],
+      "ordered_input_contracts": [
+        "TABLE<L>",
+        "TABLE<R>"
+      ],
+      "generic_bindings": [
+        "L=LEFT_SCHEMA",
+        "R=RIGHT_SCHEMA",
+        "KEY_PAIRS=EXACT_COMPATIBLE",
+        "J=OUTPUT_SHAPE_RULE"
+      ],
+      "output_contract": "TABLE<J>",
+      "output_schema_rule": "OUTPUT_SHAPE_AUTHORITY",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "PARAMETER_SCHEMA_FAILURE",
+        "INPUT_TYPE_FAILURE",
+        "CARDINALITY_FAILURE",
+        "VALUE_FAILURE",
+        "CONFLICT_FAILURE",
+        "RESOURCE_LIMIT_FAILURE"
+      ],
+      "ordering_semantics": "LEFT_INPUT_ORDER_THEN_RIGHT_MATCH_ORDER",
+      "resource_policy_binding": "INNER_JOIN",
+      "normative_authorities": [
+        "OUTPUT_SHAPE",
+        "RESOURCE_POLICY"
+      ],
+      "historical_parameter_supersession": "NONE",
+      "invariants": [
+        "EQUAL_POSITIVE_KEY_ARITY",
+        "CARDINALITY_BEFORE_COLLISION"
+      ]
+    },
+    {
+      "primitive_id": "INTEGER_ADD",
+      "contract_version": 1,
+      "semantic_family": "INTEGER",
+      "ordered_parameters": [],
+      "ordered_input_contracts": [
+        "INTEGER",
+        "INTEGER"
+      ],
+      "generic_bindings": [],
+      "output_contract": "INTEGER",
+      "output_schema_rule": "NONE",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "INPUT_TYPE_FAILURE"
+      ],
+      "ordering_semantics": "NONE",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "SEMANTIC_CORE"
+      ],
+      "historical_parameter_supersession": "NONE",
+      "invariants": [
+        "ARBITRARY_PRECISION",
+        "BOOLEAN_PROHIBITED"
+      ]
+    },
+    {
+      "primitive_id": "JSON_POINTER_GET",
+      "contract_version": 1,
+      "semantic_family": "JSON",
+      "ordered_parameters": [
+        "expected_type:ENUM<INTEGER,SHA256_HEX>",
+        "pointer:pointer"
+      ],
+      "ordered_input_contracts": [
+        "CLOSED_UNION<JSON_NULL,JSON_BOOLEAN,JSON_INTEGER,JSON_BINARY64,JSON_STRING,JSON_ARRAY,JSON_OBJECT,VALIDATED_EXTERNAL_ATTESTATION>"
+      ],
+      "generic_bindings": [
+        "OUTPUT_KIND=EXPECTED_TYPE",
+        "ATTESTATION_ROOT=VALIDATED_IMMUTABLE_PAYLOAD"
+      ],
+      "output_contract": "EXPECTED_TYPE",
+      "output_schema_rule": "PARAMETER_BOUND_EXACT_KIND",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "PARAMETER_SCHEMA_FAILURE",
+        "INPUT_TYPE_FAILURE",
+        "VALUE_FAILURE"
+      ],
+      "ordering_semantics": "RFC_6901_TRAVERSAL",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "SEMANTIC_CORE",
+        "A1_S15"
+      ],
+      "historical_parameter_supersession": "NONE",
+      "invariants": [
+        "NO_COERCION",
+        "EXPLICIT_STRONGER_STATE_VARIANT"
+      ]
+    },
+    {
+      "primitive_id": "LOAD_COMPARATIVE_SNAPSHOT",
+      "contract_version": 1,
+      "semantic_family": "LOAD",
+      "ordered_parameters": [
+        "member_role:ENUM<BASELINE,INDEPENDENT_RERUN>"
+      ],
+      "ordered_input_contracts": [
+        "VALIDATED_RUNTIME_OBSERVATION_PAIR"
+      ],
+      "generic_bindings": [],
+      "output_contract": "PACKAGE_TREE",
+      "output_schema_rule": "SELECTED_MEMBER_ENTRIES",
+      "determinism": "DETERMINISTIC_WITH_AUTHORITY_QUALIFIED_EVIDENCE",
+      "evidence_requirement": "AUTHORITY_QUALIFIED_INPUT",
+      "allowed_failures": [
+        "CONTRACT_UNAVAILABLE",
+        "PARAMETER_SCHEMA_FAILURE",
+        "INPUT_TYPE_FAILURE",
+        "UNSUPPORTED_EVIDENCE",
+        "NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS"
+      ],
+      "ordering_semantics": "SELECTED_MEMBER_AUTHORITY_ORDER",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "LEDGER_BINDING",
+        "A1_RUNTIME"
+      ],
+      "historical_parameter_supersession": "BINDING_AUTHORITY",
+      "invariants": [
+        "NO_FILESYSTEM",
+        "NO_IDENTITY_REVALIDATION"
+      ]
+    },
+    {
+      "primitive_id": "LOAD_CSV_TYPED",
+      "contract_version": 1,
+      "semantic_family": "LOAD",
+      "ordered_parameters": [],
+      "ordered_input_contracts": [
+        "VALIDATED_PHYSICAL_DATASET<CSV,S>"
+      ],
+      "generic_bindings": [
+        "S=A1_RESOLVED_SCHEMA"
+      ],
+      "output_contract": "TABLE<S>",
+      "output_schema_rule": "A1_SCHEMA",
+      "determinism": "DETERMINISTIC_WITH_AUTHORITY_QUALIFIED_EVIDENCE",
+      "evidence_requirement": "AUTHORITY_QUALIFIED_INPUT",
+      "allowed_failures": [
+        "CONTRACT_UNAVAILABLE",
+        "INPUT_TYPE_FAILURE",
+        "UNSUPPORTED_EVIDENCE"
+      ],
+      "ordering_semantics": "A1_DATASET_ORDER",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "LEDGER_BINDING",
+        "A1"
+      ],
+      "historical_parameter_supersession": "BINDING_AUTHORITY",
+      "invariants": [
+        "NO_PROJECTION",
+        "NO_PARSING_OR_VALIDATION"
+      ]
+    },
+    {
+      "primitive_id": "LOAD_EXTERNAL_ATTESTATION",
+      "contract_version": 1,
+      "semantic_family": "LOAD",
+      "ordered_parameters": [],
+      "ordered_input_contracts": [
+        "VALIDATED_EXTERNAL_ATTESTATION"
+      ],
+      "generic_bindings": [],
+      "output_contract": "VALIDATED_EXTERNAL_ATTESTATION",
+      "output_schema_rule": "IDENTITY_PRESERVING",
+      "determinism": "NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS",
+      "evidence_requirement": "FUTURE_OR_EXTERNAL_EVIDENCE",
+      "allowed_failures": [
+        "CONTRACT_UNAVAILABLE",
+        "INPUT_TYPE_FAILURE",
+        "UNSUPPORTED_EVIDENCE",
+        "NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS"
+      ],
+      "ordering_semantics": "A1_ATTESTATION_PAYLOAD_ORDER",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "LEDGER_BINDING",
+        "A1_S15"
+      ],
+      "historical_parameter_supersession": "BINDING_AUTHORITY",
+      "invariants": [
+        "EXTERNAL_ATTESTATION_ROLE_LABEL_ONLY",
+        "NO_PROJECTION"
+      ]
+    },
+    {
+      "primitive_id": "LOAD_JSON_TYPED",
+      "contract_version": 1,
+      "semantic_family": "LOAD",
+      "ordered_parameters": [],
+      "ordered_input_contracts": [
+        "VALIDATED_PHYSICAL_DATASET<JSON,S>"
+      ],
+      "generic_bindings": [
+        "S=A1_RESOLVED_JSON_SCHEMA"
+      ],
+      "output_contract": "JSON_OBJECT<S>",
+      "output_schema_rule": "A1_JSON_SCHEMA",
+      "determinism": "DETERMINISTIC_WITH_AUTHORITY_QUALIFIED_EVIDENCE",
+      "evidence_requirement": "AUTHORITY_QUALIFIED_INPUT",
+      "allowed_failures": [
+        "CONTRACT_UNAVAILABLE",
+        "INPUT_TYPE_FAILURE",
+        "UNSUPPORTED_EVIDENCE"
+      ],
+      "ordering_semantics": "A1_PROPERTY_ORDER",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "LEDGER_BINDING",
+        "A1"
+      ],
+      "historical_parameter_supersession": "BINDING_AUTHORITY",
+      "invariants": [
+        "NO_PARSING_OR_DUPLICATE_VALIDATION"
+      ]
+    },
+    {
+      "primitive_id": "LOAD_RAW_BYTES",
+      "contract_version": 1,
+      "semantic_family": "LOAD",
+      "ordered_parameters": [],
+      "ordered_input_contracts": [
+        "AUTHORITY_QUALIFIED_BYTE_EVIDENCE"
+      ],
+      "generic_bindings": [],
+      "output_contract": "RAW_BYTES",
+      "output_schema_rule": "EXACT_CONTENT_BYTES",
+      "determinism": "DETERMINISTIC_WITH_AUTHORITY_QUALIFIED_EVIDENCE",
+      "evidence_requirement": "AUTHORITY_QUALIFIED_INPUT",
+      "allowed_failures": [
+        "CONTRACT_UNAVAILABLE",
+        "INPUT_TYPE_FAILURE",
+        "UNSUPPORTED_EVIDENCE",
+        "RESOURCE_LIMIT_FAILURE"
+      ],
+      "ordering_semantics": "EXACT_BYTES",
+      "resource_policy_binding": "LOAD_RAW_BYTES",
+      "normative_authorities": [
+        "LEDGER_BINDING",
+        "RESOURCE_POLICY"
+      ],
+      "historical_parameter_supersession": "BINDING_AUTHORITY",
+      "invariants": [
+        "NO_PATH_OPEN",
+        "NO_DIGEST_RECOMPUTATION"
+      ]
+    },
+    {
+      "primitive_id": "RENDER_MARKDOWN_TEMPLATE",
+      "contract_version": 1,
+      "semantic_family": "RENDER",
+      "ordered_parameters": [
+        "encoding:ENUM<UTF-8>",
+        "newline:ENUM<LF>",
+        "template_id:ENUM<methodology,executive_summary>"
+      ],
+      "ordered_input_contracts": [
+        "JSON_OBJECT<MarkdownTemplateCatalogSchema>",
+        "JSON_OBJECT<RenderSlotPayloadSchema>"
+      ],
+      "generic_bindings": [
+        "TEMPLATE_SCHEMA=S18_SPECIALIZATION",
+        "SLOT_SCHEMA=TEMPLATE_ID_EXACT_INVENTORY"
+      ],
+      "output_contract": "RAW_BYTES",
+      "output_schema_rule": "EXACT_RENDERED_BYTES",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "CONTRACT_UNAVAILABLE",
+        "PARAMETER_SCHEMA_FAILURE",
+        "INPUT_TYPE_FAILURE",
+        "VALUE_FAILURE",
+        "CONFLICT_FAILURE",
+        "RESOURCE_LIMIT_FAILURE"
+      ],
+      "ordering_semantics": "TEMPLATE_BLOCK_AND_SLOT_AUTHORITY_ORDER",
+      "resource_policy_binding": "RENDER_MARKDOWN_TEMPLATE",
+      "normative_authorities": [
+        "MARKDOWN_TEMPLATES",
+        "MARKDOWN_SLOT_BINDINGS",
+        "RESOURCE_POLICY"
+      ],
+      "historical_parameter_supersession": "MAPPING_PLACEHOLDER_REPLACED_BY_EXACT_JSON_SPECIALIZATIONS",
+      "invariants": [
+        "NO_ARBITRARY_JSON",
+        "EXACT_SLOT_INVENTORY",
+        "EXACT_ESCAPING",
+        "ONE_FINAL_LF"
+      ]
+    },
+    {
+      "primitive_id": "SET_DIFFERENCE",
+      "contract_version": 1,
+      "semantic_family": "SET",
+      "ordered_parameters": [],
+      "ordered_input_contracts": [
+        "MATHEMATICAL_SET<E>",
+        "MATHEMATICAL_SET<E>"
+      ],
+      "generic_bindings": [
+        "E=EXACT_SAME_MEMBER_KIND"
+      ],
+      "output_contract": "MATHEMATICAL_SET<E>",
+      "output_schema_rule": "SAME_MEMBER_KIND",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "INPUT_TYPE_FAILURE",
+        "RESOURCE_LIMIT_FAILURE"
+      ],
+      "ordering_semantics": "UNORDERED_VALUE",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "SEMANTIC_CORE"
+      ],
+      "historical_parameter_supersession": "NONE",
+      "invariants": [
+        "LEFT_MINUS_RIGHT"
+      ]
+    },
+    {
+      "primitive_id": "SHA256_BYTES",
+      "contract_version": 1,
+      "semantic_family": "HASH",
+      "ordered_parameters": [],
+      "ordered_input_contracts": [
+        "RAW_BYTES"
+      ],
+      "generic_bindings": [],
+      "output_contract": "SHA256_HEX",
+      "output_schema_rule": "LOWERCASE_64_HEX",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "INPUT_TYPE_FAILURE",
+        "RESOURCE_LIMIT_FAILURE"
+      ],
+      "ordering_semantics": "NONE",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "SEMANTIC_CORE"
+      ],
+      "historical_parameter_supersession": "NONE",
+      "invariants": [
+        "NO_SHA256_PREFIX"
+      ]
+    },
+    {
+      "primitive_id": "SUM_INTEGER",
+      "contract_version": 1,
+      "semantic_family": "AGGREGATE",
+      "ordered_parameters": [
+        "field:field"
+      ],
+      "ordered_input_contracts": [
+        "TABLE<S>"
+      ],
+      "generic_bindings": [
+        "S=INPUT_SCHEMA",
+        "FIELD=NON_NULL_INTEGER"
+      ],
+      "output_contract": "INTEGER",
+      "output_schema_rule": "NONE",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "PARAMETER_SCHEMA_FAILURE",
+        "INPUT_TYPE_FAILURE",
+        "VALUE_FAILURE"
+      ],
+      "ordering_semantics": "NONE",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "SEMANTIC_CORE"
+      ],
+      "historical_parameter_supersession": "NONE",
+      "invariants": [
+        "EMPTY_TO_ZERO",
+        "ARBITRARY_PRECISION"
+      ]
+    },
+    {
+      "primitive_id": "TABLE_TO_SET",
+      "contract_version": 1,
+      "semantic_family": "SET",
+      "ordered_parameters": [
+        "fields:fields"
+      ],
+      "ordered_input_contracts": [
+        "TABLE<S>"
+      ],
+      "generic_bindings": [
+        "S=INPUT_SCHEMA",
+        "P=PROJECTED_SCHEMA"
+      ],
+      "output_contract": "MATHEMATICAL_SET<ROW<P>>",
+      "output_schema_rule": "CONFIGURED_FIELD_ORDER_AND_KINDS",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "PARAMETER_SCHEMA_FAILURE",
+        "INPUT_TYPE_FAILURE",
+        "VALUE_FAILURE",
+        "RESOURCE_LIMIT_FAILURE"
+      ],
+      "ordering_semantics": "UNORDERED_VALUE",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "SEMANTIC_CORE"
+      ],
+      "historical_parameter_supersession": "NONE",
+      "invariants": [
+        "DUPLICATE_PROJECTED_ROWS_COLLAPSE"
+      ]
+    },
+    {
+      "primitive_id": "VALIDATE_ENUM",
+      "contract_version": 1,
+      "semantic_family": "VALIDATOR",
+      "ordered_parameters": [
+        "allowed:ORDERED_UNIQUE_ENUM_LITERALS",
+        "field:field",
+        "nullable:boolean"
+      ],
+      "ordered_input_contracts": [
+        "TABLE<S>"
+      ],
+      "generic_bindings": [
+        "S=INPUT_SCHEMA"
+      ],
+      "output_contract": "TABLE<S_PLUS_IS_VALID_BOOLEAN>",
+      "output_schema_rule": "OUTPUT_SHAPE_AUTHORITY",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "PARAMETER_SCHEMA_FAILURE",
+        "INPUT_TYPE_FAILURE",
+        "VALUE_FAILURE",
+        "CONFLICT_FAILURE"
+      ],
+      "ordering_semantics": "PRESERVE_INPUT_ORDER",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "OUTPUT_SHAPE"
+      ],
+      "historical_parameter_supersession": "NONE",
+      "invariants": [
+        "SEMANTIC_MISMATCH_FALSE",
+        "MALFORMED_CONFIGURATION_FAILURE"
+      ]
+    },
+    {
+      "primitive_id": "VALIDATE_FAMILY_MAPPING",
+      "contract_version": 1,
+      "semantic_family": "VALIDATOR",
+      "ordered_parameters": [
+        "mapping:authority"
+      ],
+      "ordered_input_contracts": [
+        "TABLE<S>"
+      ],
+      "generic_bindings": [
+        "S=INPUT_SCHEMA_WITH_FAMILY_KEY_AND_ORDINAL"
+      ],
+      "output_contract": "TABLE<S_PLUS_IS_VALID_BOOLEAN>",
+      "output_schema_rule": "OUTPUT_SHAPE_AUTHORITY",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "CONTRACT_UNAVAILABLE",
+        "PARAMETER_SCHEMA_FAILURE",
+        "INPUT_TYPE_FAILURE",
+        "VALUE_FAILURE",
+        "CONFLICT_FAILURE"
+      ],
+      "ordering_semantics": "PRESERVE_INPUT_ORDER",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "OUTPUT_SHAPE",
+        "FAMILY_MAPPING_AUTHORITY"
+      ],
+      "historical_parameter_supersession": "EMBEDDED_MAPPING_REPLACED_BY_AUTHORITY",
+      "invariants": [
+        "NO_ALIAS_OR_NORMALIZATION",
+        "MISMATCH_FALSE"
+      ]
+    },
+    {
+      "primitive_id": "VALIDATE_PARENT_EDGE_IDENTITY",
+      "contract_version": 1,
+      "semantic_family": "VALIDATOR",
+      "ordered_parameters": [
+        "candidate_grammar:authority",
+        "family_enum:authority"
+      ],
+      "ordered_input_contracts": [
+        "TABLE<S10_COMPATIBLE_SCHEMA>"
+      ],
+      "generic_bindings": [],
+      "output_contract": "TABLE<INPUT_PLUS_IS_VALID_BOOLEAN>",
+      "output_schema_rule": "OUTPUT_SHAPE_AUTHORITY",
+      "determinism": "PURE_DETERMINISTIC",
+      "evidence_requirement": "NONE",
+      "allowed_failures": [
+        "CONTRACT_UNAVAILABLE",
+        "PARAMETER_SCHEMA_FAILURE",
+        "INPUT_TYPE_FAILURE",
+        "VALUE_FAILURE",
+        "CONFLICT_FAILURE"
+      ],
+      "ordering_semantics": "PRESERVE_INPUT_ORDER",
+      "resource_policy_binding": "NONE",
+      "normative_authorities": [
+        "OUTPUT_SHAPE",
+        "CANDIDATE_GRAMMAR",
+        "FAMILY_ENUM"
+      ],
+      "historical_parameter_supersession": "EMBEDDED_VALUES_REPLACED_BY_AUTHORITIES",
+      "invariants": [
+        "OWNER_AUTHORITY_NINE_STEP_VALIDATION",
+        "MISMATCH_FALSE"
+      ]
+    },
+    {
+      "primitive_id": "LOAD_VALIDATED_MANIFEST_TREE",
+      "contract_version": 1,
+      "semantic_family": "LOAD",
+      "ordered_parameters": [],
+      "ordered_input_contracts": [
+        "VALIDATED_FUTURE_PACKAGE_OBSERVATION"
+      ],
+      "generic_bindings": [],
+      "output_contract": "VALIDATED_MANIFEST_TREE",
+      "output_schema_rule": "A1_S21_MANIFEST_CONTRACT_AUTHORITY",
+      "determinism": "DETERMINISTIC_WITH_AUTHORITY_QUALIFIED_EVIDENCE",
+      "evidence_requirement": "AUTHORITY_QUALIFIED_INPUT",
+      "allowed_failures": [
+        "CONTRACT_UNAVAILABLE",
+        "INPUT_TYPE_FAILURE",
+        "CARDINALITY_FAILURE",
+        "VALUE_FAILURE",
+        "CONFLICT_FAILURE",
+        "UNSUPPORTED_EVIDENCE",
+        "RESOURCE_LIMIT_FAILURE"
+      ],
+      "ordering_semantics": "A1_S21_EXACT_MANIFEST_ARTIFACT_ORDER",
+      "resource_policy_binding": "LOAD_VALIDATED_MANIFEST_TREE",
+      "normative_authorities": [
+        "LEDGER_BINDING",
+        "A1_S21_MANIFEST_CONTRACT_AUTHORITY",
+        "RESOURCE_POLICY"
+      ],
+      "historical_parameter_supersession": "BINDING_AUTHORITY",
+      "invariants": [
+        "EXACT_VALIDATED_FUTURE_PACKAGE_INPUT",
+        "EXACT_MANIFEST_MEMBER_ONLY",
+        "NO_FILESYSTEM",
+        "NO_PUBLICATION_CORE",
+        "NO_NORMALIZATION",
+        "NO_REPAIR",
+        "NO_HIDDEN_COERCION",
+        "CANONICAL_JSON_REQUIRED",
+        "EXACT_DOCUMENT_KEY_INVENTORY",
+        "EXACT_SCHEMA_VERSION",
+        "RUN_ID_EQUALS_SCIENTIFIC_RUN_IDENTITY",
+        "EXACT_ORDERED_ARTIFACTS",
+        "EXACT_ARTIFACT_OBJECT_MEMBERSHIP",
+        "EXACT_ARTIFACT_VALUE_KEYS",
+        "MANIFEST_SELF_EXCLUDED",
+        "NO_PACKAGE_TREE_COMPARISON"
+      ]
+    }
+  ],
+  "coverage": {
+    "primitive_contracts": 32,
+    "contract_versions": 32,
+    "parameter_inventories": 32,
+    "historical_parameter_properties": 48,
+    "historical_parameter_properties_accounted": 48,
+    "determinism_assignments": 32,
+    "failure_subsets": 32,
+    "input_output_contracts": 32,
+    "resource_rules_required": 10,
+    "resource_rules_bound": 10,
+    "affected_binding_nodes": 100,
+    "bound_affected_nodes": 100,
+    "legacy_parameter_occurrences": 463,
+    "classified_legacy_occurrences": 463,
+    "historical_example_records": 31,
+    "historical_examples_total": 63,
+    "historical_examples_direct": 51,
+    "historical_examples_superseded": 12,
+    "historical_examples_invalid": 0,
+    "ledger_items_typeable": 65,
+    "primitive_nodes_typeable": 317,
+    "unknown_primitive_contracts": 0,
+    "primitive_version_mismatches": 0,
+    "parameter_inventory_mismatches": 0,
+    "parameter_carrier_failures": 0,
+    "unbound_generics": 0,
+    "input_arity_mismatches": 0,
+    "input_kind_mismatches": 0,
+    "unresolved_output_schemas": 0,
+    "unresolved_field_references": 0,
+    "unresolved_authority_bindings": 0,
+    "unresolved_legacy_mappings": 0,
+    "unsupported_output_consumer_edges": 0,
+    "undefined_failure_states": 0,
+    "missing_resource_rule_bindings": 0,
+    "recon_023_nodes_typeable": "6/6",
+    "recon_038_nodes_typeable": "9/9"
+  },
+  "scientific_invariance": {
+    "result": "PASS",
+    "non_effects": [
+      "NO_SCIENTIFIC_PREDICATE_CHANGE",
+      "NO_CANDIDATE_IDENTITY_CHANGE",
+      "NO_FAMILY_IDENTITY_CHANGE",
+      "NO_TEMPORAL_CLASSIFICATION_CHANGE",
+      "NO_EXPECTED_VALUE_CHANGE",
+      "NO_STATISTICAL_CALCULATION_CHANGE",
+      "NO_CONFIRMATION_CLAIM",
+      "NO_GENERATION_1_CHANGE",
+      "NO_STRATEGY_SEMANTICS"
+    ]
+  },
+  "provenance": {
+    "production_mode": "CLOSED_PRIMITIVE_CONTRACT_AUTHORITY_REPRODUCTION",
+    "repository_checkpoint": "cada88ef2a9a39f2da955ea8268e03e3e1aecfdd",
+    "serialization": "UTF-8; no BOM; LF; exactly one final LF; 2-space indentation; schema-defined key order; primitive order authoritative",
+    "identity_preimage": "exact stored artifact bytes",
+    "host_time_path_excluded_from_identity": true,
+    "historical_authorities_modified": false
+  },
+  "authority_revision": {
+    "authority_package_version": 3,
+    "revision": "A7_VALIDATED_MANIFEST_TREE_BRIDGE",
+    "upstream_inventory_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+    "added_primitive_id": "LOAD_VALIDATED_MANIFEST_TREE"
+  }
+}

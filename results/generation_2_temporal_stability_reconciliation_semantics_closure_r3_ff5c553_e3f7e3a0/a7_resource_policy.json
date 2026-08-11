@@ -1,0 +1,465 @@
+{
+  "authority_kind": "MDE_A7_RESOURCE_POLICY",
+  "schema_version": 1,
+  "resource_policy_version": 1,
+  "execution_profile_id": "A7_STANDARD_PROFILE_V1",
+  "governed_ledger_reference": {
+    "executable_reconciliation_ledger": {
+      "artifact_name": "executable_reconciliation_ledger.json",
+      "artifact_sha256": "df117b5b4d970f9b25f48defdef242f6d05efc926c4345a49da7dea90e386718",
+      "authority_role": "FROZEN_EXECUTABLE_RECONCILIATION_INTENT"
+    },
+    "expanded_ledger_graph": {
+      "artifact_name": "expanded_ledger_graphs.json",
+      "artifact_sha256": "5a144be6ba931374faa28ccc3b548ebaf4c01b45d203c53619968ab5aa917c46",
+      "authority_role": "FROZEN_EXPANDED_A7_LEDGER_GRAPH"
+    },
+    "ledger_item_count": 65,
+    "primitive_node_count": 317
+  },
+  "ledger_binding_authority_reference": {
+    "artifact_name": "a7_ledger_primitive_bindings.json",
+    "artifact_sha256": "851a25f0baff918c1ec2472d4655b470d611987bb274ef2052ba5fa81ccd8219",
+    "authority_identity": "sha256:851a25f0baff918c1ec2472d4655b470d611987bb274ef2052ba5fa81ccd8219",
+    "binding_contract_version": 1
+  },
+  "primitive_contract_authority_reference": {
+    "reference_status": "PENDING_CLOSED_PRIMITIVE_AUTHORITY",
+    "authority_kind": "MDE_A7_CLOSED_PRIMITIVE_CONTRACTS"
+  },
+  "capacity_units": [
+    "ROWS",
+    "GROUPS",
+    "BYTES"
+  ],
+  "scientific_structural_bounds": [
+    {
+      "name": "validated_candidate_count",
+      "value": 374,
+      "unit": "ROWS",
+      "derivation": "frozen BH-FDR validated cohort cardinality",
+      "normative_sources": [
+        "authoritative_source_contract.json#VALIDATED_COHORT_VIEW"
+      ]
+    },
+    {
+      "name": "test_year_count",
+      "value": 11,
+      "unit": "ROWS",
+      "derivation": "inclusive frozen test-year inventory 2016 through 2026",
+      "normative_sources": [
+        "preregistration_contract.json#candidate_year_contract"
+      ]
+    },
+    {
+      "name": "family_count",
+      "value": 7,
+      "unit": "GROUPS",
+      "derivation": "cardinality of the frozen mathematical-property family inventory",
+      "normative_sources": [
+        "authoritative_source_contract.json#S05.family_key"
+      ]
+    },
+    {
+      "name": "membership_per_candidate_max",
+      "value": 4,
+      "unit": "ROWS",
+      "derivation": "1496 frozen family-membership rows divided by 374 validated candidates",
+      "normative_sources": [
+        "authoritative_source_contract.json#S05",
+        "authoritative_source_contract.json#TEMPORAL_COHORT_PARENT_EDGE_VIEW"
+      ]
+    },
+    {
+      "name": "exact_zero_edge_count",
+      "value": 203,
+      "unit": "ROWS",
+      "derivation": "frozen exact-zero edge inventory cardinality",
+      "normative_sources": [
+        "authoritative_source_contract.json#S11"
+      ]
+    },
+    {
+      "name": "future_package_entry_count",
+      "value": 14,
+      "unit": "ROWS",
+      "derivation": "frozen S21 future package observation entry inventory",
+      "normative_sources": [
+        "authoritative_source_contract.json#S21"
+      ]
+    },
+    {
+      "name": "max_contract_table_rows",
+      "value": 15631,
+      "unit": "ROWS",
+      "derivation": "203 exact-zero edges multiplied by 11 test years and 7 compared fields",
+      "normative_sources": [
+        "authoritative_source_contract.json#S12",
+        "expanded_ledger_graphs.json"
+      ]
+    },
+    {
+      "name": "max_contract_join_output_rows",
+      "value": 654500,
+      "unit": "ROWS",
+      "derivation": "maximum closed declared join-output ceiling across the governed 65-item expanded ledger",
+      "normative_sources": [
+        "executable_reconciliation_ledger.json",
+        "expanded_ledger_graphs.json"
+      ]
+    },
+    {
+      "name": "max_contract_cross_product_rows",
+      "value": 4114,
+      "unit": "ROWS",
+      "derivation": "374 validated candidates multiplied by 11 test years",
+      "normative_sources": [
+        "authoritative_source_contract.json#S01",
+        "expanded_ledger_graphs.json"
+      ]
+    },
+    {
+      "name": "max_contract_group_count",
+      "value": 15631,
+      "unit": "GROUPS",
+      "derivation": "maximum possible distinct grouping keys from the largest contract-valid table",
+      "normative_sources": [
+        "authoritative_source_contract.json#S12",
+        "expanded_ledger_graphs.json"
+      ]
+    }
+  ],
+  "operational_capacity_bounds": {
+    "max_single_table_rows": {
+      "value": 32768,
+      "unit": "ROWS"
+    },
+    "max_join_output_rows": {
+      "value": 2097152,
+      "unit": "ROWS"
+    },
+    "max_cross_product_rows": {
+      "value": 16384,
+      "unit": "ROWS"
+    },
+    "max_group_count": {
+      "value": 32768,
+      "unit": "GROUPS"
+    },
+    "max_single_byte_value": {
+      "value": 8388608,
+      "unit": "BYTES"
+    },
+    "max_package_bytes": {
+      "value": 134217728,
+      "unit": "BYTES"
+    },
+    "max_rendered_bytes": {
+      "value": 8388608,
+      "unit": "BYTES"
+    },
+    "max_total_retained_bytes": {
+      "value": 268435456,
+      "unit": "BYTES"
+    },
+    "row_group_headroom_rule": "next_power_of_two_at_least(2 * contract_maximum)",
+    "byte_capacity_class_rationale": {
+      "max_single_byte_value": "8 MiB comfortably exceeds the largest current authority-qualified single-artifact class relevant to A7.",
+      "max_package_bytes": "128 MiB supports multi-entry package evidence without requiring duplicate payload retention.",
+      "max_rendered_bytes": "8 MiB permits deterministic report rendering subject to exact prospective-size preflight.",
+      "max_total_retained_bytes": "256 MiB bounds logical live retained A7 payload bytes under this profile."
+    },
+    "byte_limits_are_scientific_maxima": false,
+    "global_total_materialized_rows_defined": false,
+    "global_total_materialized_rows_rationale": "Per-value capacities avoid implementation-specific lifetime, view-sharing, and reclamation ownership semantics.",
+    "max_json_depth_defined": false,
+    "max_json_nodes_defined": false,
+    "json_policy_rationale": "A7 consumes A1-validated immutable JSON evidence and performs no general raw JSON parsing or unbounded recursive JSON construction.",
+    "max_package_entries_defined": false,
+    "package_entry_policy_rationale": "Entry cardinality remains owned by the applicable runtime source contract; package byte capacity remains operationally governed."
+  },
+  "primitive_preflight_rules": [
+    {
+      "primitive_id": "EXPAND_EXPECTED_CROSS_PRODUCT",
+      "prospective_usage_kind": "OUTPUT_ROWS",
+      "prospective_usage_formula": "checked_product(all input cardinalities)",
+      "required_metadata": [
+        "input_arity",
+        "validated_input_domains",
+        "input_cardinalities",
+        "node_contract_ceiling"
+      ],
+      "scientific_validation_before_resource_check": [
+        "validate input arity",
+        "validate each domain",
+        "compute using arbitrary-precision integer arithmetic",
+        "validate scientific cardinality",
+        "validate node contract ceiling"
+      ],
+      "capacity_field": "max_cross_product_rows",
+      "fail_before_materialization": true,
+      "partial_output_permitted": false
+    },
+    {
+      "primitive_id": "INNER_JOIN",
+      "prospective_usage_kind": "OUTPUT_ROWS",
+      "prospective_usage_formula": "sum over join keys k of left_count(k) * right_count(k)",
+      "required_metadata": [
+        "exact_join_key_schema",
+        "null_policy",
+        "bounded_key_multiplicity_counts",
+        "declared_join_cardinality",
+        "node_contract_ceiling"
+      ],
+      "scientific_validation_before_resource_check": [
+        "validate exact join-key schema",
+        "validate null policy",
+        "build bounded multiplicity index",
+        "validate declared one_to_one, one_to_many, many_to_one, or many_to_many cardinality",
+        "validate node contract ceiling"
+      ],
+      "capacity_field": "max_join_output_rows",
+      "fail_before_materialization": true,
+      "partial_output_permitted": false
+    },
+    {
+      "primitive_id": "GROUP_TABLE",
+      "prospective_usage_kind": "GROUPS_AND_RETAINED_MEMBERSHIPS",
+      "prospective_usage_formula": "prospective_group_count <= input_rows; retained_memberships = input_rows",
+      "required_metadata": [
+        "validated_group_keys",
+        "input_row_count"
+      ],
+      "scientific_validation_before_resource_check": [
+        "validate group-key schema",
+        "validate group-key null policy"
+      ],
+      "capacity_field": "max_group_count",
+      "fail_before_materialization": true,
+      "partial_output_permitted": false
+    },
+    {
+      "primitive_id": "GROUP_DISTINCT_COUNT",
+      "prospective_usage_kind": "GROUPS_AND_DISTINCT_STATE",
+      "prospective_usage_formula": "prospective_output_rows <= group_count; distinct_state_per_group <= group_member_count",
+      "required_metadata": [
+        "validated_group_inventory",
+        "group_count",
+        "group_member_counts"
+      ],
+      "scientific_validation_before_resource_check": [
+        "validate group inventory",
+        "validate distinct-value domain"
+      ],
+      "capacity_field": "max_group_count",
+      "fail_before_materialization": true,
+      "partial_output_permitted": false
+    },
+    {
+      "primitive_id": "LOAD_RAW_BYTES",
+      "prospective_usage_kind": "BYTE_VALUE",
+      "prospective_usage_formula": "evidence.byte_count",
+      "required_metadata": [
+        "authority_qualified_evidence",
+        "evidence.byte_count",
+        "prospective_copy_charge"
+      ],
+      "scientific_validation_before_resource_check": [
+        "validate evidence availability",
+        "validate authority binding"
+      ],
+      "capacity_field": "max_single_byte_value",
+      "fail_before_materialization": true,
+      "partial_output_permitted": false
+    },
+    {
+      "primitive_id": "BUILD_PACKAGE_TREE",
+      "prospective_usage_kind": "PACKAGE_BYTES",
+      "prospective_usage_formula": "sum of validated input entry byte_count values",
+      "required_metadata": [
+        "validated_input_entry_inventory",
+        "entry_count",
+        "entry.byte_count"
+      ],
+      "scientific_validation_before_resource_check": [
+        "validate runtime package contract",
+        "validate exact entry inventory and entry cardinality"
+      ],
+      "capacity_field": "max_package_bytes",
+      "fail_before_materialization": true,
+      "partial_output_permitted": false
+    },
+    {
+      "primitive_id": "COMPARE_PACKAGE_TREES",
+      "prospective_usage_kind": "COMPARISON_WORKING_SET_BYTES",
+      "prospective_usage_formula": "work_entries <= left_entries + right_entries; compared_bytes <= left_bytes + right_bytes",
+      "required_metadata": [
+        "validated_left_inventory",
+        "validated_right_inventory",
+        "left_bytes",
+        "right_bytes"
+      ],
+      "scientific_validation_before_resource_check": [
+        "validate both package-tree contracts",
+        "validate immutable entry inventories"
+      ],
+      "capacity_field": "max_total_retained_bytes",
+      "fail_before_materialization": true,
+      "partial_output_permitted": false
+    },
+    {
+      "primitive_id": "COMPARE_MANIFEST_TREE",
+      "prospective_usage_kind": "COMPARISON_WORKING_SET_BYTES",
+      "prospective_usage_formula": "exact immutable manifest/tree inventory union; compared bytes bounded by package input bytes",
+      "required_metadata": [
+        "validated_manifest_inventory",
+        "validated_tree_inventory",
+        "package_input_bytes"
+      ],
+      "scientific_validation_before_resource_check": [
+        "validate manifest and tree contracts",
+        "validate exact immutable entry inventories"
+      ],
+      "capacity_field": "max_total_retained_bytes",
+      "fail_before_materialization": true,
+      "partial_output_permitted": false
+    },
+    {
+      "primitive_id": "RENDER_MARKDOWN_TEMPLATE",
+      "prospective_usage_kind": "RENDERED_BYTES",
+      "prospective_usage_formula": "template literal UTF-8 bytes + exact encoded scalar slot bytes + exact escaped table-cell bytes + Markdown separators/alignment bytes + LF bytes + final LF",
+      "required_metadata": [
+        "validated_template",
+        "typed_scalar_slots",
+        "typed_table_slots",
+        "exact_escape_rules",
+        "newline_policy"
+      ],
+      "scientific_validation_before_resource_check": [
+        "validate template contract",
+        "validate exact slot inventory and typed slot values"
+      ],
+      "capacity_field": "max_rendered_bytes",
+      "fail_before_materialization": true,
+      "partial_output_permitted": false
+    },
+    {
+      "primitive_id": "LOAD_VALIDATED_MANIFEST_TREE",
+      "prospective_usage_kind": "MANIFEST_PARSE_BYTES",
+      "prospective_usage_formula": "validated manifest entry.byte_count",
+      "required_metadata": [
+        "validated_future_package_observation",
+        "manifest_entry",
+        "manifest_entry.byte_count"
+      ],
+      "scientific_validation_before_resource_check": [
+        "validate exact input stronger-state type",
+        "validate S21 future-package authority binding",
+        "resolve exact authority-declared manifest member"
+      ],
+      "capacity_field": "max_single_byte_value",
+      "fail_before_materialization": true,
+      "partial_output_permitted": false
+    }
+  ],
+  "failure_semantics": {
+    "RESOURCE_LIMIT_FAILURE": {
+      "definition": "Primitive contract and validated input are semantically valid, but exact prospective materialization exceeds the active identified A7 execution profile.",
+      "scientific_failure": false,
+      "evidence_contradiction": false,
+      "partial_output_permitted": false,
+      "retryable_under_larger_conforming_profile": true
+    },
+    "failure_distinctions": {
+      "CARDINALITY_FAILURE": "Scientific or primitive cardinality contract is violated.",
+      "RESOURCE_LIMIT_FAILURE": "Cardinality contract is valid, but exact prospective valid output exceeds the active profile capacity.",
+      "UNSUPPORTED_EVIDENCE": "Evidence carrier or authority is unsupported.",
+      "NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS": "Required future or external evidence does not yet exist."
+    },
+    "resource_check_precedence": [
+      "primitive contract availability",
+      "primitive metadata validity",
+      "parameter inventory and typing",
+      "input arity and exact execution kinds",
+      "evidence availability",
+      "authority and schema binding",
+      "field/key/null/value validation required for cardinality",
+      "scientific cardinality validation",
+      "contract-max cardinality validation",
+      "exact runtime prospective-size calculation",
+      "operational capacity comparison",
+      "materialization",
+      "output invariant validation"
+    ],
+    "oversized_valid_input_is_scientific_failure": false,
+    "repair_permitted": false
+  },
+  "prohibited_behaviors": [
+    "NO_IMPLICIT_SAMPLING",
+    "NO_TRUNCATION",
+    "NO_APPROXIMATE_DISTINCT_COUNT",
+    "NO_LOSSY_CASTING",
+    "NO_PARTIAL_RESULT_AFTER_RESOURCE_FAILURE",
+    "NO_UNCONSTRAINED_NESTED_LOOP_JOIN",
+    "NO_CROSS_PRODUCT_BEFORE_PREFLIGHT",
+    "NO_FILESYSTEM_REACQUISITION",
+    "NO_UNSTABLE_ITERATION_ORDER",
+    "NO_DUPLICATE_COMPLETE_BYTE_MATERIALIZATION"
+  ],
+  "profile_conformance": {
+    "minimum_conforming_profile_for_governed_ledger": "A7_STANDARD_PROFILE_V1",
+    "larger_identified_capacities_permitted": true,
+    "smaller_capacities_conforming_for_governed_ledger": false,
+    "profile_identity_independent_from_machine_hardware": true,
+    "excluded_from_profile_identity": [
+      "OS",
+      "CPU",
+      "RAM_MODEL",
+      "HOSTNAME",
+      "PATH",
+      "EC2_INSTANCE_TYPE",
+      "FILESYSTEM"
+    ],
+    "capacity_change_requires_new_resource_policy_or_profile_version": true,
+    "capacity_change_requires_primitive_semantic_version": false,
+    "runtime_preflight_uses_exact_prospective_usage": true,
+    "contract_ceiling_is_not_runtime_usage": true,
+    "retained_byte_accounting": [
+      "shared immutable byte object counted once",
+      "new materialized byte object counted once",
+      "view or reference does not duplicate charge",
+      "package-tree wrapper referencing existing immutable bytes does not re-charge payload bytes",
+      "actual copied byte payload is charged",
+      "released unreachable A7 values may leave active-budget accounting"
+    ],
+    "retained_byte_accounting_is_logical_payload_accounting": true,
+    "specific_garbage_collector_or_allocator_required": false,
+    "deterministic_disk_spill": {
+      "status": "OPTIONAL_IMPLEMENTATION_DETAIL",
+      "conditions": [
+        "logical ordering unchanged",
+        "values unchanged",
+        "identities unchanged",
+        "exact output bytes unchanged",
+        "no sampling or truncation",
+        "active profile semantics unchanged"
+      ],
+      "required_by_first_evaluator": false
+    }
+  },
+  "provenance": {
+    "production_mode": "AUTHORITY_SPECIFICATION_PRODUCTION",
+    "ownership": "operational capacity of a conforming A7 execution profile",
+    "scientific_and_structural_contracts_own": "valid result envelopes and transfer formulas",
+    "runtime_exact_preflight_owns": "exact prospective usage for current validated inputs",
+    "serialization": "UTF-8; no BOM; LF; exactly one final LF; 2-space indentation; schema-defined key order; array order authoritative",
+    "identity_preimage": "exact stored artifact bytes",
+    "path_and_environment_excluded_from_identity": true
+  },
+  "authority_revision": {
+    "authority_package_version": 3,
+    "revision": "A7_VALIDATED_MANIFEST_TREE_BRIDGE",
+    "upstream_inventory_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+    "added_primitive_id": "LOAD_VALIDATED_MANIFEST_TREE"
+  }
+}

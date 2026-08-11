@@ -1,0 +1,5 @@
+candidate = component , { "__" , component } ;
+component = property-name , "=" , property-value ;
+property-name = nonempty-trimmed-text-without-"="-or-"__" ;
+property-value = nonempty-trimmed-text-without-"__" ;
+(* property-value may contain "="; no escaping exists. Input is Unicode text. *)

@@ -1,0 +1,518 @@
+{
+  "authority_kind": "MDE_A7_OUTPUT_SHAPE_OWNER_DECISIONS",
+  "schema_version": 1,
+  "owner_decision_version": 1,
+  "ledger_binding_authority_reference": {
+    "artifact_name": "a7_ledger_primitive_bindings.json",
+    "identity": "sha256:851a25f0baff918c1ec2472d4655b470d611987bb274ef2052ba5fa81ccd8219",
+    "binding_contract_version": 1
+  },
+  "resource_policy_authority_reference": {
+    "artifact_name": "a7_resource_policy.json",
+    "identity": "sha256:a34cdbdf7e91d9d13453f452ffc5000ed451045a1497686cdd0f581600085022",
+    "resource_policy_version": 1
+  },
+  "group_semantics": {
+    "classification": "OWNER_DECISION_REPRESENTATIONAL",
+    "grouped_table_structure": [
+      "source_schema",
+      "ordered_key_fields",
+      "ordered_groups"
+    ],
+    "group_structure": [
+      "exact_typed_key_tuple",
+      "ordered_source_members"
+    ],
+    "group_order": "FIRST_OCCURRENCE_GROUP_ORDER",
+    "rules": [
+      "scan input rows in authoritative input order",
+      "group key is the exact typed tuple over configured key fields",
+      "create a group at first occurrence of its key",
+      "append later matching members to the existing group",
+      "group order equals first key occurrence",
+      "member order preserves source-row order",
+      "empty input produces an empty grouped table",
+      "hash-map iteration order never participates in semantics"
+    ],
+    "group_distinct_count": {
+      "classification": "OWNER_DECISION_EXECUTION_CONTRACT",
+      "output_schema": [
+        "configured group-key fields in original configured order",
+        "distinct_count"
+      ],
+      "distinct_count_kind": "INTEGER",
+      "distinct_count_nullable": false,
+      "distinct_count_position": "FINAL",
+      "row_cardinality": "ONE_ROW_PER_GROUP",
+      "row_order": "FIRST_OCCURRENCE_GROUP_ORDER",
+      "key_value_source": "immutable group key",
+      "distinct_equality": "exact typed equality",
+      "empty_input": "empty table with resolved output schema"
+    }
+  },
+  "join_semantics": {
+    "origin_alias_contract": "JOIN_FIELD_ORIGIN_ALIAS",
+    "field_retention": [
+      "retained left fields precede retained right fields",
+      "exact same-name same-kind right join key may be omitted when it represents the same logical join key",
+      "retained fields preserve FIELD_IDENTITY",
+      "unique FIELD_DISPLAY_NAME values remain unqualified",
+      "display-name collisions qualify both sides as origin_alias.origin_field_name",
+      "existing qualified display names remain unchanged unless they collide",
+      "residual duplicate display name causes CONFLICT_FAILURE",
+      "origin-qualified references remain valid when display names are unqualified"
+    ],
+    "field_identity_preservation": [
+      "source-loaded fields retain historical source-binding alias and source field name",
+      "derived preserving primitives retain original field identity",
+      "join never replaces source origin with join-node identity",
+      "chained joins retain original field origins",
+      "primitive-created fields use primitive-node identity only for primitive-owned fields"
+    ],
+    "row_order": "LEFT_INPUT_ORDER_THEN_RIGHT_MATCH_ORDER",
+    "row_order_rules": [
+      "scan left rows in authoritative order",
+      "emit each left-row match in authoritative right-row order",
+      "many-to-many uses the same nested order",
+      "unmatched rows emit no row",
+      "index structures may not determine output order"
+    ],
+    "execution_precedence": [
+      "schema/key validation",
+      "null-key validation",
+      "multiplicity/cardinality validation",
+      "output-schema construction",
+      "prospective output cardinality",
+      "resource-policy validation",
+      "ordered materialization",
+      "output invariant validation"
+    ],
+    "residual_collision_failure": "CONFLICT_FAILURE",
+    "compatibility_closures": [
+      "members.group_identity_sha256",
+      "reps.representative_candidate",
+      "validation.candidate"
+    ]
+  },
+  "field_reference_semantics": {
+    "field_identity_components": [
+      "origin_alias",
+      "origin_field_name"
+    ],
+    "field_identity_rules": [
+      "source-loaded field origin alias is the historical source-binding alias",
+      "source-loaded origin field name is the source schema field name",
+      "primitive-created field origin alias is the primitive-node identity",
+      "primitive-created origin field name is the primitive-owned field token",
+      "preserving primitives preserve FIELD_IDENTITY",
+      "display-name collision does not change FIELD_IDENTITY",
+      "no synthetic occurrence index is permitted"
+    ],
+    "field_display_name_rules": [
+      "every materialized table field has one exact unique display token",
+      "FIELD_DISPLAY_NAME is separate from FIELD_IDENTITY",
+      "no normalization, suffix matching, case folding, or fuzzy resolution",
+      "residual duplicate display names cause CONFLICT_FAILURE"
+    ],
+    "reference_forms": [
+      "UNQUALIFIED_FIELD_REFERENCE",
+      "ORIGIN_QUALIFIED_FIELD_REFERENCE"
+    ],
+    "unqualified_syntax": "field_name",
+    "qualified_syntax": "origin_alias.field_name",
+    "unqualified_resolution": "exact FIELD_DISPLAY_NAME with exactly one match",
+    "qualified_resolution": "exact FIELD_IDENTITY origin_alias and origin_field_name with exactly one match",
+    "zero_match_result": "FIELD_REFERENCE_RESOLUTION_FAILURE",
+    "multiple_match_result": "CONFLICT_FAILURE",
+    "fallback_between_reference_forms": false,
+    "normalization_permitted": false
+  },
+  "cross_product_semantics": {
+    "classification": "OWNER_DECISION_REPRESENTATIONAL",
+    "scientific_output_kind": "MATHEMATICAL_SET<ROW>",
+    "value_ordering": "UNORDERED_MATHEMATICAL_VALUE",
+    "set_equality": [
+      "same exact member kind",
+      "same exact membership"
+    ],
+    "enumeration_order_participates_in_value_equality": false,
+    "deterministic_set_enumeration": "CANONICAL_MEMBER_VALUE_ORDER",
+    "canonical_key_matrix": [
+      {
+        "member_kind": "ROW<candidate>",
+        "canonical_order_key": "candidate canonical UTF-8 bytes"
+      },
+      {
+        "member_kind": "ROW<group>",
+        "canonical_order_key": "exact SHA256 identity bytes"
+      },
+      {
+        "member_kind": "ROW<candidate,test_year>",
+        "canonical_order_key": "tuple(candidate canonical UTF-8 bytes, exact mathematical integer year)"
+      }
+    ],
+    "row_canonical_key": "tuple of field canonical-order keys in authoritative schema-field order",
+    "candidate_order_key": "exact canonical CandidateID UTF-8 bytes",
+    "candidate_comparator": "unsigned bytewise lexicographic ordering",
+    "candidate_ordering_prohibitions": [
+      "locale collation",
+      "Unicode normalization",
+      "case folding",
+      "natural-number ordering",
+      "reparsing merely for ordering"
+    ],
+    "cartesian_enumeration": "INPUT_DOMAIN_CARTESIAN_ENUMERATION",
+    "domain_enumeration": {
+      "ORDERED_SEQUENCE": "authoritative sequence order",
+      "MATHEMATICAL_SET": "CANONICAL_MEMBER_VALUE_ORDER"
+    },
+    "cartesian_nesting": "input 1 outermost through input n innermost",
+    "constructed_field_order": "configured field_names order",
+    "duplicate_behavior": "exact-equal constructed rows collapse under mathematical-set equality",
+    "empty_domain_behavior": "empty MATHEMATICAL_SET output",
+    "empty_domain_resource_cardinality": 0,
+    "generic_python_object_ordering_permitted": false
+  },
+  "duplicate_semantics": {
+    "classification": "OWNER_DECISION_EXECUTION_CONTRACT",
+    "emitted_enum": [
+      "NON_DUPLICATE",
+      "IDENTICAL",
+      "CONFLICTING"
+    ],
+    "selector_enum": [
+      "NON_DUPLICATE",
+      "IDENTICAL",
+      "CONFLICTING",
+      "ANY_DUPLICATE"
+    ],
+    "classifier_row_cardinality": "ONE_ROW_PER_GROUP",
+    "classification_precedence": [
+      "group_size == 1 -> NON_DUPLICATE",
+      "group_size > 1 and every configured comparison tuple is exact typed-equal -> IDENTICAL",
+      "otherwise -> CONFLICTING"
+    ],
+    "mixed_equal_conflicting_result": "CONFLICTING",
+    "output_schema": [
+      "ordered group-key fields",
+      "classification",
+      "group_size",
+      "surplus"
+    ],
+    "group_size_kind": "INTEGER",
+    "group_size_nullable": false,
+    "surplus_kind": "INTEGER",
+    "surplus_nullable": false,
+    "surplus_formula": "max(group_size - 1, 0)",
+    "output_order": "FIRST_OCCURRENCE_GROUP_ORDER",
+    "member_payload_copied": false,
+    "comparison_fields_copied": false,
+    "filter_duplicate_class": {
+      "output_schema": "unchanged input classifier schema",
+      "row_order": "PRESERVE_INPUT_ORDER",
+      "reclassification_permitted": false,
+      "repair_permitted": false,
+      "selector_rules": {
+        "NON_DUPLICATE": [
+          "NON_DUPLICATE"
+        ],
+        "IDENTICAL": [
+          "IDENTICAL"
+        ],
+        "CONFLICTING": [
+          "CONFLICTING"
+        ],
+        "ANY_DUPLICATE": [
+          "IDENTICAL",
+          "CONFLICTING"
+        ]
+      }
+    }
+  },
+  "package_comparison_semantics": {
+    "classification": "OWNER_DECISION_EXECUTION_CONTRACT",
+    "output_kind": "TABLE<PackageMismatch>",
+    "mismatch_enum": [
+      "MISSING_LEFT",
+      "MISSING_RIGHT",
+      "BYTE_COUNT_MISMATCH",
+      "SHA256_MISMATCH",
+      "CONTENT_BYTES_MISMATCH"
+    ],
+    "mismatch_multiplicity": "EMIT_ALL_MISMATCH_DIMENSIONS",
+    "missing_path_mismatch_count": 1,
+    "missing_path_emits_field_mismatches": false,
+    "output_schema": [
+      "relative_path",
+      "mismatch_kind"
+    ],
+    "compared_values_emitted": false,
+    "content_bytes_emitted": false,
+    "ordering": "UPSTREAM_LEFT_PATH_ORDER_THEN_RIGHT_ONLY",
+    "aligned_path_mismatch_order": [
+      "BYTE_COUNT_MISMATCH",
+      "SHA256_MISMATCH",
+      "CONTENT_BYTES_MISMATCH"
+    ],
+    "right_only_order": "authoritative right-input order"
+  },
+  "manifest_comparison_semantics": {
+    "classification": "OWNER_DECISION_EXECUTION_CONTRACT",
+    "stronger_state_kind": "ValidatedManifestTree",
+    "stronger_state_requirements": [
+      "immutable",
+      "authority-qualified",
+      "representation-validated",
+      "ordered",
+      "constructed outside COMPARE_MANIFEST_TREE"
+    ],
+    "raw_manifest_parsing_inside_comparison_permitted": false,
+    "implies_publication_validity": false,
+    "manifest_entry_schema": [
+      "relative_path",
+      "byte_count",
+      "sha256"
+    ],
+    "manifest_entry_order": "manifest-declared artifact order",
+    "canonical_modes": [
+      "MISSING",
+      "HASH_OR_BYTES",
+      "UNEXPECTED"
+    ],
+    "mode_semantics": {
+      "MISSING": "manifest-declared non-self path absent from package",
+      "HASH_OR_BYTES": "aligned entry has byte-count and/or SHA256 mismatch",
+      "UNEXPECTED": "package path absent from effective manifest inventory"
+    },
+    "output_schema": [
+      "relative_path",
+      "mismatch_kind"
+    ],
+    "mismatch_enum": [
+      "MISSING",
+      "UNEXPECTED",
+      "BYTE_COUNT_MISMATCH",
+      "SHA256_MISMATCH"
+    ],
+    "hash_or_bytes_multiplicity": "emit every applicable mismatch dimension",
+    "compared_values_emitted": false,
+    "ordering_by_mode": {
+      "MISSING": "UPSTREAM_MANIFEST_ORDER",
+      "HASH_OR_BYTES": "UPSTREAM_MANIFEST_ORDER",
+      "UNEXPECTED": "UPSTREAM_PACKAGE_ORDER"
+    },
+    "hash_or_bytes_within_path_order": [
+      "BYTE_COUNT_MISMATCH",
+      "SHA256_MISMATCH"
+    ],
+    "manifest_excludes_self": "remove manifest entry from effective manifest inventory before comparison",
+    "validated_manifest_tree_constructor": "LOAD_VALIDATED_MANIFEST_TREE",
+    "construction_inside_executor_permitted": false,
+    "construction_inside_publication_core_permitted": false,
+    "publication_validity_implied": false
+  },
+  "validator_semantics": {
+    "classification": "OWNER_DECISION_EXECUTION_CONTRACT",
+    "common_output_schema": "all original input fields in original order plus is_valid as final field",
+    "is_valid_kind": "BOOLEAN",
+    "is_valid_nullable": false,
+    "preserve_input_row_count": true,
+    "preserve_input_row_order": true,
+    "preserve_input_values": true,
+    "row_dropping_permitted": false,
+    "repair_permitted": false,
+    "existing_is_valid_result": "CONFLICT_FAILURE",
+    "row_semantic_nonconformance": "is_valid = false",
+    "malformed_contract_result": "primitive failure",
+    "validate_enum": {
+      "field_kind": "FIELD_REFERENCE",
+      "allowed_kind": "ordered non-empty duplicate-free ENUM_LITERAL sequence",
+      "nullable_kind": "BOOLEAN",
+      "exact_allowed_value": true,
+      "well_typed_disallowed_value": false,
+      "null_validity": "true only when nullable is true",
+      "malformed_input_or_configuration": "primitive failure"
+    },
+    "validate_family_mapping": {
+      "consumed_fields": [
+        "family_key",
+        "family_ordinal"
+      ],
+      "row_validity": "family token belongs to authority and ordinal equals authoritative mapping",
+      "normalization_permitted": false,
+      "well_typed_mismatch": "is_valid = false",
+      "malformed_or_missing_authority": "primitive failure"
+    },
+    "validate_parent_edge_identity": {
+      "consumed_fields": [
+        "child_candidate",
+        "removed_property_name",
+        "parent_candidate",
+        "child_depth",
+        "parent_depth"
+      ],
+      "validity_sequence": [
+        "parse child_candidate",
+        "require canonical parse/serialize round-trip equality",
+        "validate removed_property_name",
+        "require exactly one removable occurrence",
+        "remove exactly that property",
+        "canonically serialize reconstructed parent",
+        "require exact equality with parent_candidate",
+        "require grammar-derived child depth equals child_depth",
+        "require grammar-derived parent depth equals parent_depth",
+        "require parent_depth equals child_depth - 1"
+      ],
+      "well_typed_mismatch": "is_valid = false",
+      "malformed_or_missing_authority": "primitive failure"
+    }
+  },
+  "family_mapping_bridge": {
+    "reference_name": "A7_FAMILY_ORDINAL_MAPPING_AUTHORITY_V1",
+    "bridge_materialized_inside_this_authority": true,
+    "source_contract_artifact": "authoritative_source_contract.json",
+    "source_contract_sha256": "83bedcfe702e0ba4c571e147400b2e6ab285d3cc77551421f3d725c0153893f2",
+    "a1_registry_checkpoint": "cada88ef2a9a39f2da955ea8268e03e3e1aecfdd",
+    "a1_registry_contract": "src/research/temporal_stability/source_contract_registry.py",
+    "consumed_fields": [
+      "family_key",
+      "family_ordinal"
+    ],
+    "mapping": [
+      {
+        "family": "breakout_strength_bucket",
+        "ordinal": 1
+      },
+      {
+        "family": "parkinson_volatility_regime",
+        "ordinal": 2
+      },
+      {
+        "family": "pdh_distance_bucket",
+        "ordinal": 3
+      },
+      {
+        "family": "pdl_distance_bucket",
+        "ordinal": 4
+      },
+      {
+        "family": "range_compression_regime",
+        "ordinal": 5
+      },
+      {
+        "family": "session",
+        "ordinal": 6
+      },
+      {
+        "family": "weekday",
+        "ordinal": 7
+      }
+    ],
+    "separate_bridge_identity_assigned": false
+  },
+  "parent_edge_grammar_bridge": {
+    "reference_name": "A7_PARENT_EDGE_GRAMMAR_AUTHORITY_V1",
+    "bridge_materialized_inside_this_authority": true,
+    "grammar_artifact": "canonical_candidate_grammar.json",
+    "grammar_sha256": "ddb1e2e626ef176d270455f7e5952ea9b1a61b0734796f5aba206e71abf86d40",
+    "grammar_version": "1.0",
+    "family_authority_reference": "A7_FAMILY_ORDINAL_MAPPING_AUTHORITY_V1",
+    "a1_source_contract_id": "S10",
+    "a1_source_contract_sha256": "83bedcfe702e0ba4c571e147400b2e6ab285d3cc77551421f3d725c0153893f2",
+    "consumed_fields": [
+      "child_candidate",
+      "removed_property_name",
+      "parent_candidate",
+      "child_depth",
+      "parent_depth"
+    ],
+    "depth_semantics": [
+      "grammar-derived child depth equals child_depth",
+      "grammar-derived reconstructed parent depth equals parent_depth",
+      "parent_depth equals child_depth - 1"
+    ],
+    "adopted_normatively_for_validator": true,
+    "owner_decision_version": 1,
+    "historical_grammar_bytes_modified": false,
+    "separate_bridge_identity_assigned": false
+  },
+  "ordering_vocabulary": [
+    "PRESERVE_INPUT_ORDER",
+    "FIRST_OCCURRENCE_GROUP_ORDER",
+    "LEFT_INPUT_ORDER_THEN_RIGHT_MATCH_ORDER",
+    "CANONICAL_MEMBER_VALUE_ORDER",
+    "INPUT_DOMAIN_CARTESIAN_ENUMERATION",
+    "UPSTREAM_LEFT_PATH_ORDER_THEN_RIGHT_ONLY",
+    "UPSTREAM_MANIFEST_ORDER",
+    "UPSTREAM_PACKAGE_ORDER",
+    "UNORDERED_MATHEMATICAL_VALUE"
+  ],
+  "legacy_token_mappings": {
+    "duplicate_class": {
+      "non_duplicate": "NON_DUPLICATE",
+      "identical": "IDENTICAL",
+      "conflicting": "CONFLICTING",
+      "any": "ANY_DUPLICATE"
+    },
+    "manifest_mode": {
+      "missing": "MISSING",
+      "hash_or_bytes": "HASH_OR_BYTES",
+      "unexpected": "UNEXPECTED"
+    },
+    "mapping_is_case_sensitive": true,
+    "unknown_token_result": "PARAMETER_SCHEMA_FAILURE",
+    "canonicalization_stage": "canonical parameter binding before primitive execution"
+  },
+  "scientific_invariance": {
+    "result": "PASS",
+    "decision_effect_classes": [
+      "REPRESENTATION_ONLY",
+      "EXECUTION_SHAPE_ONLY"
+    ],
+    "unchanged": [
+      "candidate identity",
+      "family membership",
+      "join membership",
+      "group membership",
+      "duplicate facts",
+      "package mismatch facts",
+      "manifest mismatch facts",
+      "mathematical set membership",
+      "candidate-year cross-product membership",
+      "counts and sums",
+      "reconciliation scientific conclusions"
+    ]
+  },
+  "coverage": {
+    "expanded_graph_primitive_nodes": 317,
+    "output_shape_order_nodes_total": 116,
+    "output_shape_order_nodes_resolved": 116,
+    "output_shape_order_nodes_unresolved": 0,
+    "join_chain_previous_blockers": 17,
+    "join_chain_previous_blockers_resolved": 17,
+    "cross_product_pipeline_nodes": 6,
+    "cross_product_pipeline_nodes_resolved": 6,
+    "new_graph_contradictions": 0,
+    "compatibility_checks": {
+      "RECON_026": "PASS",
+      "RECON_027": "PASS",
+      "RECON_028": "PASS",
+      "RECON_058": "PASS",
+      "RECON_061": "PASS"
+    }
+  },
+  "provenance": {
+    "production_mode": "OWNER_DECISION_AUTHORITY_PRODUCTION",
+    "repository_checkpoint": "cada88ef2a9a39f2da955ea8268e03e3e1aecfdd",
+    "serialization": "UTF-8; no BOM; LF; exactly one final LF; 2-space indentation; schema-defined key order; array order authoritative",
+    "identity_preimage": "exact stored artifact bytes",
+    "path_mtime_environment_excluded_from_identity": true,
+    "historical_authorities_modified": false
+  },
+  "authority_revision": {
+    "authority_package_version": 3,
+    "revision": "A7_VALIDATED_MANIFEST_TREE_BRIDGE",
+    "upstream_inventory_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+    "added_primitive_id": "LOAD_VALIDATED_MANIFEST_TREE"
+  }
+}

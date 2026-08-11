@@ -1,0 +1,34 @@
+{
+  "architecture_ambiguity_remaining": 0,
+  "architecture_changed": false,
+  "blocked_by_missing_contract": 65,
+  "blocked_by_scientific_ambiguity": 0,
+  "blocked_only_by_unavailable_future_evidence": 0,
+  "decision": "FORMAL_RECONCILIATION_SEMANTICS_CLOSURE_INCOMPLETE",
+  "fully_deterministic": 0,
+  "future_evidence": {
+    "RECON_010": "NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS",
+    "RECON_023": "NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS"
+  },
+  "ledger_items_reviewed": 65,
+  "owner_decisions_integrated": [
+    "EA-1",
+    "CP-1",
+    "PT-1"
+  ],
+  "publication_governance_ambiguity_remaining": 0,
+  "remaining_contract_ambiguity_classes": [
+    "A1",
+    "A7"
+  ],
+  "remaining_owner_decisions": 0,
+  "schema_version": "2.0",
+  "scientific_ambiguity_remaining": 0,
+  "scientific_policy_changed": false,
+  "authority_revision": {
+    "authority_package_version": 3,
+    "revision": "A7_VALIDATED_MANIFEST_TREE_BRIDGE",
+    "upstream_inventory_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+    "added_primitive_id": "LOAD_VALIDATED_MANIFEST_TREE"
+  }
+}

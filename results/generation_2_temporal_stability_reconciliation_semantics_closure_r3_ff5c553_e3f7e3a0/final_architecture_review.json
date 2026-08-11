@@ -1,0 +1,30 @@
+{
+  "review_kind": "A7_MANIFEST_BRIDGE_AUTHORITY_PACKAGE_FINAL_APPROVAL",
+  "review_version": 1,
+  "reviewed_design_version": 5,
+  "decision": "APPROVED",
+  "approved_primitive": "LOAD_VALIDATED_MANIFEST_TREE",
+  "approved_inventory": {
+    "primitive_count": 32,
+    "copied_upstream_files": 9,
+    "revised_upstream_files": 20,
+    "new_files": 4,
+    "total_files": 33
+  },
+  "upstream": {
+    "package": "generation_2_temporal_stability_reconciliation_semantics_closure_r2_ff5c553",
+    "inventory_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+    "mutation": "PROHIBITED"
+  },
+  "scientific_invariance": {
+    "candidate_semantics_changed": false,
+    "statistical_semantics_changed": false,
+    "reconciliation_expected_values_changed": false
+  },
+  "workflow_authorization": {
+    "authority_package_red": true,
+    "authority_package_generation": false,
+    "production_execution_code": false
+  },
+  "next_milestone": "A7 MANIFEST BRIDGE AUTHORITY PACKAGE RED"
+}
