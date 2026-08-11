@@ -241,12 +241,20 @@ def test_consumer_rejects_altered_but_equal_context_contracts() -> None:
         _consume(registry_context=replace(context, contracts=copied))
 
 
-def test_plan_binds_full_occurrence_and_primitive_inventory() -> None:
+def test_plan_binds_historical_ledger_as_exact_registry_subset() -> None:
     registry = _registry()
     plan = _consume()
+    ledger_inventory = set(plan.primitive_ids)
+    registry_inventory = {
+        value.primitive_id.value
+        for value in registry.get_primitive_contracts()
+    }
+
     assert len(plan.primitive_ids) == 317
-    assert set(plan.primitive_ids) == {
-        value.primitive_id.value for value in registry.get_primitive_contracts()
+    assert len(ledger_inventory) == 31
+    assert ledger_inventory < registry_inventory
+    assert registry_inventory - ledger_inventory == {
+        "LOAD_VALIDATED_MANIFEST_TREE"
     }
 
 

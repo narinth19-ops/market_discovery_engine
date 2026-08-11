@@ -141,8 +141,12 @@ def consume_attested_ledger_plan_for_reconciliation(
         )
     ):
         raise ValueError("ledger plan contains noncanonical primitive contracts")
-    if set(ledger_plan.primitive_ids) != set(contract.primitive_ids):
-        raise ValueError("ledger plan primitive inventory mismatch")
+    if not set(ledger_plan.primitive_ids).issubset(
+        set(contract.primitive_ids)
+    ):
+        raise ValueError(
+            "ledger plan primitive inventory is not a registry subset"
+        )
 
     identity = _ledger_identity(
         ledger_plan, contract.primitive_inventory_identity

@@ -13,12 +13,12 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[3]
-AUTHORITY = ROOT / "results/generation_2_temporal_stability_reconciliation_semantics_closure_r2_ff5c553/closed_primitive_contracts.json"
+AUTHORITY = ROOT / "results/generation_2_temporal_stability_reconciliation_semantics_closure_r5_ff5c553_1b8ed232/closed_primitive_contracts.json"
 DOMAIN_PATH = ROOT / "src/research/temporal_stability/primitive_contract_domain.py"
 REGISTRY_PATH = ROOT / "src/research/temporal_stability/primitive_contract_registry.py"
-AUTHORITY_SHA256 = "f2d45a0868ba1e9a4342fe690002fba222160b06e54b20492df018387cbff2b1"
-TRANSCRIPTION_AUTHORITY = ROOT / "results/generation_2_temporal_stability_reconciliation_semantics_closure_r2_ff5c553/a7_registry_transcription_closure.json"
-TRANSCRIPTION_AUTHORITY_SHA256 = "10275914ba50ea49fe58ab61ddb3768f88f8717089954288d47bf19d0525bce0"
+AUTHORITY_SHA256 = "3ae17514ef4f080825bd588086d487f12ca5684967a4be31707e12aae991e8c3"
+TRANSCRIPTION_AUTHORITY = ROOT / "results/generation_2_temporal_stability_reconciliation_semantics_closure_r5_ff5c553_1b8ed232/a7_registry_transcription_closure.json"
+TRANSCRIPTION_AUTHORITY_SHA256 = "558718ed9289d689360e05930cd7cfa54f0876cea317e9980089960768c37fed"
 
 PRIMITIVE_IDS = (
     "BOOLEAN_ALL", "BOOLEAN_FALSE_TO_INTEGER", "BUILD_PACKAGE_TREE",
@@ -32,6 +32,7 @@ PRIMITIVE_IDS = (
     "RENDER_MARKDOWN_TEMPLATE", "SET_DIFFERENCE", "SHA256_BYTES",
     "SUM_INTEGER", "TABLE_TO_SET", "VALIDATE_ENUM",
     "VALIDATE_FAMILY_MAPPING", "VALIDATE_PARENT_EDGE_IDENTITY",
+    "LOAD_VALIDATED_MANIFEST_TREE",
 )
 DOMAIN_ALL = (
     "A7FailureCode", "AuthorityReference", "AuthoritySelectorKind",
@@ -59,12 +60,13 @@ RESOURCE_PRIMITIVES = {
     "EXPAND_EXPECTED_CROSS_PRODUCT", "INNER_JOIN", "GROUP_TABLE",
     "GROUP_DISTINCT_COUNT", "LOAD_RAW_BYTES", "BUILD_PACKAGE_TREE",
     "COMPARE_PACKAGE_TREES", "COMPARE_MANIFEST_TREE",
-    "RENDER_MARKDOWN_TEMPLATE",
+    "RENDER_MARKDOWN_TEMPLATE", "LOAD_VALIDATED_MANIFEST_TREE",
 }
 LOADER_PARAMETERS = {
     "BUILD_PACKAGE_TREE": (), "LOAD_CSV_TYPED": (), "LOAD_JSON_TYPED": (),
     "LOAD_RAW_BYTES": (), "LOAD_EXTERNAL_ATTESTATION": (),
     "LOAD_COMPARATIVE_SNAPSHOT": ("member_role",),
+    "LOAD_VALIDATED_MANIFEST_TREE": (),
 }
 LEGACY_PARAMETERS = {
     "artifact_path", "path", "schema", "csv", "encoding",
@@ -177,7 +179,7 @@ def test_registry_public_api_and_signatures_are_exact() -> None:
 def test_primitive_id_inventory_is_exact() -> None:
     domain, _ = _modules()
     assert _enum_values(domain.PrimitiveId) == PRIMITIVE_IDS
-    assert len(domain.PrimitiveId.__members__) == 31
+    assert len(domain.PrimitiveId.__members__) == 32
 
 
 def test_registry_order_version_and_identity_are_exact() -> None:
@@ -268,7 +270,7 @@ def test_registry_parameter_inventories_match_authority() -> None:
         for contract in registry.get_primitive_contracts()
     }
     assert observed == expected
-    assert len(observed) == 31
+    assert len(observed) == 32
 
 
 def test_loader_parameter_supersession_is_exact() -> None:
@@ -389,7 +391,7 @@ def test_static_transcription_matches_frozen_authority_inventory() -> None:
     authority = _authority()
     contracts = registry.get_primitive_contracts()
     assert authority["primitive_order"] == [contract.primitive_id.value for contract in contracts]
-    assert authority["coverage"]["primitive_contracts"] == len(contracts) == 31
+    assert authority["coverage"]["primitive_contracts"] == len(contracts) == 32
     assert all(contract.contract_version == 1 for contract in contracts)
     assert authority["coverage"]["historical_parameter_properties_accounted"] == 48
 
@@ -435,7 +437,7 @@ def test_normative_authority_reference_selector_model_is_exact_and_fail_closed()
             domain.AuthoritySelectorKind.WHOLE_AUTHORITY, None)
 
 
-def test_all_fourteen_authority_bindings_are_exact_including_parameter_only_binding() -> None:
+def test_all_fifteen_authority_bindings_are_exact_including_parameter_only_binding() -> None:
     _, registry = _modules()
     authority = _transcription_authority()
     expected = {
@@ -455,7 +457,7 @@ def test_all_fourteen_authority_bindings_are_exact_including_parameter_only_bind
         if parameter.authority_reference is not None
     })
     assert observed == expected
-    assert len(observed) == 14
+    assert len(observed) == 15
     signed_zero = registry.get_primitive_contract("CLASSIFY_DUPLICATE_GROUPS").ordered_parameters[2]
     assert signed_zero.authority_reference.symbol == "NORMALIZED_RECORD_EQUALITY_CONTRACT"
     assert signed_zero.authority_reference.selector_value == "/normalized_record_equality_contract"
@@ -583,11 +585,11 @@ def test_registry_validator_rejects_invalid_generic_closure(case: str) -> None:
         registry._validate_registry(contracts)
 
 
-def test_canonical_projection_covers_all_thirty_one_contracts_and_all_fields() -> None:
+def test_canonical_projection_covers_all_thirty_two_contracts_and_all_fields() -> None:
     _, registry = _modules()
     authority = _transcription_authority()
     projections = tuple(registry._canonical_contract_projection(contract) for contract in registry.get_primitive_contracts())
-    assert len(projections) == 31
+    assert len(projections) == 32
     assert all(tuple(item[0] for item in projection) == tuple(authority["canonical_projection_contract"]["fields"])
                for projection in projections)
     assert json.dumps(projections, sort_keys=True)
@@ -934,7 +936,7 @@ def test_second_red_complete_transcription_coverage_counts() -> None:
         parameter.authority_reference.symbol for parameter in parameters
         if parameter.authority_reference is not None
     }
-    assert (len(contracts), len(parameters), len(generics), len({entry.raw_entry for entry in generics}), len(authority_symbols)) == (31, 36, 30, 23, 14)
+    assert (len(contracts), len(parameters), len(generics), len({entry.raw_entry for entry in generics}), len(authority_symbols)) == (32, 36, 30, 23, 15)
 
 
 # Third-remediation RED: prove semantic validation remains independent of the
@@ -1312,3 +1314,86 @@ def test_fourth_red_static_source_coupling_is_prohibited() -> None:
     validator_names = {node.id for node in ast.walk(validator) if isinstance(node, ast.Name)}
     assert not coupled
     assert "_SPECS" not in validator_names
+
+def test_load_validated_manifest_tree_contract_is_exact() -> None:
+    domain, registry = _modules()
+    contract = registry.get_primitive_contract(
+        "LOAD_VALIDATED_MANIFEST_TREE"
+    )
+
+    assert contract.primitive_id is (
+        domain.PrimitiveId.LOAD_VALIDATED_MANIFEST_TREE
+    )
+    assert contract.contract_version == 1
+    assert contract.semantic_family.value == "LOAD"
+    assert contract.ordered_parameters == ()
+    assert contract.generic_metadata == ()
+
+    assert len(contract.ordered_input_contracts) == 1
+    input_contract = contract.ordered_input_contracts[0]
+    assert input_contract.ordinal == 1
+    assert input_contract.variadic is False
+    assert tuple(
+        value.canonical_expression
+        for value in input_contract.accepted_types
+    ) == ("VALIDATED_FUTURE_PACKAGE_OBSERVATION",)
+
+    assert (
+        contract.output_contract.output_type.canonical_expression
+        == "VALIDATED_MANIFEST_TREE"
+    )
+    assert contract.output_contract.schema_rule.value == (
+        "A1_S21_MANIFEST_CONTRACT_AUTHORITY"
+    )
+    assert contract.determinism.value == (
+        "DETERMINISTIC_WITH_AUTHORITY_QUALIFIED_EVIDENCE"
+    )
+    assert contract.evidence_requirement.value == (
+        "AUTHORITY_QUALIFIED_INPUT"
+    )
+    assert tuple(
+        failure.value for failure in contract.allowed_failures
+    ) == (
+        "CONTRACT_UNAVAILABLE",
+        "INPUT_TYPE_FAILURE",
+        "CARDINALITY_FAILURE",
+        "VALUE_FAILURE",
+        "CONFLICT_FAILURE",
+        "UNSUPPORTED_EVIDENCE",
+        "RESOURCE_LIMIT_FAILURE",
+    )
+    assert contract.ordering_semantics.value == (
+        "A1_S21_EXACT_MANIFEST_ARTIFACT_ORDER"
+    )
+    assert contract.resource_policy_binding.value == (
+        "LOAD_VALIDATED_MANIFEST_TREE"
+    )
+    assert tuple(
+        reference.symbol
+        for reference in contract.normative_authorities
+    ) == (
+        "LEDGER_BINDING",
+        "A1_S21_MANIFEST_CONTRACT_AUTHORITY",
+        "RESOURCE_POLICY",
+    )
+    assert contract.historical_parameter_supersession.value == (
+        "BINDING_AUTHORITY"
+    )
+    assert contract.invariants == (
+        "EXACT_VALIDATED_FUTURE_PACKAGE_INPUT",
+        "EXACT_MANIFEST_MEMBER_ONLY",
+        "NO_FILESYSTEM",
+        "NO_PUBLICATION_CORE",
+        "NO_NORMALIZATION",
+        "NO_REPAIR",
+        "NO_HIDDEN_COERCION",
+        "CANONICAL_JSON_REQUIRED",
+        "EXACT_DOCUMENT_KEY_INVENTORY",
+        "EXACT_SCHEMA_VERSION",
+        "RUN_ID_EQUALS_SCIENTIFIC_RUN_IDENTITY",
+        "EXACT_ORDERED_ARTIFACTS",
+        "EXACT_ARTIFACT_OBJECT_MEMBERSHIP",
+        "EXACT_ARTIFACT_VALUE_KEYS",
+        "MANIFEST_SELF_EXCLUDED",
+        "NO_PACKAGE_TREE_COMPARISON",
+    )

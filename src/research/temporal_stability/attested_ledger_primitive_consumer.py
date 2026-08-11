@@ -24,7 +24,7 @@ __all__ = (
 _EXPECTED_REFERENCE_COUNT = 317
 _EXPECTED_PRIMITIVE_COUNT = 31
 _EXPECTED_LEDGER_INVENTORY_IDENTITY = (
-    "sha256:fc2835b4b9500294d53a441ff8b77be7e20927bda2372257f8cfd46ad8c8a201"
+    "sha256:2410a517e3a7a9e27d26a40092131612d90b87f99423cfc7455e41b534381cee"
 )
 
 
@@ -124,8 +124,11 @@ def consume_attested_ledger_primitive_references(
 
     if len(set(primitive_ids)) != _EXPECTED_PRIMITIVE_COUNT:
         raise ValueError("ledger primitive inventory is not complete")
-    if set(primitive_ids) != set(context.primitive_ids):
-        raise ValueError("ledger primitives differ from the attested registry inventory")
+    if not set(primitive_ids).issubset(set(context.primitive_ids)):
+        raise ValueError(
+            "ledger primitives are not a subset of the attested "
+            "registry inventory"
+        )
     if any(
         contract is not get_primitive_contract(primitive_id)
         for primitive_id, contract in zip(primitive_ids, contracts, strict=True)
