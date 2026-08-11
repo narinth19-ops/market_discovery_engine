@@ -1,0 +1,1151 @@
+{
+  "authority_source_count": 21,
+  "complete_schema_count": 0,
+  "partial_schema_count": 21,
+  "schema_version": "1.0",
+  "schemas": [
+    {
+      "artifact_format": "csv_artifact",
+      "artifact_identity": "sha256:e3bb9b294e0c8698dce32261f165c9853f3dcc82888c66e39b0aee449076865c",
+      "artifact_path": "temporal_candidate_year_evidence.csv",
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [],
+      "delimiter": ",",
+      "duplicate_policy": "reject_any_duplicate",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": "UTF-8",
+      "evidence": [],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "candidate",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "test_year",
+          "field_ordinal": 2,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "inadequacy_reasons_json",
+          "field_ordinal": 3,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": "exact ordered header required",
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [],
+      "quoting_rules": "RFC 4180 double-quote escaping",
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_01",
+      "source_ids": [
+        "candidate_year"
+      ]
+    },
+    {
+      "artifact_format": "csv_artifact",
+      "artifact_identity": "sha256:0a6bba8d64d1bc8a11cc026be7ca180afe99305da11237b1981899c300f1dc54",
+      "artifact_path": "focused_validated_edge_candidate_pattern_lineage.csv",
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [],
+      "delimiter": ",",
+      "duplicate_policy": "reject_any_duplicate",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": "UTF-8",
+      "evidence": [
+        {
+          "artifact": "/Users/narinthongyoo/market_discovery_engine/results/generation_2_temporal_stability_preregistration_r3_complete_ff5c553_cf0b99aa/preregistration_contract.json",
+          "claim": "lineage fields/status/order",
+          "classification": "AUTHORITATIVE_EXISTING_RULE",
+          "location": "/candidate_lineage_contract"
+        }
+      ],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "candidate",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "canonical_pattern",
+          "field_ordinal": 2,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "cluster_id",
+          "field_ordinal": 3,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "membership_status",
+          "field_ordinal": 4,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": "exact ordered header required",
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [
+        "candidate",
+        "canonical_pattern",
+        "cluster_id",
+        "membership_status"
+      ],
+      "quoting_rules": "RFC 4180 double-quote escaping",
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_02",
+      "source_ids": [
+        "lineage"
+      ]
+    },
+    {
+      "artifact_format": "csv_artifact",
+      "artifact_identity": "sha256:e2e94bcd10926db47b975206da3908b3bc8c7455434cbdd69b50ec3ed8ae9814",
+      "artifact_path": "focused_candidate_discovery_walk_forward.csv",
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [
+        "candidate",
+        "test_year",
+        "count",
+        "mean_r",
+        "median_r",
+        "win_rate",
+        "gross_profit",
+        "gross_loss",
+        "profit_factor",
+        "train_start_year",
+        "train_end_year",
+        "q1_atr",
+        "q2_atr",
+        "q1_range_compression",
+        "q2_range_compression",
+        "q1_parkinson_volatility",
+        "q2_parkinson_volatility"
+      ],
+      "delimiter": ",",
+      "duplicate_policy": "reject_any_duplicate",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": "UTF-8",
+      "evidence": [
+        {
+          "artifact": "/Users/narinthongyoo/market_discovery_engine/results/generation_2_temporal_stability_preregistration_r3_complete_ff5c553_cf0b99aa/preregistration_contract.json",
+          "claim": "exact key and comparison fields",
+          "classification": "AUTHORITATIVE_EXISTING_RULE",
+          "location": "/normalized_record_equality_contract/candidate_year"
+        }
+      ],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "candidate",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "test_year",
+          "field_ordinal": 2,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": "exact ordered header required",
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [
+        "candidate",
+        "test_year"
+      ],
+      "quoting_rules": "RFC 4180 double-quote escaping",
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_03",
+      "source_ids": [
+        "walk_forward"
+      ]
+    },
+    {
+      "artifact_format": "csv_artifact",
+      "artifact_identity": "sha256:70b8472f6a17d5314309551e3f43ee3a1414d5e8a9fcac6114d357719a077916",
+      "artifact_path": "focused_validated_edge_report.csv",
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [
+        "candidate",
+        "years_tested",
+        "total_trades",
+        "mean_profit_factor",
+        "median_profit_factor",
+        "mean_r",
+        "profitable_years",
+        "consistency",
+        "robustness_score",
+        "sample_size",
+        "mean_return",
+        "effect_size",
+        "statistical_power",
+        "p_value",
+        "fdr_rank",
+        "fdr_threshold",
+        "adjusted_p_value",
+        "is_significant"
+      ],
+      "delimiter": ",",
+      "duplicate_policy": "group_by_declared_keys",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": "UTF-8",
+      "evidence": [
+        {
+          "artifact": "/Users/narinthongyoo/market_discovery_engine/results/generation_2_temporal_stability_preregistration_r3_complete_ff5c553_cf0b99aa/preregistration_contract.json",
+          "claim": "exact key and comparison fields",
+          "classification": "AUTHORITATIVE_EXISTING_RULE",
+          "location": "/normalized_record_equality_contract/validation"
+        }
+      ],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "candidate",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "is_significant",
+          "field_ordinal": 2,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": "exact ordered header required",
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [
+        "candidate"
+      ],
+      "quoting_rules": "RFC 4180 double-quote escaping",
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_04",
+      "source_ids": [
+        "validation"
+      ]
+    },
+    {
+      "artifact_format": "csv_artifact",
+      "artifact_identity": "sha256:cf8687c891b9c10977068fdd4d05ac44317e46a1c7db442b1c306991ed67b78e",
+      "artifact_path": "temporal_candidate_family_membership.csv",
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [],
+      "delimiter": ",",
+      "duplicate_policy": "group_by_declared_keys",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": "UTF-8",
+      "evidence": [],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "candidate",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "family_key",
+          "field_ordinal": 2,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "family_ordinal",
+          "field_ordinal": 3,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": "exact ordered header required",
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [],
+      "quoting_rules": "RFC 4180 double-quote escaping",
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_05",
+      "source_ids": [
+        "family"
+      ]
+    },
+    {
+      "artifact_format": "csv_artifact",
+      "artifact_identity": "sha256:5fa493754935ddc529d97ef4db988188303d26da6958516f673a1cf5ac3a0817",
+      "artifact_path": "candidate_mask_equivalence_members.csv",
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [],
+      "delimiter": ",",
+      "duplicate_policy": "group_by_declared_keys",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": "UTF-8",
+      "evidence": [],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "candidate",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "group_identity_sha256",
+          "field_ordinal": 2,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": "exact ordered header required",
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [],
+      "quoting_rules": "RFC 4180 double-quote escaping",
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_06",
+      "source_ids": [
+        "members"
+      ]
+    },
+    {
+      "artifact_format": "csv_artifact",
+      "artifact_identity": "sha256:a10e98e17edd61932347732d8c044c28da2e79353fae63a64378cfeb02664729",
+      "artifact_path": "temporal_candidate_classification.csv",
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [],
+      "delimiter": ",",
+      "duplicate_policy": "reject_any_duplicate",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": "UTF-8",
+      "evidence": [],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "candidate",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "classification",
+          "field_ordinal": 2,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": "exact ordered header required",
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [],
+      "quoting_rules": "RFC 4180 double-quote escaping",
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_07",
+      "source_ids": [
+        "classification"
+      ]
+    },
+    {
+      "artifact_format": "independent_package_snapshot",
+      "artifact_identity": "sha256:fb9c483a31217fc626d1d7f45f78b004e2c01b297c74c2321cfd62624265cfd3",
+      "artifact_path": null,
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [],
+      "delimiter": null,
+      "duplicate_policy": "group_by_declared_keys",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": null,
+      "evidence": [],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "relative_path",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "bytes",
+          "field_ordinal": 2,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "sha256",
+          "field_ordinal": 3,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "run_identity",
+          "field_ordinal": 4,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": null,
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [],
+      "quoting_rules": null,
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_08",
+      "source_ids": [
+        "baseline"
+      ]
+    },
+    {
+      "artifact_format": "independent_package_snapshot",
+      "artifact_identity": "sha256:91c91288c31a0a1599d388e3086312904e03ca25fcb627e281168e66630471dd",
+      "artifact_path": null,
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [],
+      "delimiter": null,
+      "duplicate_policy": "group_by_declared_keys",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": null,
+      "evidence": [],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "relative_path",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "bytes",
+          "field_ordinal": 2,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "sha256",
+          "field_ordinal": 3,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "run_identity",
+          "field_ordinal": 4,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": null,
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [],
+      "quoting_rules": null,
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_09",
+      "source_ids": [
+        "verification"
+      ]
+    },
+    {
+      "artifact_format": "csv_artifact",
+      "artifact_identity": "sha256:6564c568ff027a4cc2997ce9e3db1811968d059ae12bd047ece4846977f4eb49",
+      "artifact_path": "parent_evidence_lattice.csv",
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [],
+      "delimiter": ",",
+      "duplicate_policy": "reject_any_duplicate",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": "UTF-8",
+      "evidence": [
+        {
+          "artifact": "/Users/narinthongyoo/market_discovery_engine/results/generation_2_temporal_stability_preregistration_r3_complete_ff5c553_cf0b99aa/preregistration_contract.json",
+          "claim": "semantic triplet and ordering",
+          "classification": "AUTHORITATIVE_EXISTING_RULE",
+          "location": "/parent_edge_identity_contract"
+        }
+      ],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "child_candidate",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "removed_property_name",
+          "field_ordinal": 2,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "parent_candidate",
+          "field_ordinal": 3,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": "exact ordered header required",
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [
+        "child_candidate",
+        "removed_property_name",
+        "parent_candidate"
+      ],
+      "quoting_rules": "RFC 4180 double-quote escaping",
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_10",
+      "source_ids": [
+        "parent"
+      ]
+    },
+    {
+      "artifact_format": "csv_artifact",
+      "artifact_identity": "sha256:3bbe74a8d3818ad71f970539fd03103dad695a8d6b3cce0c8576d656e6373f40",
+      "artifact_path": "exact_zero_mask_identity_summary.csv",
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [],
+      "delimiter": ",",
+      "duplicate_policy": "group_by_declared_keys",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": "UTF-8",
+      "evidence": [
+        {
+          "artifact": "/Users/narinthongyoo/market_discovery_engine/results/generation_2_temporal_stability_preregistration_r3_complete_ff5c553_cf0b99aa/preregistration_contract.json",
+          "claim": "edge authority",
+          "classification": "AUTHORITATIVE_EXISTING_RULE",
+          "location": "/exact_zero_integrity_contract"
+        }
+      ],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "edge_identity_hash",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "child_candidate",
+          "field_ordinal": 2,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "parent_candidate",
+          "field_ordinal": 3,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": "exact ordered header required",
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [
+        "edge_identity_hash"
+      ],
+      "quoting_rules": "RFC 4180 double-quote escaping",
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_11",
+      "source_ids": [
+        "exact_summary"
+      ]
+    },
+    {
+      "artifact_format": "csv_artifact",
+      "artifact_identity": "sha256:9d0f9c887a7536358d702149981a261270b9e94875686ddbc70121a84f046336",
+      "artifact_path": "temporal_exact_zero_reconciliation.csv",
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [],
+      "delimiter": ",",
+      "duplicate_policy": "group_by_declared_keys",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": "UTF-8",
+      "evidence": [],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "candidate_a",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "candidate_b",
+          "field_ordinal": 2,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "test_year",
+          "field_ordinal": 3,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "compared_field_ordinal",
+          "field_ordinal": 4,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "equality_result",
+          "field_ordinal": 5,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": "exact ordered header required",
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [],
+      "quoting_rules": "RFC 4180 double-quote escaping",
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_12",
+      "source_ids": [
+        "exact_recon"
+      ]
+    },
+    {
+      "artifact_format": "json_artifact",
+      "artifact_identity": "sha256:cf0b99aade7b9eac52907c8104de492c989ca3c648403636b1d0680885c3cfd1",
+      "artifact_path": "results/generation_2_temporal_stability_preregistration_r3_complete_ff5c553_cf0b99aa/preregistration_contract.json",
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [],
+      "delimiter": null,
+      "duplicate_policy": "reject_any_duplicate",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": "UTF-8",
+      "evidence": [],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "updated_reconciliation_ledger",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": null,
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [],
+      "quoting_rules": null,
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_13",
+      "source_ids": [
+        "r3"
+      ]
+    },
+    {
+      "artifact_format": "manifest",
+      "artifact_identity": "sha256:23c8c4356dfc321788ca0d70d451cf2760f97cd386741db1934c4f28b232e8b2",
+      "artifact_path": "manifest.json",
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [],
+      "delimiter": null,
+      "duplicate_policy": "group_by_declared_keys",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": "UTF-8",
+      "evidence": [],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "ordered_artifacts",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "artifacts",
+          "field_ordinal": 2,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": null,
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [],
+      "quoting_rules": null,
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_14",
+      "source_ids": [
+        "manifest"
+      ]
+    },
+    {
+      "artifact_format": "external_release_record",
+      "artifact_identity": "sha256:43e8897fe7b90a19fd426d5e4381197b6b1b859d2ed1d3f6a9947a9dd34f717b",
+      "artifact_path": null,
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [],
+      "delimiter": null,
+      "duplicate_policy": "group_by_declared_keys",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": "UTF-8",
+      "evidence": [],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "child_manifest_sha256",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "child_package_identity",
+          "field_ordinal": 2,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": null,
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [],
+      "quoting_rules": null,
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_15",
+      "source_ids": [
+        "external"
+      ]
+    },
+    {
+      "artifact_format": "csv_artifact",
+      "artifact_identity": "sha256:8287131f18ae2cedea660e298604b49123cf6010865df754e4d7a08382b8a149",
+      "artifact_path": "candidate_mask_equivalence_representatives.csv",
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [],
+      "delimiter": ",",
+      "duplicate_policy": "group_by_declared_keys",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": "UTF-8",
+      "evidence": [],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "group_identity_sha256",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "representative_candidate",
+          "field_ordinal": 2,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": "exact ordered header required",
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [],
+      "quoting_rules": "RFC 4180 double-quote escaping",
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_16",
+      "source_ids": [
+        "reps"
+      ]
+    },
+    {
+      "artifact_format": "json_artifact",
+      "artifact_identity": "sha256:4121af3d67e91c0ef006c4a51645a5dd17b7f8dd7298ed0c321e08a5d3c031b1",
+      "artifact_path": "input_inventory.json",
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [],
+      "delimiter": null,
+      "duplicate_policy": "group_by_declared_keys",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": "UTF-8",
+      "evidence": [],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "inputs",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": null,
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [],
+      "quoting_rules": null,
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_17",
+      "source_ids": [
+        "inventory"
+      ]
+    },
+    {
+      "artifact_format": "json_artifact",
+      "artifact_identity": "sha256:768c90565428bb4a94c87aa852dc29b502049c3caee95434f796f44b74799acf",
+      "artifact_path": "markdown_templates.json",
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [],
+      "delimiter": null,
+      "duplicate_policy": "group_by_declared_keys",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": "UTF-8",
+      "evidence": [
+        {
+          "artifact": "/Users/narinthongyoo/market_discovery_engine/results/generation_2_temporal_stability_preregistration_r3_complete_ff5c553_cf0b99aa/markdown_templates.json",
+          "claim": "two templates and ordered block definitions",
+          "classification": "OBSERVED_FROZEN_FACT",
+          "location": "/"
+        }
+      ],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "templates",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": null,
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [],
+      "quoting_rules": null,
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_18",
+      "source_ids": [
+        "templates"
+      ]
+    },
+    {
+      "artifact_format": "markdown_artifact",
+      "artifact_identity": "sha256:767ea40d8f75ec34593762e2d66299cf43ef093849ec6badcfc06a3ea8d13425",
+      "artifact_path": "methodology.md",
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [],
+      "delimiter": null,
+      "duplicate_policy": "group_by_declared_keys",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": "UTF-8",
+      "evidence": [],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "bytes",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": null,
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [],
+      "quoting_rules": null,
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_19",
+      "source_ids": [
+        "methodology"
+      ]
+    },
+    {
+      "artifact_format": "markdown_artifact",
+      "artifact_identity": "sha256:42c0a2c82350f54d36adc52bacbc298e1317a0d5fd35c53143d16f9648ccaa26",
+      "artifact_path": "executive_summary.md",
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [],
+      "delimiter": null,
+      "duplicate_policy": "group_by_declared_keys",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": "UTF-8",
+      "evidence": [],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "bytes",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": null,
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [],
+      "quoting_rules": null,
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_20",
+      "source_ids": [
+        "executive"
+      ]
+    },
+    {
+      "artifact_format": "package_tree_snapshot",
+      "artifact_identity": "sha256:3a32cc29fc4239e527f6d158545904b54920436e274fd7b283c64099660b21ed",
+      "artifact_path": "package_tree_snapshot",
+      "candidate_key": [],
+      "closure_status": "INCOMPLETE",
+      "comparison_fields": [],
+      "delimiter": null,
+      "duplicate_policy": "group_by_declared_keys",
+      "empty_file_behavior": "MISSING_REQUIRED_DECISION",
+      "encoding": null,
+      "evidence": [],
+      "extra_field_behavior": "MISSING_REQUIRED_DECISION",
+      "field_order_significance": true,
+      "fields": [
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "relative_path",
+          "field_ordinal": 1,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "bytes",
+          "field_ordinal": 2,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        },
+        {
+          "accepted_lexical_grammar": "MISSING_REQUIRED_DECISION",
+          "enum_values": null,
+          "field_name": "sha256",
+          "field_ordinal": 3,
+          "field_type": "MISSING_REQUIRED_DECISION",
+          "finite_nonfinite_policy": "MISSING_REQUIRED_DECISION",
+          "nullable": "MISSING_REQUIRED_DECISION"
+        }
+      ],
+      "header_policy": null,
+      "join_keys": [],
+      "malformed_row_behavior": "fail_closed",
+      "missing_field_behavior": "fail_closed",
+      "primary_key": [],
+      "quoting_rules": null,
+      "row_order_significance": "ledger-specific; missing frozen global rule",
+      "schema_id": "SCHEMA_21",
+      "source_ids": [
+        "tree"
+      ]
+    }
+  ],
+  "strict_evidence_rule": true
+}

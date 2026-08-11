@@ -1,0 +1,207 @@
+{
+  "artifact": "A7_R4_TRANSITIVE_AUTHORITY_CLOSURE_FINAL_ARCHITECTURE_REVIEW",
+  "decision": "APPROVED",
+  "design": {
+    "artifact": "A7_R4_TRANSITIVE_AUTHORITY_CLOSURE_DESIGN",
+    "design_version": 2,
+    "status": "READY_FOR_FINAL_INDEPENDENT_ARCHITECTURE_REVIEW",
+    "upstream": {
+      "package": "generation_2_temporal_stability_reconciliation_semantics_closure_r3_ff5c553_e3f7e3a0",
+      "package_identity": "sha256:e3f7e3a065670d28798cb8711da2b5a2eb7b97326978d9826172848cd53b66a9",
+      "file_count": 33,
+      "mutation_permitted": false
+    },
+    "new_package": {
+      "version": 4,
+      "name_template": "generation_2_temporal_stability_reconciliation_semantics_closure_r4_ff5c553_<first8_package_identity>",
+      "copied_byte_identical_files": [
+        "a7_ledger_primitive_bindings.json",
+        "a7_ledger_primitive_bindings_verification.json",
+        "a7_manifest_bridge_closure.json",
+        "acquisition_envelopes.json",
+        "ambiguity_closure_matrix.json",
+        "canonical_candidate_grammar.ebnf",
+        "canonical_candidate_grammar.json",
+        "canonical_candidate_test_vectors.json",
+        "duplicate_check_field_contracts.json",
+        "expanded_ledger_graphs.json",
+        "ledger_source_schema_coverage.json",
+        "markdown_slot_bindings.json",
+        "missing_decision_register.json",
+        "owner_decision_integration_report.json",
+        "package_tree_contract.json",
+        "primitive_parameter_examples.json",
+        "primitive_parameter_schemas.json",
+        "source_schema_registry.json"
+      ],
+      "revised_files": [
+        "a7_resource_policy.json",
+        "a7_resource_policy_verification.json",
+        "a7_output_shape_owner_decisions.json",
+        "a7_output_shape_owner_decisions_verification.json",
+        "a7_semantic_core.json",
+        "a7_semantic_core_verification.json",
+        "closed_primitive_contracts.json",
+        "closed_primitive_contracts_verification.json",
+        "a7_registry_transcription_closure.json",
+        "a7_registry_transcription_closure_verification.json",
+        "authority_revision.json",
+        "final_architecture_review.json",
+        "independent_implementation_review.json",
+        "closure_summary.md"
+      ],
+      "new_files": [
+        "transitive_authority_closure.json",
+        "authority_manifest.json"
+      ],
+      "expected_total_file_count": 34,
+      "tracked_entry_count": 33,
+      "atomic_publication": true,
+      "overwrite": false
+    },
+    "acyclic_recomputation_order": [
+      {
+        "artifact": "a7_ledger_primitive_bindings.json",
+        "disposition": "COPIED_BYTE_IDENTICAL",
+        "produces_symbol": "LEDGER_BINDING"
+      },
+      {
+        "artifact": "a7_resource_policy.json",
+        "updates": [
+          "ledger_binding_authority_reference"
+        ],
+        "produces_symbol": "RESOURCE_POLICY"
+      },
+      {
+        "artifact": "a7_output_shape_owner_decisions.json",
+        "updates": [
+          "ledger_binding_authority_reference",
+          "resource_policy_authority_reference"
+        ],
+        "produces_symbol": "OUTPUT_SHAPE"
+      },
+      {
+        "artifact": "a7_semantic_core.json",
+        "updates": [
+          "ledger_binding_authority_reference",
+          "resource_policy_authority_reference",
+          "output_shape_authority_reference"
+        ],
+        "produces_symbol": "SEMANTIC_CORE"
+      },
+      {
+        "artifact": "closed_primitive_contracts.json",
+        "updates": [
+          "ledger_binding_authority_reference",
+          "resource_policy_authority_reference",
+          "output_shape_authority_reference",
+          "semantic_core_authority_reference"
+        ],
+        "produces_symbol": "CLOSED_PRIMITIVE_CONTRACTS"
+      },
+      {
+        "artifact": "a7_registry_transcription_closure.json",
+        "updates": [
+          "all parent authority identities",
+          "authority reference bindings",
+          "consumer inventories",
+          "coverage"
+        ],
+        "adds_symbol": "A1_S21_MANIFEST_CONTRACT_AUTHORITY"
+      }
+    ],
+    "new_symbol_binding": {
+      "symbol": "A1_S21_MANIFEST_CONTRACT_AUTHORITY",
+      "reference_class": "STANDALONE_AUTHORITY",
+      "reference": {
+        "authority_kind": "MDE_A1_S21_FUTURE_MANIFEST_CONTRACT_AUTHORITY",
+        "authority_identity": "sha256:7d6f3460f66fb2dc9f692abb57a67cf354b6733972496be54e0406b9802e5b91",
+        "authority_version_field": "contract_version",
+        "authority_version": 1,
+        "selector_kind": "WHOLE_AUTHORITY",
+        "selector_value": null
+      },
+      "consumer_primitives": [
+        "LOAD_VALIDATED_MANIFEST_TREE"
+      ]
+    },
+    "consumer_updates": {
+      "LEDGER_BINDING": [
+        "LOAD_VALIDATED_MANIFEST_TREE"
+      ],
+      "RESOURCE_POLICY": [
+        "LOAD_VALIDATED_MANIFEST_TREE"
+      ],
+      "A1_S21_MANIFEST_CONTRACT_AUTHORITY": [
+        "LOAD_VALIDATED_MANIFEST_TREE"
+      ]
+    },
+    "coverage_after": {
+      "primitive_normative_authority_symbols": 14,
+      "primitive_normative_authority_symbols_resolved": 14,
+      "parameter_only_authority_symbols": 1,
+      "parameter_only_authority_symbols_resolved": 1,
+      "total_authority_reference_bindings": 15,
+      "fallback_authority_bindings": 0,
+      "fabricated_identities": 0,
+      "unresolved_selectors": 0
+    },
+    "manifest_contract": {
+      "self_excluded": true,
+      "entry_order": "relative_path ASCII ascending",
+      "entry_fields": [
+        "relative_path",
+        "byte_count",
+        "sha256",
+        "disposition",
+        "upstream_sha256"
+      ],
+      "identity_contract": "MDE_A7_AUTHORITY_PACKAGE_V1",
+      "package_version": 4
+    },
+    "scientific_invariance": {
+      "candidate_semantics_changed": false,
+      "statistical_semantics_changed": false,
+      "reconciliation_expected_values_changed": false,
+      "primitive_semantics_changed": false
+    },
+    "production_registry_red_authorized": false,
+    "next": "A7 R4 TRANSITIVE AUTHORITY CLOSURE FINAL REVIEW",
+    "remediation": {
+      "blocker": "reference_class_uses_closed_vocabulary",
+      "resolution": "use existing STANDALONE_AUTHORITY class for the independently identified immutable S21 manifest-contract authority",
+      "new_reference_class_added": false,
+      "closed": true
+    }
+  },
+  "independent_review": {
+    "artifact": "A7_R4_TRANSITIVE_AUTHORITY_CLOSURE_FINAL_INDEPENDENT_ARCHITECTURE_REVIEW",
+    "decision": "APPROVED",
+    "checks": {
+      "design_version_2": true,
+      "upstream_r3_immutable": true,
+      "inventory_disjoint": true,
+      "inventory_total_34": true,
+      "tracked_entries_33": true,
+      "acyclic_chain_exact": true,
+      "reference_class_closed": true,
+      "manifest_authority_identity_exact": true,
+      "manifest_authority_version_exact": true,
+      "new_primitive_is_exact_consumer": true,
+      "all_symbols_resolved": true,
+      "no_fallback_or_fabrication": true,
+      "scientific_invariance": true
+    },
+    "blockers": [],
+    "authority_package_red_authorized": true,
+    "production_registry_red_authorized": false,
+    "next": "A7 R4 TRANSITIVE AUTHORITY PACKAGE RED"
+  },
+  "scientific_change": false,
+  "authority_revision_v4": {
+    "authority_package_version": 4,
+    "revision": "TRANSITIVE_AUTHORITY_REFERENCE_CLOSURE",
+    "upstream_package_identity": "sha256:e3f7e3a065670d28798cb8711da2b5a2eb7b97326978d9826172848cd53b66a9",
+    "scientific_change": false
+  }
+}

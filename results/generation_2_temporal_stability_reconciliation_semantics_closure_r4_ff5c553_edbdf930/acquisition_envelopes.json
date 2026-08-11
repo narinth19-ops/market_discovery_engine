@@ -1,0 +1,52 @@
+{
+  "comparative_package": {
+    "approved_option": "CP-1",
+    "comparison": "byte-identical governed artifacts under PT-1",
+    "contract_status": "COMPLETE",
+    "copied_package": "not independent",
+    "evidence_status": "NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS",
+    "independence": {
+      "must_differ": [
+        "authenticated execution identity",
+        "package root"
+      ],
+      "must_match": [
+        "frozen scientific input identities",
+        "implementation identity",
+        "scientific run identity"
+      ],
+      "not_required": [
+        "separate hardware",
+        "separate OS",
+        "separate environment"
+      ]
+    },
+    "partial_or_same_package": "FAIL",
+    "retention": "retain both packages and authenticated execution identities",
+    "second_absent": "NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS"
+  },
+  "external_attestation": {
+    "approved_option": "EA-1",
+    "authority": "owner-governed append-only authenticated publication register external to package",
+    "child_self_attestation": "prohibited",
+    "contract_status": "COMPLETE",
+    "duplicates": "same record_identity is same record; conflicting child identity/hash fails",
+    "evidence_status": "NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS",
+    "malformed_or_conflicting": "FAIL",
+    "record_schema": {
+      "record_identity": "sha256 of RFC8785 canonical record excluding record_identity",
+      "required": [
+        "attestation_id",
+        "authority_id",
+        "child_package_identity",
+        "child_manifest_sha256",
+        "record_identity",
+        "issued_at_utc"
+      ]
+    },
+    "retention": "append-only register retains authenticated entry with publication evidence",
+    "stage": "after child manifest bytes final; before publication certification PASS",
+    "unavailable": "NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS"
+  },
+  "schema_version": "2.0"
+}

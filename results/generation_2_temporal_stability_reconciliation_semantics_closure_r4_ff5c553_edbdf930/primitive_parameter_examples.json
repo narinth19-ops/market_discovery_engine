@@ -1,0 +1,497 @@
+{
+  "automatically_validated_count": 0,
+  "examples": [
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": [
+            true,
+            true
+          ],
+          "result": true
+        },
+        {
+          "input": [
+            true,
+            false
+          ],
+          "result": false
+        },
+        {
+          "input": [
+            true,
+            null
+          ],
+          "result": "INVALID_NULL"
+        }
+      ],
+      "primitive_id": "BOOLEAN_ALL",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "valid typed scalar inputs",
+          "result": "unique deterministic scalar"
+        },
+        {
+          "input": "Null or wrong type",
+          "result": "TYPE_MISMATCH or INVALID_NULL"
+        }
+      ],
+      "primitive_id": "BOOLEAN_FALSE_TO_INTEGER",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "BUILD_PACKAGE_TREE",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "CLASSIFY_DUPLICATE_GROUPS",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "COMPARE_MANIFEST_TREE",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "COMPARE_PACKAGE_TREES",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "COMPARE_SCALAR",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "COMPARE_SEQUENCE",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "COUNT_ROWS",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "COUNT_UNIQUE",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "EXPAND_EXPECTED_CROSS_PRODUCT",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "FILTER_DUPLICATE_CLASS",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "FILTER_TABLE",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "GROUP_DISTINCT_COUNT",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "GROUP_TABLE",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "INNER_JOIN",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "valid typed scalar inputs",
+          "result": "unique deterministic scalar"
+        },
+        {
+          "input": "Null or wrong type",
+          "result": "TYPE_MISMATCH or INVALID_NULL"
+        }
+      ],
+      "primitive_id": "INTEGER_ADD",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "JSON_POINTER_GET",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "LOAD_COMPARATIVE_SNAPSHOT",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "LOAD_CSV_TYPED",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "LOAD_EXTERNAL_ATTESTATION",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "LOAD_JSON_TYPED",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "LOAD_RAW_BYTES",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "RENDER_MARKDOWN_TEMPLATE",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "SET_DIFFERENCE",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "SHA256_BYTES",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "SUM_INTEGER",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "TABLE_TO_SET",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "VALIDATE_ENUM",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "VALIDATE_FAMILY_MAPPING",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "automatically_validated": false,
+      "examples_from_prior_design": [
+        {
+          "input": "small valid typed fixture",
+          "result": "the unique value specified by deterministic_algorithm"
+        },
+        {
+          "input": "wrong type, missing field/source, invalid null, or violated cardinality",
+          "result": "the corresponding closed failure code"
+        }
+      ],
+      "primitive_id": "VALIDATE_PARENT_EDGE_IDENTITY",
+      "reason": "parameter property schemas remain unconstrained"
+    },
+    {
+      "primitive_id": "LOAD_VALIDATED_MANIFEST_TREE",
+      "automatically_validated": true,
+      "canonical_parameters": {},
+      "reason": "primitive has an exact empty parameter object"
+    }
+  ],
+  "primitive_count": 32,
+  "schema_version": "1.0",
+  "authority_revision": {
+    "authority_package_version": 3,
+    "revision": "A7_VALIDATED_MANIFEST_TREE_BRIDGE",
+    "upstream_inventory_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+    "added_primitive_id": "LOAD_VALIDATED_MANIFEST_TREE"
+  }
+}

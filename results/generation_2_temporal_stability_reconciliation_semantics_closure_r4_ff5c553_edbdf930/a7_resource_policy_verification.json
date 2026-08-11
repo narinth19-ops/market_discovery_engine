@@ -1,0 +1,58 @@
+{
+  "verification_kind": "MDE_A7_RESOURCE_POLICY_VERIFICATION",
+  "schema_version": 1,
+  "resource_artifact": "a7_resource_policy.json",
+  "resource_artifact_sha256": "a34cdbdf7e91d9d13453f452ffc5000ed451045a1497686cdd0f581600085022",
+  "resource_authority_identity": "sha256:a34cdbdf7e91d9d13453f452ffc5000ed451045a1497686cdd0f581600085022",
+  "binding_artifact_sha256": "851a25f0baff918c1ec2472d4655b470d611987bb274ef2052ba5fa81ccd8219",
+  "binding_authority_identity": "sha256:851a25f0baff918c1ec2472d4655b470d611987bb274ef2052ba5fa81ccd8219",
+  "source_ledger_sha256": "df117b5b4d970f9b25f48defdef242f6d05efc926c4345a49da7dea90e386718",
+  "source_expanded_graph_sha256": "5a144be6ba931374faa28ccc3b548ebaf4c01b45d203c53619968ab5aa917c46",
+  "checks": {
+    "binding_authority_checksum_matches": true,
+    "binding_authority_identity_matches": true,
+    "ledger_sha_matches": true,
+    "expanded_graph_sha_matches": true,
+    "all_structural_maxima_derivations_recompute": true,
+    "all_operational_capacities_exact": true,
+    "all_capacities_gte_governed_contract_maxima": true,
+    "all_nine_high_risk_primitives_have_preflight_rules": true,
+    "cross_product_ceiling_recomputes_to_4114": true,
+    "join_contract_ceiling_recomputes_to_654500": true,
+    "group_contract_ceiling_recomputes_to_15631": true,
+    "row_group_headroom_calculations_reproduce": true,
+    "resource_limit_failure_semantics_exact": true,
+    "failure_precedence_exact": true,
+    "prohibited_behavior_inventory_exact": true,
+    "all_preflight_rules_prohibit_partial_output": true,
+    "all_317_primitive_nodes_have_finite_formula_or_exact_runtime_preflight": true,
+    "resource_artifact_sha_reproducible": true,
+    "resource_authority_identity_reproducible": true
+  },
+  "derived_values": {
+    "validated_candidate_year_rows": 4114,
+    "exact_zero_comparison_rows": 15631,
+    "membership_rows": 1496,
+    "single_table_headroom": 32768,
+    "join_output_headroom": 2097152,
+    "cross_product_headroom": 16384,
+    "group_count_headroom": 32768,
+    "primitive_preflight_rule_count": 9,
+    "governed_primitive_node_count": 317,
+    "unbounded_primitive_node_count": 0
+  },
+  "normative_authority": false,
+  "result": "PASS",
+  "authority_revision": {
+    "authority_package_version": 3,
+    "revision": "A7_VALIDATED_MANIFEST_TREE_BRIDGE",
+    "upstream_inventory_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+    "added_primitive_id": "LOAD_VALIDATED_MANIFEST_TREE"
+  },
+  "authority_revision_v4": {
+    "authority_package_version": 4,
+    "revision": "TRANSITIVE_AUTHORITY_REFERENCE_CLOSURE",
+    "upstream_package_identity": "sha256:e3f7e3a065670d28798cb8711da2b5a2eb7b97326978d9826172848cd53b66a9",
+    "scientific_change": false
+  }
+}

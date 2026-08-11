@@ -1,0 +1,847 @@
+{
+  "completed_count": 0,
+  "json_schema_draft": "2020-12",
+  "primitive_count": 32,
+  "schema_version": "1.0",
+  "schemas": [
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 3,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "Boolean",
+        "Boolean",
+        "..."
+      ],
+      "output_type": "Boolean",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "minimum_inputs": {}
+        },
+        "required": [
+          "minimum_inputs"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "BOOLEAN_ALL",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "Boolean"
+      ],
+      "output_type": "Integer",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "primitive_id": "BOOLEAN_FALSE_TO_INTEGER",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "authority:package_root"
+      ],
+      "output_type": "PackageTree",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "excluded_paths": {},
+          "hidden": {},
+          "symlinks": {}
+        },
+        "required": [
+          "excluded_paths",
+          "hidden",
+          "symlinks"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "BUILD_PACKAGE_TREE",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "OrderedSequence<Group<Row<Schema>>>"
+      ],
+      "output_type": "Table<key,duplicate_class:EnumValue,surplus:Integer>",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "comparison_fields": {},
+          "key_fields": {},
+          "signed_zero_policy": {}
+        },
+        "required": [
+          "comparison_fields",
+          "key_fields",
+          "signed_zero_policy"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "CLASSIFY_DUPLICATE_GROUPS",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 2,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "PackageTree",
+        "Mapping<RelativePath,ManifestEntry>"
+      ],
+      "output_type": "Table<relative_path,mismatch_kind>",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "manifest_excludes_self": {},
+          "mode": {}
+        },
+        "required": [
+          "manifest_excludes_self",
+          "mode"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "COMPARE_MANIFEST_TREE",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 2,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "PackageTree",
+        "PackageTree"
+      ],
+      "output_type": "Table<relative_path,mismatch_kind>",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "compare": {},
+          "excluded_paths": {},
+          "included_paths": {}
+        },
+        "required": [
+          "compare",
+          "excluded_paths",
+          "included_paths"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "COMPARE_PACKAGE_TREES",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 2,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "Scalar",
+        "Scalar"
+      ],
+      "output_type": "Boolean",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "operator": {}
+        },
+        "required": [
+          "operator"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "COMPARE_SCALAR",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 2,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "OrderedSequence<T>",
+        "OrderedSequence<T>"
+      ],
+      "output_type": "Boolean",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "primitive_id": "COMPARE_SEQUENCE",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "Table<Schema>|OrderedSequence<T>|UnorderedSet<T>"
+      ],
+      "output_type": "Integer",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "primitive_id": "COUNT_ROWS",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "Table<Schema>"
+      ],
+      "output_type": "Integer",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "fields": {}
+        },
+        "required": [
+          "fields"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "COUNT_UNIQUE",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 2,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "UnorderedSet<Row<A>>",
+        "OrderedSequence<Literal>"
+      ],
+      "output_type": "UnorderedSet<Row<ProductSchema>>",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "field_names": {}
+        },
+        "required": [
+          "field_names"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "EXPAND_EXPECTED_CROSS_PRODUCT",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "Table<key,duplicate_class,surplus>"
+      ],
+      "output_type": "Table<key,duplicate_class,surplus>",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "class": {}
+        },
+        "required": [
+          "class"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "FILTER_DUPLICATE_CLASS",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "Table<Schema>"
+      ],
+      "output_type": "Table<Schema>",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "predicate_ast": {}
+        },
+        "required": [
+          "predicate_ast"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "FILTER_TABLE",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "OrderedSequence<Group<Row<Schema>>>"
+      ],
+      "output_type": "Table<group_key,distinct_count:Integer>",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "field": {}
+        },
+        "required": [
+          "field"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "GROUP_DISTINCT_COUNT",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "Table<Schema>"
+      ],
+      "output_type": "OrderedSequence<Group<Row<Schema>>>",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "keys": {},
+          "null_keys": {}
+        },
+        "required": [
+          "keys",
+          "null_keys"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "GROUP_TABLE",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 2,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "Table<L>",
+        "Table<R>"
+      ],
+      "output_type": "Table<J>",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "cardinality": {},
+          "collision": {},
+          "left_keys": {},
+          "null_keys": {},
+          "right_keys": {}
+        },
+        "required": [
+          "cardinality",
+          "collision",
+          "left_keys",
+          "null_keys",
+          "right_keys"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "INNER_JOIN",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 2,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "Integer",
+        "Integer"
+      ],
+      "output_type": "Integer",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "primitive_id": "INTEGER_ADD",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "Mapping<UTF8String,Value>"
+      ],
+      "output_type": "Value",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "expected_type": {},
+          "pointer": {}
+        },
+        "required": [
+          "expected_type",
+          "pointer"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "JSON_POINTER_GET",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "authority:independent_package_snapshot"
+      ],
+      "output_type": "PackageTree",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "independent_execution_id": {},
+          "scientific_run_identity": {}
+        },
+        "required": [
+          "independent_execution_id",
+          "scientific_run_identity"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "LOAD_COMPARATIVE_SNAPSHOT",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "authority:csv_artifact"
+      ],
+      "output_type": "Table<Schema>",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "csv": {},
+          "schema": {}
+        },
+        "required": [
+          "csv",
+          "schema"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "LOAD_CSV_TYPED",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "authority:external_release_record"
+      ],
+      "output_type": "Row<Schema>",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "identity": {},
+          "schema": {}
+        },
+        "required": [
+          "identity",
+          "schema"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "LOAD_EXTERNAL_ATTESTATION",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "authority:json_artifact"
+      ],
+      "output_type": "Mapping<UTF8String,Value>",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "duplicate_object_keys": {},
+          "encoding": {},
+          "schema": {}
+        },
+        "required": [
+          "duplicate_object_keys",
+          "encoding",
+          "schema"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "LOAD_JSON_TYPED",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "authority:byte_artifact"
+      ],
+      "output_type": "ByteSequence",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "path": {}
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "LOAD_RAW_BYTES",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 2,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "Mapping<UTF8String,Template>",
+        "Mapping<UTF8String,Value>"
+      ],
+      "output_type": "ByteSequence",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "encoding": {},
+          "newline": {},
+          "template_id": {}
+        },
+        "required": [
+          "encoding",
+          "newline",
+          "template_id"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "RENDER_MARKDOWN_TEMPLATE",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 2,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "UnorderedSet<T>",
+        "UnorderedSet<T>"
+      ],
+      "output_type": "UnorderedSet<T>",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "primitive_id": "SET_DIFFERENCE",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "ByteSequence"
+      ],
+      "output_type": "SHA256Hex",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {},
+        "required": [],
+        "type": "object"
+      },
+      "primitive_id": "SHA256_BYTES",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "OrderedSequence<Integer>|Table<IntegerField>"
+      ],
+      "output_type": "Integer",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "field": {}
+        },
+        "required": [
+          "field"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "SUM_INTEGER",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "Table<Schema>"
+      ],
+      "output_type": "UnorderedSet<Row<ProjectedSchema>>",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "fields": {}
+        },
+        "required": [
+          "fields"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "TABLE_TO_SET",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "Table<Schema>"
+      ],
+      "output_type": "Table<Schema+is_valid:Boolean>",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "allowed": {},
+          "field": {},
+          "nullable": {}
+        },
+        "required": [
+          "allowed",
+          "field",
+          "nullable"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "VALIDATE_ENUM",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "Table<candidate,family_key,family_ordinal>"
+      ],
+      "output_type": "Table<...+is_valid:Boolean>",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "mapping": {}
+        },
+        "required": [
+          "mapping"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "VALIDATE_FAMILY_MAPPING",
+      "status": "INCOMPLETE"
+    },
+    {
+      "failure_outputs": [
+        "SOURCE_FAILURE",
+        "CONTRACT_FAILURE"
+      ],
+      "input_arity": 1,
+      "missing": "property schemas are unconstrained because frozen evidence does not define machine schemas; cross-field constraints absent",
+      "ordered_input_types": [
+        "Table<child_candidate,removed_property_name,parent_candidate>"
+      ],
+      "output_type": "Table<...+is_valid:Boolean>",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "candidate_grammar": {},
+          "family_enum": {}
+        },
+        "required": [
+          "candidate_grammar",
+          "family_enum"
+        ],
+        "type": "object"
+      },
+      "primitive_id": "VALIDATE_PARENT_EDGE_IDENTITY",
+      "status": "INCOMPLETE"
+    },
+    {
+      "primitive_id": "LOAD_VALIDATED_MANIFEST_TREE",
+      "status": "COMPLETE",
+      "input_arity": 1,
+      "ordered_input_types": [
+        "VALIDATED_FUTURE_PACKAGE_OBSERVATION"
+      ],
+      "output_type": "VALIDATED_MANIFEST_TREE",
+      "parameter_json_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "failure_outputs": [
+        "CONTRACT_UNAVAILABLE",
+        "INPUT_TYPE_FAILURE",
+        "CARDINALITY_FAILURE",
+        "VALUE_FAILURE",
+        "CONFLICT_FAILURE",
+        "UNSUPPORTED_EVIDENCE",
+        "RESOURCE_LIMIT_FAILURE"
+      ]
+    }
+  ],
+  "authority_revision": {
+    "authority_package_version": 3,
+    "revision": "A7_VALIDATED_MANIFEST_TREE_BRIDGE",
+    "upstream_inventory_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+    "added_primitive_id": "LOAD_VALIDATED_MANIFEST_TREE"
+  }
+}

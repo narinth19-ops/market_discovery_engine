@@ -1,0 +1,139 @@
+{
+  "comparison": "exact byte equality is implied by deterministic publication but slot escaping is missing",
+  "deterministic_examples_status": "Contract rule fixed; concrete vectors still belong to A7 primitive example completion.",
+  "escaping_contract": {
+    "binary64": "not authorized unless slot adds exact formatter; fail UNRESOLVED_FORMAT",
+    "encoding": "UTF-8 without BOM; malformed input INVALID_UTF8",
+    "escaping_scope": "only dynamic table cells; static literal bytes unchanged",
+    "final_newline": "exactly one LF after final block when template final_newline true",
+    "integer": "base-10 canonical integer; zero 0; negative leading hyphen; no plus/grouping",
+    "line_endings": "LF",
+    "normalization": "none",
+    "row_order": "frozen slot-declared order",
+    "scalar_slot": {
+      "Null": "prohibited unless slot explicitly declares empty rendering",
+      "UTF8String": "exact bytes after validation",
+      "scientific_identity_enum_integer": "exact declared lexical bytes"
+    },
+    "table_cell": {
+      "ASCII_controls": "reject U+0000..U+001F and U+007F",
+      "CR_LF_TAB": "reject",
+      "Null": "emit zero bytes only for slot declaring null_formatting empty",
+      "Unicode_line_paragraph_separators": "reject U+2028/U+2029",
+      "angle_brackets": "preserve",
+      "backtick": "preserve",
+      "empty_string": "emit zero bytes",
+      "escape_order": [
+        "replace backslash U+005C with two backslashes",
+        "replace pipe U+007C with backslash+pipe"
+      ],
+      "other_Unicode_controls": "reject General_Category Cc/Cf except no exceptions",
+      "trailing_spaces": "reject"
+    }
+  },
+  "evidence_class": "OBSERVED_FROZEN_FACT",
+  "final_newline": true,
+  "newline": "LF",
+  "schema_version": "1.0",
+  "slot_inventory": [
+    {
+      "null": "prohibited",
+      "rendering": "exact UTF-8 scalar",
+      "slot_id": "methodology.run_id",
+      "source_artifact": "provenance.json",
+      "source_path": "/run_id",
+      "source_type": "ScientificIdentity",
+      "status": "COMPLETE",
+      "template": "methodology.md"
+    },
+    {
+      "fields": [
+        "property_family",
+        "member_count",
+        "insufficient_evidence_count",
+        "temporally_persistent_count",
+        "temporally_unstable_count",
+        "indeterminate_count"
+      ],
+      "integer_format": "base-10 integer",
+      "null": "empty string",
+      "row_order": "family_ordinal ascending",
+      "slot_id": "executive.family_table",
+      "source_artifact": "temporal_family_summary.csv",
+      "status": "COMPLETE",
+      "template": "executive_summary.md"
+    }
+  ],
+  "source": "/Users/narinthongyoo/market_discovery_engine/results/generation_2_temporal_stability_preregistration_r3_complete_ff5c553_cf0b99aa/markdown_templates.json",
+  "status": "COMPLETE",
+  "templates": {
+    "executive_summary.md": {
+      "ordered_blocks": [
+        {
+          "text": "# Temporal Stability Executive Summary\n\n",
+          "type": "literal"
+        },
+        {
+          "columns": [
+            "property_family",
+            "member_count",
+            "insufficient_evidence_count",
+            "temporally_persistent_count",
+            "temporally_unstable_count",
+            "indeterminate_count"
+          ],
+          "filtering_rule": "all seven family rows",
+          "headings": [
+            "Family",
+            "Members",
+            "Insufficient",
+            "Persistent",
+            "Unstable",
+            "Indeterminate"
+          ],
+          "markdown_alignment_row": [
+            "---",
+            "---:",
+            "---:",
+            "---:",
+            "---:",
+            "---:"
+          ],
+          "null_formatting": "",
+          "numeric_formatting": "base-10 integer",
+          "row_order": "family_ordinal ascending",
+          "source_artifact": "temporal_family_summary.csv",
+          "truncation": false,
+          "type": "table_placeholder",
+          "wrapping": false
+        },
+        {
+          "text": "\n\nThis study evaluates internal temporal consistency over the same historical period that contributed to Generation 1 candidate selection. It is not independent out-of-sample confirmation.\n",
+          "type": "literal"
+        }
+      ]
+    },
+    "methodology.md": {
+      "ordered_blocks": [
+        {
+          "text": "# Temporal Stability Methodology\n\n",
+          "type": "literal"
+        },
+        {
+          "enum_formatter": "exact",
+          "name": "run_id",
+          "null_behavior": "prohibited",
+          "numeric_formatter": null,
+          "source_artifact": "provenance.json",
+          "source_field": "run_id",
+          "type": "scalar_placeholder",
+          "value_type": "sha256"
+        },
+        {
+          "text": "\n\nThe frozen cohort contains 374 candidates evaluated over 2016\u20132026. Adequacy requires valid integral support of at least 30 and finite mean_r. Classification follows insufficient_evidence, temporally_persistent, temporally_unstable, indeterminate precedence.\n\nThis study evaluates internal temporal consistency over the same historical period that contributed to Generation 1 candidate selection. It is not independent out-of-sample confirmation.\n",
+          "type": "literal"
+        }
+      ]
+    }
+  }
+}

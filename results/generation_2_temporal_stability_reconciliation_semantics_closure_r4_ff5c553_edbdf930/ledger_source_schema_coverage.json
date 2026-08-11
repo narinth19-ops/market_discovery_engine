@@ -1,0 +1,508 @@
+{
+  "all_sources_resolve_once": true,
+  "coverage": [
+    {
+      "ledger_item_id": "RECON_001",
+      "schema_id": "SCHEMA_01",
+      "source_id": "candidate_year"
+    },
+    {
+      "ledger_item_id": "RECON_002",
+      "schema_id": "SCHEMA_02",
+      "source_id": "lineage"
+    },
+    {
+      "ledger_item_id": "RECON_003",
+      "schema_id": "SCHEMA_03",
+      "source_id": "walk_forward"
+    },
+    {
+      "ledger_item_id": "RECON_004",
+      "schema_id": "SCHEMA_03",
+      "source_id": "walk_forward"
+    },
+    {
+      "ledger_item_id": "RECON_005",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_005",
+      "schema_id": "SCHEMA_05",
+      "source_id": "family"
+    },
+    {
+      "ledger_item_id": "RECON_006",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_006",
+      "schema_id": "SCHEMA_06",
+      "source_id": "members"
+    },
+    {
+      "ledger_item_id": "RECON_007",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_007",
+      "schema_id": "SCHEMA_02",
+      "source_id": "lineage"
+    },
+    {
+      "ledger_item_id": "RECON_008",
+      "schema_id": "SCHEMA_07",
+      "source_id": "classification"
+    },
+    {
+      "ledger_item_id": "RECON_009",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_009",
+      "schema_id": "SCHEMA_06",
+      "source_id": "members"
+    },
+    {
+      "ledger_item_id": "RECON_010",
+      "schema_id": "SCHEMA_08",
+      "source_id": "baseline"
+    },
+    {
+      "ledger_item_id": "RECON_010",
+      "schema_id": "SCHEMA_09",
+      "source_id": "verification"
+    },
+    {
+      "ledger_item_id": "RECON_011",
+      "schema_id": "SCHEMA_07",
+      "source_id": "classification"
+    },
+    {
+      "ledger_item_id": "RECON_012",
+      "schema_id": "SCHEMA_02",
+      "source_id": "lineage"
+    },
+    {
+      "ledger_item_id": "RECON_013",
+      "schema_id": "SCHEMA_10",
+      "source_id": "parent"
+    },
+    {
+      "ledger_item_id": "RECON_014",
+      "schema_id": "SCHEMA_11",
+      "source_id": "exact_summary"
+    },
+    {
+      "ledger_item_id": "RECON_014",
+      "schema_id": "SCHEMA_12",
+      "source_id": "exact_recon"
+    },
+    {
+      "ledger_item_id": "RECON_015",
+      "schema_id": "SCHEMA_13",
+      "source_id": "r3"
+    },
+    {
+      "ledger_item_id": "RECON_016",
+      "schema_id": "SCHEMA_13",
+      "source_id": "r3"
+    },
+    {
+      "ledger_item_id": "RECON_017",
+      "schema_id": "SCHEMA_13",
+      "source_id": "r3"
+    },
+    {
+      "ledger_item_id": "RECON_018",
+      "schema_id": "SCHEMA_13",
+      "source_id": "r3"
+    },
+    {
+      "ledger_item_id": "RECON_019",
+      "schema_id": "SCHEMA_03",
+      "source_id": "walk_forward"
+    },
+    {
+      "ledger_item_id": "RECON_019",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_020",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_021",
+      "schema_id": "SCHEMA_13",
+      "source_id": "r3"
+    },
+    {
+      "ledger_item_id": "RECON_022",
+      "schema_id": "SCHEMA_13",
+      "source_id": "r3"
+    },
+    {
+      "ledger_item_id": "RECON_023",
+      "schema_id": "SCHEMA_14",
+      "source_id": "manifest"
+    },
+    {
+      "ledger_item_id": "RECON_023",
+      "schema_id": "SCHEMA_15",
+      "source_id": "external"
+    },
+    {
+      "ledger_item_id": "RECON_024",
+      "schema_id": "SCHEMA_05",
+      "source_id": "family"
+    },
+    {
+      "ledger_item_id": "RECON_024",
+      "schema_id": "SCHEMA_07",
+      "source_id": "classification"
+    },
+    {
+      "ledger_item_id": "RECON_025",
+      "schema_id": "SCHEMA_05",
+      "source_id": "family"
+    },
+    {
+      "ledger_item_id": "RECON_026",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_026",
+      "schema_id": "SCHEMA_06",
+      "source_id": "members"
+    },
+    {
+      "ledger_item_id": "RECON_026",
+      "schema_id": "SCHEMA_16",
+      "source_id": "reps"
+    },
+    {
+      "ledger_item_id": "RECON_027",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_027",
+      "schema_id": "SCHEMA_06",
+      "source_id": "members"
+    },
+    {
+      "ledger_item_id": "RECON_027",
+      "schema_id": "SCHEMA_16",
+      "source_id": "reps"
+    },
+    {
+      "ledger_item_id": "RECON_028",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_028",
+      "schema_id": "SCHEMA_06",
+      "source_id": "members"
+    },
+    {
+      "ledger_item_id": "RECON_028",
+      "schema_id": "SCHEMA_16",
+      "source_id": "reps"
+    },
+    {
+      "ledger_item_id": "RECON_029",
+      "schema_id": "SCHEMA_01",
+      "source_id": "candidate_year"
+    },
+    {
+      "ledger_item_id": "RECON_030",
+      "schema_id": "SCHEMA_01",
+      "source_id": "candidate_year"
+    },
+    {
+      "ledger_item_id": "RECON_031",
+      "schema_id": "SCHEMA_01",
+      "source_id": "candidate_year"
+    },
+    {
+      "ledger_item_id": "RECON_032",
+      "schema_id": "SCHEMA_07",
+      "source_id": "classification"
+    },
+    {
+      "ledger_item_id": "RECON_033",
+      "schema_id": "SCHEMA_17",
+      "source_id": "inventory"
+    },
+    {
+      "ledger_item_id": "RECON_033",
+      "schema_id": "SCHEMA_14",
+      "source_id": "manifest"
+    },
+    {
+      "ledger_item_id": "RECON_034",
+      "schema_id": "SCHEMA_07",
+      "source_id": "classification"
+    },
+    {
+      "ledger_item_id": "RECON_035",
+      "schema_id": "SCHEMA_05",
+      "source_id": "family"
+    },
+    {
+      "ledger_item_id": "RECON_036",
+      "schema_id": "SCHEMA_02",
+      "source_id": "lineage"
+    },
+    {
+      "ledger_item_id": "RECON_037",
+      "schema_id": "SCHEMA_10",
+      "source_id": "parent"
+    },
+    {
+      "ledger_item_id": "RECON_038",
+      "schema_id": "SCHEMA_18",
+      "source_id": "templates"
+    },
+    {
+      "ledger_item_id": "RECON_038",
+      "schema_id": "SCHEMA_19",
+      "source_id": "methodology"
+    },
+    {
+      "ledger_item_id": "RECON_038",
+      "schema_id": "SCHEMA_20",
+      "source_id": "executive"
+    },
+    {
+      "ledger_item_id": "RECON_039",
+      "schema_id": "SCHEMA_21",
+      "source_id": "tree"
+    },
+    {
+      "ledger_item_id": "RECON_039",
+      "schema_id": "SCHEMA_14",
+      "source_id": "manifest"
+    },
+    {
+      "ledger_item_id": "RECON_040",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_040",
+      "schema_id": "SCHEMA_07",
+      "source_id": "classification"
+    },
+    {
+      "ledger_item_id": "RECON_041",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_041",
+      "schema_id": "SCHEMA_06",
+      "source_id": "members"
+    },
+    {
+      "ledger_item_id": "RECON_042",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_042",
+      "schema_id": "SCHEMA_02",
+      "source_id": "lineage"
+    },
+    {
+      "ledger_item_id": "RECON_043",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_043",
+      "schema_id": "SCHEMA_10",
+      "source_id": "parent"
+    },
+    {
+      "ledger_item_id": "RECON_044",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_044",
+      "schema_id": "SCHEMA_06",
+      "source_id": "members"
+    },
+    {
+      "ledger_item_id": "RECON_045",
+      "schema_id": "SCHEMA_11",
+      "source_id": "exact_summary"
+    },
+    {
+      "ledger_item_id": "RECON_045",
+      "schema_id": "SCHEMA_12",
+      "source_id": "exact_recon"
+    },
+    {
+      "ledger_item_id": "RECON_046",
+      "schema_id": "SCHEMA_11",
+      "source_id": "exact_summary"
+    },
+    {
+      "ledger_item_id": "RECON_047",
+      "schema_id": "SCHEMA_05",
+      "source_id": "family"
+    },
+    {
+      "ledger_item_id": "RECON_048",
+      "schema_id": "SCHEMA_10",
+      "source_id": "parent"
+    },
+    {
+      "ledger_item_id": "RECON_049",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_049",
+      "schema_id": "SCHEMA_07",
+      "source_id": "classification"
+    },
+    {
+      "ledger_item_id": "RECON_050",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_050",
+      "schema_id": "SCHEMA_02",
+      "source_id": "lineage"
+    },
+    {
+      "ledger_item_id": "RECON_051",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_051",
+      "schema_id": "SCHEMA_10",
+      "source_id": "parent"
+    },
+    {
+      "ledger_item_id": "RECON_052",
+      "schema_id": "SCHEMA_03",
+      "source_id": "walk_forward"
+    },
+    {
+      "ledger_item_id": "RECON_052",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_053",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_054",
+      "schema_id": "SCHEMA_07",
+      "source_id": "classification"
+    },
+    {
+      "ledger_item_id": "RECON_055",
+      "schema_id": "SCHEMA_07",
+      "source_id": "classification"
+    },
+    {
+      "ledger_item_id": "RECON_056",
+      "schema_id": "SCHEMA_21",
+      "source_id": "tree"
+    },
+    {
+      "ledger_item_id": "RECON_056",
+      "schema_id": "SCHEMA_14",
+      "source_id": "manifest"
+    },
+    {
+      "ledger_item_id": "RECON_057",
+      "schema_id": "SCHEMA_03",
+      "source_id": "walk_forward"
+    },
+    {
+      "ledger_item_id": "RECON_057",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_058",
+      "schema_id": "SCHEMA_03",
+      "source_id": "walk_forward"
+    },
+    {
+      "ledger_item_id": "RECON_058",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_059",
+      "schema_id": "SCHEMA_21",
+      "source_id": "tree"
+    },
+    {
+      "ledger_item_id": "RECON_059",
+      "schema_id": "SCHEMA_14",
+      "source_id": "manifest"
+    },
+    {
+      "ledger_item_id": "RECON_060",
+      "schema_id": "SCHEMA_03",
+      "source_id": "walk_forward"
+    },
+    {
+      "ledger_item_id": "RECON_060",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_061",
+      "schema_id": "SCHEMA_03",
+      "source_id": "walk_forward"
+    },
+    {
+      "ledger_item_id": "RECON_061",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_062",
+      "schema_id": "SCHEMA_03",
+      "source_id": "walk_forward"
+    },
+    {
+      "ledger_item_id": "RECON_063",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_064",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    },
+    {
+      "ledger_item_id": "RECON_065",
+      "schema_id": "SCHEMA_04",
+      "source_id": "validation"
+    }
+  ],
+  "ledger_count": 65,
+  "row_count": 100,
+  "schema_version": "1.0"
+}

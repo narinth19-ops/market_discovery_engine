@@ -1,0 +1,25 @@
+{
+  "artifact": "A7_R4_TRANSITIVE_AUTHORITY_CLOSURE",
+  "authority_package_version": 4,
+  "upstream_package_identity": "sha256:e3f7e3a065670d28798cb8711da2b5a2eb7b97326978d9826172848cd53b66a9",
+  "root_cause": "R3_TRANSITIVE_AUTHORITY_REFERENCES_NOT_RECOMPUTED",
+  "missing_symbol_closed": true,
+  "added_symbol": "A1_S21_MANIFEST_CONTRACT_AUTHORITY",
+  "manifest_contract_authority_identity": "sha256:7d6f3460f66fb2dc9f692abb57a67cf354b6733972496be54e0406b9802e5b91",
+  "acyclic_reference_chain_recomputed": true,
+  "reference_chain": {
+    "ledger_binding": "sha256:cb5e63a42cd7fdfd0b03225fff9c17248100f183cc4d55af2a91397b88b07b76",
+    "resource_policy": "sha256:db96d2b5445d8dbc9c1db948edd07b987b8fa8feb939fd9aa4e2d1002b247305",
+    "output_shape": "sha256:bd401765dc579ca3332a8103fcbe610df1360953b94290ded72a3e779406d144",
+    "semantic_core": "sha256:abc3a310861774dbd8897cd606640cccbe0166237c6a697f6443119b6cdbc694",
+    "closed_primitive_contracts": "sha256:3ae17514ef4f080825bd588086d487f12ca5684967a4be31707e12aae991e8c3",
+    "registry_transcription": "sha256:1bcc5999ccfad4599b027a2871a60f1e30fb332e163e8fe11ab7a3e7fc4e162c"
+  },
+  "r3_package_modified": false,
+  "scientific_invariance": {
+    "candidate_semantics_changed": false,
+    "statistical_semantics_changed": false,
+    "reconciliation_expected_values_changed": false,
+    "primitive_semantics_changed": false
+  }
+}

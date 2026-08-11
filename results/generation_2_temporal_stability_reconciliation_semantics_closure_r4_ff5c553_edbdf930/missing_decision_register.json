@@ -1,0 +1,29 @@
+{
+  "contract_completion_blockers": [
+    {
+      "affected_ledger_items": [
+        "ALL_65"
+      ],
+      "ambiguity_class": "A1",
+      "blocker_id": "B-A1",
+      "description": "Instantiate all 21 exact typed source schemas from authoritative producer/output contracts; unresolved fields must fail under D-A1-01."
+    },
+    {
+      "affected_ledger_items": [
+        "ALL_65"
+      ],
+      "ambiguity_class": "A7",
+      "blocker_id": "B-A7",
+      "description": "Replace all 31 unconstrained JSON Schema properties with closed schemas and validate mandatory examples/cross-field AST."
+    }
+  ],
+  "decisions": [],
+  "missing_owner_decision_count": 0,
+  "schema_version": "2.0",
+  "authority_revision": {
+    "authority_package_version": 3,
+    "revision": "A7_VALIDATED_MANIFEST_TREE_BRIDGE",
+    "upstream_inventory_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+    "added_primitive_id": "LOAD_VALIDATED_MANIFEST_TREE"
+  }
+}

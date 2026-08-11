@@ -1,0 +1,181 @@
+{
+  "contracts": [
+    {
+      "NaN": "never equal",
+      "comparison_fields": [
+        "candidate",
+        "test_year",
+        "count",
+        "mean_r",
+        "median_r",
+        "win_rate",
+        "gross_profit",
+        "gross_loss",
+        "profit_factor",
+        "train_start_year",
+        "train_end_year",
+        "q1_atr",
+        "q2_atr",
+        "q1_range_compression",
+        "q2_range_compression",
+        "q1_parkinson_volatility",
+        "q2_parkinson_volatility"
+      ],
+      "conflicting_definition": "at least one ordered comparison field not typed-equal",
+      "duplicate_class": "conflicting",
+      "duplicate_group_count": "number of keys with group_size > 1",
+      "equality": "typed normalized equality after frozen parse",
+      "evidence": {
+        "artifact": "/Users/narinthongyoo/market_discovery_engine/results/generation_2_temporal_stability_preregistration_r3_complete_ff5c553_cf0b99aa/preregistration_contract.json",
+        "json_pointer": "/normalized_record_equality_contract/candidate_year"
+      },
+      "evidence_class": "AUTHORITATIVE_EXISTING_RULE",
+      "excluded_fields": [],
+      "failure": "fail_closed",
+      "identical_definition": "all ordered comparison fields typed-equal",
+      "identity_key": [
+        "candidate",
+        "test_year"
+      ],
+      "ledger_item_id": "RECON_003",
+      "null": "null equals null only",
+      "row_order_matters": false,
+      "signed_zero": "equal where neutral",
+      "status": "RESOLVED",
+      "surplus_count": "sum over duplicate groups of group_size - 1"
+    },
+    {
+      "NaN": "never equal",
+      "comparison_fields": [
+        "candidate",
+        "test_year",
+        "count",
+        "mean_r",
+        "median_r",
+        "win_rate",
+        "gross_profit",
+        "gross_loss",
+        "profit_factor",
+        "train_start_year",
+        "train_end_year",
+        "q1_atr",
+        "q2_atr",
+        "q1_range_compression",
+        "q2_range_compression",
+        "q1_parkinson_volatility",
+        "q2_parkinson_volatility"
+      ],
+      "conflicting_definition": "at least one ordered comparison field not typed-equal",
+      "duplicate_class": "identical",
+      "duplicate_group_count": "number of keys with group_size > 1",
+      "equality": "typed normalized equality after frozen parse",
+      "evidence": {
+        "artifact": "/Users/narinthongyoo/market_discovery_engine/results/generation_2_temporal_stability_preregistration_r3_complete_ff5c553_cf0b99aa/preregistration_contract.json",
+        "json_pointer": "/normalized_record_equality_contract/candidate_year"
+      },
+      "evidence_class": "AUTHORITATIVE_EXISTING_RULE",
+      "excluded_fields": [],
+      "failure": "fail_closed",
+      "identical_definition": "all ordered comparison fields typed-equal",
+      "identity_key": [
+        "candidate",
+        "test_year"
+      ],
+      "ledger_item_id": "RECON_004",
+      "null": "null equals null only",
+      "row_order_matters": false,
+      "signed_zero": "equal where neutral",
+      "status": "RESOLVED",
+      "surplus_count": "sum over duplicate groups of group_size - 1"
+    },
+    {
+      "NaN": "never equal",
+      "comparison_fields": [
+        "candidate",
+        "years_tested",
+        "total_trades",
+        "mean_profit_factor",
+        "median_profit_factor",
+        "mean_r",
+        "profitable_years",
+        "consistency",
+        "robustness_score",
+        "sample_size",
+        "mean_return",
+        "effect_size",
+        "statistical_power",
+        "p_value",
+        "fdr_rank",
+        "fdr_threshold",
+        "adjusted_p_value",
+        "is_significant"
+      ],
+      "conflicting_definition": "at least one ordered comparison field not typed-equal",
+      "duplicate_class": "conflicting",
+      "duplicate_group_count": "number of keys with group_size > 1",
+      "equality": "typed normalized equality after frozen parse",
+      "evidence": {
+        "artifact": "/Users/narinthongyoo/market_discovery_engine/results/generation_2_temporal_stability_preregistration_r3_complete_ff5c553_cf0b99aa/preregistration_contract.json",
+        "json_pointer": "/normalized_record_equality_contract/validation"
+      },
+      "evidence_class": "AUTHORITATIVE_EXISTING_RULE",
+      "excluded_fields": [],
+      "failure": "fail_closed",
+      "identical_definition": "all ordered comparison fields typed-equal",
+      "identity_key": [
+        "candidate"
+      ],
+      "ledger_item_id": "RECON_064",
+      "null": "null equals null only",
+      "row_order_matters": false,
+      "signed_zero": "equal where neutral",
+      "status": "RESOLVED",
+      "surplus_count": "sum over duplicate groups of group_size - 1"
+    },
+    {
+      "NaN": "never equal",
+      "comparison_fields": [
+        "candidate",
+        "years_tested",
+        "total_trades",
+        "mean_profit_factor",
+        "median_profit_factor",
+        "mean_r",
+        "profitable_years",
+        "consistency",
+        "robustness_score",
+        "sample_size",
+        "mean_return",
+        "effect_size",
+        "statistical_power",
+        "p_value",
+        "fdr_rank",
+        "fdr_threshold",
+        "adjusted_p_value",
+        "is_significant"
+      ],
+      "conflicting_definition": "at least one ordered comparison field not typed-equal",
+      "duplicate_class": "identical",
+      "duplicate_group_count": "number of keys with group_size > 1",
+      "equality": "typed normalized equality after frozen parse",
+      "evidence": {
+        "artifact": "/Users/narinthongyoo/market_discovery_engine/results/generation_2_temporal_stability_preregistration_r3_complete_ff5c553_cf0b99aa/preregistration_contract.json",
+        "json_pointer": "/normalized_record_equality_contract/validation"
+      },
+      "evidence_class": "AUTHORITATIVE_EXISTING_RULE",
+      "excluded_fields": [],
+      "failure": "fail_closed",
+      "identical_definition": "all ordered comparison fields typed-equal",
+      "identity_key": [
+        "candidate"
+      ],
+      "ledger_item_id": "RECON_065",
+      "null": "null equals null only",
+      "row_order_matters": false,
+      "signed_zero": "equal where neutral",
+      "status": "RESOLVED",
+      "surplus_count": "sum over duplicate groups of group_size - 1"
+    }
+  ],
+  "schema_version": "1.0"
+}
