@@ -7,6 +7,7 @@ from src.research.temporal_stability.source_contract_domain import (
     AuthorityBinding,
     DatasetContract,
     FieldContract,
+    FutureManifestContractAuthority,
     FuturePackageContractAuthority,
     LogicalViewCardinalityContract,
     LogicalViewContract,
@@ -485,6 +486,54 @@ def _invocation_runtime_contract(
     )
 
 
+_FUTURE_MANIFEST_CONTRACT_AUTHORITY: Final = (
+    FutureManifestContractAuthority(
+        contract_identity=(
+            "sha256:"
+            "7d6f3460f66fb2dc9f692abb57a67cf3"
+            "54b6733972496be54e0406b9802e5b91"
+        ),
+        contract_version=1,
+        source_contract_id="S13",
+        source_artifact_sha256=(
+            "283556191a0e960f7c1817c3805ea3face"
+            "f3830fa4fe2cb5d99d1486245d2d10"
+        ),
+        schema_json_pointer="/future_json_schemas/manifest.json",
+        manifest_json_pointer="/future_manifest_contract",
+        publication_json_pointer="/future_publication_contract",
+        run_identity_json_pointer="/future_run_identity_contract",
+        required_document_keys=(
+            "schema_version",
+            "run_id",
+            "ordered_artifacts",
+            "artifacts",
+        ),
+        schema_version=1,
+        run_id_grammar="sha256:<64 lowercase hexadecimal>",
+        run_id_authority_field="scientific_run_identity",
+        ordered_artifacts=(
+            "executive_summary.md",
+            "input_inventory.json",
+            "markdown_templates.json",
+            "methodology.md",
+            "provenance.json",
+            "reconciliation.json",
+            "temporal_candidate_classification.csv",
+            "temporal_candidate_family_membership.csv",
+            "temporal_candidate_year_evidence.csv",
+            "temporal_exact_zero_reconciliation.csv",
+            "temporal_family_summary.csv",
+            "temporal_family_year_summary.csv",
+            "temporal_summary.json",
+        ),
+        artifact_value_keys=("bytes", "sha256"),
+        manifest_path="manifest.json",
+        manifest_self_excluded=True,
+        exact_document_keys=True,
+        canonical_json_required=True,
+    )
+)
 _FUTURE_PACKAGE_CONTRACT_AUTHORITY: Final = FuturePackageContractAuthority(
     contract_identity=(
         "sha256:d5d6128fbef86af3a7f9d951bfad4ed20224c3803756a1237912e719a59d88b1"
@@ -517,6 +566,9 @@ _FUTURE_PACKAGE_CONTRACT_AUTHORITY: Final = FuturePackageContractAuthority(
     manifest_path="manifest.json",
     prohibited_paths=("research_manifest.json",),
     allow_nested_declared_paths=False,
+    manifest_contract_authority=(
+        _FUTURE_MANIFEST_CONTRACT_AUTHORITY
+    ),
 )
 _S08_RUNTIME_CONTRACT: Final = _invocation_runtime_contract(
     RuntimeObservationRole.BASELINE,
@@ -1046,9 +1098,14 @@ def _validate_registry() -> None:
             raise RuntimeError("A1 runtime pair metadata is incompatible")
     s21_runtime = runtime_contracts["S21"]
     authority = _FUTURE_PACKAGE_CONTRACT_AUTHORITY
+    manifest_authority = _FUTURE_MANIFEST_CONTRACT_AUTHORITY
     if (
         s21_runtime is None
         or type(authority) is not FuturePackageContractAuthority
+        or type(manifest_authority)
+        is not FutureManifestContractAuthority
+        or authority.manifest_contract_authority
+        is not manifest_authority
         or s21_runtime.runtime_contract_version != 2
         or s21_runtime.future_package_contract_authority is not authority
         or s21_runtime.role is not authority.role

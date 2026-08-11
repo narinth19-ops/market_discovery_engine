@@ -1092,6 +1092,157 @@ def _validate_static_runtime_path(path: str, *, allow_nested: bool) -> None:
 
 
 @dataclass(frozen=True)
+class FutureManifestContractAuthority:
+    contract_identity: str
+    contract_version: int
+    source_contract_id: str
+    source_artifact_sha256: str
+    schema_json_pointer: str
+    manifest_json_pointer: str
+    publication_json_pointer: str
+    run_identity_json_pointer: str
+    required_document_keys: tuple[str, ...]
+    schema_version: int
+    run_id_grammar: str
+    run_id_authority_field: str
+    ordered_artifacts: tuple[str, ...]
+    artifact_value_keys: tuple[str, ...]
+    manifest_path: str
+    manifest_self_excluded: bool
+    exact_document_keys: bool
+    canonical_json_required: bool
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.contract_identity) is not str
+            or len(self.contract_identity) != 71
+            or not self.contract_identity.startswith("sha256:")
+            or any(
+                character not in "0123456789abcdef"
+                for character in self.contract_identity[7:]
+            )
+        ):
+            raise ValueError(
+                "manifest contract identity must be prefixed lowercase SHA-256"
+            )
+
+        _require_exact_positive_int(
+            self.contract_version,
+            "manifest contract version",
+        )
+
+        if (
+            type(self.source_contract_id) is not str
+            or not self.source_contract_id
+        ):
+            raise ValueError(
+                "manifest source contract must be an exact nonempty string"
+            )
+
+        if (
+            type(self.source_artifact_sha256) is not str
+            or len(self.source_artifact_sha256) != 64
+            or any(
+                character not in "0123456789abcdef"
+                for character in self.source_artifact_sha256
+            )
+        ):
+            raise ValueError(
+                "manifest source artifact must be raw lowercase SHA-256"
+            )
+
+        pointer_fields = (
+            (
+                self.schema_json_pointer,
+                "schema_json_pointer",
+            ),
+            (
+                self.manifest_json_pointer,
+                "manifest_json_pointer",
+            ),
+            (
+                self.publication_json_pointer,
+                "publication_json_pointer",
+            ),
+            (
+                self.run_identity_json_pointer,
+                "run_identity_json_pointer",
+            ),
+        )
+        for pointer, field_name in pointer_fields:
+            if (
+                type(pointer) is not str
+                or not pointer.startswith("/")
+            ):
+                raise ValueError(
+                    f"{field_name} must be an absolute JSON Pointer"
+                )
+
+        _require_exact_string_tuple(
+            self.required_document_keys,
+            "manifest document keys",
+        )
+        _require_exact_positive_int(
+            self.schema_version,
+            "manifest schema version",
+        )
+
+        if (
+            type(self.run_id_grammar) is not str
+            or not self.run_id_grammar
+        ):
+            raise ValueError(
+                "run_id_grammar must be an exact nonempty string"
+            )
+        if (
+            type(self.run_id_authority_field) is not str
+            or not self.run_id_authority_field
+        ):
+            raise ValueError(
+                "run_id_authority_field must be an exact nonempty string"
+            )
+
+        _require_exact_string_tuple(
+            self.ordered_artifacts,
+            "manifest artifact order",
+        )
+        _require_exact_string_tuple(
+            self.artifact_value_keys,
+            "manifest artifact value keys",
+        )
+
+        for artifact_path in self.ordered_artifacts:
+            _validate_static_runtime_path(
+                artifact_path,
+                allow_nested=False,
+            )
+        _validate_static_runtime_path(
+            self.manifest_path,
+            allow_nested=False,
+        )
+
+        for value, field_name in (
+            (
+                self.manifest_self_excluded,
+                "manifest_self_excluded",
+            ),
+            (
+                self.exact_document_keys,
+                "exact_document_keys",
+            ),
+            (
+                self.canonical_json_required,
+                "canonical_json_required",
+            ),
+        ):
+            if type(value) is not bool:
+                raise TypeError(
+                    f"{field_name} must be an exact boolean"
+                )
+
+
+
+@dataclass(frozen=True)
 class FuturePackageContractAuthority:
     contract_identity: str
     contract_version: int
@@ -1105,6 +1256,7 @@ class FuturePackageContractAuthority:
     manifest_path: str
     prohibited_paths: tuple[str, ...]
     allow_nested_declared_paths: bool
+    manifest_contract_authority: FutureManifestContractAuthority
 
     def __post_init__(self) -> None:
         if (
@@ -1161,6 +1313,14 @@ class FuturePackageContractAuthority:
 
         if self.declared_inventory[-1] != self.manifest_path:
             raise ValueError("future package manifest must be the final inventory entry")
+
+        manifest_authority = self.manifest_contract_authority
+        if type(manifest_authority) is not FutureManifestContractAuthority:
+            raise TypeError(
+                "manifest_contract_authority must be an exact "
+                "FutureManifestContractAuthority"
+            )
+        manifest_authority.__post_init__()
 
 
 @dataclass(frozen=True)

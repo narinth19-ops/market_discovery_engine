@@ -1789,6 +1789,7 @@ FUTURE_PACKAGE_AUTHORITY_FIELDS = (
     "manifest_path",
     "prohibited_paths",
     "allow_nested_declared_paths",
+    "manifest_contract_authority",
 )
 FUTURE_PACKAGE_CANONICAL_BYTES = (
     b'{"authority_kind":"MDE_FUTURE_TEMPORAL_PACKAGE_CONTRACT",'
@@ -2095,3 +2096,282 @@ def test_s21_registry_metadata_has_no_publication_core_or_a7_dependency() -> Non
         assert not any(
             _is_forbidden_s21_dependency(name) for name in imported_modules
         )
+
+# A1 S21 MANIFEST-CONTRACT AUTHORITY RED
+
+FUTURE_MANIFEST_CONTRACT_IDENTITY = (
+    "sha256:"
+    "7d6f3460f66fb2dc9f692abb57a67cf354b6733972496be54e0406b9802e5b91"
+)
+FUTURE_MANIFEST_ORDER = (
+    "executive_summary.md",
+    "input_inventory.json",
+    "markdown_templates.json",
+    "methodology.md",
+    "provenance.json",
+    "reconciliation.json",
+    "temporal_candidate_classification.csv",
+    "temporal_candidate_family_membership.csv",
+    "temporal_candidate_year_evidence.csv",
+    "temporal_exact_zero_reconciliation.csv",
+    "temporal_family_summary.csv",
+    "temporal_family_year_summary.csv",
+    "temporal_summary.json",
+)
+FUTURE_MANIFEST_DOCUMENT_KEYS = (
+    "schema_version",
+    "run_id",
+    "ordered_artifacts",
+    "artifacts",
+)
+FUTURE_MANIFEST_ARTIFACT_VALUE_KEYS = (
+    "bytes",
+    "sha256",
+)
+
+
+def _future_manifest_authority() -> object:
+    return _future_package_authority().manifest_contract_authority
+
+
+def test_future_manifest_contract_authority_domain_boundary_exists() -> None:
+    authority_type = domain.FutureManifestContractAuthority
+
+    assert is_dataclass(authority_type)
+    assert authority_type.__dataclass_params__.frozen is True
+    assert tuple(field.name for field in fields(authority_type)) == (
+        "contract_identity",
+        "contract_version",
+        "source_contract_id",
+        "source_artifact_sha256",
+        "schema_json_pointer",
+        "manifest_json_pointer",
+        "publication_json_pointer",
+        "run_identity_json_pointer",
+        "required_document_keys",
+        "schema_version",
+        "run_id_grammar",
+        "run_id_authority_field",
+        "ordered_artifacts",
+        "artifact_value_keys",
+        "manifest_path",
+        "manifest_self_excluded",
+        "exact_document_keys",
+        "canonical_json_required",
+    )
+
+
+def test_s21_owns_exact_manifest_contract_authority() -> None:
+    package_authority = _future_package_authority()
+    manifest_authority = _future_manifest_authority()
+
+    assert type(manifest_authority) is domain.FutureManifestContractAuthority
+    assert package_authority.manifest_contract_authority is manifest_authority
+    assert manifest_authority.contract_identity == (
+        FUTURE_MANIFEST_CONTRACT_IDENTITY
+    )
+    assert manifest_authority.contract_version == 1
+
+    assert package_authority.contract_identity == (
+        FUTURE_PACKAGE_CONTRACT_IDENTITY
+    )
+
+
+def test_future_manifest_authority_binds_exact_s13_sources() -> None:
+    authority = _future_manifest_authority()
+
+    assert authority.source_contract_id == "S13"
+    assert authority.source_artifact_sha256 == (
+        "283556191a0e960f7c1817c3805ea3face"
+        "f3830fa4fe2cb5d99d1486245d2d10"
+    )
+    assert authority.schema_json_pointer == (
+        "/future_json_schemas/manifest.json"
+    )
+    assert authority.manifest_json_pointer == (
+        "/future_manifest_contract"
+    )
+    assert authority.publication_json_pointer == (
+        "/future_publication_contract"
+    )
+    assert authority.run_identity_json_pointer == (
+        "/future_run_identity_contract"
+    )
+
+
+def test_future_manifest_authority_freezes_exact_document_contract() -> None:
+    authority = _future_manifest_authority()
+
+    assert authority.required_document_keys == (
+        FUTURE_MANIFEST_DOCUMENT_KEYS
+    )
+    assert authority.schema_version == 1
+    assert authority.run_id_grammar == (
+        "sha256:<64 lowercase hexadecimal>"
+    )
+    assert authority.run_id_authority_field == (
+        "scientific_run_identity"
+    )
+    assert authority.artifact_value_keys == (
+        FUTURE_MANIFEST_ARTIFACT_VALUE_KEYS
+    )
+    assert authority.manifest_path == "manifest.json"
+    assert authority.manifest_self_excluded is True
+    assert authority.exact_document_keys is True
+    assert authority.canonical_json_required is True
+
+
+def test_future_manifest_authority_freezes_exact_manifest_order() -> None:
+    authority = _future_manifest_authority()
+
+    assert authority.ordered_artifacts == FUTURE_MANIFEST_ORDER
+    assert len(authority.ordered_artifacts) == 13
+    assert authority.ordered_artifacts == tuple(
+        sorted(authority.ordered_artifacts)
+    )
+    assert "manifest.json" not in authority.ordered_artifacts
+    assert set(authority.ordered_artifacts) == (
+        set(S21_DECLARED_INVENTORY) - {"manifest.json"}
+    )
+
+
+def test_future_manifest_authority_is_deeply_immutable() -> None:
+    authority = _future_manifest_authority()
+
+    _assert_no_mutable_container(authority)
+
+    with pytest.raises(FrozenInstanceError):
+        authority.schema_version = 2  # type: ignore[misc]
+
+    with pytest.raises(FrozenInstanceError):
+        authority.ordered_artifacts = ()  # type: ignore[misc]
+
+
+STRUCTURALLY_INVALID_FUTURE_MANIFEST_AUTHORITIES = (
+    {"contract_identity": "0" * 64},
+    {"contract_identity": "sha256:" + "A" * 64},
+    {"contract_version": True},
+    {"contract_version": 0},
+    {"source_contract_id": ""},
+    {"source_contract_id": b"S13"},
+    {"source_artifact_sha256": "sha256:" + "0" * 64},
+    {"source_artifact_sha256": "A" * 64},
+    {"schema_json_pointer": "#/manifest"},
+    {"manifest_json_pointer": b"/future_manifest_contract"},
+    {"publication_json_pointer": ""},
+    {"run_identity_json_pointer": "relative"},
+    {"required_document_keys": list(FUTURE_MANIFEST_DOCUMENT_KEYS)},
+    {"required_document_keys": ("schema_version", "schema_version")},
+    {"schema_version": True},
+    {"schema_version": 0},
+    {"run_id_grammar": ""},
+    {"run_id_authority_field": b"scientific_run_identity"},
+    {"ordered_artifacts": list(FUTURE_MANIFEST_ORDER)},
+    {"ordered_artifacts": ("../escape",)},
+    {"artifact_value_keys": ["bytes", "sha256"]},
+    {"artifact_value_keys": ("bytes", "bytes")},
+    {"manifest_path": ""},
+    {"manifest_path": "../manifest.json"},
+    {"manifest_self_excluded": 1},
+    {"exact_document_keys": 1},
+    {"canonical_json_required": 1},
+)
+
+LOCALLY_VALID_NONCANONICAL_FUTURE_MANIFEST_AUTHORITIES = (
+    {"contract_identity": "sha256:" + "0" * 64},
+    {"contract_version": 2},
+    {"source_contract_id": "S14"},
+    {"source_artifact_sha256": "0" * 64},
+    {"schema_json_pointer": "/other_schema"},
+    {"manifest_json_pointer": "/other_manifest_contract"},
+    {"publication_json_pointer": "/other_publication_contract"},
+    {"run_identity_json_pointer": "/other_run_identity_contract"},
+    {"required_document_keys": FUTURE_MANIFEST_DOCUMENT_KEYS[:-1]},
+    {"schema_version": 2},
+    {"run_id_grammar": "sha256:any"},
+    {"run_id_authority_field": "execution_identity"},
+    {"ordered_artifacts": FUTURE_MANIFEST_ORDER[::-1]},
+    {"artifact_value_keys": ("sha256", "bytes")},
+    {"manifest_path": "other.json"},
+    {"manifest_self_excluded": False},
+    {"exact_document_keys": False},
+    {"canonical_json_required": False},
+)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    STRUCTURALLY_INVALID_FUTURE_MANIFEST_AUTHORITIES,
+)
+def test_future_manifest_authority_rejects_structurally_invalid_values(
+    changes: dict[str, object],
+) -> None:
+    with pytest.raises((TypeError, ValueError)):
+        replace(_future_manifest_authority(), **changes)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    LOCALLY_VALID_NONCANONICAL_FUTURE_MANIFEST_AUTHORITIES,
+)
+def test_future_manifest_authority_locally_valid_noncanonical_values_construct(
+    changes: dict[str, object],
+) -> None:
+    authority = replace(_future_manifest_authority(), **changes)
+
+    assert type(authority) is domain.FutureManifestContractAuthority
+    for field_name, expected in changes.items():
+        assert getattr(authority, field_name) == expected
+
+
+def test_future_package_authority_rejects_missing_or_wrong_manifest_authority(
+) -> None:
+    package_authority = _future_package_authority()
+
+    for invalid in (None, object()):
+        with pytest.raises((TypeError, ValueError)):
+            replace(
+                package_authority,
+                manifest_contract_authority=invalid,
+            )
+
+
+@pytest.mark.parametrize(
+    "changes",
+    LOCALLY_VALID_NONCANONICAL_FUTURE_MANIFEST_AUTHORITIES,
+)
+def test_registry_rejects_mutated_s21_manifest_authority(
+    monkeypatch: pytest.MonkeyPatch,
+    changes: dict[str, object],
+) -> None:
+    package_authority = _future_package_authority()
+    mutated_manifest_authority = replace(
+        _future_manifest_authority(),
+        **changes,
+    )
+    mutated_package_authority = replace(
+        package_authority,
+        manifest_contract_authority=mutated_manifest_authority,
+    )
+    mutated_runtime = replace(
+        _runtime_contract("S21"),
+        future_package_contract_authority=mutated_package_authority,
+    )
+    mutated_source = replace(
+        _source("S21"),
+        runtime_observation_contract=mutated_runtime,
+    )
+    monkeypatch.setattr(
+        registry,
+        "SOURCE_CONTRACTS",
+        _registry_with_replaced_source(mutated_source),
+    )
+
+    with pytest.raises(RuntimeError):
+        registry._validate_registry()
+
+
+def test_s08_and_s09_have_no_manifest_contract_authority() -> None:
+    for source_id in ("S08", "S09"):
+        runtime_contract = _runtime_contract(source_id)
+        assert runtime_contract.future_package_contract_authority is None
