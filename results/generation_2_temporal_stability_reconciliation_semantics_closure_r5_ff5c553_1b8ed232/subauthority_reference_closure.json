@@ -1,0 +1,24 @@
+{
+  "artifact": "A7_R5_SUBAUTHORITY_REFERENCE_CLOSURE",
+  "authority_package_version": 5,
+  "upstream_package_identity": "sha256:edbdf930aa9cb40f0fa03215faa8994ad2b6b202a945ff201e0ea36ff54b103e",
+  "root_cause": "R4_WHOLE_AUTHORITY_UPDATED_WITHOUT_SELECTOR_BOUND_REFERENCES",
+  "corrected_symbols": [
+    "CANDIDATE_GRAMMAR",
+    "FAMILY_ENUM",
+    "FAMILY_MAPPING_AUTHORITY"
+  ],
+  "correct_parent_authority_identity": "sha256:bd401765dc579ca3332a8103fcbe610df1360953b94290ded72a3e779406d144",
+  "replaced_only_parent_authority_identity": true,
+  "reference_classes_preserved": true,
+  "selectors_preserved": true,
+  "consumer_inventories_preserved": true,
+  "r4_package_modified": false,
+  "scientific_invariance": {
+    "candidate_semantics_changed": false,
+    "statistical_semantics_changed": false,
+    "reconciliation_expected_values_changed": false,
+    "primitive_semantics_changed": false,
+    "selector_meanings_changed": false
+  }
+}

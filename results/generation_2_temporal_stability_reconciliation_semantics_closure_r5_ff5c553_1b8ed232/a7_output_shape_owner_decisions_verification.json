@@ -1,0 +1,57 @@
+{
+  "verification_kind": "MDE_A7_OUTPUT_SHAPE_OWNER_DECISIONS_VERIFICATION",
+  "schema_version": 1,
+  "authority_artifact": "a7_output_shape_owner_decisions.json",
+  "authority_artifact_sha256": "e30d1f6ee961743e583802c59fa18458a17d13eeb3576ef595f8067b85e6a3d0",
+  "authority_identity": "sha256:e30d1f6ee961743e583802c59fa18458a17d13eeb3576ef595f8067b85e6a3d0",
+  "ledger_binding_authority_identity": "sha256:851a25f0baff918c1ec2472d4655b470d611987bb274ef2052ba5fa81ccd8219",
+  "resource_policy_authority_identity": "sha256:a34cdbdf7e91d9d13453f452ffc5000ed451045a1497686cdd0f581600085022",
+  "checks": {
+    "top_level_field_inventory_exact": true,
+    "authority_versions_exact": true,
+    "ledger_binding_identity_exact": true,
+    "resource_policy_identity_exact": true,
+    "referenced_verification_artifacts_pass": true,
+    "ordering_vocabulary_exact": true,
+    "duplicate_legacy_mapping_exact": true,
+    "manifest_mode_mapping_exact": true,
+    "group_order_token_exact": true,
+    "join_order_token_exact": true,
+    "field_identity_rules_present": true,
+    "field_reference_rules_present": true,
+    "recon_026_compatible": true,
+    "recon_027_compatible": true,
+    "recon_028_compatible": true,
+    "recon_058_compatible": true,
+    "recon_061_compatible": true,
+    "output_shape_nodes_116_of_116_resolved": true,
+    "new_graph_contradictions_zero": true,
+    "scientific_invariance_pass": true,
+    "deterministic_stored_json_serialization": true,
+    "authority_artifact_sha_reproducible": true,
+    "authority_identity_reproducible": true
+  },
+  "coverage": {
+    "expanded_graph_primitive_nodes": 317,
+    "output_shape_order_nodes_total": 116,
+    "output_shape_order_nodes_resolved": 116,
+    "output_shape_order_nodes_unresolved": 0,
+    "join_chain_previous_blockers_resolved": 17,
+    "cross_product_pipeline_nodes_resolved": 6,
+    "new_graph_contradictions": 0
+  },
+  "normative_authority": false,
+  "result": "PASS",
+  "authority_revision": {
+    "authority_package_version": 3,
+    "revision": "A7_VALIDATED_MANIFEST_TREE_BRIDGE",
+    "upstream_inventory_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+    "added_primitive_id": "LOAD_VALIDATED_MANIFEST_TREE"
+  },
+  "authority_revision_v4": {
+    "authority_package_version": 4,
+    "revision": "TRANSITIVE_AUTHORITY_REFERENCE_CLOSURE",
+    "upstream_package_identity": "sha256:e3f7e3a065670d28798cb8711da2b5a2eb7b97326978d9826172848cd53b66a9",
+    "scientific_change": false
+  }
+}

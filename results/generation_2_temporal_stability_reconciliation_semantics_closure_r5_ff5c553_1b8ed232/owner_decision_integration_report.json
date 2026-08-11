@@ -1,0 +1,50 @@
+{
+  "architecture_changed": false,
+  "conflicts": [],
+  "new_owner_decisions_introduced": false,
+  "owner_decisions": {
+    "D-A5-01": {
+      "approval_source": "owner instruction in current task",
+      "selected_option": "EA-1",
+      "status": "APPROVED",
+      "title": "Signed append-only release register"
+    },
+    "D-A5-02": {
+      "approval_source": "owner instruction in current task",
+      "selected_option": "CP-1",
+      "status": "APPROVED",
+      "title": "Identity-separated executions"
+    },
+    "D-A6-01": {
+      "approval_source": "owner instruction in current task",
+      "selected_option": "PT-1",
+      "status": "APPROVED",
+      "title": "Manifest-root logical tree"
+    }
+  },
+  "propagation": {
+    "D-A5-01": [
+      "acquisition_envelopes.external_attestation",
+      "RECON_023"
+    ],
+    "D-A5-02": [
+      "acquisition_envelopes.comparative_package",
+      "RECON_010"
+    ],
+    "D-A6-01": [
+      "package_tree_contract",
+      "RECON_010",
+      "RECON_039",
+      "RECON_056",
+      "RECON_059"
+    ]
+  },
+  "schema_version": "2.0",
+  "scientific_policy_changed": false,
+  "authority_revision": {
+    "authority_package_version": 3,
+    "revision": "A7_VALIDATED_MANIFEST_TREE_BRIDGE",
+    "upstream_inventory_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+    "added_primitive_id": "LOAD_VALIDATED_MANIFEST_TREE"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "vectors": [
+    {
+      "canonical": "session=London__weekday=Wednesday",
+      "evidence": "CandidateParser docstring frozen at ff5c553c",
+      "input": "session=London__weekday=Wednesday",
+      "parsed": {
+        "session": "London",
+        "weekday": "Wednesday"
+      },
+      "valid": true
+    },
+    {
+      "canonical": "session=London__weekday=Wednesday",
+      "input": "weekday=Wednesday__session=London",
+      "valid_canonical": false,
+      "valid_parse": true
+    },
+    {
+      "failure": "empty candidate",
+      "input": "",
+      "valid": false
+    },
+    {
+      "failure": "missing assignment separator",
+      "input": "session",
+      "valid": false
+    },
+    {
+      "failure": "duplicate property",
+      "input": "session=London__session=NewYork",
+      "valid": false
+    },
+    {
+      "failure": "empty value",
+      "input": "session=",
+      "valid": false
+    },
+    {
+      "canonical": "x=a=b",
+      "input": "x=a=b",
+      "parsed": {
+        "x": "a=b"
+      },
+      "valid": true
+    }
+  ]
+}

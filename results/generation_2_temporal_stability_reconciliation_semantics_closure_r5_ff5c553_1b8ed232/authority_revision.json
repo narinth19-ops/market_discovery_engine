@@ -1,0 +1,71 @@
+{
+  "authority_package_version": 5,
+  "upstream_package": "generation_2_temporal_stability_reconciliation_semantics_closure_r2_ff5c553",
+  "upstream_inventory_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+  "producing_repository_commit": "e07efae75352ab17cf200dd14e1cdffdb33a191c",
+  "copied_byte_identical_files": [
+    "acquisition_envelopes.json",
+    "canonical_candidate_grammar.ebnf",
+    "canonical_candidate_grammar.json",
+    "canonical_candidate_test_vectors.json",
+    "duplicate_check_field_contracts.json",
+    "ledger_source_schema_coverage.json",
+    "markdown_slot_bindings.json",
+    "package_tree_contract.json",
+    "source_schema_registry.json"
+  ],
+  "revised_files": [
+    "a7_ledger_primitive_bindings.json",
+    "a7_ledger_primitive_bindings_verification.json",
+    "a7_output_shape_owner_decisions.json",
+    "a7_output_shape_owner_decisions_verification.json",
+    "a7_registry_transcription_closure.json",
+    "a7_registry_transcription_closure_verification.json",
+    "a7_resource_policy.json",
+    "a7_resource_policy_verification.json",
+    "a7_semantic_core.json",
+    "a7_semantic_core_verification.json",
+    "ambiguity_closure_matrix.json",
+    "closed_primitive_contracts.json",
+    "closed_primitive_contracts_verification.json",
+    "closure_summary.md",
+    "expanded_ledger_graphs.json",
+    "independent_implementation_review.json",
+    "missing_decision_register.json",
+    "owner_decision_integration_report.json",
+    "primitive_parameter_examples.json",
+    "primitive_parameter_schemas.json"
+  ],
+  "new_files": [
+    "a7_manifest_bridge_closure.json",
+    "authority_revision.json",
+    "final_architecture_review.json",
+    "authority_manifest.json"
+  ],
+  "primitive_inventory": {
+    "upstream_count": 31,
+    "revised_count": 32,
+    "added_primitive_id": "LOAD_VALIDATED_MANIFEST_TREE"
+  },
+  "scientific_change": false,
+  "authority_revision_v4": {
+    "authority_package_version": 4,
+    "revision": "TRANSITIVE_AUTHORITY_REFERENCE_CLOSURE",
+    "upstream_package_identity": "sha256:e3f7e3a065670d28798cb8711da2b5a2eb7b97326978d9826172848cd53b66a9",
+    "scientific_change": false
+  },
+  "upstream_package_identity": "sha256:edbdf930aa9cb40f0fa03215faa8994ad2b6b202a945ff201e0ea36ff54b103e",
+  "transitive_reference_chain_recomputed": true,
+  "missing_manifest_authority_symbol_closed": true,
+  "authority_revision_v5": {
+    "authority_package_version": 5,
+    "revision": "SELECTOR_BOUND_SUBAUTHORITY_IDENTITY_CLOSURE",
+    "upstream_package_identity": "sha256:edbdf930aa9cb40f0fa03215faa8994ad2b6b202a945ff201e0ea36ff54b103e",
+    "scientific_change": false
+  },
+  "corrected_subauthority_symbols": [
+    "CANDIDATE_GRAMMAR",
+    "FAMILY_ENUM",
+    "FAMILY_MAPPING_AUTHORITY"
+  ]
+}

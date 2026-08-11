@@ -1,0 +1,1691 @@
+{
+  "authority_kind": "MDE_A7_REGISTRY_TRANSCRIPTION_CLOSURE",
+  "schema_version": 1,
+  "transcription_contract_version": 1,
+  "parent_authority_references": [
+    {
+      "authority_kind": "MDE_A7_CLOSED_PRIMITIVE_CONTRACTS",
+      "authority_identity": "sha256:3ae17514ef4f080825bd588086d487f12ca5684967a4be31707e12aae991e8c3",
+      "version_field": "primitive_registry_version",
+      "version": 1
+    },
+    {
+      "authority_kind": "MDE_A7_SEMANTIC_CORE",
+      "authority_identity": "sha256:abc3a310861774dbd8897cd606640cccbe0166237c6a697f6443119b6cdbc694",
+      "version_field": "semantic_core_contract_version",
+      "version": 1
+    },
+    {
+      "authority_kind": "MDE_A7_OUTPUT_SHAPE_OWNER_DECISIONS",
+      "authority_identity": "sha256:bd401765dc579ca3332a8103fcbe610df1360953b94290ded72a3e779406d144",
+      "version_field": "owner_decision_version",
+      "version": 1
+    },
+    {
+      "authority_kind": "MDE_A7_LEDGER_PRIMITIVE_BINDINGS",
+      "authority_identity": "sha256:cb5e63a42cd7fdfd0b03225fff9c17248100f183cc4d55af2a91397b88b07b76",
+      "version_field": "binding_contract_version",
+      "version": 1
+    },
+    {
+      "authority_kind": "MDE_A7_RESOURCE_POLICY",
+      "authority_identity": "sha256:db96d2b5445d8dbc9c1db948edd07b987b8fa8feb939fd9aa4e2d1002b247305",
+      "version_field": "resource_policy_version",
+      "version": 1
+    }
+  ],
+  "authority_reference_model": {
+    "fields": [
+      "authority_kind",
+      "authority_identity",
+      "authority_version_field",
+      "authority_version",
+      "selector_kind",
+      "selector_value"
+    ],
+    "selector_kinds": [
+      "WHOLE_AUTHORITY",
+      "WHOLE_ARTIFACT",
+      "JSON_POINTER",
+      "SOURCE_CONTRACT_ID",
+      "SOURCE_CONTRACT_SET",
+      "EMBEDDED_BRIDGE",
+      "ARTIFACT_SECTION"
+    ],
+    "selector_value_rules": {
+      "WHOLE_AUTHORITY": "null",
+      "WHOLE_ARTIFACT": "null",
+      "JSON_POINTER": "exact RFC 6901 string",
+      "SOURCE_CONTRACT_ID": "exact nonempty source contract ID",
+      "SOURCE_CONTRACT_SET": "ordered nonempty unique tuple of exact source contract IDs",
+      "EMBEDDED_BRIDGE": "exact owner-defined bridge token",
+      "ARTIFACT_SECTION": "exact owner-defined section selector"
+    },
+    "version_pair_rule": "authority_version_field and authority_version are both non-null or both null",
+    "unknown_symbol": "invalid",
+    "fallback_permitted": false,
+    "normalization_permitted": false
+  },
+  "authority_reference_bindings": [
+    {
+      "symbol": "A1",
+      "reference_class": "STANDALONE_AUTHORITY",
+      "reference": {
+        "authority_kind": "MDE_GENERATION_2_TEMPORAL_STABILITY_A1_AUTHORITATIVE_SOURCE_CONTRACT",
+        "authority_identity": "sha256:83bedcfe702e0ba4c571e147400b2e6ab285d3cc77551421f3d725c0153893f2",
+        "authority_version_field": "contract_version",
+        "authority_version": 1,
+        "selector_kind": "WHOLE_AUTHORITY",
+        "selector_value": null
+      },
+      "consumer_primitives": [
+        "LOAD_CSV_TYPED",
+        "LOAD_JSON_TYPED"
+      ]
+    },
+    {
+      "symbol": "A1_RUNTIME",
+      "reference_class": "RUNTIME_CONTRACT_REFERENCE",
+      "reference": {
+        "authority_kind": "MDE_GENERATION_2_TEMPORAL_STABILITY_A1_AUTHORITATIVE_SOURCE_CONTRACT",
+        "authority_identity": "sha256:83bedcfe702e0ba4c571e147400b2e6ab285d3cc77551421f3d725c0153893f2",
+        "authority_version_field": "contract_version",
+        "authority_version": 1,
+        "selector_kind": "SOURCE_CONTRACT_SET",
+        "selector_value": [
+          "S08",
+          "S09"
+        ]
+      },
+      "consumer_primitives": [
+        "LOAD_COMPARATIVE_SNAPSHOT"
+      ]
+    },
+    {
+      "symbol": "A1_S15",
+      "reference_class": "SUBCONTRACT_OF_AUTHORITY",
+      "reference": {
+        "authority_kind": "MDE_GENERATION_2_TEMPORAL_STABILITY_A1_AUTHORITATIVE_SOURCE_CONTRACT",
+        "authority_identity": "sha256:83bedcfe702e0ba4c571e147400b2e6ab285d3cc77551421f3d725c0153893f2",
+        "authority_version_field": "contract_version",
+        "authority_version": 1,
+        "selector_kind": "SOURCE_CONTRACT_ID",
+        "selector_value": "S15"
+      },
+      "consumer_primitives": [
+        "JSON_POINTER_GET",
+        "LOAD_EXTERNAL_ATTESTATION"
+      ]
+    },
+    {
+      "symbol": "A1_S21_MANIFEST_CONTRACT_AUTHORITY",
+      "reference_class": "STANDALONE_AUTHORITY",
+      "reference": {
+        "authority_kind": "MDE_A1_S21_FUTURE_MANIFEST_CONTRACT_AUTHORITY",
+        "authority_identity": "sha256:7d6f3460f66fb2dc9f692abb57a67cf354b6733972496be54e0406b9802e5b91",
+        "authority_version_field": "contract_version",
+        "authority_version": 1,
+        "selector_kind": "WHOLE_AUTHORITY",
+        "selector_value": null
+      },
+      "consumer_primitives": [
+        "LOAD_VALIDATED_MANIFEST_TREE"
+      ]
+    },
+    {
+      "symbol": "CANDIDATE_GRAMMAR",
+      "reference_class": "EMBEDDED_BRIDGE",
+      "reference": {
+        "authority_kind": "MDE_A7_OUTPUT_SHAPE_OWNER_DECISIONS",
+        "authority_identity": "sha256:bd401765dc579ca3332a8103fcbe610df1360953b94290ded72a3e779406d144",
+        "authority_version_field": "owner_decision_version",
+        "authority_version": 1,
+        "selector_kind": "EMBEDDED_BRIDGE",
+        "selector_value": "parent_edge_grammar_bridge"
+      },
+      "consumer_primitives": [
+        "VALIDATE_PARENT_EDGE_IDENTITY"
+      ]
+    },
+    {
+      "symbol": "FAMILY_ENUM",
+      "reference_class": "EMBEDDED_BRIDGE",
+      "reference": {
+        "authority_kind": "MDE_A7_OUTPUT_SHAPE_OWNER_DECISIONS",
+        "authority_identity": "sha256:bd401765dc579ca3332a8103fcbe610df1360953b94290ded72a3e779406d144",
+        "authority_version_field": "owner_decision_version",
+        "authority_version": 1,
+        "selector_kind": "ARTIFACT_SECTION",
+        "selector_value": "family_mapping_bridge.mapping.family"
+      },
+      "consumer_primitives": [
+        "VALIDATE_PARENT_EDGE_IDENTITY"
+      ]
+    },
+    {
+      "symbol": "FAMILY_MAPPING_AUTHORITY",
+      "reference_class": "EMBEDDED_BRIDGE",
+      "reference": {
+        "authority_kind": "MDE_A7_OUTPUT_SHAPE_OWNER_DECISIONS",
+        "authority_identity": "sha256:bd401765dc579ca3332a8103fcbe610df1360953b94290ded72a3e779406d144",
+        "authority_version_field": "owner_decision_version",
+        "authority_version": 1,
+        "selector_kind": "EMBEDDED_BRIDGE",
+        "selector_value": "family_mapping_bridge"
+      },
+      "consumer_primitives": [
+        "VALIDATE_FAMILY_MAPPING"
+      ]
+    },
+    {
+      "symbol": "LEDGER",
+      "reference_class": "ARTIFACT_DIGEST_REFERENCE",
+      "reference": {
+        "authority_kind": "MDE_EXECUTABLE_RECONCILIATION_LEDGER",
+        "authority_identity": "sha256:df117b5b4d970f9b25f48defdef242f6d05efc926c4345a49da7dea90e386718",
+        "authority_version_field": null,
+        "authority_version": null,
+        "selector_kind": "WHOLE_ARTIFACT",
+        "selector_value": null
+      },
+      "consumer_primitives": [
+        "COUNT_ROWS"
+      ]
+    },
+    {
+      "symbol": "LEDGER_BINDING",
+      "reference_class": "STANDALONE_AUTHORITY",
+      "reference": {
+        "authority_kind": "MDE_A7_LEDGER_PRIMITIVE_BINDINGS",
+        "authority_identity": "sha256:cb5e63a42cd7fdfd0b03225fff9c17248100f183cc4d55af2a91397b88b07b76",
+        "authority_version_field": "binding_contract_version",
+        "authority_version": 1,
+        "selector_kind": "WHOLE_AUTHORITY",
+        "selector_value": null
+      },
+      "consumer_primitives": [
+        "BUILD_PACKAGE_TREE",
+        "LOAD_COMPARATIVE_SNAPSHOT",
+        "LOAD_CSV_TYPED",
+        "LOAD_EXTERNAL_ATTESTATION",
+        "LOAD_JSON_TYPED",
+        "LOAD_RAW_BYTES",
+        "LOAD_VALIDATED_MANIFEST_TREE"
+      ]
+    },
+    {
+      "symbol": "MARKDOWN_SLOT_BINDINGS",
+      "reference_class": "SUBCONTRACT_OF_AUTHORITY",
+      "reference": {
+        "authority_kind": "MDE_GENERATION_2_TEMPORAL_STABILITY_PREREGISTRATION_R3",
+        "authority_identity": "sha256:283556191a0e960f7c1817c3805ea3facef3830fa4fe2cb5d99d1486245d2d10",
+        "authority_version_field": "contract_version",
+        "authority_version": 3,
+        "selector_kind": "JSON_POINTER",
+        "selector_value": "/deterministic_markdown_contract"
+      },
+      "consumer_primitives": [
+        "RENDER_MARKDOWN_TEMPLATE"
+      ]
+    },
+    {
+      "symbol": "MARKDOWN_TEMPLATES",
+      "reference_class": "SUBCONTRACT_OF_AUTHORITY",
+      "reference": {
+        "authority_kind": "MDE_GENERATION_2_TEMPORAL_STABILITY_A1_AUTHORITATIVE_SOURCE_CONTRACT",
+        "authority_identity": "sha256:83bedcfe702e0ba4c571e147400b2e6ab285d3cc77551421f3d725c0153893f2",
+        "authority_version_field": "contract_version",
+        "authority_version": 1,
+        "selector_kind": "SOURCE_CONTRACT_ID",
+        "selector_value": "S18"
+      },
+      "consumer_primitives": [
+        "RENDER_MARKDOWN_TEMPLATE"
+      ]
+    },
+    {
+      "symbol": "NORMALIZED_RECORD_EQUALITY_CONTRACT",
+      "reference_class": "SUBCONTRACT_OF_AUTHORITY",
+      "reference": {
+        "authority_kind": "MDE_GENERATION_2_TEMPORAL_STABILITY_PREREGISTRATION_R3",
+        "authority_identity": "sha256:283556191a0e960f7c1817c3805ea3facef3830fa4fe2cb5d99d1486245d2d10",
+        "authority_version_field": "contract_version",
+        "authority_version": 3,
+        "selector_kind": "JSON_POINTER",
+        "selector_value": "/normalized_record_equality_contract"
+      },
+      "consumer_primitives": [],
+      "consumer_parameters": [
+        "CLASSIFY_DUPLICATE_GROUPS.signed_zero_policy"
+      ]
+    },
+    {
+      "symbol": "OUTPUT_SHAPE",
+      "reference_class": "STANDALONE_AUTHORITY",
+      "reference": {
+        "authority_kind": "MDE_A7_OUTPUT_SHAPE_OWNER_DECISIONS",
+        "authority_identity": "sha256:bd401765dc579ca3332a8103fcbe610df1360953b94290ded72a3e779406d144",
+        "authority_version_field": "owner_decision_version",
+        "authority_version": 1,
+        "selector_kind": "WHOLE_AUTHORITY",
+        "selector_value": null
+      },
+      "consumer_primitives": [
+        "CLASSIFY_DUPLICATE_GROUPS",
+        "COMPARE_MANIFEST_TREE",
+        "COMPARE_PACKAGE_TREES",
+        "EXPAND_EXPECTED_CROSS_PRODUCT",
+        "FILTER_DUPLICATE_CLASS",
+        "GROUP_DISTINCT_COUNT",
+        "GROUP_TABLE",
+        "INNER_JOIN",
+        "VALIDATE_ENUM",
+        "VALIDATE_FAMILY_MAPPING",
+        "VALIDATE_PARENT_EDGE_IDENTITY"
+      ]
+    },
+    {
+      "symbol": "RESOURCE_POLICY",
+      "reference_class": "STANDALONE_AUTHORITY",
+      "reference": {
+        "authority_kind": "MDE_A7_RESOURCE_POLICY",
+        "authority_identity": "sha256:db96d2b5445d8dbc9c1db948edd07b987b8fa8feb939fd9aa4e2d1002b247305",
+        "authority_version_field": "resource_policy_version",
+        "authority_version": 1,
+        "selector_kind": "WHOLE_AUTHORITY",
+        "selector_value": null
+      },
+      "consumer_primitives": [
+        "BUILD_PACKAGE_TREE",
+        "COMPARE_MANIFEST_TREE",
+        "COMPARE_PACKAGE_TREES",
+        "EXPAND_EXPECTED_CROSS_PRODUCT",
+        "GROUP_DISTINCT_COUNT",
+        "GROUP_TABLE",
+        "INNER_JOIN",
+        "LOAD_RAW_BYTES",
+        "LOAD_VALIDATED_MANIFEST_TREE",
+        "RENDER_MARKDOWN_TEMPLATE"
+      ]
+    },
+    {
+      "symbol": "SEMANTIC_CORE",
+      "reference_class": "STANDALONE_AUTHORITY",
+      "reference": {
+        "authority_kind": "MDE_A7_SEMANTIC_CORE",
+        "authority_identity": "sha256:abc3a310861774dbd8897cd606640cccbe0166237c6a697f6443119b6cdbc694",
+        "authority_version_field": "semantic_core_contract_version",
+        "authority_version": 1,
+        "selector_kind": "WHOLE_AUTHORITY",
+        "selector_value": null
+      },
+      "consumer_primitives": [
+        "BOOLEAN_ALL",
+        "BOOLEAN_FALSE_TO_INTEGER",
+        "COMPARE_SCALAR",
+        "COMPARE_SEQUENCE",
+        "COUNT_ROWS",
+        "COUNT_UNIQUE",
+        "FILTER_TABLE",
+        "INTEGER_ADD",
+        "JSON_POINTER_GET",
+        "SET_DIFFERENCE",
+        "SHA256_BYTES",
+        "SUM_INTEGER",
+        "TABLE_TO_SET"
+      ]
+    }
+  ],
+  "type_expression_grammar": {
+    "categories": [
+      "ATOMIC_EXECUTION_KIND",
+      "GENERIC_SYMBOL",
+      "CONSTRUCTOR_APPLICATION",
+      "CLOSED_UNION",
+      "PARAMETER_BOUND_OUTPUT"
+    ],
+    "variadic_owner": "PrimitiveInputContract arity metadata",
+    "lossless_projection_required": true,
+    "free_form_type_strings_permitted": false,
+    "schema_constructors": [
+      "DuplicateClassification",
+      "GroupDistinctCount"
+    ]
+  },
+  "specialization_inventory": [
+    "CSV",
+    "JSON",
+    "MarkdownTemplateCatalogSchema",
+    "RenderSlotPayloadSchema",
+    "DuplicateClassificationSchema",
+    "S10_COMPATIBLE_SCHEMA",
+    "ManifestMismatchSchema",
+    "PackageMismatchSchema",
+    "ProductSchema",
+    "INPUT_PLUS_IS_VALID_BOOLEAN",
+    "S_PLUS_IS_VALID_BOOLEAN"
+  ],
+  "expected_type_binding": {
+    "primitive_id": "JSON_POINTER_GET",
+    "parameter_name": "expected_type",
+    "category": "PARAMETER_BOUND_OUTPUT",
+    "mapping": {
+      "INTEGER": "INTEGER",
+      "SHA256_HEX": "SHA256_HEX"
+    }
+  },
+  "generic_metadata_classes": [
+    "TYPE_VARIABLE_BINDING",
+    "ALTERNATIVE_TYPE_BINDING",
+    "VARIADIC_DOMAIN_BINDING",
+    "PARAMETER_BOUND_TYPE",
+    "SCHEMA_BINDING",
+    "CROSS_TYPE_CONSTRAINT",
+    "FIELD_TYPE_CONSTRAINT",
+    "ARITY_CONSTRAINT",
+    "STRONGER_STATE_PAYLOAD_BINDING"
+  ],
+  "generic_metadata_model": {
+    "fields": [
+      "kind",
+      "subjects",
+      "relation",
+      "target"
+    ],
+    "subjects": "ordered nonempty tuple",
+    "target": "exact immutable scalar or tuple",
+    "free_text_permitted": false
+  },
+  "generic_metadata_relations": [
+    "BOUND_FROM_INPUT_SCHEMA",
+    "BOUND_FROM_INPUT_GROUP_KEYS",
+    "BOUND_FROM_INPUT_KEYS",
+    "BOUND_FROM_RESOLVED_KEYS",
+    "BOUND_FROM_LEFT_SCHEMA",
+    "BOUND_FROM_RIGHT_SCHEMA",
+    "BOUND_FROM_A1_SCHEMA",
+    "BOUND_FROM_A1_JSON_SCHEMA",
+    "BOUND_FROM_OUTPUT_SHAPE_RULE",
+    "BOUND_FROM_PROJECTED_SCHEMA",
+    "EXACT_SAME_SCALAR_KIND",
+    "EXACT_SAME_ELEMENT_KIND",
+    "EXACT_SAME_MEMBER_KIND",
+    "EXACT_COMPATIBLE_KEY_PAIRS",
+    "EXACTLY_ONE_INPUT_ALTERNATIVE",
+    "EACH_VARIADIC_DOMAIN_BINDS_EXACTLY",
+    "INPUT_ARITY_EQUALS_FIELD_NAMES_LENGTH",
+    "OUTPUT_KIND_EQUALS_EXPECTED_TYPE",
+    "ROOT_PAYLOAD_IS_VALIDATED_IMMUTABLE",
+    "BOUND_FROM_S18_SPECIALIZATION",
+    "BOUND_FROM_TEMPLATE_SLOT_INVENTORY",
+    "FIELD_IS_NON_NULL_INTEGER"
+  ],
+  "generic_symbol_bindings": [
+    {
+      "primitive_id": "CLASSIFY_DUPLICATE_GROUPS",
+      "raw_entry": "S=INPUT_SCHEMA",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "S"
+      ],
+      "relation": "BOUND_FROM_INPUT_SCHEMA",
+      "target": "ordered_input_contracts[0]"
+    },
+    {
+      "primitive_id": "CLASSIFY_DUPLICATE_GROUPS",
+      "raw_entry": "K=INPUT_GROUP_KEYS",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "K"
+      ],
+      "relation": "BOUND_FROM_INPUT_GROUP_KEYS",
+      "target": "ordered_input_contracts[0]"
+    },
+    {
+      "primitive_id": "COMPARE_SCALAR",
+      "raw_entry": "S=EXACT_SAME_SCALAR_KIND",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "S"
+      ],
+      "relation": "EXACT_SAME_SCALAR_KIND",
+      "target": [
+        "ordered_input_contracts[0]",
+        "ordered_input_contracts[1]"
+      ]
+    },
+    {
+      "primitive_id": "COMPARE_SEQUENCE",
+      "raw_entry": "E=EXACT_SAME_ELEMENT_KIND",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "E"
+      ],
+      "relation": "EXACT_SAME_ELEMENT_KIND",
+      "target": [
+        "ordered_input_contracts[0]",
+        "ordered_input_contracts[1]"
+      ]
+    },
+    {
+      "primitive_id": "COUNT_ROWS",
+      "raw_entry": "S_OR_E=INPUT_BOUND",
+      "kind": "ALTERNATIVE_TYPE_BINDING",
+      "subjects": [
+        "S",
+        "E"
+      ],
+      "relation": "EXACTLY_ONE_INPUT_ALTERNATIVE",
+      "target": [
+        "TABLE<S>",
+        "MATHEMATICAL_SET<E>"
+      ]
+    },
+    {
+      "primitive_id": "COUNT_UNIQUE",
+      "raw_entry": "S=INPUT_SCHEMA",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "S"
+      ],
+      "relation": "BOUND_FROM_INPUT_SCHEMA",
+      "target": "ordered_input_contracts[0]"
+    },
+    {
+      "primitive_id": "EXPAND_EXPECTED_CROSS_PRODUCT",
+      "raw_entry": "EACH_DOMAIN_BINDS_EXACTLY",
+      "kind": "VARIADIC_DOMAIN_BINDING",
+      "subjects": [
+        "S",
+        "E"
+      ],
+      "relation": "EACH_VARIADIC_DOMAIN_BINDS_EXACTLY",
+      "target": "ordered_input_contracts[0]"
+    },
+    {
+      "primitive_id": "EXPAND_EXPECTED_CROSS_PRODUCT",
+      "raw_entry": "INPUT_ARITY=FIELD_NAMES_LENGTH",
+      "kind": "ARITY_CONSTRAINT",
+      "subjects": [
+        "INPUT_ARITY"
+      ],
+      "relation": "INPUT_ARITY_EQUALS_FIELD_NAMES_LENGTH",
+      "target": "field_names"
+    },
+    {
+      "primitive_id": "FILTER_TABLE",
+      "raw_entry": "S=INPUT_SCHEMA",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "S"
+      ],
+      "relation": "BOUND_FROM_INPUT_SCHEMA",
+      "target": "ordered_input_contracts[0]"
+    },
+    {
+      "primitive_id": "GROUP_DISTINCT_COUNT",
+      "raw_entry": "S=INPUT_SCHEMA",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "S"
+      ],
+      "relation": "BOUND_FROM_INPUT_SCHEMA",
+      "target": "ordered_input_contracts[0]"
+    },
+    {
+      "primitive_id": "GROUP_DISTINCT_COUNT",
+      "raw_entry": "K=INPUT_KEYS",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "K"
+      ],
+      "relation": "BOUND_FROM_INPUT_KEYS",
+      "target": "ordered_input_contracts[0]"
+    },
+    {
+      "primitive_id": "GROUP_TABLE",
+      "raw_entry": "S=INPUT_SCHEMA",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "S"
+      ],
+      "relation": "BOUND_FROM_INPUT_SCHEMA",
+      "target": "ordered_input_contracts[0]"
+    },
+    {
+      "primitive_id": "GROUP_TABLE",
+      "raw_entry": "K=RESOLVED_KEYS",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "K"
+      ],
+      "relation": "BOUND_FROM_RESOLVED_KEYS",
+      "target": "keys"
+    },
+    {
+      "primitive_id": "INNER_JOIN",
+      "raw_entry": "L=LEFT_SCHEMA",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "L"
+      ],
+      "relation": "BOUND_FROM_LEFT_SCHEMA",
+      "target": "ordered_input_contracts[0]"
+    },
+    {
+      "primitive_id": "INNER_JOIN",
+      "raw_entry": "R=RIGHT_SCHEMA",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "R"
+      ],
+      "relation": "BOUND_FROM_RIGHT_SCHEMA",
+      "target": "ordered_input_contracts[1]"
+    },
+    {
+      "primitive_id": "INNER_JOIN",
+      "raw_entry": "KEY_PAIRS=EXACT_COMPATIBLE",
+      "kind": "CROSS_TYPE_CONSTRAINT",
+      "subjects": [
+        "KEY_PAIRS"
+      ],
+      "relation": "EXACT_COMPATIBLE_KEY_PAIRS",
+      "target": [
+        "left_keys",
+        "right_keys"
+      ]
+    },
+    {
+      "primitive_id": "INNER_JOIN",
+      "raw_entry": "J=OUTPUT_SHAPE_RULE",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "J"
+      ],
+      "relation": "BOUND_FROM_OUTPUT_SHAPE_RULE",
+      "target": "output_contract"
+    },
+    {
+      "primitive_id": "JSON_POINTER_GET",
+      "raw_entry": "OUTPUT_KIND=EXPECTED_TYPE",
+      "kind": "PARAMETER_BOUND_TYPE",
+      "subjects": [
+        "OUTPUT_KIND"
+      ],
+      "relation": "OUTPUT_KIND_EQUALS_EXPECTED_TYPE",
+      "target": "expected_type"
+    },
+    {
+      "primitive_id": "JSON_POINTER_GET",
+      "raw_entry": "ATTESTATION_ROOT=VALIDATED_IMMUTABLE_PAYLOAD",
+      "kind": "STRONGER_STATE_PAYLOAD_BINDING",
+      "subjects": [
+        "ATTESTATION_ROOT"
+      ],
+      "relation": "ROOT_PAYLOAD_IS_VALIDATED_IMMUTABLE",
+      "target": "VALIDATED_EXTERNAL_ATTESTATION"
+    },
+    {
+      "primitive_id": "LOAD_CSV_TYPED",
+      "raw_entry": "S=A1_RESOLVED_SCHEMA",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "S"
+      ],
+      "relation": "BOUND_FROM_A1_SCHEMA",
+      "target": "VALIDATED_PHYSICAL_DATASET<CSV,S>"
+    },
+    {
+      "primitive_id": "LOAD_JSON_TYPED",
+      "raw_entry": "S=A1_RESOLVED_JSON_SCHEMA",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "S"
+      ],
+      "relation": "BOUND_FROM_A1_JSON_SCHEMA",
+      "target": "VALIDATED_PHYSICAL_DATASET<JSON,S>"
+    },
+    {
+      "primitive_id": "RENDER_MARKDOWN_TEMPLATE",
+      "raw_entry": "TEMPLATE_SCHEMA=S18_SPECIALIZATION",
+      "kind": "SCHEMA_BINDING",
+      "subjects": [
+        "TEMPLATE_SCHEMA"
+      ],
+      "relation": "BOUND_FROM_S18_SPECIALIZATION",
+      "target": "MarkdownTemplateCatalogSchema"
+    },
+    {
+      "primitive_id": "RENDER_MARKDOWN_TEMPLATE",
+      "raw_entry": "SLOT_SCHEMA=TEMPLATE_ID_EXACT_INVENTORY",
+      "kind": "SCHEMA_BINDING",
+      "subjects": [
+        "SLOT_SCHEMA"
+      ],
+      "relation": "BOUND_FROM_TEMPLATE_SLOT_INVENTORY",
+      "target": "RenderSlotPayloadSchema"
+    },
+    {
+      "primitive_id": "SET_DIFFERENCE",
+      "raw_entry": "E=EXACT_SAME_MEMBER_KIND",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "E"
+      ],
+      "relation": "EXACT_SAME_MEMBER_KIND",
+      "target": [
+        "ordered_input_contracts[0]",
+        "ordered_input_contracts[1]",
+        "output_contract"
+      ]
+    },
+    {
+      "primitive_id": "SUM_INTEGER",
+      "raw_entry": "S=INPUT_SCHEMA",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "S"
+      ],
+      "relation": "BOUND_FROM_INPUT_SCHEMA",
+      "target": "ordered_input_contracts[0]"
+    },
+    {
+      "primitive_id": "SUM_INTEGER",
+      "raw_entry": "FIELD=NON_NULL_INTEGER",
+      "kind": "FIELD_TYPE_CONSTRAINT",
+      "subjects": [
+        "FIELD"
+      ],
+      "relation": "FIELD_IS_NON_NULL_INTEGER",
+      "target": "field"
+    },
+    {
+      "primitive_id": "TABLE_TO_SET",
+      "raw_entry": "S=INPUT_SCHEMA",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "S"
+      ],
+      "relation": "BOUND_FROM_INPUT_SCHEMA",
+      "target": "ordered_input_contracts[0]"
+    },
+    {
+      "primitive_id": "TABLE_TO_SET",
+      "raw_entry": "P=PROJECTED_SCHEMA",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "P"
+      ],
+      "relation": "BOUND_FROM_PROJECTED_SCHEMA",
+      "target": "fields"
+    },
+    {
+      "primitive_id": "VALIDATE_ENUM",
+      "raw_entry": "S=INPUT_SCHEMA",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "S"
+      ],
+      "relation": "BOUND_FROM_INPUT_SCHEMA",
+      "target": "ordered_input_contracts[0]"
+    },
+    {
+      "primitive_id": "VALIDATE_FAMILY_MAPPING",
+      "raw_entry": "S=INPUT_SCHEMA_WITH_FAMILY_KEY_AND_ORDINAL",
+      "kind": "TYPE_VARIABLE_BINDING",
+      "subjects": [
+        "S"
+      ],
+      "relation": "BOUND_FROM_INPUT_SCHEMA",
+      "target": "ordered_input_contracts[0]"
+    }
+  ],
+  "generic_validity_rules": [
+    "UNDECLARED_OCCURRENCE_INVALID",
+    "DUPLICATE_DECLARATION_INVALID",
+    "UNRESOLVED_OUTPUT_VARIABLE_INVALID",
+    "UNUSED_DECLARATION_INVALID_UNLESS_EXPLICIT",
+    "ALL_TYPE_BINDINGS_INVARIANT",
+    "J_OUTPUT_ONLY_REQUIRES_OUTPUT_SHAPE_RULE",
+    "P_OUTPUT_ONLY_REQUIRES_PROJECTED_SCHEMA",
+    "S_OR_E_IS_COMPOSITE_ALTERNATIVE_NOT_TYPE_VARIABLE",
+    "NO_PER_BINDING_ALLOWED_CONSTRUCTORS"
+  ],
+  "parameter_metadata_model": {
+    "fields": [
+      "primitive_id",
+      "ordinal",
+      "name",
+      "configuration_kind",
+      "literal_execution_kind",
+      "required",
+      "nullable",
+      "minimum_cardinality",
+      "maximum_cardinality",
+      "unique_members",
+      "order_significant",
+      "allowed_literals",
+      "authority_reference_symbol",
+      "binding_rule",
+      "cross_parameter_constraints"
+    ],
+    "canonical_values_explicit": true,
+    "production_inference_permitted": false
+  },
+  "parameter_metadata_expansion": [
+    {
+      "primitive_id": "BOOLEAN_ALL",
+      "ordinal": 1,
+      "name": "minimum_inputs",
+      "configuration_kind": "TYPED_LITERAL",
+      "literal_execution_kind": "INTEGER",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": null,
+      "authority_reference_symbol": null,
+      "binding_rule": "NONNEGATIVE",
+      "cross_parameter_constraints": [
+        "INPUT_ARITY_GTE_MINIMUM_INPUTS"
+      ]
+    },
+    {
+      "primitive_id": "CLASSIFY_DUPLICATE_GROUPS",
+      "ordinal": 1,
+      "name": "comparison_fields",
+      "configuration_kind": "FIELD_REFERENCE_SEQUENCE",
+      "literal_execution_kind": null,
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": 1,
+      "maximum_cardinality": null,
+      "unique_members": true,
+      "order_significant": true,
+      "allowed_literals": null,
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_FIELD_RESOLUTION",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "CLASSIFY_DUPLICATE_GROUPS",
+      "ordinal": 2,
+      "name": "key_fields",
+      "configuration_kind": "FIELD_REFERENCE_SEQUENCE",
+      "literal_execution_kind": null,
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": 1,
+      "maximum_cardinality": null,
+      "unique_members": true,
+      "order_significant": true,
+      "allowed_literals": null,
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_FIELD_RESOLUTION",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "CLASSIFY_DUPLICATE_GROUPS",
+      "ordinal": 3,
+      "name": "signed_zero_policy",
+      "configuration_kind": "AUTHORITY_REFERENCE",
+      "literal_execution_kind": null,
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": null,
+      "authority_reference_symbol": "NORMALIZED_RECORD_EQUALITY_CONTRACT",
+      "binding_rule": "EXACT_KIND_IDENTITY_VERSION",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "COMPARE_MANIFEST_TREE",
+      "ordinal": 1,
+      "name": "manifest_excludes_self",
+      "configuration_kind": "TYPED_LITERAL",
+      "literal_execution_kind": "BOOLEAN",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": [
+        false,
+        true
+      ],
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_BOOLEAN",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "COMPARE_MANIFEST_TREE",
+      "ordinal": 2,
+      "name": "mode",
+      "configuration_kind": "ENUM_LITERAL",
+      "literal_execution_kind": "ENUM_VALUE",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": [
+        "MISSING",
+        "HASH_OR_BYTES",
+        "UNEXPECTED"
+      ],
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_ENUM_LITERAL",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "COMPARE_PACKAGE_TREES",
+      "ordinal": 1,
+      "name": "compare",
+      "configuration_kind": "TYPED_LITERAL",
+      "literal_execution_kind": "ORDERED_SEQUENCE<ENUM_VALUE>",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": 1,
+      "maximum_cardinality": null,
+      "unique_members": true,
+      "order_significant": true,
+      "allowed_literals": [
+        "relative_path",
+        "byte_count",
+        "sha256",
+        "bytes"
+      ],
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_ORDERED_UNIQUE_ENUM_LITERALS",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "COMPARE_PACKAGE_TREES",
+      "ordinal": 2,
+      "name": "excluded_paths",
+      "configuration_kind": "PATH_SET",
+      "literal_execution_kind": null,
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": 0,
+      "maximum_cardinality": null,
+      "unique_members": true,
+      "order_significant": false,
+      "allowed_literals": null,
+      "authority_reference_symbol": null,
+      "binding_rule": "SAFE_RELATIVE_PATH_SET",
+      "cross_parameter_constraints": [
+        "INCLUDED_PATHS_AND_EXCLUDED_PATHS_USE_EXCLUSION_PRECEDENCE"
+      ]
+    },
+    {
+      "primitive_id": "COMPARE_PACKAGE_TREES",
+      "ordinal": 3,
+      "name": "included_paths",
+      "configuration_kind": "TYPED_LITERAL",
+      "literal_execution_kind": "CLOSED_UNION<PATH_SET,ENUM_VALUE>",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": 0,
+      "maximum_cardinality": null,
+      "unique_members": true,
+      "order_significant": false,
+      "allowed_literals": [
+        "ALL_TRACKED_NON_MANIFEST"
+      ],
+      "authority_reference_symbol": null,
+      "binding_rule": "SAFE_RELATIVE_PATH_SET_OR_ALL_TRACKED_NON_MANIFEST",
+      "cross_parameter_constraints": [
+        "INCLUDED_PATHS_AND_EXCLUDED_PATHS_USE_EXCLUSION_PRECEDENCE"
+      ]
+    },
+    {
+      "primitive_id": "COMPARE_SCALAR",
+      "ordinal": 1,
+      "name": "operator",
+      "configuration_kind": "ENUM_LITERAL",
+      "literal_execution_kind": "ENUM_VALUE",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": [
+        "EQ"
+      ],
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_ENUM_LITERAL",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "COUNT_UNIQUE",
+      "ordinal": 1,
+      "name": "fields",
+      "configuration_kind": "FIELD_REFERENCE_SEQUENCE",
+      "literal_execution_kind": null,
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": 1,
+      "maximum_cardinality": null,
+      "unique_members": true,
+      "order_significant": true,
+      "allowed_literals": null,
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_FIELD_RESOLUTION",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "EXPAND_EXPECTED_CROSS_PRODUCT",
+      "ordinal": 1,
+      "name": "field_names",
+      "configuration_kind": "TYPED_LITERAL",
+      "literal_execution_kind": "ORDERED_SEQUENCE<UTF8_STRING>",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": 1,
+      "maximum_cardinality": null,
+      "unique_members": true,
+      "order_significant": true,
+      "allowed_literals": null,
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_ORDERED_UNIQUE_FIELD_NAMES",
+      "cross_parameter_constraints": [
+        "INPUT_ARITY_EQUALS_FIELD_NAMES_LENGTH"
+      ]
+    },
+    {
+      "primitive_id": "FILTER_DUPLICATE_CLASS",
+      "ordinal": 1,
+      "name": "class",
+      "configuration_kind": "ENUM_LITERAL",
+      "literal_execution_kind": "ENUM_VALUE",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": [
+        "NON_DUPLICATE",
+        "IDENTICAL",
+        "CONFLICTING",
+        "ANY_DUPLICATE"
+      ],
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_ENUM_LITERAL",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "FILTER_TABLE",
+      "ordinal": 1,
+      "name": "predicate_ast",
+      "configuration_kind": "PREDICATE_AST",
+      "literal_execution_kind": null,
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": true,
+      "allowed_literals": null,
+      "authority_reference_symbol": null,
+      "binding_rule": "SEMANTIC_CORE_AST",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "GROUP_DISTINCT_COUNT",
+      "ordinal": 1,
+      "name": "field",
+      "configuration_kind": "FIELD_REFERENCE",
+      "literal_execution_kind": null,
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": null,
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_FIELD_RESOLUTION",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "GROUP_TABLE",
+      "ordinal": 1,
+      "name": "keys",
+      "configuration_kind": "FIELD_REFERENCE_SEQUENCE",
+      "literal_execution_kind": null,
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": 1,
+      "maximum_cardinality": null,
+      "unique_members": true,
+      "order_significant": true,
+      "allowed_literals": null,
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_FIELD_RESOLUTION",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "GROUP_TABLE",
+      "ordinal": 2,
+      "name": "null_keys",
+      "configuration_kind": "ENUM_LITERAL",
+      "literal_execution_kind": "ENUM_VALUE",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": [
+        "REJECT"
+      ],
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_ENUM_LITERAL",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "INNER_JOIN",
+      "ordinal": 1,
+      "name": "cardinality",
+      "configuration_kind": "ENUM_LITERAL",
+      "literal_execution_kind": "ENUM_VALUE",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": [
+        "ONE_TO_ONE",
+        "ONE_TO_MANY",
+        "MANY_TO_ONE",
+        "MANY_TO_MANY"
+      ],
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_ENUM_LITERAL",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "INNER_JOIN",
+      "ordinal": 2,
+      "name": "collision",
+      "configuration_kind": "ENUM_LITERAL",
+      "literal_execution_kind": "ENUM_VALUE",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": [
+        "PREFIX_SOURCE_ID"
+      ],
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_ENUM_LITERAL",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "INNER_JOIN",
+      "ordinal": 3,
+      "name": "left_keys",
+      "configuration_kind": "FIELD_REFERENCE_SEQUENCE",
+      "literal_execution_kind": null,
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": 1,
+      "maximum_cardinality": null,
+      "unique_members": true,
+      "order_significant": true,
+      "allowed_literals": null,
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_FIELD_RESOLUTION",
+      "cross_parameter_constraints": [
+        "LEFT_KEYS_LENGTH_EQUALS_RIGHT_KEYS_LENGTH"
+      ]
+    },
+    {
+      "primitive_id": "INNER_JOIN",
+      "ordinal": 4,
+      "name": "null_keys",
+      "configuration_kind": "ENUM_LITERAL",
+      "literal_execution_kind": "ENUM_VALUE",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": [
+        "REJECT"
+      ],
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_ENUM_LITERAL",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "INNER_JOIN",
+      "ordinal": 5,
+      "name": "right_keys",
+      "configuration_kind": "FIELD_REFERENCE_SEQUENCE",
+      "literal_execution_kind": null,
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": 1,
+      "maximum_cardinality": null,
+      "unique_members": true,
+      "order_significant": true,
+      "allowed_literals": null,
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_FIELD_RESOLUTION",
+      "cross_parameter_constraints": [
+        "LEFT_KEYS_LENGTH_EQUALS_RIGHT_KEYS_LENGTH"
+      ]
+    },
+    {
+      "primitive_id": "JSON_POINTER_GET",
+      "ordinal": 1,
+      "name": "expected_type",
+      "configuration_kind": "ENUM_LITERAL",
+      "literal_execution_kind": "ENUM_VALUE",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": [
+        "INTEGER",
+        "SHA256_HEX"
+      ],
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_ENUM_LITERAL",
+      "cross_parameter_constraints": [
+        "EXPECTED_TYPE_BINDS_OUTPUT_KIND"
+      ]
+    },
+    {
+      "primitive_id": "JSON_POINTER_GET",
+      "ordinal": 2,
+      "name": "pointer",
+      "configuration_kind": "JSON_POINTER",
+      "literal_execution_kind": null,
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": true,
+      "allowed_literals": null,
+      "authority_reference_symbol": null,
+      "binding_rule": "RFC_6901",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "LOAD_COMPARATIVE_SNAPSHOT",
+      "ordinal": 1,
+      "name": "member_role",
+      "configuration_kind": "ENUM_LITERAL",
+      "literal_execution_kind": "ENUM_VALUE",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": [
+        "BASELINE",
+        "INDEPENDENT_RERUN"
+      ],
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_ENUM_LITERAL",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "RENDER_MARKDOWN_TEMPLATE",
+      "ordinal": 1,
+      "name": "encoding",
+      "configuration_kind": "ENUM_LITERAL",
+      "literal_execution_kind": "ENUM_VALUE",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": [
+        "UTF-8"
+      ],
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_ENUM_LITERAL",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "RENDER_MARKDOWN_TEMPLATE",
+      "ordinal": 2,
+      "name": "newline",
+      "configuration_kind": "ENUM_LITERAL",
+      "literal_execution_kind": "ENUM_VALUE",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": [
+        "LF"
+      ],
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_ENUM_LITERAL",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "RENDER_MARKDOWN_TEMPLATE",
+      "ordinal": 3,
+      "name": "template_id",
+      "configuration_kind": "ENUM_LITERAL",
+      "literal_execution_kind": "ENUM_VALUE",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": [
+        "methodology",
+        "executive_summary"
+      ],
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_ENUM_LITERAL",
+      "cross_parameter_constraints": [
+        "TEMPLATE_ID_BINDS_EXACT_SLOT_INVENTORY"
+      ]
+    },
+    {
+      "primitive_id": "SUM_INTEGER",
+      "ordinal": 1,
+      "name": "field",
+      "configuration_kind": "FIELD_REFERENCE",
+      "literal_execution_kind": null,
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": null,
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_FIELD_RESOLUTION",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "TABLE_TO_SET",
+      "ordinal": 1,
+      "name": "fields",
+      "configuration_kind": "FIELD_REFERENCE_SEQUENCE",
+      "literal_execution_kind": null,
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": 1,
+      "maximum_cardinality": null,
+      "unique_members": true,
+      "order_significant": true,
+      "allowed_literals": null,
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_FIELD_RESOLUTION",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "VALIDATE_ENUM",
+      "ordinal": 1,
+      "name": "allowed",
+      "configuration_kind": "TYPED_LITERAL",
+      "literal_execution_kind": "ORDERED_SEQUENCE<ENUM_VALUE>",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": 1,
+      "maximum_cardinality": null,
+      "unique_members": true,
+      "order_significant": true,
+      "allowed_literals": null,
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_ORDERED_UNIQUE_ENUM_LITERALS",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "VALIDATE_ENUM",
+      "ordinal": 2,
+      "name": "field",
+      "configuration_kind": "FIELD_REFERENCE",
+      "literal_execution_kind": null,
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": null,
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_FIELD_RESOLUTION",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "VALIDATE_ENUM",
+      "ordinal": 3,
+      "name": "nullable",
+      "configuration_kind": "TYPED_LITERAL",
+      "literal_execution_kind": "BOOLEAN",
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": [
+        false,
+        true
+      ],
+      "authority_reference_symbol": null,
+      "binding_rule": "EXACT_BOOLEAN",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "VALIDATE_FAMILY_MAPPING",
+      "ordinal": 1,
+      "name": "mapping",
+      "configuration_kind": "AUTHORITY_REFERENCE",
+      "literal_execution_kind": null,
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": null,
+      "authority_reference_symbol": "FAMILY_MAPPING_AUTHORITY",
+      "binding_rule": "EXACT_KIND_IDENTITY_VERSION",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "VALIDATE_PARENT_EDGE_IDENTITY",
+      "ordinal": 1,
+      "name": "candidate_grammar",
+      "configuration_kind": "AUTHORITY_REFERENCE",
+      "literal_execution_kind": null,
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": null,
+      "authority_reference_symbol": "CANDIDATE_GRAMMAR",
+      "binding_rule": "EXACT_KIND_IDENTITY_VERSION",
+      "cross_parameter_constraints": []
+    },
+    {
+      "primitive_id": "VALIDATE_PARENT_EDGE_IDENTITY",
+      "ordinal": 2,
+      "name": "family_enum",
+      "configuration_kind": "AUTHORITY_REFERENCE",
+      "literal_execution_kind": null,
+      "required": true,
+      "nullable": false,
+      "minimum_cardinality": null,
+      "maximum_cardinality": null,
+      "unique_members": null,
+      "order_significant": false,
+      "allowed_literals": null,
+      "authority_reference_symbol": "FAMILY_ENUM",
+      "binding_rule": "EXACT_KIND_IDENTITY_VERSION",
+      "cross_parameter_constraints": []
+    }
+  ],
+  "parameter_literal_domains": {
+    "operator": [
+      "EQ"
+    ],
+    "mode": [
+      "MISSING",
+      "HASH_OR_BYTES",
+      "UNEXPECTED"
+    ],
+    "class": [
+      "NON_DUPLICATE",
+      "IDENTICAL",
+      "CONFLICTING",
+      "ANY_DUPLICATE"
+    ],
+    "cardinality": [
+      "ONE_TO_ONE",
+      "ONE_TO_MANY",
+      "MANY_TO_ONE",
+      "MANY_TO_MANY"
+    ],
+    "collision": [
+      "PREFIX_SOURCE_ID"
+    ],
+    "null_keys": [
+      "REJECT"
+    ],
+    "expected_type": [
+      "INTEGER",
+      "SHA256_HEX"
+    ],
+    "member_role": [
+      "BASELINE",
+      "INDEPENDENT_RERUN"
+    ],
+    "encoding": [
+      "UTF-8"
+    ],
+    "newline": [
+      "LF"
+    ],
+    "template_id": [
+      "methodology",
+      "executive_summary"
+    ],
+    "compare": [
+      "relative_path",
+      "byte_count",
+      "sha256",
+      "bytes"
+    ],
+    "allowed": "CALLER_PROVIDED_ORDERED_UNIQUE_ENUM_LITERALS"
+  },
+  "parameter_authority_bindings": [
+    {
+      "primitive_id": "CLASSIFY_DUPLICATE_GROUPS",
+      "parameter_name": "signed_zero_policy",
+      "authority_reference_symbol": "NORMALIZED_RECORD_EQUALITY_CONTRACT",
+      "rejected_binding": "OUTPUT_SHAPE/duplicate_semantics"
+    },
+    {
+      "primitive_id": "VALIDATE_FAMILY_MAPPING",
+      "parameter_name": "mapping",
+      "authority_reference_symbol": "FAMILY_MAPPING_AUTHORITY"
+    },
+    {
+      "primitive_id": "VALIDATE_PARENT_EDGE_IDENTITY",
+      "parameter_name": "candidate_grammar",
+      "authority_reference_symbol": "CANDIDATE_GRAMMAR"
+    },
+    {
+      "primitive_id": "VALIDATE_PARENT_EDGE_IDENTITY",
+      "parameter_name": "family_enum",
+      "authority_reference_symbol": "FAMILY_ENUM"
+    }
+  ],
+  "binding_rule_vocabulary": [
+    "NONNEGATIVE",
+    "EXACT_BOOLEAN",
+    "EXACT_FIELD_RESOLUTION",
+    "EXACT_ORDERED_UNIQUE_FIELD_NAMES",
+    "EXACT_ENUM_LITERAL",
+    "EXACT_ORDERED_UNIQUE_ENUM_LITERALS",
+    "SAFE_RELATIVE_PATH_SET",
+    "SAFE_RELATIVE_PATH_SET_OR_ALL_TRACKED_NON_MANIFEST",
+    "EXACT_KIND_IDENTITY_VERSION",
+    "SEMANTIC_CORE_AST",
+    "RFC_6901"
+  ],
+  "cross_parameter_constraint_vocabulary": [
+    {
+      "token": "INPUT_ARITY_GTE_MINIMUM_INPUTS",
+      "primitive_id": "BOOLEAN_ALL",
+      "parameters": [
+        "minimum_inputs"
+      ],
+      "validation_phase": "INVOCATION_FORMATION"
+    },
+    {
+      "token": "INPUT_ARITY_EQUALS_FIELD_NAMES_LENGTH",
+      "primitive_id": "EXPAND_EXPECTED_CROSS_PRODUCT",
+      "parameters": [
+        "field_names"
+      ],
+      "validation_phase": "INVOCATION_FORMATION"
+    },
+    {
+      "token": "LEFT_KEYS_LENGTH_EQUALS_RIGHT_KEYS_LENGTH",
+      "primitive_id": "INNER_JOIN",
+      "parameters": [
+        "left_keys",
+        "right_keys"
+      ],
+      "validation_phase": "PARAMETER_VALIDATION"
+    },
+    {
+      "token": "INCLUDED_PATHS_AND_EXCLUDED_PATHS_USE_EXCLUSION_PRECEDENCE",
+      "primitive_id": "COMPARE_PACKAGE_TREES",
+      "parameters": [
+        "included_paths",
+        "excluded_paths"
+      ],
+      "validation_phase": "PARAMETER_VALIDATION"
+    },
+    {
+      "token": "EXPECTED_TYPE_BINDS_OUTPUT_KIND",
+      "primitive_id": "JSON_POINTER_GET",
+      "parameters": [
+        "expected_type"
+      ],
+      "validation_phase": "OUTPUT_TYPE_FORMATION"
+    },
+    {
+      "token": "TEMPLATE_ID_BINDS_EXACT_SLOT_INVENTORY",
+      "primitive_id": "RENDER_MARKDOWN_TEMPLATE",
+      "parameters": [
+        "template_id"
+      ],
+      "validation_phase": "INVOCATION_FORMATION"
+    }
+  ],
+  "canonical_projection_contract": {
+    "fields": [
+      "primitive_id",
+      "contract_version",
+      "semantic_family",
+      "ordered_parameters",
+      "ordered_input_contracts",
+      "generic_metadata",
+      "output_contract",
+      "determinism",
+      "evidence_requirement",
+      "allowed_failures",
+      "ordering_semantics",
+      "resource_policy_binding",
+      "normative_authorities",
+      "historical_parameter_supersession",
+      "invariants"
+    ],
+    "nested_carriers": [
+      "tuple",
+      "str",
+      "int",
+      "bool",
+      "null"
+    ],
+    "object_identity_included": false,
+    "implementation_metadata_included": false
+  },
+  "coverage": {
+    "primitive_normative_authority_symbols": 14,
+    "primitive_normative_authority_symbols_resolved": 14,
+    "parameter_only_authority_symbols": 1,
+    "parameter_only_authority_symbols_resolved": 1,
+    "total_authority_reference_bindings": 15,
+    "authority_bound_executable_parameters": 4,
+    "authority_bound_executable_parameters_resolved": 4,
+    "generic_raw_entry_occurrences": 30,
+    "generic_distinct_raw_entries": 23,
+    "generic_distinct_raw_entries_classified": 23,
+    "actual_type_variables": 7,
+    "actual_type_variables_resolved": 7,
+    "unresolved_generic_entries": 0,
+    "undeclared_type_variables": 0,
+    "output_only_unbound_variables": 0,
+    "primitive_contracts_with_executable_parameters": 20,
+    "executable_parameter_occurrences": 36,
+    "executable_parameter_occurrences_expanded": 36,
+    "unknown_specializations": 0,
+    "unknown_binding_rules": 0,
+    "unknown_cross_parameter_constraints": 0,
+    "fallback_authority_bindings": 0,
+    "fabricated_identities": 0,
+    "unresolved_selectors": 0,
+    "unresolved_parameter_metadata": 0
+  },
+  "scientific_invariance": {
+    "scientific_policy_changes": 0,
+    "primitive_semantic_changes": 0,
+    "reconciliation_semantic_changes": 0,
+    "A1_ownership_changes": 0,
+    "resource_policy_changes": 0,
+    "output_shape_changes": 0,
+    "signed_zero_policy_changes": 0,
+    "Generation_1_changes": 0,
+    "scope": "metadata transcription only"
+  },
+  "provenance": {
+    "repository_head": "cada88ef2a9a39f2da955ea8268e03e3e1aecfdd",
+    "historical_authorities_modified": false,
+    "production_runtime_loading_permitted": false
+  },
+  "manifest_bridge_primitive": {
+    "primitive_id": "LOAD_VALIDATED_MANIFEST_TREE",
+    "contract_version": 1,
+    "input_type": "VALIDATED_FUTURE_PACKAGE_OBSERVATION",
+    "output_type": "VALIDATED_MANIFEST_TREE",
+    "parameter_count": 0,
+    "output_schema_rule": "A1_S21_MANIFEST_CONTRACT_AUTHORITY"
+  },
+  "authority_revision": {
+    "authority_package_version": 3,
+    "revision": "A7_VALIDATED_MANIFEST_TREE_BRIDGE",
+    "upstream_inventory_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+    "added_primitive_id": "LOAD_VALIDATED_MANIFEST_TREE"
+  },
+  "authority_revision_v4": {
+    "authority_package_version": 4,
+    "revision": "TRANSITIVE_AUTHORITY_REFERENCE_CLOSURE",
+    "upstream_package_identity": "sha256:e3f7e3a065670d28798cb8711da2b5a2eb7b97326978d9826172848cd53b66a9",
+    "scientific_change": false
+  },
+  "authority_revision_v5": {
+    "authority_package_version": 5,
+    "revision": "SELECTOR_BOUND_SUBAUTHORITY_IDENTITY_CLOSURE",
+    "upstream_package_identity": "sha256:edbdf930aa9cb40f0fa03215faa8994ad2b6b202a945ff201e0ea36ff54b103e",
+    "scientific_change": false
+  }
+}

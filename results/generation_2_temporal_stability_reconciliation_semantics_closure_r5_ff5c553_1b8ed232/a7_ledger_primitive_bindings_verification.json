@@ -1,0 +1,36 @@
+{
+  "verification_kind": "MDE_A7_LEDGER_PRIMITIVE_BINDINGS_VERIFICATION",
+  "schema_version": 1,
+  "binding_artifact": "a7_ledger_primitive_bindings.json",
+  "binding_artifact_sha256": "851a25f0baff918c1ec2472d4655b470d611987bb274ef2052ba5fa81ccd8219",
+  "binding_authority_identity": "sha256:851a25f0baff918c1ec2472d4655b470d611987bb274ef2052ba5fa81ccd8219",
+  "source_ledger_sha256": "df117b5b4d970f9b25f48defdef242f6d05efc926c4345a49da7dea90e386718",
+  "source_expanded_graph_sha256": "5a144be6ba931374faa28ccc3b548ebaf4c01b45d203c53619968ab5aa917c46",
+  "checks": {
+    "historical_ledger_sha_match": true,
+    "historical_expanded_graph_sha_match": true,
+    "ledger_items_accounted": true,
+    "primitive_nodes_accounted": true,
+    "affected_nodes_found": true,
+    "affected_nodes_bound": true,
+    "missing_affected_nodes": true,
+    "unexpected_overlay_nodes": true,
+    "legacy_parameter_occurrences_classified": true,
+    "duplicate_node_bindings": false,
+    "primitive_ids_match": true,
+    "historical_parameter_values_exact": true,
+    "stronger_state_kinds_allowed": true,
+    "disposition_enums_allowed": true,
+    "pending_primitive_references_explicit": true,
+    "binding_artifact_sha_reproducible": true,
+    "binding_authority_identity_reproducible": true
+  },
+  "result": "PASS",
+  "normative_authority": false,
+  "authority_revision": {
+    "authority_package_version": 3,
+    "revision": "A7_VALIDATED_MANIFEST_TREE_BRIDGE",
+    "upstream_inventory_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+    "added_primitive_id": "LOAD_VALIDATED_MANIFEST_TREE"
+  }
+}

@@ -1,0 +1,351 @@
+{
+  "design_kind": "A7_VALIDATED_MANIFEST_TREE_BRIDGE_CLOSURE",
+  "design_version": 5,
+  "status": "APPROVED_AUTHORITY_PACKAGE_GENERATION",
+  "a1_authority_checkpoint": {
+    "commit": "e07efae75352ab17cf200dd14e1cdffdb33a191c",
+    "manifest_contract_authority_identity": "sha256:7d6f3460f66fb2dc9f692abb57a67cf354b6733972496be54e0406b9802e5b91",
+    "future_package_contract_identity": "sha256:d5d6128fbef86af3a7f9d951bfad4ed20224c3803756a1237912e719a59d88b1"
+  },
+  "primitive_contract": {
+    "primitive_id": "LOAD_VALIDATED_MANIFEST_TREE",
+    "contract_version": 1,
+    "semantic_family": "LOAD",
+    "ordered_parameters": [],
+    "ordered_input_contracts": [
+      "VALIDATED_FUTURE_PACKAGE_OBSERVATION"
+    ],
+    "generic_bindings": [],
+    "output_contract": "VALIDATED_MANIFEST_TREE",
+    "output_schema_rule": "A1_S21_MANIFEST_CONTRACT_AUTHORITY",
+    "determinism": "DETERMINISTIC_WITH_AUTHORITY_QUALIFIED_EVIDENCE",
+    "evidence_requirement": "AUTHORITY_QUALIFIED_INPUT",
+    "allowed_failures": [
+      "CONTRACT_UNAVAILABLE",
+      "INPUT_TYPE_FAILURE",
+      "CARDINALITY_FAILURE",
+      "VALUE_FAILURE",
+      "CONFLICT_FAILURE",
+      "UNSUPPORTED_EVIDENCE",
+      "RESOURCE_LIMIT_FAILURE"
+    ],
+    "ordering_semantics": "A1_S21_EXACT_MANIFEST_ARTIFACT_ORDER",
+    "resource_policy_binding": "LOAD_VALIDATED_MANIFEST_TREE",
+    "normative_authorities": [
+      "LEDGER_BINDING",
+      "A1_S21_MANIFEST_CONTRACT_AUTHORITY",
+      "RESOURCE_POLICY"
+    ],
+    "historical_parameter_supersession": "BINDING_AUTHORITY",
+    "invariants": [
+      "EXACT_VALIDATED_FUTURE_PACKAGE_INPUT",
+      "EXACT_MANIFEST_MEMBER_ONLY",
+      "NO_FILESYSTEM",
+      "NO_PUBLICATION_CORE",
+      "NO_NORMALIZATION",
+      "NO_REPAIR",
+      "NO_HIDDEN_COERCION",
+      "CANONICAL_JSON_REQUIRED",
+      "EXACT_DOCUMENT_KEY_INVENTORY",
+      "EXACT_SCHEMA_VERSION",
+      "RUN_ID_EQUALS_SCIENTIFIC_RUN_IDENTITY",
+      "EXACT_ORDERED_ARTIFACTS",
+      "EXACT_ARTIFACT_OBJECT_MEMBERSHIP",
+      "EXACT_ARTIFACT_VALUE_KEYS",
+      "MANIFEST_SELF_EXCLUDED",
+      "NO_PACKAGE_TREE_COMPARISON"
+    ]
+  },
+  "failure_semantics": {
+    "CONTRACT_UNAVAILABLE": "A1 S21 manifest authority cannot be resolved",
+    "INPUT_TYPE_FAILURE": "input is not exact ValidatedFuturePackageObservation",
+    "CARDINALITY_FAILURE": "ordered_artifacts or artifacts count differs from the frozen 13-entry authority",
+    "VALUE_FAILURE": "UTF-8, JSON syntax, canonical bytes, schema_version, run_id, path, scalar, SHA-256, or declared-order violation",
+    "CONFLICT_FAILURE": "duplicate JSON key, duplicate ordered path, or ordered_artifacts/artifacts membership conflict",
+    "UNSUPPORTED_EVIDENCE": "manifest member or authority-qualified package evidence has an unsupported representation",
+    "RESOURCE_LIMIT_FAILURE": "manifest byte preflight exceeds max_single_byte_value"
+  },
+  "resource_policy": {
+    "primitive_id": "LOAD_VALIDATED_MANIFEST_TREE",
+    "prospective_usage_kind": "MANIFEST_PARSE_BYTES",
+    "prospective_usage_formula": "validated manifest entry.byte_count",
+    "required_metadata": [
+      "validated_future_package_observation",
+      "manifest_entry",
+      "manifest_entry.byte_count"
+    ],
+    "scientific_validation_before_resource_check": [
+      "validate exact input stronger-state type",
+      "validate S21 future-package authority binding",
+      "resolve exact authority-declared manifest member"
+    ],
+    "capacity_field": "max_single_byte_value",
+    "fail_before_materialization": true,
+    "partial_output_permitted": false
+  },
+  "output_contract": {
+    "carrier": "ValidatedManifestTreeValue",
+    "immutable": true,
+    "entry_fields": [
+      "relative_path",
+      "byte_count",
+      "sha256"
+    ],
+    "entry_count": 13,
+    "ordering": "A1 manifest authority exact ordered_artifacts tuple",
+    "raw_manifest_bytes_exposed": false,
+    "mutable_container_exposed": false,
+    "publication_validity_implied": false
+  },
+  "manifest_mapping": {
+    "document_keys": [
+      "schema_version",
+      "run_id",
+      "ordered_artifacts",
+      "artifacts"
+    ],
+    "relative_path": "ordered_artifacts[index]",
+    "byte_count": "artifacts[relative_path].bytes",
+    "sha256": "artifacts[relative_path].sha256",
+    "membership_rule": "set(ordered_artifacts) == set(artifacts object keys)",
+    "run_id_binding": "exact equality to input observation authority scientific_run_identity"
+  },
+  "graph_revision": {
+    "affected_reconciliation_ids": [
+      "RECON_039",
+      "RECON_056",
+      "RECON_059"
+    ],
+    "old_node_id": "n02_load_json_typed",
+    "new_node_id": "n02_load_validated_manifest_tree",
+    "old_primitive_id": "LOAD_JSON_TYPED",
+    "new_primitive_id": "LOAD_VALIDATED_MANIFEST_TREE",
+    "input_binding_preserved": "source:manifest",
+    "output_binding_preserved": "v02",
+    "node_id_preserved": false,
+    "node_semantic_identity_preserved": false,
+    "graph_identities_recomputed": true,
+    "ledger_primitive_reference_identity_recomputed": true,
+    "scientific_expected_values_changed": false
+  },
+  "authority_revisions": {
+    "primitive_inventory": {
+      "old_count": 31,
+      "new_count": 32
+    },
+    "required_artifacts": [
+      "closed_primitive_contracts.json",
+      "a7_semantic_core.json",
+      "a7_output_shape_owner_decisions.json",
+      "a7_resource_policy.json",
+      "a7_ledger_primitive_bindings.json",
+      "expanded_ledger_graphs.json",
+      "a7_registry_transcription_closure.json",
+      "a7_registry_transcription_closure identity",
+      "ledger primitive reference identity"
+    ]
+  },
+  "scientific_invariance": {
+    "candidate_semantics_changed": false,
+    "statistical_semantics_changed": false,
+    "reconciliation_expected_values_changed": false,
+    "manifest_mismatch_meaning_changed": false
+  },
+  "implementation_gate": {
+    "authority_package_generation_authorized": true,
+    "red_before_authority_generation": true,
+    "production_code_authorized": false
+  },
+  "repository_modified": false,
+  "output_shape_ownership": {
+    "authority_artifact": "a7_output_shape_owner_decisions.json",
+    "stronger_state_kind": "ValidatedManifestTree",
+    "sole_constructor": "LOAD_VALIDATED_MANIFEST_TREE",
+    "construction_inside_compare_manifest_tree": false,
+    "construction_inside_executor": false,
+    "construction_inside_publication_core": false,
+    "raw_manifest_parsing_inside_comparison": false,
+    "comparison_consumer": "COMPARE_MANIFEST_TREE",
+    "publication_validity_implied": false
+  },
+  "canonical_manifest_representation": {
+    "encoding": "UTF-8",
+    "bom_policy": "PROHIBITED",
+    "json_serialization": "RFC 8785 JCS compact object",
+    "object_key_order": "RFC 8785 JCS lexicographic order",
+    "array_order": "schema-declared order",
+    "whitespace": "none inside JSON document",
+    "newline_policy": "LF",
+    "final_newline_count": 1,
+    "duplicate_json_keys": "REJECT",
+    "schema_version": {
+      "type": "EXACT_INTEGER",
+      "boolean_prohibited": true,
+      "value": 1
+    },
+    "run_id": {
+      "type": "EXACT_UTF8_STRING",
+      "grammar": "sha256:<64 lowercase hexadecimal>",
+      "binding": "exact type-and-value equality to input observation authority.scientific_run_identity"
+    },
+    "artifact_bytes": {
+      "type": "EXACT_NONNEGATIVE_INTEGER",
+      "boolean_prohibited": true
+    },
+    "artifact_sha256": {
+      "type": "EXACT_UTF8_STRING",
+      "grammar": "[0-9a-f]{64}"
+    },
+    "canonicality_test": "parse with duplicate-key detection, validate exact contract, RFC 8785 canonical reserialize plus one LF, then require byte-for-byte equality with manifest content bytes",
+    "normalization": false,
+    "repair": false
+  },
+  "remediation_closure": {
+    "B-OUTPUT-SHAPE-OWNER": "CLOSED",
+    "B-CANONICAL-MANIFEST-BYTES": "CLOSED"
+  },
+  "authority_package_versioning": {
+    "policy": "NEW_SELF_CONTAINED_IMMUTABLE_AUTHORITY_PACKAGE",
+    "upstream_package": "generation_2_temporal_stability_reconciliation_semantics_closure_r2_ff5c553",
+    "upstream_inventory_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+    "upstream_file_count": 29,
+    "upstream_mutation": "PROHIBITED",
+    "new_package_name_template": "generation_2_temporal_stability_reconciliation_semantics_closure_r3_ff5c553_<first8_new_package_identity>",
+    "source_scientific_checkpoint": "ff5c553",
+    "producing_implementation_commit": "e07efae75352ab17cf200dd14e1cdffdb33a191c",
+    "copied_byte_identical_files": [
+      "acquisition_envelopes.json",
+      "canonical_candidate_grammar.ebnf",
+      "canonical_candidate_grammar.json",
+      "canonical_candidate_test_vectors.json",
+      "duplicate_check_field_contracts.json",
+      "ledger_source_schema_coverage.json",
+      "markdown_slot_bindings.json",
+      "package_tree_contract.json",
+      "source_schema_registry.json"
+    ],
+    "revised_files": [
+      "a7_ledger_primitive_bindings.json",
+      "a7_ledger_primitive_bindings_verification.json",
+      "a7_output_shape_owner_decisions.json",
+      "a7_output_shape_owner_decisions_verification.json",
+      "a7_registry_transcription_closure.json",
+      "a7_registry_transcription_closure_verification.json",
+      "a7_resource_policy.json",
+      "a7_resource_policy_verification.json",
+      "a7_semantic_core.json",
+      "a7_semantic_core_verification.json",
+      "ambiguity_closure_matrix.json",
+      "closed_primitive_contracts.json",
+      "closed_primitive_contracts_verification.json",
+      "closure_summary.md",
+      "expanded_ledger_graphs.json",
+      "independent_implementation_review.json",
+      "missing_decision_register.json",
+      "owner_decision_integration_report.json",
+      "primitive_parameter_examples.json",
+      "primitive_parameter_schemas.json"
+    ],
+    "new_files": [
+      "a7_manifest_bridge_closure.json",
+      "authority_revision.json",
+      "final_architecture_review.json",
+      "authority_manifest.json"
+    ],
+    "expected_total_file_count": 33,
+    "copy_policy": "every copied file must retain exact byte_count and SHA-256 from upstream inventory",
+    "revision_policy": "every revised file receives new content, new SHA-256, and explicit upstream predecessor SHA-256",
+    "no_overwrite": true,
+    "atomic_publication": true,
+    "partial_package": "PROHIBITED"
+  },
+  "authority_manifest_contract": {
+    "filename": "authority_manifest.json",
+    "tracks": "every package file except authority_manifest.json itself",
+    "entry_fields": [
+      "relative_path",
+      "byte_count",
+      "sha256",
+      "disposition",
+      "upstream_sha256"
+    ],
+    "entry_order": "relative_path ASCII ascending",
+    "allowed_dispositions": [
+      "COPIED_BYTE_IDENTICAL",
+      "REVISED",
+      "NEW"
+    ],
+    "package_identity_preimage": {
+      "identity_contract": "MDE_A7_AUTHORITY_PACKAGE_V1",
+      "package_version": 3,
+      "upstream_inventory_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+      "tracked_entries": "manifest entries excluding authority_manifest.json"
+    },
+    "package_identity_algorithm": "RFC 8785 JCS canonical preimage then SHA-256 with sha256: prefix",
+    "manifest_self_excluded": true,
+    "manifest_external_sha256_reported": true,
+    "directory_suffix": "first 8 hexadecimal characters of package identity digest"
+  },
+  "required_new_authority_documents": {
+    "a7_manifest_bridge_closure.json": "canonical content of this approved design",
+    "authority_revision.json": {
+      "upstream_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+      "copy_inventory": [
+        "a7_semantic_core.json",
+        "a7_semantic_core_verification.json",
+        "acquisition_envelopes.json",
+        "canonical_candidate_grammar.ebnf",
+        "canonical_candidate_grammar.json",
+        "canonical_candidate_test_vectors.json",
+        "duplicate_check_field_contracts.json",
+        "ledger_source_schema_coverage.json",
+        "markdown_slot_bindings.json",
+        "package_tree_contract.json",
+        "primitive_parameter_examples.json",
+        "primitive_parameter_schemas.json",
+        "source_schema_registry.json"
+      ],
+      "revision_inventory": [
+        "a7_ledger_primitive_bindings.json",
+        "a7_ledger_primitive_bindings_verification.json",
+        "a7_output_shape_owner_decisions.json",
+        "a7_output_shape_owner_decisions_verification.json",
+        "a7_registry_transcription_closure.json",
+        "a7_registry_transcription_closure_verification.json",
+        "a7_resource_policy.json",
+        "a7_resource_policy_verification.json",
+        "ambiguity_closure_matrix.json",
+        "closed_primitive_contracts.json",
+        "closed_primitive_contracts_verification.json",
+        "closure_summary.md",
+        "expanded_ledger_graphs.json",
+        "independent_implementation_review.json",
+        "missing_decision_register.json",
+        "owner_decision_integration_report.json"
+      ],
+      "new_inventory": [
+        "a7_manifest_bridge_closure.json",
+        "authority_revision.json",
+        "final_architecture_review.json",
+        "authority_manifest.json"
+      ],
+      "scientific_change": false
+    },
+    "final_architecture_review.json": "independent approval of design v4"
+  },
+  "immutable_versioning_closure": {
+    "B-IMMUTABLE-AUTHORITY-VERSIONING": "CLOSED",
+    "old_package_changed": false,
+    "old_identities_reused_for_changed_content": false,
+    "new_identities_required": true,
+    "B-PRIMITIVE-INVENTORY-TRANSITIVE-COVERAGE": "CLOSED"
+  },
+  "primitive_inventory_dependency_closure": {
+    "a7_semantic_core.json": "revised for primitive determinism inventory and graph hash",
+    "a7_semantic_core_verification.json": "revised from 31 to 32 determinism assignments",
+    "primitive_parameter_schemas.json": "adds exact zero-parameter schema entry",
+    "primitive_parameter_examples.json": "adds exact zero-parameter example entry",
+    "ledger_source_schema_coverage.json": "copied; RECON_031 is a ledger ID, not primitive count",
+    "source_schema_registry.json": "copied; numeric matches are artifact digest substrings only"
+  }
+}

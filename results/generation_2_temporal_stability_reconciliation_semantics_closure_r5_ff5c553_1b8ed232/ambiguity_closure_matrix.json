@@ -1,0 +1,47 @@
+{
+  "classes": [
+    {
+      "ambiguity_class": "A1",
+      "reason": "0/21 source schemas have fully instantiated field types, lexical grammars, nullability, and extra/empty behavior under approved D-A1-01 precedence.",
+      "status": "INCOMPLETE"
+    },
+    {
+      "ambiguity_class": "A2",
+      "status": "RESOLVED"
+    },
+    {
+      "ambiguity_class": "A3",
+      "status": "RESOLVED"
+    },
+    {
+      "ambiguity_class": "A4",
+      "decision": "D-A4-01",
+      "status": "RESOLVED"
+    },
+    {
+      "ambiguity_class": "A5",
+      "decisions": [
+        "EA-1",
+        "CP-1"
+      ],
+      "status": "RESOLVED_CONTRACT_EVIDENCE_UNAVAILABLE"
+    },
+    {
+      "ambiguity_class": "A6",
+      "decision": "PT-1",
+      "status": "RESOLVED"
+    },
+    {
+      "ambiguity_class": "A7",
+      "reason": "31/31 primitive schemas remain structural shells with unconstrained properties; 0 examples are machine-validated.",
+      "status": "INCOMPLETE"
+    }
+  ],
+  "schema_version": "2.0",
+  "authority_revision": {
+    "authority_package_version": 3,
+    "revision": "A7_VALIDATED_MANIFEST_TREE_BRIDGE",
+    "upstream_inventory_identity": "sha256:a98935cfbd9226c2ff9494a91169470dc0066d277149c3ac57cc8ef4ef471e97",
+    "added_primitive_id": "LOAD_VALIDATED_MANIFEST_TREE"
+  }
+}
