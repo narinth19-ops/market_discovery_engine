@@ -495,8 +495,20 @@ def package() -> Path:
 
 @pytest.fixture(scope="module")
 def documents(package: Path) -> dict[str, dict[str, Any]]:
+    schema_by_name = {
+        **AUTHORITY_TO_SCHEMA,
+        **{
+            name: "VERIFICATION_ENVELOPE_V1"
+            for name in VERIFICATION_TO_SUBJECT
+        },
+        "authority_revision.json": "AUTHORITY_REVISION_V1",
+        "authority_manifest.json": "AUTHORITY_MANIFEST_V1",
+    }
     return {
-        name: _json(package / name)
+        name: _materialize_schema_order(
+            _json(package / name),
+            schema_by_name[name],
+        )
         for name in FILES
         if name.endswith(".json")
     }
@@ -1030,7 +1042,8 @@ def _validate_domain(
             _contract_error("LEXICAL_GRAMMAR_FAILURE", path, "ASCII identifier required")
     elif kind == "NONEMPTY_ORDERED_RFC6901_POINTER_ARRAY":
         if type(value) is not list or not value or any(
-            type(item) is not str or not item.startswith("/") for item in value
+            type(item) is not str or (item != "" and not item.startswith("/"))
+            for item in value
         ):
             _contract_error("LEXICAL_GRAMMAR_FAILURE", path, "ordered RFC 6901 pointers required")
     elif kind == "RECOMPUTED_SELF_EXCLUDING_SHA256":
@@ -1137,7 +1150,11 @@ def _assert_schema_shape(
             value.startswith("/") or ".." in Path(value).parts
         ):
             _contract_error("LEXICAL_GRAMMAR_FAILURE", path, "relative path required")
-        if schema_id == "RFC6901_POINTER_STRING" and not value.startswith("/"):
+        if (
+            schema_id == "RFC6901_POINTER_STRING"
+            and value != ""
+            and not value.startswith("/")
+        ):
             _contract_error("LEXICAL_GRAMMAR_FAILURE", path, "RFC 6901 pointer required")
         if executed is not None:
             executed.add(schema_id)

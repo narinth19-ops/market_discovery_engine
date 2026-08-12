@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "package_version": 1,
+  "package_identity": "sha256:f7bc9cdb3b99c3657ae09a10885f7c4a1bcc59025437cc7ecffad2284b99c5ae",
+  "predecessor_package_identity": null,
+  "entries": [
+    {
+      "relative_path": "authority_revision.json",
+      "byte_count": 1774,
+      "sha256": "d170ce5aa6eb437fadec8068faeca512c4989c866a8dfc706e488cf1b4af6eba",
+      "disposition": "NEW",
+      "upstream_sha256": null
+    },
+    {
+      "relative_path": "closure_summary.md",
+      "byte_count": 427,
+      "sha256": "c0fd821447a2221e2b820bd86d778fc3a733f8b9f258e8a3dd0c0690f3af9937",
+      "disposition": "NEW",
+      "upstream_sha256": null
+    },
+    {
+      "relative_path": "future_manifest_contract_authority.json",
+      "byte_count": 2122,
+      "sha256": "e2dc60cd5e99f91012cb9a127ca7d4d1abf6b48730d13f959152cbb5a732abc4",
+      "disposition": "NEW",
+      "upstream_sha256": null
+    },
+    {
+      "relative_path": "future_manifest_contract_authority_verification.json",
+      "byte_count": 4220,
+      "sha256": "02eb8fe515f0347bd1327b8f77f557a8a2be2102cefb6bee0b112620ce6a90bb",
+      "disposition": "NEW",
+      "upstream_sha256": null
+    },
+    {
+      "relative_path": "future_package_contract_authority.json",
+      "byte_count": 2050,
+      "sha256": "8437d2614dbabef1cb9a0e0fb888b78ff7a9c9f7ef080d2942da85de80225f72",
+      "disposition": "NEW",
+      "upstream_sha256": null
+    },
+    {
+      "relative_path": "future_package_contract_authority_verification.json",
+      "byte_count": 4353,
+      "sha256": "a826a6a921d81fe607742e01abd24328b21cc2c792f830f4007d80d7fcc8aed1",
+      "disposition": "NEW",
+      "upstream_sha256": null
+    },
+    {
+      "relative_path": "manifest_serialization_contract.json",
+      "byte_count": 7624,
+      "sha256": "d92f6e47b591799b71116c856729d4c73ac32fd589b0634f70bf713e6844d81b",
+      "disposition": "NEW",
+      "upstream_sha256": null
+    },
+    {
+      "relative_path": "manifest_serialization_contract_verification.json",
+      "byte_count": 4014,
+      "sha256": "e8ef78a38c3517eed5bee2ac26f61d41d6cb3fc83ff59f72e8eddd21a7ea59b4",
+      "disposition": "NEW",
+      "upstream_sha256": null
+    },
+    {
+      "relative_path": "s21_manifest_execution_binding.json",
+      "byte_count": 2349,
+      "sha256": "2ab1db5ae84498ac4cfb9d5e67ed7d41c219e097e64ba54a76244a3033d3b6b1",
+      "disposition": "NEW",
+      "upstream_sha256": null
+    },
+    {
+      "relative_path": "s21_manifest_execution_binding_verification.json",
+      "byte_count": 4812,
+      "sha256": "b226f088187d90bbfd14be0e83b4eae557c93faa0a330ef13878162cfe05e276",
+      "disposition": "NEW",
+      "upstream_sha256": null
+    }
+  ]
+}
