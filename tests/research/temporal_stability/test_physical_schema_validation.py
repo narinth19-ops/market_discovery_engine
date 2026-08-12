@@ -27,6 +27,9 @@ from src.research.temporal_stability.source_contract_registry import (
     get_contract_version,
     get_source_contract,
 )
+from tests.research.temporal_stability.physical_schema_fixture_factory import (
+    build_minimal_valid_bytes,
+)
 
 
 def _authority(
@@ -441,6 +444,146 @@ def test_rejects_incorrect_physical_cardinality() -> None:
         )
 
     assert error.value.failure_code is A1FailureCode.CARDINALITY_FAILURE
+
+
+
+def test_rejects_s02_invalid_membership_enum() -> None:
+    raw_bytes = build_minimal_valid_bytes("S02")
+    text = raw_bytes.decode("utf-8")
+    text = text.replace(
+        "matched",
+        "invalid_status",
+        1,
+    )
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(
+            _authority("S02", text.encode("utf-8"))
+        )
+
+    assert error.value.failure_code is A1FailureCode.VALUE_FAILURE
+
+
+def test_rejects_s03_test_year_outside_contract_range() -> None:
+    raw_bytes = build_minimal_valid_bytes("S03")
+    text = raw_bytes.decode("utf-8")
+    lines = text.splitlines()
+
+    header = lines[0].split(",")
+    year_index = header.index("test_year")
+
+    values = lines[1].split(",")
+    values[year_index] = "2030"
+    lines[1] = ",".join(values)
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(
+            _authority("S03", ("\n".join(lines) + "\n").encode("utf-8"))
+        )
+
+    assert error.value.failure_code is A1FailureCode.VALUE_FAILURE
+
+
+def test_rejects_s04_zero_years_tested() -> None:
+    raw_bytes = build_minimal_valid_bytes("S04")
+    text = raw_bytes.decode("utf-8")
+    lines = text.splitlines()
+
+    header = lines[0].split(",")
+    index = header.index("years_tested")
+
+    values = lines[1].split(",")
+    values[index] = "0"
+    lines[1] = ",".join(values)
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(
+            _authority("S04", ("\n".join(lines) + "\n").encode("utf-8"))
+        )
+
+    assert error.value.failure_code is A1FailureCode.VALUE_FAILURE
+
+
+def test_rejects_s06_invalid_physical_ordering() -> None:
+    raw_bytes = build_minimal_valid_bytes("S06")
+    lines = raw_bytes.decode("utf-8").splitlines()
+
+    header = lines[0]
+    first = lines[1]
+    second = lines[2]
+
+    lines[1] = second
+    lines[2] = first
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(
+            _authority("S06", ("\n".join(lines) + "\n").encode("utf-8"))
+        )
+
+    assert error.value.failure_code is A1FailureCode.SCHEMA_FAILURE
+
+
+def test_rejects_s10_child_depth_outside_contract_range() -> None:
+    raw_bytes = build_minimal_valid_bytes("S10")
+    text = raw_bytes.decode("utf-8")
+    lines = text.splitlines()
+
+    header = lines[0].split(",")
+    index = header.index("child_depth")
+
+    values = lines[1].split(",")
+    values[index] = "0"
+    lines[1] = ",".join(values)
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(
+            _authority("S10", ("\n".join(lines) + "\n").encode("utf-8"))
+        )
+
+    assert error.value.failure_code is A1FailureCode.VALUE_FAILURE
+
+
+def test_rejects_s13_missing_json_property() -> None:
+    raw_bytes = build_minimal_valid_bytes("S13")
+    document = json.loads(raw_bytes.decode("utf-8"))
+
+    del document["annual_validity_contract"]
+
+    invalid_bytes = (
+        json.dumps(
+            document,
+            ensure_ascii=False,
+            allow_nan=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        )
+        + "\n"
+    ).encode("utf-8")
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(
+            _authority("S13", invalid_bytes)
+        )
+
+    assert error.value.failure_code is A1FailureCode.SCHEMA_FAILURE
+
+
+def test_rejects_s16_invalid_selection_rule_enum() -> None:
+    raw_bytes = build_minimal_valid_bytes("S16")
+    text = raw_bytes.decode("utf-8")
+
+    text = text.replace(
+        "fewest_predicates_then_lexicographic",
+        "invalid_selection_rule",
+        1,
+    )
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(
+            _authority("S16", text.encode("utf-8"))
+        )
+
+    assert error.value.failure_code is A1FailureCode.VALUE_FAILURE
 
 
 def test_preserves_declared_row_order_in_immutable_typed_output() -> None:
