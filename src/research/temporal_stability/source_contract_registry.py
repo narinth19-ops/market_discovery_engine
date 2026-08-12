@@ -261,6 +261,102 @@ _S06_SCHEMA = _physical_schema(
     expected_cardinality=1953,
 )
 
+_S01_SCHEMA = _physical_schema(
+    "CSV",
+    (
+        _field(1, "candidate", "CandidateID", lexical_grammar="canonical candidate grammar"),
+        _field(2, "test_year", "Year", physical_type="INTEGER", lexical_grammar="canonical base-10 year", range_constraint="2016<=value<=2026"),
+        _field(3, "count", "NonNegativeInteger", physical_type="INTEGER", lexical_grammar="canonical base-10 integer", range_constraint=">=0"),
+        _field(4, "mean_r", "FiniteBinary64", physical_type="FLOAT", lexical_grammar="finite binary64 decimal", finite_policy="FINITE_OR_NULL", nullable=True),
+        _field(5, "mean_r_state", "Enum", lexical_grammar="exact enum token", enum_values=("finite", "null", "nan", "positive_infinity", "negative_infinity")),
+        _field(6, "median_r", "FiniteBinary64", physical_type="FLOAT", lexical_grammar="finite binary64 decimal", finite_policy="FINITE_OR_NULL", nullable=True),
+        _field(7, "win_rate", "FiniteBinary64", physical_type="FLOAT", lexical_grammar="finite binary64 decimal", finite_policy="FINITE_OR_NULL", nullable=True),
+        _field(8, "gross_profit", "FiniteBinary64", physical_type="FLOAT", lexical_grammar="finite binary64 decimal", finite_policy="FINITE_OR_NULL", nullable=True),
+        _field(9, "gross_loss", "FiniteBinary64", physical_type="FLOAT", lexical_grammar="finite binary64 decimal", finite_policy="FINITE_OR_NULL", nullable=True),
+        _field(10, "profit_factor", "FiniteBinary64", physical_type="FLOAT", lexical_grammar="finite binary64 decimal", finite_policy="FINITE_OR_NULL", nullable=True),
+        _field(11, "secondary_metric_states_json", "CanonicalJSONText", lexical_grammar="RFC 8785 JSON object"),
+        _field(12, "row_valid", "Boolean", lexical_grammar="True or False"),
+        _field(13, "adequacy", "Enum", lexical_grammar="exact enum token", enum_values=("adequate", "inadequate")),
+        _field(14, "inadequacy_reasons_json", "CanonicalJSONText", lexical_grammar="RFC 8785 JSON array"),
+        _field(15, "reference_direction", "Enum", lexical_grammar="exact enum token", nullable=True, enum_values=("-1", "1", "null")),
+        _field(16, "annual_direction", "Enum", lexical_grammar="exact enum token", nullable=True, enum_values=("aligned", "opposed", "neutral")),
+    ),
+    grain=("candidate", "test_year"),
+    key=("candidate", "test_year"),
+    ordering=("candidate ascending", "test_year ascending"),
+    expected_cardinality=4114,
+)
+
+_S05_SCHEMA = _physical_schema(
+    "CSV",
+    (
+        _field(1, "candidate", "CandidateID", lexical_grammar="canonical candidate grammar"),
+        _field(2, "family_key", "Enum", lexical_grammar="exact enum token", enum_values=(
+            "breakout_strength_bucket",
+            "parkinson_volatility_regime",
+            "pdh_distance_bucket",
+            "pdl_distance_bucket",
+            "range_compression_regime",
+            "session",
+            "weekday",
+        )),
+        _field(3, "family_ordinal", "PositiveInteger", physical_type="INTEGER", lexical_grammar="canonical base-10 integer", range_constraint=">=1"),
+    ),
+    grain=("candidate", "family_key"),
+    key=("candidate", "family_key"),
+    ordering=("candidate ascending", "family ordinal ascending"),
+    expected_cardinality=1496,
+)
+
+_S07_SCHEMA = _physical_schema(
+    "CSV",
+    (
+        _field(1, "candidate", "CandidateID", lexical_grammar="canonical candidate grammar"),
+        _field(2, "reference_mean_return", "FiniteBinary64", physical_type="FLOAT", lexical_grammar="finite binary64 decimal", finite_policy="FINITE_OR_NULL", nullable=True),
+        _field(3, "reference_direction", "Enum", lexical_grammar="exact enum token", nullable=True, enum_values=("-1", "1", "null")),
+        _field(4, "scheduled_years", "NonNegativeInteger", physical_type="INTEGER", lexical_grammar="canonical base-10 integer", range_constraint=">=0"),
+        _field(5, "present_years", "NonNegativeInteger", physical_type="INTEGER", lexical_grammar="canonical base-10 integer", range_constraint=">=0"),
+        _field(6, "valid_years", "NonNegativeInteger", physical_type="INTEGER", lexical_grammar="canonical base-10 integer", range_constraint=">=0"),
+        _field(7, "adequate_years", "NonNegativeInteger", physical_type="INTEGER", lexical_grammar="canonical base-10 integer", range_constraint=">=0"),
+        _field(8, "inadequate_years", "NonNegativeInteger", physical_type="INTEGER", lexical_grammar="canonical base-10 integer", range_constraint=">=0"),
+        _field(9, "early_adequate_years", "NonNegativeInteger", physical_type="INTEGER", lexical_grammar="canonical base-10 integer", range_constraint=">=0"),
+        _field(10, "late_adequate_years", "NonNegativeInteger", physical_type="INTEGER", lexical_grammar="canonical base-10 integer", range_constraint=">=0"),
+        _field(11, "aligned_years", "NonNegativeInteger", physical_type="INTEGER", lexical_grammar="canonical base-10 integer", range_constraint=">=0"),
+        _field(12, "opposed_years", "NonNegativeInteger", physical_type="INTEGER", lexical_grammar="canonical base-10 integer", range_constraint=">=0"),
+        _field(13, "neutral_years", "NonNegativeInteger", physical_type="INTEGER", lexical_grammar="canonical base-10 integer", range_constraint=">=0"),
+        _field(14, "total_support", "NonNegativeInteger", physical_type="INTEGER", lexical_grammar="canonical base-10 integer", range_constraint=">=0"),
+        _field(15, "minimum_annual_support", "NonNegativeInteger", physical_type="INTEGER", lexical_grammar="canonical base-10 integer", range_constraint=">=0"),
+        _field(16, "maximum_annual_support", "NonNegativeInteger", physical_type="INTEGER", lexical_grammar="canonical base-10 integer", range_constraint=">=0"),
+        _field(17, "classification", "Enum", lexical_grammar="exact enum token", enum_values=("insufficient_evidence", "temporally_persistent", "temporally_unstable", "indeterminate")),
+    ),
+    grain=("candidate",),
+    key=("candidate",),
+    ordering=("candidate ascending",),
+    expected_cardinality=374,
+)
+
+_S12_SCHEMA = _physical_schema(
+    "CSV",
+    (
+        _field(1, "edge_identity_sha256", "SHA256", lexical_grammar="sha256: plus 64 lowercase hex"),
+        _field(2, "candidate_a", "CandidateID", lexical_grammar="canonical candidate grammar"),
+        _field(3, "candidate_b", "CandidateID", lexical_grammar="canonical candidate grammar"),
+        _field(4, "test_year", "Year", physical_type="INTEGER", lexical_grammar="canonical base-10 year", range_constraint="2016<=value<=2026"),
+        _field(5, "compared_field_ordinal", "PositiveInteger", physical_type="INTEGER", lexical_grammar="canonical base-10 integer", range_constraint=">=1"),
+        _field(6, "compared_field_name", "Enum", lexical_grammar="exact enum token", enum_values=("count", "mean_r", "median_r", "win_rate", "gross_profit", "gross_loss", "profit_factor")),
+        _field(7, "value_a", "UTF8Text", nullable=True),
+        _field(8, "value_b", "UTF8Text", nullable=True),
+        _field(9, "value_state_a", "Enum", lexical_grammar="exact enum token", enum_values=("integer", "finite", "null", "nan", "positive_infinity", "negative_infinity")),
+        _field(10, "value_state_b", "Enum", lexical_grammar="exact enum token", enum_values=("integer", "finite", "null", "nan", "positive_infinity", "negative_infinity")),
+        _field(11, "equality_result", "Boolean", lexical_grammar="True or False"),
+    ),
+    grain=("candidate_a", "candidate_b", "test_year", "compared_field_ordinal"),
+    key=("candidate_a", "candidate_b", "test_year", "compared_field_ordinal"),
+    ordering=("candidate_a ascending", "candidate_b ascending", "test_year ascending", "compared_field_ordinal ascending"),
+    expected_cardinality=15631,
+)
+
+
 _S10_SCHEMA = _physical_schema(
     "CSV",
     (
@@ -606,18 +702,18 @@ _S21_RUNTIME_CONTRACT: Final = RuntimeObservationContract(
 
 
 SOURCE_CONTRACTS: Final = (
-    _contract("S01", "temporal_candidate_year_evidence.csv", SourceCategory.DERIVED_STUDY_OUTPUT, "temporal annual-evidence stage", persisted=True, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=True),
+    _contract("S01", "temporal_candidate_year_evidence.csv", SourceCategory.DERIVED_STUDY_OUTPUT, "temporal annual-evidence stage", persisted=True, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=True, physical_schema=_S01_SCHEMA, source_schema_version=1),
     _contract("S02", "focused_validated_edge_candidate_pattern_lineage.csv", SourceCategory.PHYSICAL_IMMUTABLE_INPUT, "Generation 1 candidate-pattern lineage", persisted=True, in_scientific_identity=True, in_run_identity=True, in_child_package_identity=False, physical_schema=_S02_SCHEMA, source_schema_version=1),
     _contract("S03", "focused_candidate_discovery_walk_forward.csv", SourceCategory.PHYSICAL_IMMUTABLE_INPUT, "Generation 1 walk-forward publication", persisted=True, in_scientific_identity=True, in_run_identity=True, in_child_package_identity=False, physical_schema=_S03_SCHEMA, source_schema_version=1),
     _contract("S04", "focused_validated_edge_report.csv", SourceCategory.PHYSICAL_IMMUTABLE_INPUT, "Generation 1 statistical validation", persisted=True, in_scientific_identity=True, in_run_identity=True, in_child_package_identity=False, physical_schema=_S04_SCHEMA, source_schema_version=1),
-    _contract("S05", "temporal_candidate_family_membership.csv", SourceCategory.DERIVED_STUDY_OUTPUT, "temporal family-projection stage", persisted=True, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=True),
+    _contract("S05", "temporal_candidate_family_membership.csv", SourceCategory.DERIVED_STUDY_OUTPUT, "temporal family-projection stage", persisted=True, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=True, physical_schema=_S05_SCHEMA, source_schema_version=1),
     _contract("S06", "candidate_mask_equivalence_members.csv", SourceCategory.PHYSICAL_IMMUTABLE_INPUT, "Candidate Mask Equivalence publication", persisted=True, in_scientific_identity=True, in_run_identity=True, in_child_package_identity=False, physical_schema=_S06_SCHEMA, source_schema_version=1),
-    _contract("S07", "temporal_candidate_classification.csv", SourceCategory.DERIVED_STUDY_OUTPUT, "temporal classification stage", persisted=True, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=True),
+    _contract("S07", "temporal_candidate_classification.csv", SourceCategory.DERIVED_STUDY_OUTPUT, "temporal classification stage", persisted=True, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=True, physical_schema=_S07_SCHEMA, source_schema_version=1),
     _contract("S08", "baseline_package_snapshot", SourceCategory.RUNTIME_OBSERVATION, "baseline temporal execution", persisted=False, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=False, runtime_observation_contract=_S08_RUNTIME_CONTRACT),
     _contract("S09", "independent_rerun_package_snapshot", SourceCategory.RUNTIME_OBSERVATION, "independent temporal rerun", persisted=False, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=False, runtime_observation_contract=_S09_RUNTIME_CONTRACT),
     _contract("S10", "parent_evidence_lattice.csv", SourceCategory.PHYSICAL_IMMUTABLE_INPUT, "Parent Evidence publication", persisted=True, in_scientific_identity=True, in_run_identity=True, in_child_package_identity=False, physical_schema=_S10_SCHEMA, source_schema_version=1),
     _contract("S11", "exact_zero_mask_identity_summary.csv", SourceCategory.PHYSICAL_IMMUTABLE_INPUT, "Exact-Zero publication", persisted=True, in_scientific_identity=True, in_run_identity=True, in_child_package_identity=False, physical_schema=_S11_SCHEMA, source_schema_version=1),
-    _contract("S12", "temporal_exact_zero_reconciliation.csv", SourceCategory.DERIVED_STUDY_OUTPUT, "temporal Exact-Zero reconciliation stage", persisted=True, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=True),
+    _contract("S12", "temporal_exact_zero_reconciliation.csv", SourceCategory.DERIVED_STUDY_OUTPUT, "temporal Exact-Zero reconciliation stage", persisted=True, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=True, physical_schema=_S12_SCHEMA, source_schema_version=1),
     _contract("S13", "preregistration_contract.json", SourceCategory.CONTRACT_DOCUMENT, "Revision 3 preregistration package", persisted=True, in_scientific_identity=True, in_run_identity=True, in_child_package_identity=False, physical_schema=_S13_SCHEMA, source_schema_version=3),
     _contract("S14", "manifest.json", SourceCategory.DERIVED_STUDY_OUTPUT, "future temporal publication stage", persisted=True, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=False),
     _contract("S15", "external_release_attestation", SourceCategory.EXTERNAL_EVIDENCE, "release-governance authority", persisted=False, in_scientific_identity=False, in_run_identity=False, in_child_package_identity=False),
@@ -1026,12 +1122,16 @@ def _validate_registry() -> None:
     if len({contract.canonical_name for contract in SOURCE_CONTRACTS}) != 21:
         raise RuntimeError("A1 source-contract names must be unique")
     expected_physical_ids = {
+        "S01",
         "S02",
         "S03",
         "S04",
+        "S05",
         "S06",
+        "S07",
         "S10",
         "S11",
+        "S12",
         "S13",
         "S16",
         "S18",

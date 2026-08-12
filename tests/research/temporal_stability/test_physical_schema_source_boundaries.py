@@ -132,13 +132,10 @@ def test_s16_rejects_invalid_selection_rule() -> None:
     assert error.value.failure_code is A1FailureCode.VALUE_FAILURE
 
 
-def test_s01_without_physical_schema_is_not_evaluable() -> None:
+def test_s01_requires_valid_physical_schema_bytes() -> None:
     with pytest.raises(PhysicalSchemaValidationError) as error:
         validate_physical_schema(
-            _authority("S01", b"future evidence unavailable")
+            _authority("S01", b"invalid")
         )
 
-    assert (
-        error.value.failure_code
-        is A1FailureCode.NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS
-    )
+    assert error.value.failure_code is A1FailureCode.ENCODING_FAILURE
