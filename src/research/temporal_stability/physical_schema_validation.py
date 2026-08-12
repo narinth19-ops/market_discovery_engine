@@ -126,9 +126,15 @@ def _validate_input_and_binding(
 
     schema = contract.physical_schema
     schema_version = contract.authority.source_schema_version
-    if schema is None or schema_version is None:
+    if schema is None:
         _fail(
-            "source does not have a physical schema",
+            "physical schema evidence is not available",
+            A1FailureCode.NON_EVALUABLE_UNTIL_EVIDENCE_EXISTS,
+        )
+
+    if schema_version is None:
+        _fail(
+            "source schema version is unavailable",
             A1FailureCode.SCHEMA_FAILURE,
         )
 
