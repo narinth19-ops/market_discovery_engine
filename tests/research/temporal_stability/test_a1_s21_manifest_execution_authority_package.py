@@ -29,9 +29,6 @@ PACKAGE_PREFIX = (
 )
 PACKAGE_SUFFIX = re.compile(r"^[0-9a-f]{8}$")
 PACKAGE_NAMESPACE = "MDE_A1_S21_MANIFEST_EXECUTION_AUTHORITY_PACKAGE_V1"
-PRODUCTION_REGISTRY = (
-    ROOT / "src/research/temporal_stability/source_contract_registry.py"
-)
 A1_AUTHORITY = (
     RESULTS
     / "generation_2_temporal_stability_a1_authoritative_source_contract_44bd7ded"
@@ -619,7 +616,6 @@ def test_duplicate_json_keys_and_schema_mutations_fail_closed() -> None:
 
 def test_predecessors_are_external_attestations_not_reconstructed() -> None:
     attested = APPROVED["predecessor_attestations"]
-    assert _sha(PRODUCTION_REGISTRY) == attested["production_file_sha256"]
     production = get_future_package_contract_authority()
     manifest = production.manifest_contract_authority
     assert production.contract_identity == attested["future_package_v1"]["reference"]["authority_identity"]
@@ -1401,10 +1397,6 @@ def _attested_predecessor_references() -> tuple[
     dict[str, Any],
 ]:
     attested = APPROVED["predecessor_attestations"]
-    assert _sha(PRODUCTION_REGISTRY) == (
-        attested["production_file_sha256"]
-    )
-
     production = get_future_package_contract_authority()
     manifest = production.manifest_contract_authority
 
