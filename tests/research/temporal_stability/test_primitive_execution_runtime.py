@@ -136,7 +136,7 @@ def test_integer_add_executes_through_bound_registry() -> None:
     binding = _binding()
     dispatch = _dispatch()
 
-    result, audit, trace = module.execute_primitive(
+    evidence = module.execute_primitive(
         PrimitiveId.INTEGER_ADD,
         (
             IntegerValue(2),
@@ -146,6 +146,11 @@ def test_integer_add_executes_through_bound_registry() -> None:
         dispatch=dispatch,
     )
 
+    evidence_module = importlib.import_module(
+        "src.research.temporal_stability.primitive_execution_evidence"
+    )
+    assert type(evidence) is evidence_module.PrimitiveExecutionEvidencePackage
+    result, audit, trace = evidence.result, evidence.audit, evidence.trace
     assert type(result) is result_module.PrimitiveExecutionResult
     assert result.output == IntegerValue(5)
     assert result != IntegerValue(5)
@@ -305,13 +310,14 @@ def test_runtime_validation_order_is_contract_driven(
     )
     binding = _binding()
 
-    result, audit, trace = runtime.execute_primitive(
+    evidence = runtime.execute_primitive(
         PrimitiveId.INTEGER_ADD,
         (IntegerValue(2), IntegerValue(3)),
         binding=binding,
         dispatch=dispatch,
     )
 
+    result, audit, trace = evidence.result, evidence.audit, evidence.trace
     assert result.output == IntegerValue(5)
     assert audit.input_validation_completed is True
     assert audit.output_validation_completed is True
@@ -367,13 +373,14 @@ def test_audit_creation_does_not_mutate_authority_chain() -> None:
     contract = binding.contracts[0]
     originals = (repr(binding), repr(dispatch), repr(contract))
 
-    result, audit, trace = runtime.execute_primitive(
+    evidence = runtime.execute_primitive(
         PrimitiveId.INTEGER_ADD,
         (IntegerValue(2), IntegerValue(3)),
         binding=binding,
         dispatch=dispatch,
     )
 
+    result, audit, trace = evidence.result, evidence.audit, evidence.trace
     assert result.contract_identity == audit.contract_identity
     assert trace.contract_identity == result.contract_identity
     assert (repr(binding), repr(dispatch), repr(contract)) == originals

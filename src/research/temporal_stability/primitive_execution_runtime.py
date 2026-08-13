@@ -18,6 +18,10 @@ from .primitive_execution_failure import (
 from .primitive_execution_audit import (
     PrimitiveExecutionAudit,
 )
+from .primitive_execution_evidence import (
+    PrimitiveExecutionEvidencePackage,
+    _package_identity,
+)
 from .primitive_execution_result import (
     PrimitiveExecutionResult,
     _contract_identity,
@@ -68,11 +72,7 @@ def execute_primitive(
     *,
     binding: PrimitiveRegistryBinding,
     dispatch: RuntimeDispatchRegistry,
-) -> tuple[
-    PrimitiveExecutionResult,
-    PrimitiveExecutionAudit,
-    PrimitiveExecutionTrace,
-]:
+) -> PrimitiveExecutionEvidencePackage:
     if type(binding) is not PrimitiveRegistryBinding:
         raise TypeError(
             "binding must be an exact PrimitiveRegistryBinding"
@@ -175,7 +175,16 @@ def execute_primitive(
             **trace_facts,
             trace_identity=_trace_identity(**trace_facts),
         )
-        return result, audit, trace
+        return PrimitiveExecutionEvidencePackage(
+            result=result,
+            audit=audit,
+            trace=trace,
+            package_identity=_package_identity(
+                result=result,
+                audit=audit,
+                trace=trace,
+            ),
+        )
 
     raise PrimitiveExecutionError(
         failure_code=A7FailureCode.CONTRACT_UNAVAILABLE
