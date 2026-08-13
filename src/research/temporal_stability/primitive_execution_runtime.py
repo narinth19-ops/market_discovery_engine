@@ -4,9 +4,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .execution_values import (
-    IntegerValue,
-)
 from .primitive_contract_domain import (
     A7FailureCode,
     PrimitiveId,
@@ -16,6 +13,10 @@ from .primitive_execution_failure import (
 )
 from .primitive_registry_binding import (
     PrimitiveRegistryBinding,
+)
+from .primitive_runtime_dispatch import (
+    RuntimeDispatchRegistry,
+    _execute_integer_add,
 )
 
 
@@ -28,38 +29,17 @@ __all__ = (
 @dataclass(frozen=True)
 class PrimitiveExecutionRuntime:
     binding: PrimitiveRegistryBinding
+    dispatch: RuntimeDispatchRegistry
 
     def __post_init__(self) -> None:
         if type(self.binding) is not PrimitiveRegistryBinding:
             raise TypeError(
                 "binding must be an exact PrimitiveRegistryBinding"
             )
-
-
-def _execute_integer_add(
-    inputs: tuple[object, ...],
-) -> IntegerValue:
-    if type(inputs) is not tuple:
-        raise TypeError(
-            "inputs must be an exact tuple"
-        )
-
-    if len(inputs) != 2:
-        raise PrimitiveExecutionError(
-            failure_code=A7FailureCode.CARDINALITY_FAILURE
-        )
-
-    if any(
-        type(value) is not IntegerValue
-        for value in inputs
-    ):
-        raise PrimitiveExecutionError(
-            failure_code=A7FailureCode.INPUT_TYPE_FAILURE
-        )
-
-    return IntegerValue(
-        inputs[0].value + inputs[1].value
-    )
+        if type(self.dispatch) is not RuntimeDispatchRegistry:
+            raise TypeError(
+                "dispatch must be an exact RuntimeDispatchRegistry"
+            )
 
 
 def execute_primitive(
@@ -67,10 +47,16 @@ def execute_primitive(
     inputs: tuple[object, ...],
     *,
     binding: PrimitiveRegistryBinding,
+    dispatch: RuntimeDispatchRegistry,
 ) -> object:
     if type(binding) is not PrimitiveRegistryBinding:
         raise TypeError(
             "binding must be an exact PrimitiveRegistryBinding"
+        )
+
+    if type(dispatch) is not RuntimeDispatchRegistry:
+        raise TypeError(
+            "dispatch must be an exact RuntimeDispatchRegistry"
         )
 
     if type(primitive_id) is not PrimitiveId:
@@ -83,8 +69,27 @@ def execute_primitive(
             failure_code=A7FailureCode.CONTRACT_UNAVAILABLE
         )
 
-    if primitive_id is PrimitiveId.INTEGER_ADD:
-        return _execute_integer_add(inputs)
+    if (
+        dispatch.primitive_registry_version != binding.registry_version
+        or dispatch.primitive_registry_authority_identity
+        != binding.registry_authority_identity
+        or dispatch.primitive_inventory_identity
+        != binding.primitive_inventory_identity
+    ):
+        raise PrimitiveExecutionError(
+            failure_code=A7FailureCode.CONTRACT_UNAVAILABLE
+        )
+
+    implementation = next(
+        (
+            value
+            for value in dispatch.implementations
+            if value.primitive_id is primitive_id
+        ),
+        None,
+    )
+    if implementation is not None:
+        return implementation.handler(inputs)
 
     raise PrimitiveExecutionError(
         failure_code=A7FailureCode.CONTRACT_UNAVAILABLE

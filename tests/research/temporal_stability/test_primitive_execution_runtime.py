@@ -80,6 +80,26 @@ def _binding():
     )
 
 
+def _dispatch():
+    try:
+        module = importlib.import_module(
+            "src.research.temporal_stability.primitive_runtime_dispatch"
+        )
+    except ModuleNotFoundError as error:
+        pytest.fail(f"A7.4 runtime dispatch boundary is missing: {error}")
+
+    runtime = _module()
+    return module.build_runtime_dispatch_registry(
+        (
+            module.RuntimeImplementation(
+                primitive_id=PrimitiveId.INTEGER_ADD,
+                implementation_id="A7_INTEGER_ADD_V1",
+                implementation_version=1,
+                handler=runtime._execute_integer_add,
+            ),
+        ),
+        dispatch_version=1,
+    )
 def test_public_api_is_exact() -> None:
     module = _module()
 
@@ -96,6 +116,7 @@ def test_integer_add_executes_through_bound_registry() -> None:
             IntegerValue(3),
         ),
         binding=_binding(),
+        dispatch=_dispatch(),
     )
 
     assert result == IntegerValue(5)
@@ -112,6 +133,7 @@ def test_integer_add_rejects_boolean_substitution() -> None:
                 IntegerValue(1),
             ),
             binding=_binding(),
+            dispatch=_dispatch(),
         )
 
     assert (
@@ -131,6 +153,29 @@ def test_runtime_requires_bound_registry() -> None:
                 IntegerValue(2),
             ),
             binding=None,
+            dispatch=_dispatch(),
+        )
+
+
+def test_runtime_requires_dispatch_registry() -> None:
+    module = _module()
+    with pytest.raises(TypeError):
+        module.execute_primitive(
+            PrimitiveId.INTEGER_ADD,
+            (IntegerValue(1), IntegerValue(2)),
+            binding=_binding(),
+            dispatch=None,
+        )
+
+
+def test_runtime_rejects_wrong_dispatch_registry() -> None:
+    module = _module()
+    with pytest.raises(TypeError):
+        module.execute_primitive(
+            PrimitiveId.INTEGER_ADD,
+            (IntegerValue(1), IntegerValue(2)),
+            binding=_binding(),
+            dispatch={"INTEGER_ADD": module._execute_integer_add},
         )
 
 
@@ -144,9 +189,18 @@ def test_unknown_runtime_implementation_fails_closed() -> None:
                 IntegerValue(1),
             ),
             binding=_binding(),
+            dispatch=_dispatch(),
         )
 
     assert (
         error.value.failure_code
         is A7FailureCode.CONTRACT_UNAVAILABLE
     )
+
+
+def test_runtime_has_no_hard_coded_primitive_conditional() -> None:
+    source = importlib.import_module(MODULE).__file__
+    assert source is not None
+    with open(source, encoding="utf-8") as stream:
+        text = stream.read()
+    assert "if primitive_id is PrimitiveId.INTEGER_ADD" not in text
