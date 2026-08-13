@@ -30,16 +30,6 @@ _IDENTITY = re.compile(r"^sha256:[0-9a-f]{64}$")
 
 
 def _execute_integer_add(inputs: tuple[object, ...]) -> IntegerValue:
-    if type(inputs) is not tuple:
-        raise TypeError("inputs must be an exact tuple")
-    if len(inputs) != 2:
-        raise PrimitiveExecutionError(
-            failure_code=A7FailureCode.CARDINALITY_FAILURE
-        )
-    if any(type(value) is not IntegerValue for value in inputs):
-        raise PrimitiveExecutionError(
-            failure_code=A7FailureCode.INPUT_TYPE_FAILURE
-        )
     return IntegerValue(inputs[0].value + inputs[1].value)
 
 

@@ -4,6 +4,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .primitive_contract_runtime_validation import (
+    validate_inputs,
+    validate_output,
+)
 from .primitive_contract_domain import (
     A7FailureCode,
     PrimitiveId,
@@ -80,6 +84,21 @@ def execute_primitive(
             failure_code=A7FailureCode.CONTRACT_UNAVAILABLE
         )
 
+    contract = next(
+        (
+            value
+            for value in binding.contracts
+            if value.primitive_id is primitive_id
+        ),
+        None,
+    )
+    if contract is None:
+        raise PrimitiveExecutionError(
+            failure_code=A7FailureCode.CONTRACT_UNAVAILABLE
+        )
+
+    validated_inputs = validate_inputs(contract, inputs)
+
     implementation = next(
         (
             value
@@ -89,7 +108,8 @@ def execute_primitive(
         None,
     )
     if implementation is not None:
-        return implementation.handler(inputs)
+        output = implementation.handler(validated_inputs)
+        return validate_output(contract, output)
 
     raise PrimitiveExecutionError(
         failure_code=A7FailureCode.CONTRACT_UNAVAILABLE

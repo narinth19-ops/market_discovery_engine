@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib
+import inspect
 import json
 
 import pytest
@@ -204,3 +205,83 @@ def test_runtime_has_no_hard_coded_primitive_conditional() -> None:
     with open(source, encoding="utf-8") as stream:
         text = stream.read()
     assert "if primitive_id is PrimitiveId.INTEGER_ADD" not in text
+
+
+def test_runtime_validation_order_is_contract_driven(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    runtime = _module()
+    dispatch_module = importlib.import_module(
+        "src.research.temporal_stability.primitive_runtime_dispatch"
+    )
+    events: list[tuple[str, object]] = []
+
+    def validating_inputs(contract: object, inputs: tuple[object, ...]):
+        events.append(("validate_inputs", contract))
+        return inputs
+
+    def handler(inputs: tuple[object, ...]) -> IntegerValue:
+        events.append(("handler", inputs))
+        return IntegerValue(5)
+
+    def validating_output(contract: object, output: object):
+        events.append(("validate_output", contract))
+        return output
+
+    monkeypatch.setattr(runtime, "validate_inputs", validating_inputs)
+    monkeypatch.setattr(runtime, "validate_output", validating_output)
+    dispatch = dispatch_module.build_runtime_dispatch_registry(
+        (
+            dispatch_module.RuntimeImplementation(
+                primitive_id=PrimitiveId.INTEGER_ADD,
+                implementation_id="A7_INTEGER_ADD_ORDER_PROBE_V1",
+                implementation_version=1,
+                handler=handler,
+            ),
+        ),
+        dispatch_version=1,
+    )
+    binding = _binding()
+
+    result = runtime.execute_primitive(
+        PrimitiveId.INTEGER_ADD,
+        (IntegerValue(2), IntegerValue(3)),
+        binding=binding,
+        dispatch=dispatch,
+    )
+
+    assert result == IntegerValue(5)
+    assert [event[0] for event in events] == [
+        "validate_inputs",
+        "handler",
+        "validate_output",
+    ]
+    assert events[0][1] is binding.contracts[0]
+    assert events[2][1] is binding.contracts[0]
+
+
+def test_runtime_validation_does_not_mutate_binding() -> None:
+    runtime = _module()
+    binding = _binding()
+    original = repr(binding)
+
+    runtime.execute_primitive(
+        PrimitiveId.INTEGER_ADD,
+        (IntegerValue(2), IntegerValue(3)),
+        binding=binding,
+        dispatch=_dispatch(),
+    )
+
+    assert repr(binding) == original
+
+
+def test_integer_add_handler_is_computation_only() -> None:
+    dispatch_module = importlib.import_module(
+        "src.research.temporal_stability.primitive_runtime_dispatch"
+    )
+    source = inspect.getsource(dispatch_module._execute_integer_add)
+
+    assert "PrimitiveExecutionError" not in source
+    assert "A7FailureCode" not in source
+    assert "len(inputs)" not in source
+    assert "IntegerValue for value in inputs" not in source
