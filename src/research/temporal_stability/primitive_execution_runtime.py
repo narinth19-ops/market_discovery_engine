@@ -22,6 +22,15 @@ from .primitive_execution_result import (
     PrimitiveExecutionResult,
     _contract_identity,
 )
+from .primitive_execution_trace import (
+    PrimitiveExecutionTrace,
+    _VALIDATION_STAGE_SEQUENCE,
+    _carrier_identity,
+    _implementation_identity,
+    _input_identity,
+    _output_identity,
+    _trace_identity,
+)
 from .primitive_registry_binding import (
     PrimitiveRegistryBinding,
 )
@@ -59,7 +68,11 @@ def execute_primitive(
     *,
     binding: PrimitiveRegistryBinding,
     dispatch: RuntimeDispatchRegistry,
-) -> tuple[PrimitiveExecutionResult, PrimitiveExecutionAudit]:
+) -> tuple[
+    PrimitiveExecutionResult,
+    PrimitiveExecutionAudit,
+    PrimitiveExecutionTrace,
+]:
     if type(binding) is not PrimitiveRegistryBinding:
         raise TypeError(
             "binding must be an exact PrimitiveRegistryBinding"
@@ -139,7 +152,30 @@ def execute_primitive(
             input_validation_completed=True,
             output_validation_completed=True,
         )
-        return result, audit
+        trace_facts = {
+            "primitive_id": primitive_id,
+            "input_identity": _input_identity(
+                primitive_id,
+                validated_inputs,
+            ),
+            "output_identity": _output_identity(
+                primitive_id,
+                validated_output,
+            ),
+            "contract_identity": result.contract_identity,
+            "dispatch_identity": result.dispatch_identity,
+            "implementation_identity": _implementation_identity(
+                implementation
+            ),
+            "result_identity": _carrier_identity(result),
+            "audit_identity": _carrier_identity(audit),
+            "validation_stage_sequence": _VALIDATION_STAGE_SEQUENCE,
+        }
+        trace = PrimitiveExecutionTrace(
+            **trace_facts,
+            trace_identity=_trace_identity(**trace_facts),
+        )
+        return result, audit, trace
 
     raise PrimitiveExecutionError(
         failure_code=A7FailureCode.CONTRACT_UNAVAILABLE
