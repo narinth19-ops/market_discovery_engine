@@ -127,13 +127,16 @@ def test_public_api_is_exact() -> None:
 
 def test_integer_add_executes_through_bound_registry() -> None:
     module = _module()
+    audit_module = importlib.import_module(
+        "src.research.temporal_stability.primitive_execution_audit"
+    )
     result_module = importlib.import_module(
         "src.research.temporal_stability.primitive_execution_result"
     )
     binding = _binding()
     dispatch = _dispatch()
 
-    result = module.execute_primitive(
+    result, audit = module.execute_primitive(
         PrimitiveId.INTEGER_ADD,
         (
             IntegerValue(2),
@@ -159,6 +162,16 @@ def test_integer_add_executes_through_bound_registry() -> None:
     assert result.contract_identity == _contract_identity(
         binding.contracts[0]
     )
+    assert type(audit) is audit_module.PrimitiveExecutionAudit
+    assert audit.primitive_id is result.primitive_id
+    assert (
+        audit.registry_authority_identity
+        == result.registry_authority_identity
+    )
+    assert audit.dispatch_identity == result.dispatch_identity
+    assert audit.contract_identity == result.contract_identity
+    assert audit.input_validation_completed is True
+    assert audit.output_validation_completed is True
 
 
 def test_integer_add_rejects_boolean_substitution() -> None:
@@ -281,7 +294,7 @@ def test_runtime_validation_order_is_contract_driven(
     )
     binding = _binding()
 
-    result = runtime.execute_primitive(
+    result, audit = runtime.execute_primitive(
         PrimitiveId.INTEGER_ADD,
         (IntegerValue(2), IntegerValue(3)),
         binding=binding,
@@ -289,6 +302,8 @@ def test_runtime_validation_order_is_contract_driven(
     )
 
     assert result.output == IntegerValue(5)
+    assert audit.input_validation_completed is True
+    assert audit.output_validation_completed is True
     assert [event[0] for event in events] == [
         "validate_inputs",
         "handler",
@@ -327,6 +342,24 @@ def test_result_creation_does_not_mutate_authority_chain() -> None:
         dispatch=dispatch,
     )
 
+    assert (repr(binding), repr(dispatch), repr(contract)) == originals
+
+
+def test_audit_creation_does_not_mutate_authority_chain() -> None:
+    runtime = _module()
+    binding = _binding()
+    dispatch = _dispatch()
+    contract = binding.contracts[0]
+    originals = (repr(binding), repr(dispatch), repr(contract))
+
+    result, audit = runtime.execute_primitive(
+        PrimitiveId.INTEGER_ADD,
+        (IntegerValue(2), IntegerValue(3)),
+        binding=binding,
+        dispatch=dispatch,
+    )
+
+    assert result.contract_identity == audit.contract_identity
     assert (repr(binding), repr(dispatch), repr(contract)) == originals
 
 
