@@ -523,6 +523,75 @@ def test_rejects_s06_invalid_physical_ordering() -> None:
     assert error.value.failure_code is A1FailureCode.SCHEMA_FAILURE
 
 
+def test_rejects_s05_invalid_family_key_enum() -> None:
+    raw_bytes = build_minimal_valid_bytes("S05")
+    text = raw_bytes.decode("utf-8")
+    lines = text.splitlines()
+
+    header = lines[0].split(",")
+    index = header.index("family_key")
+
+    values = lines[1].split(",")
+    values[index] = "invalid_family"
+    lines[1] = ",".join(values)
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(
+            _authority("S05", ("\n".join(lines) + "\n").encode("utf-8"))
+        )
+
+    assert error.value.failure_code is A1FailureCode.VALUE_FAILURE
+
+
+def test_rejects_s05_invalid_family_ordering() -> None:
+    raw_bytes = build_minimal_valid_bytes("S05")
+    lines = raw_bytes.decode("utf-8").splitlines()
+
+    lines[1], lines[2] = lines[2], lines[1]
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(
+            _authority("S05", ("\n".join(lines) + "\n").encode("utf-8"))
+        )
+
+    assert error.value.failure_code is A1FailureCode.SCHEMA_FAILURE
+
+
+def test_rejects_s12_invalid_compared_field_ordinal() -> None:
+    raw_bytes = build_minimal_valid_bytes("S12")
+    text = raw_bytes.decode("utf-8")
+    lines = text.splitlines()
+
+    header = lines[0].split(",")
+    index = header.index("compared_field_ordinal")
+
+    values = lines[1].split(",")
+    values[index] = "0"
+    lines[1] = ",".join(values)
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(
+            _authority("S12", ("\n".join(lines) + "\n").encode("utf-8"))
+        )
+
+    assert error.value.failure_code is A1FailureCode.VALUE_FAILURE
+
+
+def test_rejects_s12_duplicate_physical_keys() -> None:
+    raw_bytes = build_minimal_valid_bytes("S12")
+    lines = raw_bytes.decode("utf-8").splitlines()
+
+    lines[-1] = lines[1]
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(
+            _authority("S12", ("\n".join(lines) + "\n").encode("utf-8"))
+        )
+
+    assert error.value.failure_code is A1FailureCode.CONFLICT_FAILURE
+
+
+
 def test_rejects_s10_child_depth_outside_contract_range() -> None:
     raw_bytes = build_minimal_valid_bytes("S10")
     text = raw_bytes.decode("utf-8")
