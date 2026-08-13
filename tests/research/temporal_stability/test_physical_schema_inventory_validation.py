@@ -18,12 +18,16 @@ from src.research.temporal_stability.source_contract_registry import (
 
 
 PHYSICAL_SCHEMA_SOURCE_IDS = (
+    "S01",
     "S02",
     "S03",
     "S04",
+    "S05",
     "S06",
+    "S07",
     "S10",
     "S11",
+    "S12",
     "S13",
     "S16",
     "S18",

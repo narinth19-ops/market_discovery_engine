@@ -93,6 +93,12 @@ def _key_value(field: object, index: int) -> object:
     if name == "test_year":
         return 2016 + (index % 11)
 
+    if name == "family_key" and field.enum_values:
+        return field.enum_values[0]
+
+    if name == "compared_field_ordinal":
+        return index + 1
+
     if name.endswith("_sha256"):
         return _digest(index)
 
