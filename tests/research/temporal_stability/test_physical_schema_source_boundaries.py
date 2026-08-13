@@ -55,6 +55,57 @@ def test_s03_rejects_year_outside_contract_range() -> None:
     assert error.value.failure_code is A1FailureCode.VALUE_FAILURE
 
 
+def test_s05_rejects_invalid_family_key() -> None:
+    raw = build_minimal_valid_bytes("S05").decode("utf-8")
+
+    raw = raw.replace(
+        "breakout_strength_bucket",
+        "invalid_family",
+        1,
+    )
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(
+            _authority("S05", raw.encode("utf-8"))
+        )
+
+    assert error.value.failure_code is A1FailureCode.VALUE_FAILURE
+
+
+def test_s07_rejects_invalid_classification() -> None:
+    raw = build_minimal_valid_bytes("S07").decode("utf-8")
+
+    raw = raw.replace(
+        "insufficient_evidence",
+        "invalid_classification",
+        1,
+    )
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(
+            _authority("S07", raw.encode("utf-8"))
+        )
+
+    assert error.value.failure_code is A1FailureCode.VALUE_FAILURE
+
+
+def test_s12_rejects_invalid_compared_field_name() -> None:
+    raw = build_minimal_valid_bytes("S12").decode("utf-8")
+
+    raw = raw.replace(
+        ",count,",
+        ",invalid_metric,",
+        1,
+    )
+
+    with pytest.raises(PhysicalSchemaValidationError) as error:
+        validate_physical_schema(
+            _authority("S12", raw.encode("utf-8"))
+        )
+
+    assert error.value.failure_code is A1FailureCode.VALUE_FAILURE
+
+
 def test_s06_rejects_invalid_sha256() -> None:
     raw = build_minimal_valid_bytes("S06").decode("utf-8")
 

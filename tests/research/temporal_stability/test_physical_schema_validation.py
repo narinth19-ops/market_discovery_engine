@@ -248,7 +248,7 @@ def test_accepts_only_validated_authority_results(invalid_input: object) -> None
         validate_physical_schema(invalid_input)  # type: ignore[arg-type]
 
 
-@pytest.mark.parametrize("source_id", ("S01", "S08", "S15", "S21"))
+@pytest.mark.parametrize("source_id", ("S08", "S15", "S21"))
 def test_rejects_sources_without_a_physical_schema(source_id: str) -> None:
     with pytest.raises(
         PhysicalSchemaValidationError,

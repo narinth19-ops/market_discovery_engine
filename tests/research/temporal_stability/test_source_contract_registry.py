@@ -27,12 +27,16 @@ EXPECTED_LOGICAL_VIEW_IDS = (
     "TEMPORAL_COHORT_PARENT_EDGE_VIEW",
 )
 EXPECTED_PHYSICAL_SCHEMA_IDS = {
+    "S01",
     "S02",
     "S03",
     "S04",
+    "S05",
     "S06",
+    "S07",
     "S10",
     "S11",
+    "S12",
     "S13",
     "S16",
     "S18",
