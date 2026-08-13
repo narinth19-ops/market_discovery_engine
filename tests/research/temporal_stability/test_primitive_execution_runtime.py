@@ -101,6 +101,24 @@ def _dispatch():
         ),
         dispatch_version=1,
     )
+
+
+def _contract_identity(contract: object) -> str:
+    from src.research.temporal_stability import primitive_contract_registry
+
+    projection = primitive_contract_registry._canonical_contract_projection(
+        contract
+    )
+    encoded = json.dumps(
+        projection,
+        ensure_ascii=False,
+        allow_nan=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return "sha256:" + hashlib.sha256(encoded).hexdigest()
+
+
 def test_public_api_is_exact() -> None:
     module = _module()
 
@@ -109,6 +127,11 @@ def test_public_api_is_exact() -> None:
 
 def test_integer_add_executes_through_bound_registry() -> None:
     module = _module()
+    result_module = importlib.import_module(
+        "src.research.temporal_stability.primitive_execution_result"
+    )
+    binding = _binding()
+    dispatch = _dispatch()
 
     result = module.execute_primitive(
         PrimitiveId.INTEGER_ADD,
@@ -116,11 +139,26 @@ def test_integer_add_executes_through_bound_registry() -> None:
             IntegerValue(2),
             IntegerValue(3),
         ),
-        binding=_binding(),
-        dispatch=_dispatch(),
+        binding=binding,
+        dispatch=dispatch,
     )
 
-    assert result == IntegerValue(5)
+    assert type(result) is result_module.PrimitiveExecutionResult
+    assert result.output == IntegerValue(5)
+    assert result != IntegerValue(5)
+    assert result.primitive_id is PrimitiveId.INTEGER_ADD
+    assert result.registry_version == binding.registry_version
+    assert (
+        result.registry_authority_identity
+        == binding.registry_authority_identity
+    )
+    assert (
+        result.dispatch_identity
+        == dispatch.implementation_inventory_identity
+    )
+    assert result.contract_identity == _contract_identity(
+        binding.contracts[0]
+    )
 
 
 def test_integer_add_rejects_boolean_substitution() -> None:
@@ -250,7 +288,7 @@ def test_runtime_validation_order_is_contract_driven(
         dispatch=dispatch,
     )
 
-    assert result == IntegerValue(5)
+    assert result.output == IntegerValue(5)
     assert [event[0] for event in events] == [
         "validate_inputs",
         "handler",
@@ -273,6 +311,23 @@ def test_runtime_validation_does_not_mutate_binding() -> None:
     )
 
     assert repr(binding) == original
+
+
+def test_result_creation_does_not_mutate_authority_chain() -> None:
+    runtime = _module()
+    binding = _binding()
+    dispatch = _dispatch()
+    contract = binding.contracts[0]
+    originals = (repr(binding), repr(dispatch), repr(contract))
+
+    runtime.execute_primitive(
+        PrimitiveId.INTEGER_ADD,
+        (IntegerValue(2), IntegerValue(3)),
+        binding=binding,
+        dispatch=dispatch,
+    )
+
+    assert (repr(binding), repr(dispatch), repr(contract)) == originals
 
 
 def test_integer_add_handler_is_computation_only() -> None:

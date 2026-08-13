@@ -15,6 +15,10 @@ from .primitive_contract_domain import (
 from .primitive_execution_failure import (
     PrimitiveExecutionError,
 )
+from .primitive_execution_result import (
+    PrimitiveExecutionResult,
+    _contract_identity,
+)
 from .primitive_registry_binding import (
     PrimitiveRegistryBinding,
 )
@@ -52,7 +56,7 @@ def execute_primitive(
     *,
     binding: PrimitiveRegistryBinding,
     dispatch: RuntimeDispatchRegistry,
-) -> object:
+) -> PrimitiveExecutionResult:
     if type(binding) is not PrimitiveRegistryBinding:
         raise TypeError(
             "binding must be an exact PrimitiveRegistryBinding"
@@ -109,7 +113,19 @@ def execute_primitive(
     )
     if implementation is not None:
         output = implementation.handler(validated_inputs)
-        return validate_output(contract, output)
+        validated_output = validate_output(contract, output)
+        return PrimitiveExecutionResult(
+            primitive_id=primitive_id,
+            output=validated_output,
+            registry_version=binding.registry_version,
+            registry_authority_identity=(
+                binding.registry_authority_identity
+            ),
+            dispatch_identity=(
+                dispatch.implementation_inventory_identity
+            ),
+            contract_identity=_contract_identity(contract),
+        )
 
     raise PrimitiveExecutionError(
         failure_code=A7FailureCode.CONTRACT_UNAVAILABLE
