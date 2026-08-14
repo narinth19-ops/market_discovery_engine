@@ -27,7 +27,7 @@ __all__ = (
 _IDENTITY = re.compile(r"sha256:[0-9a-f]{64}\Z")
 
 
-def _package_identity(
+def get_execution_package_identity(
     *,
     result: PrimitiveExecutionResult,
     audit: PrimitiveExecutionAudit,
@@ -113,7 +113,7 @@ class PrimitiveExecutionEvidencePackage:
         if self.trace.output_identity != output_identity:
             raise ValueError("trace is not bound to result output")
 
-        expected_identity = _package_identity(
+        expected_identity = get_execution_package_identity(
             result=self.result,
             audit=self.audit,
             trace=self.trace,

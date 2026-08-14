@@ -10,7 +10,9 @@ import re
 
 from .primitive_execution_evidence import (
     PrimitiveExecutionEvidencePackage,
-    _package_identity,
+)
+from .primitive_execution_package_identity import (
+    get_execution_package_identity,
 )
 __all__ = (
     "PrimitiveExecutionEvidenceArtifact",
@@ -87,7 +89,7 @@ def _payload_projection(
         raise TypeError(
             "package must be an exact PrimitiveExecutionEvidencePackage"
         )
-    expected_package_identity = _package_identity(
+    expected_package_identity = get_execution_package_identity(
         result=package.result,
         audit=package.audit,
         trace=package.trace,

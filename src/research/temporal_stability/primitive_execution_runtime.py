@@ -20,7 +20,9 @@ from .primitive_execution_audit import (
 )
 from .primitive_execution_evidence import (
     PrimitiveExecutionEvidencePackage,
-    _package_identity,
+)
+from .primitive_execution_package_identity import (
+    get_execution_package_identity,
 )
 from .primitive_execution_result import (
     PrimitiveExecutionResult,
@@ -184,7 +186,7 @@ def execute_primitive(
             result=result,
             audit=audit,
             trace=trace,
-            package_identity=_package_identity(
+            package_identity=get_execution_package_identity(
                 result=result,
                 audit=audit,
                 trace=trace,

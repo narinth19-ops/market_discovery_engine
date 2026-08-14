@@ -83,7 +83,7 @@ def _package(**changes: object):
     result, audit, trace = _carriers()
     values = {"result": result, "audit": audit, "trace": trace}
     values.update(changes)
-    identity = module._package_identity(
+    identity = module.get_execution_package_identity(
         result=values["result"],
         audit=values["audit"],
         trace=values["trace"],

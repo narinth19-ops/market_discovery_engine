@@ -13,7 +13,11 @@ from src.research.temporal_stability.primitive_execution_audit import (
 )
 from src.research.temporal_stability.primitive_execution_evidence import (
     PrimitiveExecutionEvidencePackage,
-    _package_identity,
+    get_execution_package_identity,
+)
+
+from src.research.temporal_stability.primitive_execution_package_identity import (
+    get_execution_package_identity,
 )
 from src.research.temporal_stability.primitive_execution_result import (
     PrimitiveExecutionResult,
@@ -127,7 +131,7 @@ def _package() -> PrimitiveExecutionEvidencePackage:
         result=result,
         audit=audit,
         trace=trace,
-        package_identity=_package_identity(
+        package_identity=get_execution_package_identity(
             result=result,
             audit=audit,
             trace=trace,
