@@ -29,11 +29,14 @@ from .primitive_execution_result import (
 from .primitive_execution_trace import (
     PrimitiveExecutionTrace,
     _VALIDATION_STAGE_SEQUENCE,
-    _carrier_identity,
-    _implementation_identity,
-    _input_identity,
-    _output_identity,
-    _trace_identity,
+)
+
+from .primitive_execution_identity import (
+    get_execution_carrier_identity,
+    get_execution_input_identity,
+    get_execution_output_identity,
+    get_execution_trace_identity,
+    get_runtime_implementation_identity,
 )
 from .primitive_registry_binding import (
     PrimitiveRegistryBinding,
@@ -154,26 +157,26 @@ def execute_primitive(
         )
         trace_facts = {
             "primitive_id": primitive_id,
-            "input_identity": _input_identity(
+            "input_identity": get_execution_input_identity(
                 primitive_id,
                 validated_inputs,
             ),
-            "output_identity": _output_identity(
+            "output_identity": get_execution_output_identity(
                 primitive_id,
                 validated_output,
             ),
             "contract_identity": result.contract_identity,
             "dispatch_identity": result.dispatch_identity,
-            "implementation_identity": _implementation_identity(
+            "implementation_identity": get_runtime_implementation_identity(
                 implementation
             ),
-            "result_identity": _carrier_identity(result),
-            "audit_identity": _carrier_identity(audit),
+            "result_identity": get_execution_carrier_identity(result),
+            "audit_identity": get_execution_carrier_identity(audit),
             "validation_stage_sequence": _VALIDATION_STAGE_SEQUENCE,
         }
         trace = PrimitiveExecutionTrace(
             **trace_facts,
-            trace_identity=_trace_identity(**trace_facts),
+            trace_identity=get_execution_trace_identity(**trace_facts),
         )
         return PrimitiveExecutionEvidencePackage(
             result=result,

@@ -11,8 +11,11 @@ from .primitive_execution_audit import PrimitiveExecutionAudit
 from .primitive_execution_result import PrimitiveExecutionResult
 from .primitive_execution_trace import (
     PrimitiveExecutionTrace,
-    _carrier_identity,
-    _output_identity,
+)
+
+from .primitive_execution_identity import (
+    get_execution_carrier_identity,
+    get_execution_output_identity,
 )
 
 
@@ -37,8 +40,8 @@ def _package_identity(
     if type(trace) is not PrimitiveExecutionTrace:
         raise TypeError("trace must be an exact PrimitiveExecutionTrace")
     preimage = {
-        "result_identity": _carrier_identity(result),
-        "audit_identity": _carrier_identity(audit),
+        "result_identity": get_execution_carrier_identity(result),
+        "audit_identity": get_execution_carrier_identity(audit),
         "trace_identity": trace.trace_identity,
     }
     encoded = json.dumps(
@@ -97,9 +100,9 @@ class PrimitiveExecutionEvidencePackage:
         ):
             raise ValueError("evidence registry authority identities differ")
 
-        result_identity = _carrier_identity(self.result)
-        audit_identity = _carrier_identity(self.audit)
-        output_identity = _output_identity(
+        result_identity = get_execution_carrier_identity(self.result)
+        audit_identity = get_execution_carrier_identity(self.audit)
+        output_identity = get_execution_output_identity(
             self.result.primitive_id,
             self.result.output,
         )
