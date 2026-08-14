@@ -20,7 +20,7 @@ from src.research.temporal_stability.primitive_execution_result import (
 )
 from src.research.temporal_stability.primitive_execution_trace import (
     PrimitiveExecutionTrace,
-    _VALIDATION_STAGE_SEQUENCE,
+    EXECUTION_VALIDATION_STAGE_SEQUENCE,
     _carrier_identity,
     _output_identity,
     _trace_identity,
@@ -117,7 +117,7 @@ def _package() -> PrimitiveExecutionEvidencePackage:
         "implementation_identity": implementation,
         "result_identity": _carrier_identity(result),
         "audit_identity": _carrier_identity(audit),
-        "validation_stage_sequence": _VALIDATION_STAGE_SEQUENCE,
+        "validation_stage_sequence": EXECUTION_VALIDATION_STAGE_SEQUENCE,
     }
     trace = PrimitiveExecutionTrace(
         **trace_facts,
@@ -173,7 +173,7 @@ def test_canonical_payload_has_exact_schema_inventory() -> None:
         "fields": {"value": 5},
     }
     assert payload["trace"]["validation_stage_sequence"] == list(
-        _VALIDATION_STAGE_SEQUENCE
+        EXECUTION_VALIDATION_STAGE_SEQUENCE
     )
 
 

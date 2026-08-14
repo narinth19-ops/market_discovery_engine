@@ -28,7 +28,7 @@ from src.research.temporal_stability.primitive_execution_result import (
 )
 from src.research.temporal_stability.primitive_execution_trace import (
     PrimitiveExecutionTrace,
-    _VALIDATION_STAGE_SEQUENCE,
+    EXECUTION_VALIDATION_STAGE_SEQUENCE,
     _carrier_identity,
     _output_identity,
     _trace_identity,
@@ -104,7 +104,7 @@ def _artifact(
         "implementation_identity": implementation,
         "result_identity": _carrier_identity(result),
         "audit_identity": _carrier_identity(audit),
-        "validation_stage_sequence": _VALIDATION_STAGE_SEQUENCE,
+        "validation_stage_sequence": EXECUTION_VALIDATION_STAGE_SEQUENCE,
     }
     trace = PrimitiveExecutionTrace(
         **trace_facts,
@@ -228,7 +228,7 @@ def test_view_exposes_verified_metadata_projection() -> None:
     assert view.contract_identity == IDENTITIES[2]
     assert view.implementation_identity == IDENTITIES[3]
     assert view.input_identity == IDENTITIES[4]
-    assert view.validation_stage_sequence == _VALIDATION_STAGE_SEQUENCE
+    assert view.validation_stage_sequence == EXECUTION_VALIDATION_STAGE_SEQUENCE
 
 
 def test_view_contains_no_raw_or_upstream_carriers() -> None:
@@ -255,7 +255,7 @@ def test_validation_stage_sequence_is_exact_immutable_tuple() -> None:
     view = _consume()
 
     assert type(view.validation_stage_sequence) is tuple
-    assert view.validation_stage_sequence == _VALIDATION_STAGE_SEQUENCE
+    assert view.validation_stage_sequence == EXECUTION_VALIDATION_STAGE_SEQUENCE
 
 
 def test_same_verified_facts_produce_same_view_identity() -> None:
@@ -309,7 +309,7 @@ def test_view_constructor_rejects_mutable_stage_sequence() -> None:
     module = _module()
     view = _consume()
     values = {field.name: getattr(view, field.name) for field in fields(view)}
-    values["validation_stage_sequence"] = list(_VALIDATION_STAGE_SEQUENCE)
+    values["validation_stage_sequence"] = list(EXECUTION_VALIDATION_STAGE_SEQUENCE)
 
     with pytest.raises(TypeError):
         module.PrimitiveExecutionEvidenceView(**values)

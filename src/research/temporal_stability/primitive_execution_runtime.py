@@ -28,7 +28,6 @@ from .primitive_execution_result import (
 )
 from .primitive_execution_trace import (
     PrimitiveExecutionTrace,
-    _VALIDATION_STAGE_SEQUENCE,
 )
 
 from .primitive_execution_identity import (
@@ -37,6 +36,9 @@ from .primitive_execution_identity import (
     get_execution_output_identity,
     get_execution_trace_identity,
     get_runtime_implementation_identity,
+)
+from .primitive_execution_contract import (
+    EXECUTION_VALIDATION_STAGE_SEQUENCE,
 )
 from .primitive_registry_binding import (
     PrimitiveRegistryBinding,
@@ -172,7 +174,7 @@ def execute_primitive(
             ),
             "result_identity": get_execution_carrier_identity(result),
             "audit_identity": get_execution_carrier_identity(audit),
-            "validation_stage_sequence": _VALIDATION_STAGE_SEQUENCE,
+            "validation_stage_sequence": EXECUTION_VALIDATION_STAGE_SEQUENCE,
         }
         trace = PrimitiveExecutionTrace(
             **trace_facts,

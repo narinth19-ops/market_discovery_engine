@@ -14,6 +14,9 @@ from .primitive_execution_identity import (
     get_execution_trace_identity,
     get_runtime_implementation_identity,
 )
+from .primitive_execution_contract import (
+    EXECUTION_VALIDATION_STAGE_SEQUENCE,
+)
 
 
 __all__ = (
@@ -22,17 +25,6 @@ __all__ = (
 
 
 _IDENTITY = re.compile(r"sha256:[0-9a-f]{64}\Z")
-_VALIDATION_STAGE_SEQUENCE = (
-    "BINDING_VALIDATED",
-    "DISPATCH_VALIDATED",
-    "CONTRACT_RESOLVED",
-    "INPUT_VALIDATED",
-    "IMPLEMENTATION_RESOLVED",
-    "HANDLER_EXECUTED",
-    "OUTPUT_VALIDATED",
-    "RESULT_CREATED",
-    "AUDIT_CREATED",
-)
 
 
 def _input_identity(
@@ -134,7 +126,7 @@ class PrimitiveExecutionTrace:
             raise TypeError(
                 "validation_stage_sequence must contain exact strings"
             )
-        if self.validation_stage_sequence != _VALIDATION_STAGE_SEQUENCE:
+        if self.validation_stage_sequence != EXECUTION_VALIDATION_STAGE_SEQUENCE:
             raise ValueError("validation_stage_sequence is not canonical")
         expected_identity = _trace_identity(
             primitive_id=self.primitive_id,
