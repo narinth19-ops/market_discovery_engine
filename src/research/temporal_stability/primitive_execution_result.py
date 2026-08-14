@@ -2,14 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, fields, is_dataclass
-from enum import Enum
-import hashlib
-import json
+from dataclasses import dataclass
 import re
 
 from . import execution_values
 from .primitive_contract_domain import PrimitiveContract, PrimitiveId
+from .primitive_contract_identity import get_primitive_contract_identity
 
 
 __all__ = (
@@ -24,34 +22,8 @@ _EXECUTION_VALUE_TYPES = tuple(
 )
 
 
-def _project(value: object) -> object:
-    if isinstance(value, Enum):
-        return value.value
-    if is_dataclass(value):
-        return tuple(
-            (field.name, _project(getattr(value, field.name)))
-            for field in fields(value)
-        )
-    if type(value) is tuple:
-        return tuple(_project(item) for item in value)
-    return value
-
-
 def _contract_identity(contract: PrimitiveContract) -> str:
-    if type(contract) is not PrimitiveContract:
-        raise TypeError("contract must be an exact PrimitiveContract")
-    projection = tuple(
-        (field.name, _project(getattr(contract, field.name)))
-        for field in fields(contract)
-    )
-    encoded = json.dumps(
-        projection,
-        ensure_ascii=False,
-        allow_nan=False,
-        sort_keys=True,
-        separators=(",", ":"),
-    ).encode("utf-8")
-    return "sha256:" + hashlib.sha256(encoded).hexdigest()
+    return get_primitive_contract_identity(contract)
 
 
 @dataclass(frozen=True)
