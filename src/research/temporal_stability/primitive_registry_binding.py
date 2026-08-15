@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-import hashlib
-import json
 
 from .primitive_contract_domain import (
     PrimitiveContract,
@@ -17,6 +15,9 @@ from .primitive_contract_registry import (
     get_primitive_contract,
     get_primitive_contract_authority_identity,
     get_primitive_registry_version,
+)
+from .primitive_inventory_identity import (
+    get_primitive_inventory_identity,
 )
 
 
@@ -40,24 +41,6 @@ def _canonical_inventory() -> tuple[str, ...]:
         get_primitive_contract(primitive_id).primitive_id.value
         for primitive_id in PrimitiveId
     )
-
-
-def _inventory_identity() -> str:
-    preimage = {
-        "primitive_registry_version": get_primitive_registry_version(),
-        "registry_authority_identity": (
-            get_primitive_contract_authority_identity()
-        ),
-        "primitive_order": list(_canonical_inventory()),
-    }
-    encoded = json.dumps(
-        preimage,
-        ensure_ascii=False,
-        allow_nan=False,
-        sort_keys=True,
-        separators=(",", ":"),
-    ).encode("utf-8")
-    return "sha256:" + hashlib.sha256(encoded).hexdigest()
 
 
 def bind_primitive_registry(
@@ -88,7 +71,7 @@ def bind_primitive_registry(
     ):
         raise ValueError("primitive registry authority identity mismatch")
 
-    expected_inventory_identity = _inventory_identity()
+    expected_inventory_identity = get_primitive_inventory_identity()
     if (
         type(primitive_inventory_identity) is not str
         or primitive_inventory_identity != expected_inventory_identity

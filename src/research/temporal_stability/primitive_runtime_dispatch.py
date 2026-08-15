@@ -16,6 +16,9 @@ from .primitive_contract_registry import (
     get_primitive_registry_version,
 )
 from .primitive_execution_failure import PrimitiveExecutionError
+from .primitive_inventory_identity import (
+    get_primitive_inventory_identity,
+)
 
 
 __all__ = (
@@ -90,24 +93,6 @@ class RuntimeDispatchRegistry:
             raise TypeError(
                 "implementations must contain exact RuntimeImplementation values"
             )
-
-
-def _primitive_inventory_identity() -> str:
-    preimage = {
-        "primitive_registry_version": get_primitive_registry_version(),
-        "registry_authority_identity": (
-            get_primitive_contract_authority_identity()
-        ),
-        "primitive_order": [value.value for value in PrimitiveId],
-    }
-    encoded = json.dumps(
-        preimage,
-        ensure_ascii=False,
-        allow_nan=False,
-        sort_keys=True,
-        separators=(",", ":"),
-    ).encode("utf-8")
-    return "sha256:" + hashlib.sha256(encoded).hexdigest()
 
 
 def _implementation_inventory_identity(
@@ -185,7 +170,7 @@ def build_runtime_dispatch_registry(
     if primitive_registry_authority_identity != expected_authority:
         raise ValueError("primitive registry authority identity mismatch")
 
-    expected_inventory = _primitive_inventory_identity()
+    expected_inventory = get_primitive_inventory_identity()
     if primitive_inventory_identity is None:
         primitive_inventory_identity = expected_inventory
     if primitive_inventory_identity != expected_inventory:
