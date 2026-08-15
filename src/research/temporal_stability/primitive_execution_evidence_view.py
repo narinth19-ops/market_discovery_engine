@@ -8,6 +8,9 @@ import json
 import re
 
 from .primitive_contract_domain import PrimitiveId
+from .primitive_execution_contract import (
+    EXECUTION_VALIDATION_STAGE_SEQUENCE,
+)
 from .primitive_execution_evidence_artifact import (
     PrimitiveExecutionEvidenceArtifact,
 )
@@ -25,17 +28,6 @@ __all__ = (
 
 _ARTIFACT_VERSION = 1
 _IDENTITY = re.compile(r"sha256:[0-9a-f]{64}\Z")
-_STAGES = (
-    "BINDING_VALIDATED",
-    "DISPATCH_VALIDATED",
-    "CONTRACT_RESOLVED",
-    "INPUT_VALIDATED",
-    "IMPLEMENTATION_RESOLVED",
-    "HANDLER_EXECUTED",
-    "OUTPUT_VALIDATED",
-    "RESULT_CREATED",
-    "AUDIT_CREATED",
-)
 
 
 def _canonical_bytes(value: object) -> bytes:
@@ -134,7 +126,7 @@ class PrimitiveExecutionEvidenceView:
                 raise ValueError(f"{name} must be a prefixed SHA-256 identity")
         if type(self.validation_stage_sequence) is not tuple:
             raise TypeError("validation_stage_sequence must be an exact tuple")
-        if self.validation_stage_sequence != _STAGES:
+        if self.validation_stage_sequence != EXECUTION_VALIDATION_STAGE_SEQUENCE:
             raise ValueError("validation_stage_sequence is not canonical")
         expected = _view_identity(
             artifact_version=self.artifact_version,

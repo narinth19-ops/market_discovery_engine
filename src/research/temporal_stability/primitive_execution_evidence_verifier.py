@@ -7,6 +7,9 @@ import hashlib
 import json
 import re
 
+from .primitive_execution_contract import (
+    EXECUTION_VALIDATION_STAGE_SEQUENCE,
+)
 from .primitive_execution_evidence_artifact import (
     PrimitiveExecutionEvidenceArtifact,
     verify_execution_evidence_artifact,
@@ -25,17 +28,6 @@ __all__ = (
 
 _ARTIFACT_VERSION = 1
 _IDENTITY = re.compile(r"sha256:[0-9a-f]{64}\Z")
-_STAGES = (
-    "BINDING_VALIDATED",
-    "DISPATCH_VALIDATED",
-    "CONTRACT_RESOLVED",
-    "INPUT_VALIDATED",
-    "IMPLEMENTATION_RESOLVED",
-    "HANDLER_EXECUTED",
-    "OUTPUT_VALIDATED",
-    "RESULT_CREATED",
-    "AUDIT_CREATED",
-)
 
 
 def _canonical_bytes(value: object) -> bytes:
@@ -253,7 +245,7 @@ def verify_execution_evidence(
         raise ValueError("trace audit identity mismatch")
     if trace["output_identity"] != _output_identity(result):
         raise ValueError("trace output identity mismatch")
-    if tuple(trace["validation_stage_sequence"]) != _STAGES:
+    if tuple(trace["validation_stage_sequence"]) != EXECUTION_VALIDATION_STAGE_SEQUENCE:
         raise ValueError("validation stage sequence mismatch")
     trace_identity = _computed_trace_identity(trace)
     if trace["trace_identity"] != trace_identity:
