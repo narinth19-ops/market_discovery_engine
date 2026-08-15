@@ -7,6 +7,10 @@ import json
 
 import pytest
 
+from src.research.temporal_stability.registry_attestation_identity import (
+    get_registry_attestation_identity,
+)
+
 
 ARTIFACT_IDENTITY = "sha256:" + "a" * 64
 PRIMITIVE_IDS = ("COMPARE_SCALAR", "COUNT_ROWS")
@@ -66,23 +70,6 @@ def _binding():
         primitive_inventory_identity=_inventory_identity(),
     )
 
-
-def _attestation_identity(binding: object) -> str:
-    preimage = {
-        "artifact_identity": ARTIFACT_IDENTITY,
-        "registry_version": binding.registry_version,
-        "registry_authority_identity": binding.registry_authority_identity,
-        "primitive_inventory_identity": binding.primitive_inventory_identity,
-        "primitive_ids": list(binding.primitive_ids),
-    }
-    encoded = json.dumps(
-        preimage,
-        ensure_ascii=False,
-        allow_nan=False,
-        sort_keys=True,
-        separators=(",", ":"),
-    ).encode("utf-8")
-    return "sha256:" + hashlib.sha256(encoded).hexdigest()
 
 
 def _attest(binding: object | None = None):
@@ -164,7 +151,19 @@ def test_artifact_attestation_is_deterministic() -> None:
     assert left == right
     assert left is not right
     assert left.attestation_identity == right.attestation_identity
-    assert left.attestation_identity == _attestation_identity(binding)
+    assert left.attestation_identity == (
+        get_registry_attestation_identity(
+            artifact_identity=left.artifact_identity,
+            registry_version=left.registry_version,
+            registry_authority_identity=(
+                left.registry_authority_identity
+            ),
+            primitive_inventory_identity=(
+                left.primitive_inventory_identity
+            ),
+            primitive_ids=left.primitive_ids,
+        )
+    )
 
 
 def test_artifact_attestation_metadata_is_deeply_immutable() -> None:

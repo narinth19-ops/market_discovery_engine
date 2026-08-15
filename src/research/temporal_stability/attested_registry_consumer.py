@@ -13,6 +13,9 @@ from .primitive_contract_registry import (
     get_primitive_registry_version,
 )
 from .primitive_registry_binding import bind_primitive_registry
+from .registry_attestation_identity import (
+    get_registry_attestation_identity,
+)
 from .registry_attested_artifact import RegistryAttestedArtifact
 
 
@@ -31,24 +34,6 @@ class AttestedRegistryConsumerContext:
     primitive_inventory_identity: str
     primitive_ids: tuple[str, ...]
     contracts: tuple[PrimitiveContract, ...]
-
-
-def _expected_attestation_identity(value: RegistryAttestedArtifact) -> str:
-    preimage = {
-        "artifact_identity": value.artifact_identity,
-        "registry_version": value.registry_version,
-        "registry_authority_identity": value.registry_authority_identity,
-        "primitive_inventory_identity": value.primitive_inventory_identity,
-        "primitive_ids": list(value.primitive_ids),
-    }
-    encoded = json.dumps(
-        preimage,
-        ensure_ascii=False,
-        allow_nan=False,
-        sort_keys=True,
-        separators=(",", ":"),
-    ).encode("utf-8")
-    return "sha256:" + hashlib.sha256(encoded).hexdigest()
 
 
 def consume_attested_registry_artifact(
@@ -87,8 +72,18 @@ def consume_attested_registry_artifact(
         )
     ):
         raise ValueError("attested artifact does not contain canonical contracts")
-    if attested_artifact.attestation_identity != _expected_attestation_identity(
-        attested_artifact
+    if attested_artifact.attestation_identity != (
+        get_registry_attestation_identity(
+            artifact_identity=attested_artifact.artifact_identity,
+            registry_version=attested_artifact.registry_version,
+            registry_authority_identity=(
+                attested_artifact.registry_authority_identity
+            ),
+            primitive_inventory_identity=(
+                attested_artifact.primitive_inventory_identity
+            ),
+            primitive_ids=attested_artifact.primitive_ids,
+        )
     ):
         raise ValueError("artifact attestation identity mismatch")
 

@@ -8,6 +8,9 @@ import json
 import re
 
 from .primitive_contract_domain import PrimitiveContract
+from .registry_attestation_identity import (
+    get_registry_attestation_identity,
+)
 from .primitive_registry_binding import (
     PrimitiveRegistryBinding,
     bind_primitive_registry,
@@ -29,27 +32,6 @@ class RegistryAttestedArtifact:
     primitive_inventory_identity: str
     primitive_ids: tuple[str, ...]
     resolved_contracts: tuple[PrimitiveContract, ...]
-
-
-def _attestation_identity(
-    artifact_identity: str,
-    binding: PrimitiveRegistryBinding,
-) -> str:
-    preimage = {
-        "artifact_identity": artifact_identity,
-        "registry_version": binding.registry_version,
-        "registry_authority_identity": binding.registry_authority_identity,
-        "primitive_inventory_identity": binding.primitive_inventory_identity,
-        "primitive_ids": list(binding.primitive_ids),
-    }
-    encoded = json.dumps(
-        preimage,
-        ensure_ascii=False,
-        allow_nan=False,
-        sort_keys=True,
-        separators=(",", ":"),
-    ).encode("utf-8")
-    return "sha256:" + hashlib.sha256(encoded).hexdigest()
 
 
 def attest_registry_artifact(
@@ -89,7 +71,17 @@ def attest_registry_artifact(
 
     return RegistryAttestedArtifact(
         artifact_identity=artifact_identity,
-        attestation_identity=_attestation_identity(artifact_identity, canonical),
+        attestation_identity=get_registry_attestation_identity(
+            artifact_identity=artifact_identity,
+            registry_version=canonical.registry_version,
+            registry_authority_identity=(
+                canonical.registry_authority_identity
+            ),
+            primitive_inventory_identity=(
+                canonical.primitive_inventory_identity
+            ),
+            primitive_ids=canonical.primitive_ids,
+        ),
         registry_version=canonical.registry_version,
         registry_authority_identity=canonical.registry_authority_identity,
         primitive_inventory_identity=canonical.primitive_inventory_identity,
