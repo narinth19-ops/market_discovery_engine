@@ -855,6 +855,24 @@ def test_validates_s13_physical_schema_contract() -> None:
 
 
 
+def test_validates_s18_physical_schema_contract() -> None:
+    raw_bytes = build_minimal_valid_bytes("S18")
+
+    result = validate_physical_schema(
+        _authority("S18", raw_bytes)
+    )
+
+    assert isinstance(result, ValidatedPhysicalDataset)
+    assert result.source_id == "S18"
+    assert isinstance(result.rows, tuple)
+    assert len(result.rows) == 1
+    assert len(result.field_names) == 4
+    assert result.rows[0][0] is True
+    assert result.rows[0][1] == "LF"
+    assert result.rows[0][2] == "fixture"
+
+
+
 def test_preserves_declared_row_order_in_immutable_typed_output() -> None:
     raw_bytes = _s11_bytes()
 
