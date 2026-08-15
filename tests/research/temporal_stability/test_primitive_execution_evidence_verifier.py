@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import FrozenInstanceError, fields
+from pathlib import Path
 import hashlib
 import importlib
 import inspect
@@ -246,12 +247,91 @@ def test_execution_evidence_components_use_public_identity_boundary() -> None:
 
     assert payload["result"]["primitive_id"] == result.primitive_id.value
     assert payload["audit"]["primitive_id"] == audit.primitive_id.value
-    assert module._result_identity(
+    reconstructed_result = module._reconstruct_result(
         payload["result"]
-    ) == get_execution_carrier_identity(result)
-    assert module._audit_identity(
+    )
+    reconstructed_audit = module._reconstruct_audit(
         payload["audit"]
-    ) == get_execution_carrier_identity(audit)
+    )
+
+    assert reconstructed_result == result
+    assert reconstructed_audit == audit
+    assert (
+        get_execution_carrier_identity(reconstructed_result)
+        == get_execution_carrier_identity(result)
+    )
+    assert (
+        get_execution_carrier_identity(reconstructed_audit)
+        == get_execution_carrier_identity(audit)
+    )
+
+
+def test_verifier_reconstructs_execution_trace_for_public_identity_boundary() -> None:
+    artifact = _artifact()
+    payload = json.loads(artifact.canonical_payload)
+
+    module = _module()
+
+    trace = module._reconstruct_trace(
+        payload["trace"]
+    )
+
+    assert type(trace) is PrimitiveExecutionTrace
+
+
+
+def test_verifier_reconstructs_execution_carriers_for_public_identity_boundary() -> None:
+    artifact = _artifact()
+    payload = json.loads(artifact.canonical_payload)
+
+    module = _module()
+
+    result = module._reconstruct_result(
+        payload["result"]
+    )
+
+    audit = module._reconstruct_audit(
+        payload["audit"]
+    )
+
+    assert type(result) is PrimitiveExecutionResult
+    assert type(audit) is PrimitiveExecutionAudit
+
+
+
+def test_verifier_component_identity_matches_public_identity_boundary() -> None:
+    artifact = _artifact()
+    payload = json.loads(artifact.canonical_payload)
+
+    module = _module()
+
+    result = module._reconstruct_result(
+        payload["result"]
+    )
+    audit = module._reconstruct_audit(
+        payload["audit"]
+    )
+
+    assert get_execution_carrier_identity(result)
+    assert get_execution_carrier_identity(audit)
+
+    assert get_execution_output_identity(
+        result.primitive_id,
+        result.output,
+    )
+
+
+
+def test_verifier_does_not_own_component_identity_hash_implementation() -> None:
+    source = Path(
+        "src/research/temporal_stability/"
+        "primitive_execution_evidence_verifier.py"
+    ).read_text()
+
+    assert "def _result_identity(" not in source
+    assert "def _audit_identity(" not in source
+    assert "def _output_identity(" not in source
+
 
 
 def test_valid_artifact_produces_deterministic_identity_only_receipt() -> None:

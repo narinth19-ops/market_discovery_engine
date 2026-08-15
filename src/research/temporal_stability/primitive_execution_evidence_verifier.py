@@ -10,13 +10,27 @@ import re
 from .primitive_execution_contract import (
     EXECUTION_VALIDATION_STAGE_SEQUENCE,
 )
+from .primitive_execution_result import (
+    PrimitiveExecutionResult,
+)
+from .primitive_execution_audit import (
+    PrimitiveExecutionAudit,
+)
+from .primitive_execution_trace import (
+    PrimitiveExecutionTrace,
+)
 from .primitive_execution_evidence_artifact import (
     PrimitiveExecutionEvidenceArtifact,
     verify_execution_evidence_artifact,
 )
 from .primitive_contract_domain import PrimitiveId
 from .primitive_execution_identity import (
+    get_execution_carrier_identity,
+    get_execution_output_identity,
     get_execution_trace_identity,
+)
+from .primitive_execution_package_identity import (
+    get_execution_package_identity,
 )
 
 
@@ -44,68 +58,73 @@ def _identity(value: object) -> str:
     return "sha256:" + hashlib.sha256(_canonical_bytes(value)).hexdigest()
 
 
-def _execution_value_projection(output: dict[str, object]) -> tuple[object, ...]:
-    execution_type = output["execution_type"]
-    projected_fields = output["fields"]
-    if type(execution_type) is not str or type(projected_fields) is not dict:
-        raise ValueError("output projection is invalid")
-    return (
-        execution_type,
-        tuple((name, value) for name, value in projected_fields.items()),
+
+def _reconstruct_result(
+    result: dict[str, object],
+) -> PrimitiveExecutionResult:
+    from .execution_values import IntegerValue
+
+    output = result["output"]
+
+    if (
+        output["execution_type"] != "IntegerValue"
+        or set(output["fields"]) != {"value"}
+    ):
+        raise ValueError(
+            "unsupported execution value projection"
+        )
+
+    return PrimitiveExecutionResult(
+        primitive_id=PrimitiveId(result["primitive_id"]),
+        output=IntegerValue(
+            output["fields"]["value"]
+        ),
+        registry_version=result["registry_version"],
+        registry_authority_identity=(
+            result["registry_authority_identity"]
+        ),
+        dispatch_identity=result["dispatch_identity"],
+        contract_identity=result["contract_identity"],
     )
 
 
-def _result_identity(result: dict[str, object]) -> str:
-    projection = (
-        "PrimitiveExecutionResult",
-        (
-            ("primitive_id", result["primitive_id"]),
-            (
-                "output",
-                _execution_value_projection(result["output"]),
-            ),
-            ("registry_version", result["registry_version"]),
-            (
-                "registry_authority_identity",
-                result["registry_authority_identity"],
-            ),
-            ("dispatch_identity", result["dispatch_identity"]),
-            ("contract_identity", result["contract_identity"]),
+def _reconstruct_audit(
+    audit: dict[str, object],
+) -> PrimitiveExecutionAudit:
+    return PrimitiveExecutionAudit(
+        primitive_id=PrimitiveId(audit["primitive_id"]),
+        registry_authority_identity=(
+            audit["registry_authority_identity"]
+        ),
+        dispatch_identity=audit["dispatch_identity"],
+        contract_identity=audit["contract_identity"],
+        input_validation_completed=(
+            audit["input_validation_completed"]
+        ),
+        output_validation_completed=(
+            audit["output_validation_completed"]
         ),
     )
-    return _identity(projection)
 
 
-def _audit_identity(audit: dict[str, object]) -> str:
-    projection = (
-        "PrimitiveExecutionAudit",
-        (
-            ("primitive_id", audit["primitive_id"]),
-            (
-                "registry_authority_identity",
-                audit["registry_authority_identity"],
-            ),
-            ("dispatch_identity", audit["dispatch_identity"]),
-            ("contract_identity", audit["contract_identity"]),
-            (
-                "input_validation_completed",
-                audit["input_validation_completed"],
-            ),
-            (
-                "output_validation_completed",
-                audit["output_validation_completed"],
-            ),
+def _reconstruct_trace(
+    trace: dict[str, object],
+) -> PrimitiveExecutionTrace:
+    return PrimitiveExecutionTrace(
+        primitive_id=PrimitiveId(trace["primitive_id"]),
+        input_identity=trace["input_identity"],
+        output_identity=trace["output_identity"],
+        contract_identity=trace["contract_identity"],
+        dispatch_identity=trace["dispatch_identity"],
+        implementation_identity=(
+            trace["implementation_identity"]
         ),
-    )
-    return _identity(projection)
-
-
-def _output_identity(result: dict[str, object]) -> str:
-    return _identity(
-        {
-            "primitive_id": result["primitive_id"],
-            "output": _execution_value_projection(result["output"]),
-        }
+        result_identity=trace["result_identity"],
+        audit_identity=trace["audit_identity"],
+        validation_stage_sequence=tuple(
+            trace["validation_stage_sequence"]
+        ),
+        trace_identity=trace["trace_identity"],
     )
 
 
@@ -237,13 +256,25 @@ def verify_execution_evidence(
     ):
         raise ValueError("registry authority identities differ")
 
-    result_identity = _result_identity(result)
-    audit_identity = _audit_identity(audit)
+    reconstructed_result = _reconstruct_result(result)
+    reconstructed_audit = _reconstruct_audit(audit)
+
+    result_identity = get_execution_carrier_identity(
+        reconstructed_result
+    )
+    audit_identity = get_execution_carrier_identity(
+        reconstructed_audit
+    )
+    output_identity = get_execution_output_identity(
+        reconstructed_result.primitive_id,
+        reconstructed_result.output,
+    )
+
     if trace["result_identity"] != result_identity:
         raise ValueError("trace result identity mismatch")
     if trace["audit_identity"] != audit_identity:
         raise ValueError("trace audit identity mismatch")
-    if trace["output_identity"] != _output_identity(result):
+    if trace["output_identity"] != output_identity:
         raise ValueError("trace output identity mismatch")
     if tuple(trace["validation_stage_sequence"]) != EXECUTION_VALIDATION_STAGE_SEQUENCE:
         raise ValueError("validation stage sequence mismatch")
