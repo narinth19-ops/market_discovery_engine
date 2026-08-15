@@ -715,6 +715,23 @@ def test_validates_s04_physical_schema_contract() -> None:
 
 
 
+def test_validates_s05_physical_schema_contract() -> None:
+    raw_bytes = build_minimal_valid_bytes("S05")
+
+    result = validate_physical_schema(
+        _authority("S05", raw_bytes)
+    )
+
+    assert isinstance(result, ValidatedPhysicalDataset)
+    assert result.source_id == "S05"
+    assert isinstance(result.rows, tuple)
+    assert len(result.rows) == 1496
+    assert result.rows[0][0] == "candidate_000000"
+    assert result.rows[0][1] == "breakout_strength_bucket"
+    assert result.rows[0][2] == 1
+
+
+
 def test_validates_s07_physical_schema_contract() -> None:
     raw_bytes = build_minimal_valid_bytes("S07")
 
