@@ -802,6 +802,24 @@ def test_validates_s11_physical_schema_contract() -> None:
 
 
 
+def test_validates_s12_physical_schema_contract() -> None:
+    raw_bytes = build_minimal_valid_bytes("S12")
+
+    result = validate_physical_schema(
+        _authority("S12", raw_bytes)
+    )
+
+    assert isinstance(result, ValidatedPhysicalDataset)
+    assert result.source_id == "S12"
+    assert isinstance(result.rows, tuple)
+    assert len(result.rows) == 15631
+    assert result.rows[0][0].startswith("sha256:")
+    assert result.rows[0][1] == "candidate_a_000000"
+    assert result.rows[0][3] == 2016
+    assert result.rows[0][10] is True
+
+
+
 def test_preserves_declared_row_order_in_immutable_typed_output() -> None:
     raw_bytes = _s11_bytes()
 
