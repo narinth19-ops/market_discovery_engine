@@ -163,3 +163,13 @@ def test_consumer_context_is_deterministic_and_immutable() -> None:
     assert type(left.contracts) is tuple
     with pytest.raises(FrozenInstanceError):
         left.registry_version = 2
+
+
+def test_consumer_rejects_tampered_attestation_identity() -> None:
+    malformed = replace(
+        _attested(),
+        attestation_identity="sha256:" + "3" * 64,
+    )
+
+    with pytest.raises(ValueError, match="attestation identity"):
+        _consume(malformed)
