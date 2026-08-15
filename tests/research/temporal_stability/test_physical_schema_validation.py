@@ -670,6 +670,21 @@ def test_validates_s01_physical_schema_contract() -> None:
     assert result.rows[0][0] == "candidate_000000"
 
 
+def test_validates_s02_physical_schema_contract() -> None:
+    raw_bytes = build_minimal_valid_bytes("S02")
+
+    result = validate_physical_schema(
+        _authority("S02", raw_bytes)
+    )
+
+    assert isinstance(result, ValidatedPhysicalDataset)
+    assert result.source_id == "S02"
+    assert isinstance(result.rows, tuple)
+    assert len(result.rows) == 6130
+    assert result.rows[0][0] == "lineage_id_000000"
+    assert result.rows[0][3] == "matched"
+
+
 def test_validates_s07_physical_schema_contract() -> None:
     raw_bytes = build_minimal_valid_bytes("S07")
 
