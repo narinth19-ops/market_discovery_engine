@@ -20,10 +20,6 @@ from src.research.temporal_stability.primitive_contract_domain import (
 from src.research.temporal_stability.primitive_contract_registry import (
     get_primitive_contracts,
 )
-from src.research.temporal_stability.primitive_execution_result import (
-    _contract_identity,
-)
-
 
 MODULE = "src.research.temporal_stability.primitive_contract_identity"
 PUBLIC_API = ("get_primitive_contract_identity",)
@@ -113,11 +109,6 @@ def test_rejects_primitive_contract_subclass() -> None:
 def test_rejects_unrelated_and_class_objects(invalid: object) -> None:
     with pytest.raises(TypeError):
         _module().get_primitive_contract_identity(invalid)
-
-
-def test_is_compatible_with_existing_a7_identity_for_every_contract() -> None:
-    for contract in get_primitive_contracts():
-        assert _identity(contract) == _contract_identity(contract)
 
 
 def test_matches_frozen_projection_and_json_algorithm() -> None:

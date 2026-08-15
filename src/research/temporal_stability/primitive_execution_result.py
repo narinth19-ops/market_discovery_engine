@@ -6,8 +6,7 @@ from dataclasses import dataclass
 import re
 
 from . import execution_values
-from .primitive_contract_domain import PrimitiveContract, PrimitiveId
-from .primitive_contract_identity import get_primitive_contract_identity
+from .primitive_contract_domain import PrimitiveId
 
 
 __all__ = (
@@ -20,10 +19,6 @@ _EXECUTION_VALUE_TYPES = tuple(
     getattr(execution_values, name)
     for name in execution_values.__all__
 )
-
-
-def _contract_identity(contract: PrimitiveContract) -> str:
-    return get_primitive_contract_identity(contract)
 
 
 @dataclass(frozen=True)

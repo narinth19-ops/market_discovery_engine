@@ -26,7 +26,9 @@ from .primitive_execution_package_identity import (
 )
 from .primitive_execution_result import (
     PrimitiveExecutionResult,
-    _contract_identity,
+)
+from .primitive_contract_identity import (
+    get_primitive_contract_identity,
 )
 from .primitive_execution_trace import (
     PrimitiveExecutionTrace,
@@ -147,7 +149,7 @@ def execute_primitive(
             dispatch_identity=(
                 dispatch.implementation_inventory_identity
             ),
-            contract_identity=_contract_identity(contract),
+            contract_identity=get_primitive_contract_identity(contract),
         )
         audit = PrimitiveExecutionAudit(
             primitive_id=primitive_id,
