@@ -220,6 +220,40 @@ def test_verification_rejects_invalid_receipt_values(
         _receipt(**changes)
 
 
+def test_execution_evidence_components_use_public_identity_boundary() -> None:
+    artifact = _artifact()
+    payload = json.loads(artifact.canonical_payload)
+
+    result = PrimitiveExecutionResult(
+        primitive_id=PrimitiveId.INTEGER_ADD,
+        output=IntegerValue(5),
+        registry_version=1,
+        registry_authority_identity=IDENTITIES[0],
+        dispatch_identity=IDENTITIES[1],
+        contract_identity=IDENTITIES[2],
+    )
+
+    audit = PrimitiveExecutionAudit(
+        primitive_id=PrimitiveId.INTEGER_ADD,
+        registry_authority_identity=IDENTITIES[0],
+        dispatch_identity=IDENTITIES[1],
+        contract_identity=IDENTITIES[2],
+        input_validation_completed=True,
+        output_validation_completed=True,
+    )
+
+    module = _module()
+
+    assert payload["result"]["primitive_id"] == result.primitive_id.value
+    assert payload["audit"]["primitive_id"] == audit.primitive_id.value
+    assert module._result_identity(
+        payload["result"]
+    ) == get_execution_carrier_identity(result)
+    assert module._audit_identity(
+        payload["audit"]
+    ) == get_execution_carrier_identity(audit)
+
+
 def test_valid_artifact_produces_deterministic_identity_only_receipt() -> None:
     module = _module()
     artifact = _artifact()

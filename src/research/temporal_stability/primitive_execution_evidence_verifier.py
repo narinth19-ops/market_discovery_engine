@@ -11,6 +11,10 @@ from .primitive_execution_evidence_artifact import (
     PrimitiveExecutionEvidenceArtifact,
     verify_execution_evidence_artifact,
 )
+from .primitive_contract_domain import PrimitiveId
+from .primitive_execution_identity import (
+    get_execution_trace_identity,
+)
 
 
 __all__ = (
@@ -114,20 +118,18 @@ def _output_identity(result: dict[str, object]) -> str:
 
 
 def _computed_trace_identity(trace: dict[str, object]) -> str:
-    return _identity(
-        {
-            "primitive_id": trace["primitive_id"],
-            "input_identity": trace["input_identity"],
-            "output_identity": trace["output_identity"],
-            "contract_identity": trace["contract_identity"],
-            "dispatch_identity": trace["dispatch_identity"],
-            "implementation_identity": trace["implementation_identity"],
-            "result_identity": trace["result_identity"],
-            "audit_identity": trace["audit_identity"],
-            "validation_stage_sequence": trace[
-                "validation_stage_sequence"
-            ],
-        }
+    return get_execution_trace_identity(
+        primitive_id=PrimitiveId(trace["primitive_id"]),
+        input_identity=trace["input_identity"],
+        output_identity=trace["output_identity"],
+        contract_identity=trace["contract_identity"],
+        dispatch_identity=trace["dispatch_identity"],
+        implementation_identity=trace["implementation_identity"],
+        result_identity=trace["result_identity"],
+        audit_identity=trace["audit_identity"],
+        validation_stage_sequence=tuple(
+            trace["validation_stage_sequence"]
+        ),
     )
 
 
