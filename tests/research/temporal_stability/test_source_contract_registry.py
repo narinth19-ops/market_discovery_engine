@@ -199,6 +199,34 @@ def test_physical_schema_contracts_are_complete_and_immutable() -> None:
             schema.format = "OTHER"  # type: ignore[misc]
 
 
+def test_physical_schema_dataset_identity_fields_follow_format_semantics() -> None:
+    for contract in SOURCE_CONTRACTS:
+        schema = contract.physical_schema
+
+        if schema is None:
+            continue
+
+        field_names = {
+            field.name
+            for field in schema.fields
+        }
+
+        if schema.format == "CSV":
+            assert set(schema.dataset.key).issubset(field_names)
+            assert set(schema.dataset.grain).issubset(field_names)
+
+        elif schema.format == "JSON":
+            assert schema.dataset.grain == ("document",)
+            assert schema.dataset.key == ("document",)
+            assert schema.dataset.expected_cardinality == 1
+
+        else:
+            raise AssertionError(
+                f"unexpected physical schema format: {schema.format}"
+            )
+
+
+
 def test_field_contracts_expose_closed_physical_constraints() -> None:
     for contract in SOURCE_CONTRACTS:
         if contract.physical_schema is None:
