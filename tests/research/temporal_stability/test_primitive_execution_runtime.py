@@ -15,6 +15,9 @@ from src.research.temporal_stability.primitive_contract_domain import (
     A7FailureCode,
     PrimitiveId,
 )
+from src.research.temporal_stability.primitive_execution_identity import (
+    get_execution_output_identity,
+)
 from src.research.temporal_stability.primitive_execution_failure import (
     PrimitiveExecutionError,
 )
@@ -184,7 +187,7 @@ def test_integer_add_executes_through_bound_registry() -> None:
     assert trace.primitive_id is result.primitive_id
     assert trace.contract_identity == result.contract_identity
     assert trace.dispatch_identity == result.dispatch_identity
-    assert trace.output_identity == trace_module._output_identity(
+    assert trace.output_identity == get_execution_output_identity(
         PrimitiveId.INTEGER_ADD,
         result.output,
     )

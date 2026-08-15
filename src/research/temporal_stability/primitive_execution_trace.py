@@ -6,13 +6,8 @@ from dataclasses import dataclass
 import re
 
 from .primitive_contract_domain import PrimitiveId
-from .primitive_runtime_dispatch import RuntimeImplementation
 from .primitive_execution_identity import (
-    get_execution_carrier_identity,
-    get_execution_input_identity,
-    get_execution_output_identity,
     get_execution_trace_identity,
-    get_runtime_implementation_identity,
 )
 from .primitive_execution_contract import (
     EXECUTION_VALIDATION_STAGE_SEQUENCE,
@@ -25,67 +20,6 @@ __all__ = (
 
 
 _IDENTITY = re.compile(r"sha256:[0-9a-f]{64}\Z")
-
-
-def _input_identity(
-    primitive_id: PrimitiveId,
-    inputs: tuple[object, ...],
-) -> str:
-    return get_execution_input_identity(
-        primitive_id,
-        inputs,
-    )
-
-
-def _output_identity(
-    primitive_id: PrimitiveId,
-    output: object,
-) -> str:
-    return get_execution_output_identity(
-        primitive_id,
-        output,
-    )
-
-
-def _implementation_identity(
-    implementation: RuntimeImplementation,
-) -> str:
-    return get_runtime_implementation_identity(
-        implementation,
-    )
-
-
-def _carrier_identity(
-    carrier: object,
-) -> str:
-    return get_execution_carrier_identity(
-        carrier,
-    )
-
-
-def _trace_identity(
-    *,
-    primitive_id: PrimitiveId,
-    input_identity: str,
-    output_identity: str,
-    contract_identity: str,
-    dispatch_identity: str,
-    implementation_identity: str,
-    result_identity: str,
-    audit_identity: str,
-    validation_stage_sequence: tuple[str, ...],
-) -> str:
-    return get_execution_trace_identity(
-        primitive_id=primitive_id,
-        input_identity=input_identity,
-        output_identity=output_identity,
-        contract_identity=contract_identity,
-        dispatch_identity=dispatch_identity,
-        implementation_identity=implementation_identity,
-        result_identity=result_identity,
-        audit_identity=audit_identity,
-        validation_stage_sequence=validation_stage_sequence,
-    )
 
 
 @dataclass(frozen=True)
@@ -128,7 +62,7 @@ class PrimitiveExecutionTrace:
             )
         if self.validation_stage_sequence != EXECUTION_VALIDATION_STAGE_SEQUENCE:
             raise ValueError("validation_stage_sequence is not canonical")
-        expected_identity = _trace_identity(
+        expected_identity = get_execution_trace_identity(
             primitive_id=self.primitive_id,
             input_identity=self.input_identity,
             output_identity=self.output_identity,

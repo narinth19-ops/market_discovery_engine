@@ -6,6 +6,12 @@ import importlib
 import pytest
 
 from src.research.temporal_stability.primitive_contract_domain import PrimitiveId
+from src.research.temporal_stability.primitive_execution_identity import (
+    get_execution_input_identity,
+    get_execution_output_identity,
+    get_execution_trace_identity,
+    get_runtime_implementation_identity,
+)
 
 
 MODULE = "src.research.temporal_stability.primitive_execution_trace"
@@ -56,7 +62,7 @@ def _trace(**changes: object):
         "audit_identity": IDENTITY,
         "validation_stage_sequence": STAGES,
     }
-    trace_identity = module._trace_identity(**values)
+    trace_identity = get_execution_trace_identity(**values)
     values.update(changes)
     values["trace_identity"] = changes.get("trace_identity", trace_identity)
     return module.PrimitiveExecutionTrace(**values)
@@ -140,20 +146,20 @@ def test_identity_helpers_are_deterministic_and_fact_sensitive() -> None:
         handler=lambda values: values.IntegerValue(5),
     )
 
-    assert module._input_identity(PrimitiveId.INTEGER_ADD, inputs) == (
-        module._input_identity(PrimitiveId.INTEGER_ADD, same_inputs)
+    assert get_execution_input_identity(PrimitiveId.INTEGER_ADD, inputs) == (
+        get_execution_input_identity(PrimitiveId.INTEGER_ADD, same_inputs)
     )
-    assert module._input_identity(PrimitiveId.INTEGER_ADD, inputs) != (
-        module._input_identity(PrimitiveId.INTEGER_ADD, reversed_inputs)
+    assert get_execution_input_identity(PrimitiveId.INTEGER_ADD, inputs) != (
+        get_execution_input_identity(PrimitiveId.INTEGER_ADD, reversed_inputs)
     )
-    assert module._output_identity(PrimitiveId.INTEGER_ADD, output) != (
-        module._output_identity(
+    assert get_execution_output_identity(PrimitiveId.INTEGER_ADD, output) != (
+        get_execution_output_identity(
             PrimitiveId.INTEGER_ADD,
             values.IntegerValue(6),
         )
     )
-    assert module._implementation_identity(implementation) != (
-        module._implementation_identity(version_two)
+    assert get_runtime_implementation_identity(implementation) != (
+        get_runtime_implementation_identity(version_two)
     )
 
 
@@ -171,8 +177,8 @@ def test_trace_identity_is_deterministic_and_provenance_sensitive() -> None:
         "validation_stage_sequence": STAGES,
     }
 
-    identity = module._trace_identity(**facts)
-    assert identity == module._trace_identity(**dict(facts))
+    identity = get_execution_trace_identity(**facts)
+    assert identity == get_execution_trace_identity(**dict(facts))
     changed = dict(facts)
     changed["output_identity"] = "sha256:" + "8" * 64
-    assert identity != module._trace_identity(**changed)
+    assert identity != get_execution_trace_identity(**changed)

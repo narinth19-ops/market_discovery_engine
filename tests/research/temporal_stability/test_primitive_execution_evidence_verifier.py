@@ -29,12 +29,14 @@ from src.research.temporal_stability.primitive_execution_evidence_artifact impor
 from src.research.temporal_stability.primitive_execution_result import (
     PrimitiveExecutionResult,
 )
+from src.research.temporal_stability.primitive_execution_identity import (
+    get_execution_carrier_identity,
+    get_execution_output_identity,
+    get_execution_trace_identity,
+)
 from src.research.temporal_stability.primitive_execution_trace import (
     PrimitiveExecutionTrace,
     EXECUTION_VALIDATION_STAGE_SEQUENCE,
-    _carrier_identity,
-    _output_identity,
-    _trace_identity,
 )
 
 
@@ -86,20 +88,20 @@ def _artifact() -> PrimitiveExecutionEvidenceArtifact:
     facts = {
         "primitive_id": PrimitiveId.INTEGER_ADD,
         "input_identity": IDENTITIES[4],
-        "output_identity": _output_identity(
+        "output_identity": get_execution_output_identity(
             PrimitiveId.INTEGER_ADD,
             result.output,
         ),
         "contract_identity": contract,
         "dispatch_identity": dispatch,
         "implementation_identity": implementation,
-        "result_identity": _carrier_identity(result),
-        "audit_identity": _carrier_identity(audit),
+        "result_identity": get_execution_carrier_identity(result),
+        "audit_identity": get_execution_carrier_identity(audit),
         "validation_stage_sequence": EXECUTION_VALIDATION_STAGE_SEQUENCE,
     }
     trace = PrimitiveExecutionTrace(
         **facts,
-        trace_identity=_trace_identity(**facts),
+        trace_identity=get_execution_trace_identity(**facts),
     )
     package = PrimitiveExecutionEvidencePackage(
         result=result,
