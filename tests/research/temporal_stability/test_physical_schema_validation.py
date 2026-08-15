@@ -655,6 +655,41 @@ def test_rejects_s16_invalid_selection_rule_enum() -> None:
     assert error.value.failure_code is A1FailureCode.VALUE_FAILURE
 
 
+
+def test_validates_s01_physical_schema_contract() -> None:
+    raw_bytes = build_minimal_valid_bytes("S01")
+
+    result = validate_physical_schema(
+        _authority("S01", raw_bytes)
+    )
+
+    assert isinstance(result, ValidatedPhysicalDataset)
+    assert result.source_id == "S01"
+    assert isinstance(result.rows, tuple)
+    assert len(result.rows) == 4114
+    assert result.rows[0][0] == "candidate_000000"
+
+
+def test_validates_s07_physical_schema_contract() -> None:
+    raw_bytes = build_minimal_valid_bytes("S07")
+
+    result = validate_physical_schema(
+        _authority("S07", raw_bytes)
+    )
+
+    assert isinstance(result, ValidatedPhysicalDataset)
+    assert result.source_id == "S07"
+    assert isinstance(result.rows, tuple)
+    assert len(result.rows) == 374
+    assert result.rows[0][0] == "candidate_000000"
+    assert result.rows[0][-1] in {
+        "insufficient_evidence",
+        "temporally_persistent",
+        "temporally_unstable",
+        "indeterminate",
+    }
+
+
 def test_preserves_declared_row_order_in_immutable_typed_output() -> None:
     raw_bytes = _s11_bytes()
 
