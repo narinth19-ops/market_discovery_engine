@@ -1,0 +1,79 @@
+from __future__ import annotations
+
+import hashlib
+from dataclasses import replace
+
+import pytest
+
+from src.research.temporal_stability.physical_dataset_identity import (
+    get_physical_dataset_identity,
+)
+from src.research.temporal_stability.physical_schema_validation import (
+    ValidatedPhysicalDataset,
+)
+
+
+def _dataset() -> ValidatedPhysicalDataset:
+    return ValidatedPhysicalDataset(
+        source_id="S02",
+        raw_bytes=b"source\n",
+        sha256=hashlib.sha256(b"source\n").hexdigest(),
+        byte_count=len(b"source\n"),
+        authority_type="source-authority",
+        contract_version=1,
+        source_schema_version=1,
+        format="csv",
+        field_names=("value",),
+        rows=(("source",),),
+    )
+
+
+def test_physical_dataset_identity_is_deterministic() -> None:
+    dataset = _dataset()
+
+    assert (
+        get_physical_dataset_identity(dataset)
+        ==
+        get_physical_dataset_identity(dataset)
+    )
+
+
+def test_physical_dataset_identity_changes_when_bytes_change() -> None:
+    first = _dataset()
+
+    changed = replace(
+        first,
+        raw_bytes=b"changed\n",
+        sha256=hashlib.sha256(b"changed\n").hexdigest(),
+    )
+
+    assert (
+        get_physical_dataset_identity(first)
+        !=
+        get_physical_dataset_identity(changed)
+    )
+
+
+def test_physical_dataset_rejects_changed_bytes_with_old_digest() -> None:
+    dataset = replace(
+        _dataset(),
+        raw_bytes=b"changed\n",
+    )
+
+    with pytest.raises((TypeError, ValueError)):
+        get_physical_dataset_identity(dataset)
+
+
+def test_physical_dataset_rejects_invalid_byte_count() -> None:
+    dataset = replace(
+        _dataset(),
+        byte_count=999,
+    )
+
+    with pytest.raises((TypeError, ValueError)):
+        get_physical_dataset_identity(dataset)
+
+
+def test_physical_dataset_requires_exact_type() -> None:
+    with pytest.raises(TypeError):
+        get_physical_dataset_identity(object())
