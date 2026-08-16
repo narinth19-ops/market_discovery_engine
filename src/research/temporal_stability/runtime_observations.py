@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
+import json
 import os
 import re
 import stat
@@ -232,6 +233,10 @@ class RuntimeObservationValidationError(ValueError):
 @dataclass(frozen=True)
 class RuntimeObservationAuthority:
     authority_contract_version: int
+    issuer_identity: str
+    issuer_contract_version: int
+    issuer_evidence_identity: str
+    issued_payload_identity: str
     execution_identity: str
     scientific_run_identity: str
     implementation_identity: str
@@ -244,6 +249,7 @@ class RuntimeObservationAuthority:
     expected_inventory: tuple[str, ...]
     entry_ordering: RuntimeEntryOrdering
     authenticated: bool
+    authority_identity: str
 
     def __post_init__(self) -> None:
         _require_positive_integer(
@@ -251,16 +257,24 @@ class RuntimeObservationAuthority:
             "authority_contract_version",
         )
         _require_positive_integer(
+            self.issuer_contract_version,
+            "issuer_contract_version",
+        )
+        _require_positive_integer(
             self.package_contract_version,
             "package_contract_version",
         )
         for field_name in (
+            "issuer_identity",
+            "issuer_evidence_identity",
+            "issued_payload_identity",
             "execution_identity",
             "scientific_run_identity",
             "implementation_identity",
             "package_instance_identity",
             "generation_provenance_identity",
             "package_contract_identity",
+            "authority_identity",
         ):
             _require_prefixed_sha256(getattr(self, field_name), field_name)
         if type(self.frozen_input_identities) is not tuple:
@@ -300,6 +314,38 @@ class RuntimeObservationAuthority:
             raise TypeError("entry_ordering must be a RuntimeEntryOrdering")
         if self.authenticated is not True:
             raise ValueError("authenticated must be exact True")
+        if self.authority_identity != _runtime_authority_identity(self):
+            raise ValueError("authority_identity mismatch")
+
+
+def _runtime_authority_identity(authority: RuntimeObservationAuthority) -> str:
+    projection = {
+        "authenticated": authority.authenticated,
+        "authority_contract_version": authority.authority_contract_version,
+        "entry_ordering": authority.entry_ordering.value,
+        "execution_identity": authority.execution_identity,
+        "expected_inventory": list(authority.expected_inventory),
+        "frozen_input_identities": list(authority.frozen_input_identities),
+        "generation_provenance_identity": authority.generation_provenance_identity,
+        "implementation_identity": authority.implementation_identity,
+        "issued_payload_identity": authority.issued_payload_identity,
+        "issuer_contract_version": authority.issuer_contract_version,
+        "issuer_evidence_identity": authority.issuer_evidence_identity,
+        "issuer_identity": authority.issuer_identity,
+        "operational_root_fingerprint": authority.operational_root_fingerprint,
+        "package_contract_identity": authority.package_contract_identity,
+        "package_contract_version": authority.package_contract_version,
+        "package_instance_identity": authority.package_instance_identity,
+        "scientific_run_identity": authority.scientific_run_identity,
+    }
+    encoded = json.dumps(
+        projection,
+        ensure_ascii=False,
+        allow_nan=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return "sha256:" + hashlib.sha256(encoded).hexdigest()
 
 
 @dataclass(frozen=True)

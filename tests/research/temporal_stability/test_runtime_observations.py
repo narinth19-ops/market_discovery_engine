@@ -13,6 +13,10 @@ from pathlib import Path
 import pytest
 
 import src.research.temporal_stability.runtime_observations as runtime
+from src.research.temporal_stability.runtime_observation_authority import (
+    build_runtime_authority_request,
+    build_runtime_observation_authority,
+)
 from src.research.temporal_stability.runtime_observations import (
     PackageTreeEntry,
     RuntimeObservationAuthority,
@@ -51,6 +55,10 @@ PUBLIC_EXPORTS = (
 )
 AUTHORITY_FIELDS = (
     "authority_contract_version",
+    "issuer_identity",
+    "issuer_contract_version",
+    "issuer_evidence_identity",
+    "issued_payload_identity",
     "execution_identity",
     "scientific_run_identity",
     "implementation_identity",
@@ -63,6 +71,7 @@ AUTHORITY_FIELDS = (
     "expected_inventory",
     "entry_ordering",
     "authenticated",
+    "authority_identity",
 )
 ENTRY_FIELDS = (
     "relative_path",
@@ -99,28 +108,34 @@ def _authority(
     source_id: str = "S08",
     *,
     expected_inventory: tuple[str, ...] = ("a.txt",),
+    execution_identity: str | None = None,
+    scientific_run_identity: str | None = None,
+    implementation_identity: str | None = None,
+    package_instance_identity: str | None = None,
+    generation_provenance_identity: str | None = None,
+    frozen_input_identities: tuple[str, ...] | None = None,
+    operational_root_fingerprint: str = "opaque-root-fingerprint",
 ) -> RuntimeObservationAuthority:
-    contract = get_source_contract(source_id).runtime_observation_contract
-    assert contract is not None
-    return RuntimeObservationAuthority(
-        authority_contract_version=(
-            contract.authority_requirement.authority_contract_version
+    request = build_runtime_authority_request(
+        source_id=source_id,
+        execution_identity=execution_identity or _identity("execution"),
+        scientific_run_identity=scientific_run_identity or _identity("scientific-run"),
+        implementation_identity=implementation_identity or _identity("implementation"),
+        package_instance_identity=(
+            package_instance_identity or _identity("package-instance")
         ),
-        execution_identity=_identity("execution"),
-        scientific_run_identity=_identity("scientific-run"),
-        implementation_identity=_identity("implementation"),
-        package_instance_identity=_identity("package-instance"),
-        generation_provenance_identity=_identity("generation-provenance"),
-        frozen_input_identities=tuple(
-            sorted((_identity("input-a"), _identity("input-b")))
+        generation_provenance_identity=(
+            generation_provenance_identity or _identity("generation-provenance")
         ),
-        operational_root_fingerprint="opaque-root-fingerprint",
-        package_contract_identity=_identity("package-contract"),
-        package_contract_version=1,
-        expected_inventory=expected_inventory,
-        entry_ordering=contract.ordering,
-        authenticated=True,
+        frozen_input_identities=(
+            frozen_input_identities
+            if frozen_input_identities is not None
+            else tuple(sorted((_identity("input-a"), _identity("input-b"))))
+        ),
+        operational_root_fingerprint=operational_root_fingerprint,
+        requested_inventory=expected_inventory,
     )
+    return build_runtime_observation_authority(request)
 
 
 def _observation(
@@ -138,6 +153,21 @@ def _observation(
         authority=authority or _authority(source_id),
         entries=entries,
     )
+
+
+def _forge_authority(
+    authority: RuntimeObservationAuthority,
+    **changes: object,
+) -> RuntimeObservationAuthority:
+    """Build deliberately forged evidence for negative validation tests."""
+    forged = object.__new__(RuntimeObservationAuthority)
+    for field in fields(RuntimeObservationAuthority):
+        object.__setattr__(
+            forged,
+            field.name,
+            changes.get(field.name, getattr(authority, field.name)),
+        )
+    return forged
 
 
 def _assert_code(
@@ -358,7 +388,7 @@ def test_runtime_authority_identity_fields_require_prefixed_sha256(
 
 def test_runtime_authority_identity_fields_remain_distinct_semantic_fields() -> None:
     authority = _authority()
-    replacement = replace(authority, execution_identity=_identity("other"))
+    replacement = _authority(execution_identity=_identity("other"))
     assert replacement.execution_identity != authority.execution_identity
     for field_name in IDENTITY_FIELDS[1:]:
         assert getattr(replacement, field_name) == getattr(authority, field_name)
@@ -366,7 +396,7 @@ def test_runtime_authority_identity_fields_remain_distinct_semantic_fields() -> 
 
 def test_frozen_input_identities_are_nonempty_unique_and_ordered() -> None:
     values = tuple(sorted((_identity("one"), _identity("two"))))
-    assert replace(_authority(), frozen_input_identities=values).frozen_input_identities == values
+    assert _authority(frozen_input_identities=values).frozen_input_identities == values
     for invalid in ((), tuple(reversed(values)), (values[0], values[0])):
         with pytest.raises(ValueError):
             replace(_authority(), frozen_input_identities=invalid)
@@ -382,7 +412,7 @@ def test_frozen_input_identities_reject_mutable_or_invalid_values(
 
 def test_operational_root_fingerprint_is_opaque_nonempty_utf8() -> None:
     value = "opaque/root/α"
-    assert replace(_authority(), operational_root_fingerprint=value).operational_root_fingerprint == value
+    assert _authority(operational_root_fingerprint=value).operational_root_fingerprint == value
 
 
 @pytest.mark.parametrize("invalid", ("", "\ud800", b"root", 1, None))
@@ -427,7 +457,7 @@ def test_runtime_authority_requires_exact_authenticated_true(invalid: object) ->
 
 
 def test_runtime_authority_entry_ordering_must_match_registry_contract() -> None:
-    authority = replace(
+    authority = _forge_authority(
         _authority(),
         entry_ordering=RuntimeEntryOrdering.DECLARED_INVENTORY,
     )
@@ -454,7 +484,7 @@ def test_validate_runtime_observation_authority_rejects_unknown_or_nonruntime_so
 
 
 def test_validate_runtime_observation_authority_rejects_registry_binding_mismatch() -> None:
-    authority = replace(_authority(), authority_contract_version=2)
+    authority = _forge_authority(_authority(), authority_contract_version=2)
     with pytest.raises(RuntimeObservationValidationError) as error:
         validate_runtime_observation_authority("S08", authority)
     _assert_code(error, A1FailureCode.BINDING_FAILURE)
@@ -643,7 +673,12 @@ def test_runtime_observation_requires_exact_authority_inventory(
 
 def test_runtime_observation_enforces_source_nested_path_policy() -> None:
     entry = _entry("nested/a.txt", b"a")
-    authority = _authority("S21", expected_inventory=("nested/a.txt",))
+    contract = get_source_contract("S21").runtime_observation_contract
+    assert contract is not None
+    authority = _forge_authority(
+        _authority("S21", expected_inventory=contract.declared_inventory),
+        expected_inventory=("nested/a.txt",),
+    )
     observation = _observation("S21", authority=authority, entries=(entry,))
     with pytest.raises(RuntimeObservationValidationError) as error:
         validate_runtime_package_observation(observation)
@@ -673,13 +708,13 @@ def test_runtime_observation_rejects_role_or_version_mismatch(
 
 
 def test_runtime_observation_requires_valid_authority_binding() -> None:
-    authority = replace(_authority(), authority_contract_version=2)
+    authority = _forge_authority(_authority(), authority_contract_version=2)
     with pytest.raises(RuntimeObservationValidationError):
         validate_runtime_package_observation(_observation(authority=authority))
 
 
 def test_runtime_observation_rejects_authority_from_another_source_contract() -> None:
-    authority = replace(
+    authority = _forge_authority(
         _authority("S09"),
         entry_ordering=RuntimeEntryOrdering.DECLARED_INVENTORY,
     )
@@ -1360,8 +1395,8 @@ def test_runtime_package_builder_preserves_upstream_operational_fingerprint(
 ) -> None:
     builder = _builder()
     _write_runtime_tree(tmp_path, {"a.txt": b"a"})
-    first = replace(_authority(), operational_root_fingerprint="opaque-one")
-    second = replace(_authority(), operational_root_fingerprint="opaque-two")
+    first = _authority(operational_root_fingerprint="opaque-one")
+    second = _authority(operational_root_fingerprint="opaque-two")
     first_observation = builder("S08", first, tmp_path)
     second_observation = builder("S08", second, tmp_path)
     assert first_observation.authority is first
@@ -1733,7 +1768,7 @@ def test_supported_runtime_version_builder_accepts_s21_version_two_without_prove
         "S21",
         expected_inventory=contract.declared_inventory,
     )
-    assert authority.package_contract_identity != (
+    assert authority.package_contract_identity == (
         contract.future_package_contract_authority.contract_identity
     )
 
@@ -1920,8 +1955,9 @@ def _pair_symbols():
 
 def _valid_runtime_pair_members():
     baseline = _observation("S08")
-    rerun_authority = replace(
-        baseline.authority,
+    rerun_authority = _authority(
+        "S09",
+        expected_inventory=baseline.authority.expected_inventory,
         execution_identity=_identity("rerun-execution"),
         package_instance_identity=_identity("rerun-package-instance"),
         generation_provenance_identity=_identity("rerun-generation-provenance"),
@@ -2250,7 +2286,13 @@ def test_independent_runtime_pair_rejects_required_equal_field_mismatch(
         "expected_inventory": ("other.txt",),
         "entry_ordering": RuntimeEntryOrdering.DECLARED_INVENTORY,
     }
-    rerun = replace(rerun, authority=replace(rerun.authority, **{field_name: replacements[field_name]}))
+    rerun = replace(
+        rerun,
+        authority=_forge_authority(
+            rerun.authority,
+            **{field_name: replacements[field_name]},
+        ),
+    )
     monkeypatch.setattr(runtime, "validate_runtime_package_observation", lambda value: value)
     _assert_pair_failure(
         A1FailureCode.PROVENANCE_FAILURE,
@@ -2272,7 +2314,7 @@ def test_independent_runtime_pair_requires_every_authority_distinct_field_to_dif
     baseline, rerun = _valid_runtime_pair_members()
     rerun = replace(
         rerun,
-        authority=replace(
+        authority=_forge_authority(
             rerun.authority,
             **{field_name: getattr(baseline.authority, field_name)},
         ),
@@ -2483,11 +2525,16 @@ def _future_package_observation(
         )
         for path in contract.declared_inventory
     )
-    authority = replace(
-        _authority("S21", expected_inventory=contract.declared_inventory),
-        package_contract_identity=package_contract_identity,
-        package_contract_version=package_contract_version,
-    )
+    authority = _authority("S21", expected_inventory=contract.declared_inventory)
+    if (
+        package_contract_identity != authority.package_contract_identity
+        or package_contract_version != authority.package_contract_version
+    ):
+        authority = _forge_authority(
+            authority,
+            package_contract_identity=package_contract_identity,
+            package_contract_version=package_contract_version,
+        )
     observation = RuntimePackageObservation(
         source_id="S21",
         runtime_contract_version=2,
@@ -2661,9 +2708,9 @@ def test_future_package_observation_rejects_noncanonical_provenance(
     observation = _future_package_observation()
     observation = replace(
         observation,
-        authority=replace(
-            observation.authority,
-            **{field_name: replacement_value},
+            authority=_forge_authority(
+                observation.authority,
+                **{field_name: replacement_value},
         ),
     )
     assert validate_runtime_package_observation(observation) is observation
@@ -2864,7 +2911,7 @@ def test_validated_future_package_observation_direct_construction_is_protected()
     assert wrapper_type(canonical) == validator(canonical)
     noncanonical = replace(
         canonical,
-        authority=replace(
+        authority=_forge_authority(
             canonical.authority,
             package_contract_identity=_identity("noncanonical-direct"),
         ),
