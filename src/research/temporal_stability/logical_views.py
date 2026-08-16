@@ -160,6 +160,20 @@ def _validate_result(result: ValidatedCohortView | ValidatedLogicalView) -> None
     ):
         raise ValueError("input identities must be immutable triples")
 
+    contract = _get_logical_view_contract(result.view_id)
+
+    expected_identity = _view_identity(
+        contract,
+        result.input_identities,
+        result.field_names,
+        result.records,
+    )
+
+    if result.view_identity != expected_identity:
+        raise ValueError(
+            "view_identity does not match logical view payload"
+        )
+
 
 def _get_logical_view_contract(view_id: str) -> LogicalViewContract:
     try:

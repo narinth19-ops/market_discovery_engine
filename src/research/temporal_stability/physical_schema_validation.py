@@ -64,6 +64,41 @@ class ValidatedPhysicalDataset:
                 "ValidatedPhysicalDataset must originate from physical schema validation"
             )
 
+        if hashlib.sha256(self.raw_bytes).hexdigest() != self.sha256:
+            raise ValueError(
+                "physical dataset digest does not match raw bytes"
+            )
+
+        if len(self.raw_bytes) != self.byte_count:
+            raise ValueError(
+                "physical dataset byte count does not match raw bytes"
+            )
+
+        try:
+            contract = get_source_contract(self.source_id)
+        except KeyError as error:
+            raise ValueError(
+                "unknown physical dataset source binding"
+            ) from error
+
+        if self.authority_type != contract.authority.authority_type:
+            raise ValueError(
+                "physical dataset authority binding mismatch"
+            )
+
+        if self.contract_version != get_contract_version():
+            raise ValueError(
+                "physical dataset contract version mismatch"
+            )
+
+        if (
+            contract.authority.source_schema_version
+            != self.source_schema_version
+        ):
+            raise ValueError(
+                "physical dataset schema version mismatch"
+            )
+
 
 @dataclass(frozen=True)
 class ImmutableJSONArray:
