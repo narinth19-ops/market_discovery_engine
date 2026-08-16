@@ -6,6 +6,9 @@ from pathlib import Path
 
 import pytest
 
+from src.research.temporal_stability.artifact_attestation import (
+    attest_source_artifact,
+)
 from src.research.temporal_stability.source_authority import (
     SourceAuthorityRequest,
     SourceAuthorityValidationError,
@@ -23,12 +26,22 @@ from src.research.temporal_stability.source_contract_registry import (
 
 def _request(path: Path, content: bytes) -> SourceAuthorityRequest:
     contract = get_source_contract("S02")
+    digest = hashlib.sha256(content).hexdigest()
+
     return SourceAuthorityRequest(
         source_id=contract.contract_id,
         artifact_path=path,
-        expected_sha256=hashlib.sha256(content).hexdigest(),
-        authority_type=contract.authority.authority_type,
-        contract_version=get_contract_version(),
+        attestation=attest_source_artifact(
+            source_id=contract.contract_id,
+            artifact_identity="sha256:" + digest,
+            expected_sha256=digest,
+            authority_type=contract.authority.authority_type,
+            contract_version=get_contract_version(),
+            source_schema_version=(
+                contract.authority.source_schema_version
+            ),
+            issuer_identity="sha256:" + ("0" * 64),
+        ),
     )
 
 
@@ -42,15 +55,14 @@ def test_validates_regular_file_authority_from_exact_raw_bytes(
 
     result = validate_source_authority(request)
 
-    assert result == ValidatedAuthorityResult(
-        source_id="S02",
-        artifact_path=artifact.resolve(strict=True),
-        raw_bytes=content,
-        sha256=hashlib.sha256(content).hexdigest(),
-        byte_count=len(content),
-        authority_type=request.authority_type,
-        contract_version=request.contract_version,
-    )
+    assert result.source_id == "S02"
+    assert result.artifact_path == artifact.resolve(strict=True)
+    assert result.raw_bytes == content
+    assert result.sha256 == hashlib.sha256(content).hexdigest()
+    assert result.byte_count == len(content)
+    assert result.authority_type == request.attestation.authority_type
+    assert result.contract_version == request.attestation.contract_version
+    assert result.validation_state == "VALIDATED"
 
 
 def test_validation_does_not_parse_artifact_content(tmp_path: Path) -> None:
@@ -128,12 +140,14 @@ def test_request_rejects_noncanonical_raw_sha256(
     contract = get_source_contract("S02")
 
     with pytest.raises(ValueError, match="expected_sha256"):
-        SourceAuthorityRequest(
+        attest_source_artifact(
             source_id="S02",
-            artifact_path=tmp_path / "artifact.csv",
+            artifact_identity="sha256:" + ("a" * 64),
             expected_sha256=digest,
             authority_type=contract.authority.authority_type,
             contract_version=get_contract_version(),
+            source_schema_version=contract.authority.source_schema_version,
+            issuer_identity="sha256:" + ("0" * 64),
         )
 
 
@@ -143,9 +157,15 @@ def test_unknown_source_identity_fails_before_filesystem_access(
     request = SourceAuthorityRequest(
         source_id="S99",
         artifact_path=tmp_path / "does-not-exist.csv",
-        expected_sha256="a" * 64,
-        authority_type="frozen_a1_contract",
-        contract_version=get_contract_version(),
+        attestation=attest_source_artifact(
+            source_id="S99",
+            artifact_identity="sha256:" + ("a" * 64),
+            expected_sha256="a" * 64,
+            authority_type="frozen_a1_contract",
+            contract_version=get_contract_version(),
+            source_schema_version=1,
+            issuer_identity="sha256:" + ("0" * 64),
+        ),
     )
 
     with pytest.raises(
@@ -164,9 +184,15 @@ def test_authority_type_must_match_registry_binding(tmp_path: Path) -> None:
     request = SourceAuthorityRequest(
         source_id="S02",
         artifact_path=artifact,
-        expected_sha256=hashlib.sha256(content).hexdigest(),
-        authority_type="other_authority",
-        contract_version=get_contract_version(),
+        attestation=attest_source_artifact(
+            source_id="S02",
+            artifact_identity="sha256:" + hashlib.sha256(content).hexdigest(),
+            expected_sha256=hashlib.sha256(content).hexdigest(),
+            authority_type="other_authority",
+            contract_version=get_contract_version(),
+            source_schema_version=1,
+            issuer_identity="sha256:" + ("0" * 64),
+        ),
     )
 
     with pytest.raises(
@@ -186,9 +212,15 @@ def test_contract_version_must_match_frozen_registry(tmp_path: Path) -> None:
     request = SourceAuthorityRequest(
         source_id="S02",
         artifact_path=artifact,
-        expected_sha256=hashlib.sha256(content).hexdigest(),
-        authority_type=contract.authority.authority_type,
-        contract_version=get_contract_version() + 1,
+        attestation=attest_source_artifact(
+            source_id="S02",
+            artifact_identity="sha256:" + hashlib.sha256(content).hexdigest(),
+            expected_sha256=hashlib.sha256(content).hexdigest(),
+            authority_type=contract.authority.authority_type,
+            contract_version=get_contract_version() + 1,
+            source_schema_version=1,
+            issuer_identity="sha256:" + ("0" * 64),
+        ),
     )
 
     with pytest.raises(

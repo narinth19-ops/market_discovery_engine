@@ -18,6 +18,7 @@ from src.research.temporal_stability.source_contract_registry import (
 
 _RAW_SHA256_LENGTH = 64
 _LOWERCASE_HEXADECIMAL = frozenset("0123456789abcdef")
+_SOURCE_AUTHORITY_TOKEN = object()
 
 
 def _require_nonempty(value: str, field_name: str) -> None:
@@ -61,9 +62,14 @@ class ValidatedAuthorityResult:
     byte_count: int
     authority_type: str
     contract_version: int
+    _token: object
     validation_state: str = "VALIDATED"
 
     def __post_init__(self) -> None:
+        if self._token is not _SOURCE_AUTHORITY_TOKEN:
+            raise ValueError(
+                "ValidatedAuthorityResult must originate from source authority validation"
+            )
         _require_nonempty(self.source_id, "source_id")
         if not isinstance(self.artifact_path, Path) or not self.artifact_path.is_absolute():
             raise ValueError("artifact_path must be an absolute Path")
@@ -170,4 +176,5 @@ def validate_source_authority(
         byte_count=len(raw_bytes),
         authority_type=request.attestation.authority_type,
         contract_version=request.attestation.contract_version,
+        _token=_SOURCE_AUTHORITY_TOKEN,
     )
