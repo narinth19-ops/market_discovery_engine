@@ -103,7 +103,7 @@ class FieldContract:
     range_constraint: str | None = None
 
     def __post_init__(self) -> None:
-        if not isinstance(self.ordinal, int) or self.ordinal < 1:
+        if type(self.ordinal) is not int or self.ordinal < 1:
             raise ValueError("ordinal must be a positive integer")
         _require_nonempty(self.name, "name")
         _require_nonempty(self.physical_type, "physical_type")
@@ -112,7 +112,18 @@ class FieldContract:
         if not isinstance(self.nullable, bool):
             raise TypeError("nullable must be a boolean")
         _require_nonempty(self.finite_policy, "finite_policy")
+        if self.finite_policy not in {
+            "NOT_APPLICABLE",
+            "FINITE_ONLY",
+            "FINITE_OR_NULL",
+            "DECLARED_STATE_COMPATIBLE",
+        }:
+            raise ValueError("finite_policy is not supported")
         _require_nonempty_tuple(self.enum_values, "enum_values")
+        if self.scalar_domain == "Enum" and not self.enum_values:
+            raise ValueError("Enum fields require a non-empty enum inventory")
+        if self.scalar_domain != "Enum" and self.enum_values:
+            raise ValueError("non-Enum fields must not declare enum values")
         if self.range_constraint is not None:
             _require_nonempty(self.range_constraint, "range_constraint")
 
@@ -132,7 +143,7 @@ class DatasetContract:
         _require_nonempty_tuple(self.key, "key")
         _require_nonempty_tuple(self.ordering, "ordering")
         if self.expected_cardinality is not None and (
-            not isinstance(self.expected_cardinality, int)
+            type(self.expected_cardinality) is not int
             or self.expected_cardinality < 0
         ):
             raise ValueError(
@@ -141,6 +152,12 @@ class DatasetContract:
         _require_nonempty(self.duplicate_policy, "duplicate_policy")
         _require_nonempty(self.missing_policy, "missing_policy")
         _require_nonempty(self.extra_policy, "extra_policy")
+        if self.duplicate_policy != "REJECT_IDENTICAL_AND_CONFLICTING":
+            raise ValueError("duplicate_policy is not supported")
+        if self.missing_policy != "REJECT":
+            raise ValueError("missing_policy is not supported")
+        if self.extra_policy != "REJECT":
+            raise ValueError("extra_policy is not supported")
 
 
 @dataclass(frozen=True)
@@ -154,6 +171,12 @@ class SerializationContract:
         _require_nonempty(self.encoding, "encoding")
         _require_nonempty(self.bom_policy, "bom_policy")
         _require_nonempty(self.newline_policy, "newline_policy")
+        if self.encoding != "UTF-8":
+            raise ValueError("encoding is not supported")
+        if self.bom_policy != "PROHIBITED":
+            raise ValueError("bom_policy is not supported")
+        if self.newline_policy != "LF":
+            raise ValueError("newline_policy is not supported")
         if not isinstance(self.final_newline, bool):
             raise TypeError("final_newline must be a boolean")
 
@@ -181,6 +204,42 @@ class PhysicalSchemaContract:
             raise TypeError("dataset must be a DatasetContract")
         if not isinstance(self.serialization, SerializationContract):
             raise TypeError("serialization must be a SerializationContract")
+        field_names = tuple(field.name for field in self.fields)
+        if self.format == "JSON":
+            if self.dataset.grain != ("document",):
+                raise ValueError("JSON dataset grain must be document")
+            if self.dataset.key != ("document",):
+                raise ValueError("JSON dataset key must be document")
+            if self.dataset.ordering != ("RFC 8785 object-key order",):
+                raise ValueError("JSON dataset ordering is not supported")
+        else:
+            for field_name in self.dataset.grain + self.dataset.key:
+                if field_name not in field_names:
+                    raise ValueError(
+                        "dataset grain and key fields must exist in physical fields"
+                    )
+            if self.dataset.ordering != ("source row order; non-scientific",):
+                for rule in self.dataset.ordering:
+                    suffix = " ascending"
+                    if not rule.endswith(suffix):
+                        raise ValueError("dataset ordering rule is not supported")
+                    label = rule.removesuffix(suffix).replace(" ", "_")
+                    if label in field_names:
+                        continue
+                    key_matches = tuple(
+                        name
+                        for name in self.dataset.key
+                        if name.startswith(f"{label}_")
+                    )
+                    matches = key_matches or tuple(
+                        name
+                        for name in field_names
+                        if name.startswith(f"{label}_")
+                    )
+                    if len(matches) != 1:
+                        raise ValueError(
+                            "dataset ordering field must resolve to a physical field"
+                        )
 
 
 class LogicalViewOperation(str, Enum):
@@ -1518,5 +1577,10 @@ class ManifestRole:
     def __post_init__(self) -> None:
         _require_nonempty(self.filename, "filename")
         _require_nonempty(self.package_scope, "package_scope")
+        if self.package_scope not in {
+            "current_preregistration_package",
+            "future_temporal_result_package",
+        }:
+            raise ValueError("package_scope is not supported")
         if self.interchangeable is not False:
             raise ValueError("A1 manifest roles are not interchangeable")
