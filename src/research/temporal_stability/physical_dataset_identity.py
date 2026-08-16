@@ -52,6 +52,20 @@ def get_physical_dataset_identity(
             "dataset must be an exact ValidatedPhysicalDataset"
         )
 
+    observed_digest = hashlib.sha256(
+        dataset.raw_bytes
+    ).hexdigest()
+
+    if observed_digest != dataset.sha256:
+        raise ValueError(
+            "physical dataset raw bytes digest mismatch"
+        )
+
+    if dataset.byte_count != len(dataset.raw_bytes):
+        raise ValueError(
+            "physical dataset byte count mismatch"
+        )
+
     projection = tuple(
         (
             field.name,

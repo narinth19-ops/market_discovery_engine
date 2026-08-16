@@ -4,6 +4,9 @@ import hashlib
 from dataclasses import dataclass
 from pathlib import Path
 
+from src.research.temporal_stability.artifact_attestation import (
+    ArtifactAttestedSource,
+)
 from src.research.temporal_stability.source_contract_domain import (
     A1FailureCode,
 )
@@ -37,21 +40,16 @@ def _require_raw_sha256(value: str, field_name: str) -> None:
 class SourceAuthorityRequest:
     source_id: str
     artifact_path: Path
-    expected_sha256: str
-    authority_type: str
-    contract_version: int
+    attestation: ArtifactAttestedSource
 
     def __post_init__(self) -> None:
         _require_nonempty(self.source_id, "source_id")
         if not isinstance(self.artifact_path, Path):
             raise TypeError("artifact_path must be a Path")
-        _require_raw_sha256(self.expected_sha256, "expected_sha256")
-        _require_nonempty(self.authority_type, "authority_type")
-        if (
-            not isinstance(self.contract_version, int)
-            or self.contract_version < 1
-        ):
-            raise ValueError("contract_version must be a positive integer")
+        if not isinstance(self.attestation, ArtifactAttestedSource):
+            raise TypeError(
+                "attestation must be an ArtifactAttestedSource"
+            )
 
 
 @dataclass(frozen=True)
@@ -95,7 +93,9 @@ class SourceAuthorityValidationError(ValueError):
         self.failure_code = failure_code
 
 
-def _validate_registry_binding(request: SourceAuthorityRequest) -> None:
+def _validate_registry_binding(
+    request: SourceAuthorityRequest,
+) -> None:
     try:
         contract = get_source_contract(request.source_id)
     except KeyError as error:
@@ -103,13 +103,30 @@ def _validate_registry_binding(request: SourceAuthorityRequest) -> None:
             f"unknown source identity: {request.source_id}"
         ) from error
 
-    if request.authority_type != contract.authority.authority_type:
+    attestation = request.attestation
+
+    if attestation.source_id != request.source_id:
         raise SourceAuthorityValidationError(
-            f"authority type mismatch for {request.source_id}"
+            "artifact attestation source binding mismatch"
         )
-    if request.contract_version != get_contract_version():
+
+    if attestation.authority_type != (
+        contract.authority.authority_type
+    ):
         raise SourceAuthorityValidationError(
-            f"contract version mismatch for {request.source_id}"
+            "authority type mismatch"
+        )
+
+    if attestation.contract_version != get_contract_version():
+        raise SourceAuthorityValidationError(
+            "contract version mismatch"
+        )
+
+    if attestation.source_schema_version != (
+        contract.authority.source_schema_version
+    ):
+        raise SourceAuthorityValidationError(
+            "source schema version mismatch"
         )
 
 
@@ -140,7 +157,7 @@ def validate_source_authority(
     raw_bytes = artifact_path.read_bytes()
     observed_sha256 = hashlib.sha256(raw_bytes).hexdigest()
 
-    if observed_sha256 != request.expected_sha256:
+    if observed_sha256 != request.attestation.expected_sha256:
         raise SourceAuthorityValidationError(
             f"source artifact digest mismatch: {request.source_id}"
         )
@@ -151,6 +168,6 @@ def validate_source_authority(
         raw_bytes=raw_bytes,
         sha256=observed_sha256,
         byte_count=len(raw_bytes),
-        authority_type=request.authority_type,
-        contract_version=request.contract_version,
+        authority_type=request.attestation.authority_type,
+        contract_version=request.attestation.contract_version,
     )
