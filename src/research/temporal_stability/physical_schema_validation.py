@@ -30,6 +30,7 @@ _FLOAT_PATTERN = re.compile(
 )
 _RAW_SHA256_PATTERN = re.compile(r"[0-9a-f]{64}\Z")
 _PREFIXED_SHA256_PATTERN = re.compile(r"sha256:[0-9a-f]{64}\Z")
+_PHYSICAL_DATASET_TOKEN = object()
 
 
 class PhysicalSchemaValidationError(ValueError):
@@ -55,6 +56,13 @@ class ValidatedPhysicalDataset:
     format: str
     field_names: tuple[str, ...]
     rows: tuple[tuple[object, ...], ...]
+    _token: object
+
+    def __post_init__(self) -> None:
+        if self._token is not _PHYSICAL_DATASET_TOKEN:
+            raise ValueError(
+                "ValidatedPhysicalDataset must originate from physical schema validation"
+            )
 
 
 @dataclass(frozen=True)
@@ -575,4 +583,5 @@ def validate_physical_schema(
         format=schema.format,
         field_names=tuple(field.name for field in schema.fields),
         rows=rows,
+        _token=_PHYSICAL_DATASET_TOKEN,
     )

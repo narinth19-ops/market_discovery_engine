@@ -51,6 +51,7 @@ __all__ = (
 
 _RAW_SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 _PREFIXED_SHA256 = re.compile(r"sha256:[0-9a-f]{64}\Z")
+_LOGICAL_VIEW_TOKEN = object()
 
 
 class LogicalViewValidationError(ValueError):
@@ -74,8 +75,13 @@ class ValidatedLogicalView:
     record_count: int
     identity_count: int
     view_identity: str
+    _token: object
 
     def __post_init__(self) -> None:
+        if self._token is not _LOGICAL_VIEW_TOKEN:
+            raise ValueError(
+                "ValidatedLogicalView must originate from logical view validation"
+            )
         _validate_result(self)
 
 
@@ -89,8 +95,13 @@ class ValidatedCohortView:
     record_count: int
     identity_count: int
     view_identity: str
+    _token: object
 
     def __post_init__(self) -> None:
+        if self._token is not _LOGICAL_VIEW_TOKEN:
+            raise ValueError(
+                "ValidatedCohortView must originate from logical view validation"
+            )
         _validate_result(self)
 
 
@@ -548,6 +559,7 @@ def _make_result(
         record_count=len(rows),
         identity_count=identity_count,
         view_identity=_view_identity(contract, input_identities, field_names, rows),
+        _token=_LOGICAL_VIEW_TOKEN,
     )
 
 

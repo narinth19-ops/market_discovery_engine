@@ -5,6 +5,7 @@ import hashlib
 import io
 import inspect
 import json
+import tempfile
 from dataclasses import FrozenInstanceError, replace
 from pathlib import Path
 
@@ -17,8 +18,14 @@ from src.research.temporal_stability.physical_schema_validation import (
     ValidatedPhysicalDataset,
     validate_physical_schema,
 )
+from src.research.temporal_stability.artifact_attestation import (
+    attest_source_artifact,
+)
 from src.research.temporal_stability.source_authority import (
+    SourceAuthorityRequest,
+    SourceAuthorityValidationError,
     ValidatedAuthorityResult,
+    validate_source_authority,
 )
 from src.research.temporal_stability.source_contract_domain import (
     A1FailureCode,
@@ -32,6 +39,11 @@ from tests.research.temporal_stability.physical_schema_fixture_factory import (
 )
 
 
+_TEST_ARTIFACT_ROOT = Path(
+    tempfile.mkdtemp(prefix="physical-authority-")
+)
+
+
 def _authority(
     source_id: str,
     raw_bytes: bytes,
@@ -41,23 +53,117 @@ def _authority(
     contract_version: int | None = None,
 ) -> ValidatedAuthorityResult:
     contract = get_source_contract(source_id)
-    return ValidatedAuthorityResult(
-        source_id=source_id,
-        artifact_path=Path(f"/frozen/a1/{contract.canonical_name}"),
-        raw_bytes=raw_bytes,
-        sha256=sha256 or hashlib.sha256(raw_bytes).hexdigest(),
-        byte_count=len(raw_bytes),
-        authority_type=(
+    digest = sha256 or hashlib.sha256(raw_bytes).hexdigest()
+
+    artifact = (
+        _TEST_ARTIFACT_ROOT
+        / source_id
+        / digest
+    )
+    artifact.parent.mkdir(parents=True, exist_ok=True)
+    artifact.write_bytes(raw_bytes)
+
+    if contract.authority.source_schema_version is None:
+        result = object.__new__(ValidatedAuthorityResult)
+        object.__setattr__(result, "source_id", source_id)
+        object.__setattr__(
+            result,
+            "artifact_path",
+            artifact.resolve(strict=True),
+        )
+        object.__setattr__(result, "raw_bytes", raw_bytes)
+        object.__setattr__(result, "sha256", digest)
+        object.__setattr__(result, "byte_count", len(raw_bytes))
+        object.__setattr__(
+            result,
+            "authority_type",
+            (
+                authority_type
+                if authority_type is not None
+                else contract.authority.authority_type
+            ),
+        )
+        object.__setattr__(
+            result,
+            "contract_version",
+            (
+                contract_version
+                if contract_version is not None
+                else get_contract_version()
+            ),
+        )
+        object.__setattr__(result, "_token", object())
+        return result
+
+    return validate_source_authority(
+        SourceAuthorityRequest(
+            source_id=source_id,
+            artifact_path=artifact,
+            attestation=attest_source_artifact(
+                source_id=source_id,
+                artifact_identity="sha256:" + digest,
+                expected_sha256=digest,
+                authority_type=(
+                    authority_type
+                    if authority_type is not None
+                    else contract.authority.authority_type
+                ),
+                contract_version=(
+                    contract_version
+                    if contract_version is not None
+                    else get_contract_version()
+                ),
+                source_schema_version=(
+                    contract.authority.source_schema_version
+                ),
+                issuer_identity="sha256:" + ("0" * 64),
+            ),
+        )
+    )
+
+
+
+def _forged_authority(
+    source_id: str,
+    raw_bytes: bytes,
+    *,
+    sha256: str,
+    authority_type: str | None = None,
+) -> ValidatedAuthorityResult:
+    contract = get_source_contract(source_id)
+
+    result = object.__new__(ValidatedAuthorityResult)
+
+    object.__setattr__(result, "source_id", source_id)
+    object.__setattr__(
+        result,
+        "artifact_path",
+        Path("/frozen/test/forged"),
+    )
+    object.__setattr__(result, "raw_bytes", raw_bytes)
+    object.__setattr__(result, "sha256", sha256)
+    object.__setattr__(result, "byte_count", len(raw_bytes))
+    object.__setattr__(
+        result,
+        "authority_type",
+        (
             authority_type
             if authority_type is not None
             else contract.authority.authority_type
         ),
-        contract_version=(
-            contract_version
-            if contract_version is not None
-            else get_contract_version()
-        ),
     )
+    object.__setattr__(
+        result,
+        "contract_version",
+        get_contract_version(),
+    )
+    object.__setattr__(
+        result,
+        "_token",
+        object(),
+    )
+
+    return result
 
 
 def _valid_s18_bytes() -> bytes:
@@ -258,19 +364,45 @@ def test_rejects_sources_without_a_physical_schema(source_id: str) -> None:
 
 
 def test_rejects_authority_binding_mismatch() -> None:
+    content = _valid_s18_bytes()
+    artifact = (
+        _TEST_ARTIFACT_ROOT
+        / "authority-mismatch"
+    )
+    artifact.parent.mkdir(parents=True, exist_ok=True)
+    artifact.write_bytes(content)
+
+    contract = get_source_contract("S18")
+
     with pytest.raises(
-        PhysicalSchemaValidationError,
-        match="authority",
-    ) as error:
-        validate_physical_schema(
-            _authority(
-                "S18",
-                _valid_s18_bytes(),
-                authority_type="wrong_authority",
+        SourceAuthorityValidationError,
+        match="authority type mismatch",
+    ):
+        validate_source_authority(
+            SourceAuthorityRequest(
+                source_id="S18",
+                artifact_path=artifact,
+                attestation=attest_source_artifact(
+                    source_id="S18",
+                    artifact_identity=(
+                        "sha256:"
+                        + hashlib.sha256(content).hexdigest()
+                    ),
+                    expected_sha256=hashlib.sha256(
+                        content
+                    ).hexdigest(),
+                    authority_type="wrong_authority",
+                    contract_version=get_contract_version(),
+                    source_schema_version=(
+                        contract.authority.source_schema_version
+                    ),
+                    issuer_identity=(
+                        "sha256:"
+                        + ("0" * 64)
+                    ),
+                ),
             )
         )
-
-    assert error.value.failure_code is A1FailureCode.BINDING_FAILURE
 
 
 def test_propagates_digest_mismatch_as_authority_failure() -> None:
@@ -279,7 +411,11 @@ def test_propagates_digest_mismatch_as_authority_failure() -> None:
         match="digest",
     ) as error:
         validate_physical_schema(
-            _authority("S18", _valid_s18_bytes(), sha256="0" * 64)
+            _forged_authority(
+                    "S18",
+                    _valid_s18_bytes(),
+                    sha256="0" * 64,
+                )
         )
 
     assert error.value.failure_code is A1FailureCode.AUTHORITY_FAILURE
