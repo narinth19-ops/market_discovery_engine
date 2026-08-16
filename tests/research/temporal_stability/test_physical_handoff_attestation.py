@@ -41,10 +41,13 @@ def test_physical_dataset_identity_is_deterministic() -> None:
 def test_physical_dataset_identity_changes_when_bytes_change() -> None:
     first = _dataset()
 
+    changed_bytes = b"changed\n"
+
     changed = replace(
         first,
-        raw_bytes=b"changed\n",
-        sha256=hashlib.sha256(b"changed\n").hexdigest(),
+        raw_bytes=changed_bytes,
+        sha256=hashlib.sha256(changed_bytes).hexdigest(),
+        byte_count=len(changed_bytes),
     )
 
     assert (
