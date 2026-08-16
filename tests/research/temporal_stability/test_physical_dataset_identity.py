@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from tests.research.temporal_stability._test_physical_factory import (
+    make_validated_physical_dataset,
+)
+
 import hashlib
 import importlib
 import inspect
@@ -48,7 +52,7 @@ def _dataset(**changes: object) -> ValidatedPhysicalDataset:
         "rows": (("a",),),
     }
     values.update(changes)
-    return ValidatedPhysicalDataset(**values)
+    return make_validated_physical_dataset(**values)
 
 
 def test_public_api_is_exact() -> None:

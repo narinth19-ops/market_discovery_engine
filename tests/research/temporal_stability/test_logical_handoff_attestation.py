@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from tests.research.temporal_stability._test_physical_factory import (
+    make_validated_physical_dataset,
+)
+
 from dataclasses import replace
 import hashlib
 
@@ -17,7 +21,7 @@ from src.research.temporal_stability.physical_schema_validation import (
 def _dataset() -> ValidatedPhysicalDataset:
     raw = b"value\n"
 
-    return ValidatedPhysicalDataset(
+    return make_validated_physical_dataset(
         source_id="S04",
         raw_bytes=raw,
         sha256=hashlib.sha256(raw).hexdigest(),

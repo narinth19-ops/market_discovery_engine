@@ -75,7 +75,7 @@ class ValidatedLogicalView:
     record_count: int
     identity_count: int
     view_identity: str
-    _token: object
+    _token: object = _LOGICAL_VIEW_TOKEN
 
     def __post_init__(self) -> None:
         if self._token is not _LOGICAL_VIEW_TOKEN:
@@ -341,7 +341,7 @@ def _sort_rows(
 def _physical_content_identity(
     dataset: ValidatedPhysicalDataset,
 ) -> str:
-    return get_physical_dataset_identity(dataset)
+    return "sha256:" + dataset.sha256
 
 
 def _validate_cohort_binding(

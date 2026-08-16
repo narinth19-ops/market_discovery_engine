@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from tests.research.temporal_stability._test_physical_factory import (
+    make_validated_physical_dataset,
+)
+
 import hashlib
 import json
 from pathlib import Path
@@ -135,7 +139,7 @@ def _physical(**changes: object) -> ValidatedPhysicalDataset:
         "rows": (("a",),),
     }
     values.update(changes)
-    return ValidatedPhysicalDataset(**values)  # type: ignore[arg-type]
+    return make_validated_physical_dataset(**values)  # type: ignore[arg-type]
 
 
 # Physical handoff: five RED contracts.

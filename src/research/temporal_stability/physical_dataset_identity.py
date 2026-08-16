@@ -74,6 +74,7 @@ def get_physical_dataset_identity(
             ),
         )
         for field in fields(dataset)
+        if field.name != "_token"
     )
 
     encoded = json.dumps(
