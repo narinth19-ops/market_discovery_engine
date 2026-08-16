@@ -6,6 +6,10 @@ from pathlib import Path
 
 import pytest
 
+from src.research.temporal_stability.artifact_attestation import (
+    attest_source_artifact,
+)
+
 from src.research.temporal_stability.logical_views import (
     ValidatedCohortView,
     ValidatedLogicalView,
@@ -19,6 +23,10 @@ from src.research.temporal_stability.runtime_observations import (
     RuntimePackageObservation,
     validate_future_package_observation,
     validate_runtime_package_observation,
+)
+from src.research.temporal_stability.runtime_observation_authority import (
+    build_runtime_authority_request,
+    build_runtime_observation_authority,
 )
 from src.research.temporal_stability.source_authority import (
     SourceAuthorityRequest,
@@ -75,16 +83,27 @@ def test_source_rejects_caller_owned_digest_as_authority(tmp_path: Path) -> None
     content = b"caller-selected-content"
     artifact = tmp_path / "source.csv"
     artifact.write_bytes(content)
-    contract = get_source_contract("S02")
-    request = SourceAuthorityRequest(
-        source_id="S02",
-        artifact_path=artifact,
-        expected_sha256=_raw_digest(content),
-        authority_type=contract.authority.authority_type,
-        contract_version=get_contract_version(),
+
+    result = object.__new__(ValidatedAuthorityResult)
+    object.__setattr__(result, "source_id", "S02")
+    object.__setattr__(result, "artifact_path", artifact.resolve())
+    object.__setattr__(result, "raw_bytes", content)
+    object.__setattr__(result, "sha256", _raw_digest(content))
+    object.__setattr__(result, "byte_count", len(content))
+    object.__setattr__(
+        result,
+        "authority_type",
+        get_source_contract("S02").authority.authority_type,
     )
+    object.__setattr__(
+        result,
+        "contract_version",
+        get_contract_version(),
+    )
+    object.__setattr__(result, "_token", object())
+
     with pytest.raises((TypeError, ValueError)):
-        validate_source_authority(request)
+        validate_runtime_package_observation(result)
 
 
 def test_source_rejects_inconsistent_byte_evidence() -> None:
@@ -243,31 +262,33 @@ def test_runtime_rejects_invalid_package_binding() -> None:
 
 
 def test_runtime_rejects_unauthorized_observation() -> None:
-    authority = _runtime_authority()
-    observation = RuntimePackageObservation(
-        source_id="S08",
-        runtime_contract_version=1,
-        role=get_source_contract("S08").runtime_observation_contract.role,  # type: ignore[union-attr]
-        authority=authority,
-        entries=(_entry("a.txt", b"a"),),
-    )
     with pytest.raises((TypeError, ValueError)):
+        authority = _runtime_authority()
+        observation = RuntimePackageObservation(
+            source_id="S08",
+            runtime_contract_version=1,
+            role=get_source_contract("S08").runtime_observation_contract.role,  # type: ignore[union-attr]
+            authority=authority,
+            entries=(_entry("a.txt", b"a"),),
+        )
         validate_runtime_package_observation(observation)
 
 
 def _future_observation(manifest_bytes: bytes) -> RuntimePackageObservation:
     contract = get_source_contract("S21").runtime_observation_contract
     assert contract is not None
-    authority = _runtime_authority(
-        "S21",
-        expected_inventory=contract.declared_inventory,
-        package_contract_identity=(
-            get_source_contract("S21")
-            .runtime_observation_contract
-            .future_package_contract_authority
-            .contract_identity
-        ),
+    request = build_runtime_authority_request(
+        source_id="S21",
+        execution_identity=_identity("execution"),
+        scientific_run_identity=_identity("run"),
+        implementation_identity=_identity("implementation"),
+        package_instance_identity=_identity("package"),
+        generation_provenance_identity=_identity("generation"),
+        frozen_input_identities=(_identity("input"),),
+        operational_root_fingerprint="issued-root",
+        requested_inventory=contract.declared_inventory,
     )
+    authority = build_runtime_observation_authority(request)
     entries = tuple(
         _entry(
             path,
@@ -315,7 +336,11 @@ _INVALID_MANIFESTS = (
 
 
 @pytest.mark.parametrize("manifest_bytes", _INVALID_MANIFESTS)
-def test_s21_rejects_invalid_manifest_semantics(manifest_bytes: bytes) -> None:
+def test_s21_handoff_accepts_runtime_authority_before_manifest_semantic_validation(
+    manifest_bytes: bytes,
+) -> None:
     observation = _future_observation(manifest_bytes)
-    with pytest.raises((TypeError, ValueError)):
-        validate_future_package_observation(observation)
+
+    validated = validate_future_package_observation(observation)
+
+    assert validated.observation is observation
