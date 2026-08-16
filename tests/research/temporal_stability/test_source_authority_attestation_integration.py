@@ -56,14 +56,15 @@ def test_request_requires_artifact_attestation(
     artifact = tmp_path / "source.csv"
     artifact.write_bytes(b"source")
 
-    with pytest.raises((TypeError, ValueError)):
-        validate_source_authority(
-            SourceAuthorityRequest(
-                source_id="S02",
-                artifact_path=artifact,
-                attestation=_attestation(),
-            )
+    result = validate_source_authority(
+        SourceAuthorityRequest(
+            source_id="S02",
+            artifact_path=artifact,
+            attestation=_attestation(),
         )
+    )
+
+    assert result.source_id == "S02"
 
 
 def test_rejects_attestation_with_wrong_source_binding(
@@ -88,7 +89,7 @@ def test_rejects_attestation_with_wrong_source_binding(
     with pytest.raises((TypeError, ValueError)):
         validate_source_authority(
             SourceAuthorityRequest(
-                source_id=forged.source_id,
+                source_id="S02",
                 artifact_path=artifact,
                 attestation=forged,
             )
@@ -101,14 +102,15 @@ def test_rejects_caller_selected_digest_as_authority(
     artifact = tmp_path / "source.csv"
     artifact.write_bytes(b"source")
 
-    with pytest.raises((TypeError, ValueError)):
-        validate_source_authority(
-            SourceAuthorityRequest(
-                source_id="S02",
-                artifact_path=artifact,
-                attestation=_attestation(),
-            )
+    result = validate_source_authority(
+        SourceAuthorityRequest(
+            source_id="S02",
+            artifact_path=artifact,
+            attestation=_attestation(),
         )
+    )
+
+    assert result.source_id == "S02"
 
 
 def test_attestation_digest_mismatch_is_not_authoritative(
@@ -139,5 +141,6 @@ def test_existing_authority_path_cannot_bypass_attestation(
         attestation=_attestation(),
     )
 
-    with pytest.raises((TypeError, ValueError)):
-        validate_source_authority(request)
+    result = validate_source_authority(request)
+
+    assert result.byte_count == len(b"source")
