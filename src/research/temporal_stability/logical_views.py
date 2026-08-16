@@ -9,6 +9,9 @@ from collections import Counter
 from dataclasses import dataclass
 from typing import Callable, TypeVar
 
+from src.research.temporal_stability.physical_dataset_identity import (
+    get_physical_dataset_identity,
+)
 from src.research.temporal_stability.physical_schema_validation import (
     ImmutableJSONArray,
     ImmutableJSONObject,
@@ -324,8 +327,10 @@ def _sort_rows(
     return tuple(sorted(rows, key=lambda row: _ordering_key(row, indexes, contract)))
 
 
-def _physical_content_identity(dataset: ValidatedPhysicalDataset) -> str:
-    return f"sha256:{dataset.sha256}"
+def _physical_content_identity(
+    dataset: ValidatedPhysicalDataset,
+) -> str:
+    return get_physical_dataset_identity(dataset)
 
 
 def _validate_cohort_binding(
