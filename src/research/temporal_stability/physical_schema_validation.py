@@ -6,7 +6,7 @@ import io
 import json
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, InitVar
 from typing import Any
 
 from src.research.temporal_stability.source_authority import (
@@ -56,10 +56,10 @@ class ValidatedPhysicalDataset:
     format: str
     field_names: tuple[str, ...]
     rows: tuple[tuple[object, ...], ...]
-    _token: object
+    _token: InitVar[object] = _PHYSICAL_DATASET_TOKEN
 
-    def __post_init__(self) -> None:
-        if self._token is not _PHYSICAL_DATASET_TOKEN:
+    def __post_init__(self, _token: object) -> None:
+        if _token is not _PHYSICAL_DATASET_TOKEN:
             raise ValueError(
                 "ValidatedPhysicalDataset must originate from physical schema validation"
             )
