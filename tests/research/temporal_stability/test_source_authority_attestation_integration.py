@@ -61,13 +61,7 @@ def test_request_requires_artifact_attestation(
             SourceAuthorityRequest(
                 source_id="S02",
                 artifact_path=artifact,
-                expected_sha256=_digest(b"source"),
-                authority_type=(
-                    get_source_contract("S02")
-                    .authority
-                    .authority_type
-                ),
-                contract_version=get_contract_version(),
+                attestation=_attestation(),
             )
         )
 
@@ -96,9 +90,7 @@ def test_rejects_attestation_with_wrong_source_binding(
             SourceAuthorityRequest(
                 source_id=forged.source_id,
                 artifact_path=artifact,
-                expected_sha256=forged.expected_sha256,
-                authority_type=forged.authority_type,
-                contract_version=forged.contract_version,
+                attestation=forged,
             )
         )
 
@@ -114,13 +106,7 @@ def test_rejects_caller_selected_digest_as_authority(
             SourceAuthorityRequest(
                 source_id="S02",
                 artifact_path=artifact,
-                expected_sha256=_digest(b"source"),
-                authority_type=(
-                    get_source_contract("S02")
-                    .authority
-                    .authority_type
-                ),
-                contract_version=get_contract_version(),
+                attestation=_attestation(),
             )
         )
 
@@ -136,13 +122,7 @@ def test_attestation_digest_mismatch_is_not_authoritative(
             SourceAuthorityRequest(
                 source_id="S02",
                 artifact_path=artifact,
-                expected_sha256=_digest(b"source"),
-                authority_type=(
-                    get_source_contract("S02")
-                    .authority
-                    .authority_type
-                ),
-                contract_version=get_contract_version(),
+                attestation=_attestation(),
             )
         )
 
@@ -156,13 +136,7 @@ def test_existing_authority_path_cannot_bypass_attestation(
     request = SourceAuthorityRequest(
         source_id="S02",
         artifact_path=artifact,
-        expected_sha256=_digest(b"source"),
-        authority_type=(
-            get_source_contract("S02")
-            .authority
-            .authority_type
-        ),
-        contract_version=get_contract_version(),
+        attestation=_attestation(),
     )
 
     with pytest.raises((TypeError, ValueError)):
