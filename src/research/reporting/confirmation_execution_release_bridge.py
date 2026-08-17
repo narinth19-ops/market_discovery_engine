@@ -1,0 +1,86 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from src.research.provenance.canonical import (
+    compute_research_run_id,
+)
+
+
+CONFIRMATION_EXECUTION_RELEASE_BRIDGE_CONTRACT_VERSION = 1
+
+
+def compute_confirmation_execution_release_bridge_identity(
+    *,
+    execution_package_identity: str,
+    execution_identity: str,
+    result_identity: str,
+    release_identity: str,
+) -> str:
+    return compute_research_run_id(
+        {
+            "confirmation_execution_release_bridge_contract_version": (
+                CONFIRMATION_EXECUTION_RELEASE_BRIDGE_CONTRACT_VERSION
+            ),
+            "execution_package_identity": (
+                execution_package_identity
+            ),
+            "execution_identity": execution_identity,
+            "result_identity": result_identity,
+            "release_identity": release_identity,
+        }
+    )
+
+
+@dataclass(frozen=True)
+class ConfirmationExecutionReleaseBridge:
+    bridge_identity: str
+    execution_package_identity: str
+    execution_identity: str
+    result_identity: str
+    release_identity: str
+
+    def __init__(
+        self,
+        *,
+        execution_package_identity: str,
+        execution_identity: str,
+        result_identity: str,
+        release_identity: str,
+    ) -> None:
+        object.__setattr__(
+            self,
+            "execution_package_identity",
+            execution_package_identity,
+        )
+
+        object.__setattr__(
+            self,
+            "execution_identity",
+            execution_identity,
+        )
+
+        object.__setattr__(
+            self,
+            "result_identity",
+            result_identity,
+        )
+
+        object.__setattr__(
+            self,
+            "release_identity",
+            release_identity,
+        )
+
+        object.__setattr__(
+            self,
+            "bridge_identity",
+            compute_confirmation_execution_release_bridge_identity(
+                execution_package_identity=(
+                    execution_package_identity
+                ),
+                execution_identity=execution_identity,
+                result_identity=result_identity,
+                release_identity=release_identity,
+            ),
+        )
