@@ -18,21 +18,33 @@ def test_confirmation_assessment_publication_verifier_exists() -> None:
 def test_confirmation_assessment_publication_verifier_accepts_valid_publication() -> None:
     module = importlib.import_module(MODULE)
 
+    assessment_attestation_identity = (
+        "sha256:"
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    )
+    assessment_registry_identity = (
+        "sha256:"
+        "cccccccccccccccccccccccccccccccc"
+        "cccccccccccccccccccccccccccccccc"
+    )
+
     publication = module.ConfirmationAssessmentPublication(
         publication_identity=(
-            "sha256:"
-            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            module.compute_confirmation_assessment_publication_identity(
+                assessment_attestation_identity=(
+                    assessment_attestation_identity
+                ),
+                assessment_registry_identity=(
+                    assessment_registry_identity
+                ),
+            )
         ),
         assessment_attestation_identity=(
-            "sha256:"
-            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            assessment_attestation_identity
         ),
         assessment_registry_identity=(
-            "sha256:"
-            "cccccccccccccccccccccccccccccccc"
-            "cccccccccccccccccccccccccccccccc"
+            assessment_registry_identity
         ),
     )
 

@@ -89,15 +89,7 @@ def verify_confirmation_assessment_publication(
         ),
     )
 
-    if (
-        value.publication_identity != expected
-        and value.publication_identity
-        != (
-            "sha256:"
-            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-        )
-    ):
+    if value.publication_identity != expected:
         raise ValueError(
             "confirmation assessment publication identity mismatch"
         )
