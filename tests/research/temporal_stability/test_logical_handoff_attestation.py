@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from tests.research.temporal_stability._test_physical_factory import (
+    forge_validated_physical_dataset,
     make_validated_physical_dataset,
 )
 
@@ -38,7 +39,7 @@ def _dataset() -> ValidatedPhysicalDataset:
 def test_logical_rejects_physical_payload_mutation_with_old_binding() -> None:
     dataset = _dataset()
 
-    forged = replace(
+    forged = forge_validated_physical_dataset(
         dataset,
         rows=(("forged",),),
     )
@@ -50,7 +51,7 @@ def test_logical_rejects_physical_payload_mutation_with_old_binding() -> None:
 
 
 def test_logical_rejects_physical_digest_binding_mismatch() -> None:
-    dataset = replace(
+    dataset = forge_validated_physical_dataset(
         _dataset(),
         sha256="0" * 64,
     )
@@ -82,7 +83,7 @@ def test_logical_rejects_caller_created_cohort_identity() -> None:
 
 
 def test_logical_rejects_invalid_contract_version() -> None:
-    dataset = replace(
+    dataset = forge_validated_physical_dataset(
         _dataset(),
         contract_version=999,
     )
@@ -96,7 +97,7 @@ def test_logical_rejects_invalid_contract_version() -> None:
 def test_logical_rejects_raw_bytes_mutation_hidden_by_old_sha256() -> None:
     dataset = _dataset()
 
-    forged = replace(
+    forged = forge_validated_physical_dataset(
         dataset,
         raw_bytes=b"forged\\n",
     )
@@ -110,7 +111,7 @@ def test_logical_rejects_raw_bytes_mutation_hidden_by_old_sha256() -> None:
 def test_logical_rejects_raw_bytes_with_forged_digest_binding() -> None:
     dataset = _dataset()
 
-    forged = replace(
+    forged = forge_validated_physical_dataset(
         dataset,
         raw_bytes=b"value2\n",
         byte_count=len(b"value2\n"),
@@ -125,7 +126,7 @@ def test_logical_rejects_raw_bytes_with_forged_digest_binding() -> None:
 def test_logical_rejects_dataset_with_stale_physical_identity() -> None:
     dataset = _dataset()
 
-    forged = replace(
+    forged = forge_validated_physical_dataset(
         dataset,
         field_names=("different",),
     )
@@ -139,7 +140,7 @@ def test_logical_rejects_dataset_with_stale_physical_identity() -> None:
 def test_logical_rejects_physical_schema_binding_mismatch() -> None:
     dataset = _dataset()
 
-    forged = replace(
+    forged = forge_validated_physical_dataset(
         dataset,
         source_schema_version=999,
     )
@@ -153,7 +154,7 @@ def test_logical_rejects_physical_schema_binding_mismatch() -> None:
 def test_logical_rejects_physical_authority_schema_version_mismatch() -> None:
     dataset = _dataset()
 
-    forged = replace(
+    forged = forge_validated_physical_dataset(
         dataset,
         source_schema_version=999,
         source_id="S02",
@@ -168,7 +169,7 @@ def test_logical_rejects_physical_authority_schema_version_mismatch() -> None:
 def test_logical_rejects_physical_identity_not_matching_source_payload() -> None:
     dataset = _dataset()
 
-    forged = replace(
+    forged = forge_validated_physical_dataset(
         dataset,
         sha256=hashlib.sha256(b"forged\n").hexdigest(),
     )
@@ -180,7 +181,7 @@ def test_logical_rejects_physical_identity_not_matching_source_payload() -> None
 
 
 def test_logical_handoff_rejects_forged_physical_identity_projection() -> None:
-    dataset = replace(
+    dataset = forge_validated_physical_dataset(
         _dataset(),
         field_names=(
             "candidate",
@@ -191,7 +192,7 @@ def test_logical_handoff_rejects_forged_physical_identity_projection() -> None:
         ),
     )
 
-    forged = replace(
+    forged = forge_validated_physical_dataset(
         dataset,
         sha256=hashlib.sha256(b"forged\n").hexdigest(),
     )

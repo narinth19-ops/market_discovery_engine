@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from tests.research.temporal_stability._test_physical_factory import (
+    forge_validated_physical_dataset,
     make_validated_physical_dataset,
 )
 
@@ -45,9 +46,13 @@ def test_physical_dataset_identity_is_deterministic() -> None:
 def test_physical_dataset_identity_changes_when_bytes_change() -> None:
     first = _dataset()
 
-    changed_bytes = b"changed\n"
+    changed_bytes = first.raw_bytes.replace(
+        b"candidate-a",
+        b"candidate-b",
+        1,
+    )
 
-    changed = replace(
+    changed = forge_validated_physical_dataset(
         first,
         raw_bytes=changed_bytes,
         sha256=hashlib.sha256(changed_bytes).hexdigest(),
@@ -62,7 +67,7 @@ def test_physical_dataset_identity_changes_when_bytes_change() -> None:
 
 
 def test_physical_dataset_rejects_changed_bytes_with_old_digest() -> None:
-    dataset = replace(
+    dataset = forge_validated_physical_dataset(
         _dataset(),
         raw_bytes=b"changed\n",
     )
@@ -72,7 +77,7 @@ def test_physical_dataset_rejects_changed_bytes_with_old_digest() -> None:
 
 
 def test_physical_dataset_rejects_invalid_byte_count() -> None:
-    dataset = replace(
+    dataset = forge_validated_physical_dataset(
         _dataset(),
         byte_count=999,
     )

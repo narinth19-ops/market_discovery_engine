@@ -56,7 +56,7 @@ class ValidatedPhysicalDataset:
     format: str
     field_names: tuple[str, ...]
     rows: tuple[tuple[object, ...], ...]
-    _token: InitVar[object] = _PHYSICAL_DATASET_TOKEN
+    _token: InitVar[object] = None
 
     def __post_init__(self, _token: object) -> None:
         if _token is not _PHYSICAL_DATASET_TOKEN:
@@ -98,6 +98,7 @@ class ValidatedPhysicalDataset:
             raise ValueError(
                 "physical dataset schema version mismatch"
             )
+
 
 
 @dataclass(frozen=True)

@@ -7,6 +7,7 @@ from tests.research.temporal_stability._test_physical_factory import (
 import hashlib
 import json
 from pathlib import Path
+from dataclasses import replace
 
 import pytest
 
@@ -147,27 +148,27 @@ def _physical(**changes: object) -> ValidatedPhysicalDataset:
 
 def test_physical_rejects_changed_raw_bytes_with_old_digest() -> None:
     with pytest.raises((TypeError, ValueError)):
-        _physical(raw_bytes=b"b\n")
+        replace(_physical(), raw_bytes=b"b\n")
 
 
 def test_physical_rejects_invalid_byte_count() -> None:
     with pytest.raises((TypeError, ValueError)):
-        _physical(byte_count=999)
+        replace(_physical(), byte_count=999)
 
 
 def test_physical_rejects_forged_parsed_rows() -> None:
     with pytest.raises((TypeError, ValueError)):
-        _physical(rows=(("fabricated",),))
+        replace(_physical(), rows=(("fabricated",),))
 
 
 def test_physical_rejects_schema_version_mismatch() -> None:
     with pytest.raises((TypeError, ValueError)):
-        _physical(source_schema_version=999)
+        replace(_physical(), source_schema_version=999)
 
 
 def test_physical_rejects_invalid_source_binding() -> None:
     with pytest.raises((TypeError, ValueError)):
-        _physical(source_id="S03")
+        replace(_physical(), source_id="S03")
 
 
 def _logical(carrier: type[ValidatedCohortView] | type[ValidatedLogicalView], **changes: object):

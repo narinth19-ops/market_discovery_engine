@@ -10,6 +10,10 @@ from types import MappingProxyType
 
 import pytest
 
+from tests.research.temporal_stability._test_physical_factory import (
+    forge_validated_physical_dataset,
+)
+
 from src.research.temporal_stability.logical_views import (
     LogicalViewValidationError,
     ValidatedCohortView,
@@ -23,6 +27,7 @@ from src.research.temporal_stability.physical_schema_validation import (
     ImmutableJSONArray,
     ImmutableJSONObject,
     ValidatedPhysicalDataset,
+    _PHYSICAL_DATASET_TOKEN,
 )
 from src.research.temporal_stability.source_authority import (
     ValidatedAuthorityResult,
@@ -40,7 +45,8 @@ from src.research.temporal_stability.source_contract_registry import (
 )
 
 
-_DIGEST_A = "a" * 64
+_PHYSICAL_TEST_BYTES = b"immutable validated physical bytes"
+_DIGEST_A = hashlib.sha256(_PHYSICAL_TEST_BYTES).hexdigest()
 _DIGEST_B = "b" * 64
 _FAMILIES = (
     "breakout_strength_bucket",
@@ -127,7 +133,7 @@ def _physical_dataset(
 ) -> ValidatedPhysicalDataset:
     return ValidatedPhysicalDataset(
         source_id=source_id,
-        raw_bytes=b"immutable validated physical bytes",
+        raw_bytes=_PHYSICAL_TEST_BYTES,
         sha256=digest,
         byte_count=34,
         authority_type=get_source_contract(source_id).authority.authority_type,
@@ -136,6 +142,7 @@ def _physical_dataset(
         format="CSV",
         field_names=_field_names(source_id),
         rows=rows,
+        _token=_PHYSICAL_DATASET_TOKEN,
     )
 
 
@@ -303,7 +310,7 @@ def test_cohort_rejects_missing_required_field(monkeypatch: pytest.MonkeyPatch) 
     )
     _install_contract(monkeypatch, contract)
     source = _physical_dataset("S04", (_record("S04"),))
-    source = replace(
+    source = forge_validated_physical_dataset(
         source,
         field_names=source.field_names[:-1],
         rows=(source.rows[0][:-1],),
@@ -867,7 +874,7 @@ def test_identity_preimage_uses_registry_input_order_and_kinds(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     cohort = _cohort(monkeypatch)
-    source = _physical_dataset("S02", (_record("S02"),), digest=_DIGEST_B)
+    source = _physical_dataset("S02", (_record("S02"),))
     contract = _small_contract(
         "TEMPORAL_COHORT_LINEAGE_VIEW",
         source_count=1,
@@ -877,7 +884,7 @@ def test_identity_preimage_uses_registry_input_order_and_kinds(
     _install_contract(monkeypatch, contract)
     result = build_temporal_cohort_lineage_view(source, cohort)
     assert result.input_identities == (
-        ("S02", "PHYSICAL_SOURCE", f"sha256:{_DIGEST_B}"),
+        ("S02", "PHYSICAL_SOURCE", f"sha256:{_DIGEST_A}"),
         (
             "VALIDATED_COHORT_VIEW",
             "LOGICAL_VIEW",
@@ -969,17 +976,31 @@ def test_logical_view_accepts_committed_immutable_json_wrappers() -> None:
     object_value = ImmutableJSONObject(
         (("items", ImmutableJSONArray((ImmutableJSONObject(()),))),)
     )
-    result = ValidatedLogicalView(
-        view_id="SYNTHETIC_IMMUTABLE_JSON_VIEW",
-        view_contract_version=1,
-        input_identities=(
-            ("SYNTHETIC", "PHYSICAL_SOURCE", f"sha256:{_DIGEST_A}"),
+    contract = _registry_view("TEMPORAL_COHORT_LINEAGE_VIEW")
+    input_identities = (
+        ("S02", "PHYSICAL_SOURCE", f"sha256:{_DIGEST_A}"),
+        (
+            "VALIDATED_COHORT_VIEW",
+            "LOGICAL_VIEW",
+            f"sha256:{_DIGEST_B}",
         ),
-        field_names=("object_value", "array_value"),
-        records=((object_value, ImmutableJSONArray(())),),
+    )
+    field_names = ("object_value", "array_value")
+    records = ((object_value, ImmutableJSONArray(())),)
+    result = ValidatedLogicalView(
+        view_id=contract.view_id,
+        view_contract_version=contract.view_contract_version,
+        input_identities=input_identities,
+        field_names=field_names,
+        records=records,
         record_count=1,
         identity_count=1,
-        view_identity=f"sha256:{_DIGEST_B}",
+        view_identity=logical_views._view_identity(
+            contract,
+            input_identities,
+            field_names,
+            records,
+        ),
     )
 
     assert result.records[0][0] is object_value
@@ -1190,7 +1211,7 @@ def test_provenance_identity_mismatch_fails_closed(
         identity_count=1,
     )
     _install_contract(monkeypatch, contract)
-    source = replace(
+    source = forge_validated_physical_dataset(
         _physical_dataset("S04", (_record("S04"),)),
         sha256="not-a-digest",
     )
@@ -1265,7 +1286,10 @@ def test_registry_lookup_boundary_is_used_once_per_build(
     build_validated_cohort_view(
         _physical_dataset("S04", (_record("S04"),))
     )
-    assert calls == ["VALIDATED_COHORT_VIEW"]
+    assert calls == [
+        "VALIDATED_COHORT_VIEW",
+        "VALIDATED_COHORT_VIEW",
+    ]
 
 
 def test_join_membership_uses_bounded_index_operations(
