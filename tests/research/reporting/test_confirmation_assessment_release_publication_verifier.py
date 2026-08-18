@@ -10,37 +10,38 @@ def test_confirmation_assessment_release_publication_verifier_contract_exists() 
 
     assert hasattr(
         module,
-        "ConfirmationAssessmentReleasePublicationVerifier",
+        "verify_confirmation_assessment_release_publication_identity",
     )
 
 
-def test_confirmation_assessment_release_publication_verifier_preserves_publication() -> None:
-    publication_module = importlib.import_module(
-        "src.research.reporting.confirmation_assessment_release_publication"
-    )
-    verifier_module = importlib.import_module(
-        "src.research.reporting.confirmation_assessment_release_publication_verifier"
-    )
-
-    publication = object.__new__(
-        publication_module.ConfirmationAssessmentReleasePublication
-    )
-
-    verifier = (
-        verifier_module.ConfirmationAssessmentReleasePublicationVerifier(
-            publication=publication,
-        )
-    )
-
-    assert verifier.publication is publication
-
-
-def test_confirmation_assessment_release_publication_verifier_rejects_invalid_publication() -> None:
+def test_confirmation_assessment_release_publication_verifier_accepts_matching_identity() -> None:
     module = importlib.import_module(
         "src.research.reporting.confirmation_assessment_release_publication_verifier"
     )
 
-    with pytest.raises(TypeError):
-        module.ConfirmationAssessmentReleasePublicationVerifier(
-            publication="invalid",
+    identity = module.verify_confirmation_assessment_release_publication_identity(
+        publication_identity=module.compute_confirmation_assessment_release_publication_identity(
+            promotion="sha256:" + "1" * 64,
+            execution="sha256:" + "2" * 64,
+            authority="sha256:" + "3" * 64,
+        ),
+        promotion="sha256:" + "1" * 64,
+        execution="sha256:" + "2" * 64,
+        authority="sha256:" + "3" * 64,
+    )
+
+    assert identity.startswith("sha256:")
+
+
+def test_confirmation_assessment_release_publication_verifier_rejects_invalid_identity() -> None:
+    module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_verifier"
+    )
+
+    with pytest.raises(ValueError):
+        module.verify_confirmation_assessment_release_publication_identity(
+            publication_identity="sha256:" + "9" * 64,
+            promotion="sha256:" + "1" * 64,
+            execution="sha256:" + "2" * 64,
+            authority="sha256:" + "3" * 64,
         )
