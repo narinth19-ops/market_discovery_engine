@@ -23,6 +23,16 @@ class _FakeDependency:
         )
 
 
+class _FakeBridgeBuilder:
+    def build(self, **kwargs):
+        return kwargs["execution_package"]
+
+
+class _FakeReleaseAdapter:
+    def execute(self, value):
+        return value
+
+
 class _FakeRuntime:
     def execute(self, **kwargs):
         return "execution-result"
@@ -48,8 +58,8 @@ def test_confirmation_execution_runner_runs_full_flow() -> None:
         publication_execution=_FakePublicationExecution(),
         release_execution=_FakeReleaseExecution(),
         execution_package_builder=_FakeDependency(),
-        execution_release_bridge_builder=_FakeDependency(),
-        execution_release_adapter=_FakeDependency(),
+        execution_release_bridge_builder=_FakeBridgeBuilder(),
+        execution_release_adapter=_FakeReleaseAdapter(),
     )
 
     result = runner.run(
@@ -60,4 +70,4 @@ def test_confirmation_execution_runner_runs_full_flow() -> None:
         }
     )
 
-    assert result == "release:publication:execution-result"
+    assert result == "release:execution-result"

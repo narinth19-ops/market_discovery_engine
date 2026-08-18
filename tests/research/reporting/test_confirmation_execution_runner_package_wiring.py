@@ -49,13 +49,23 @@ def test_confirmation_execution_runner_builds_execution_package() -> None:
         def build(self, *args, **kwargs):
             return None
 
+    class BridgeBuilder:
+        def build(self, **kwargs):
+            return kwargs["execution_package"]
+
+
+    class Adapter:
+        def execute(self, value):
+            return value
+
+
     runner = ConfirmationExecutionRunner(
         execution_runtime=Runtime(),
         publication_execution=Publication(),
         release_execution=Release(),
         execution_package_builder=PackageBuilder(),
-        execution_release_bridge_builder=Dependency(),
-        execution_release_adapter=Dependency(),
+        execution_release_bridge_builder=BridgeBuilder(),
+        execution_release_adapter=Adapter(),
     )
 
     result = runner.run(
@@ -85,6 +95,6 @@ def test_confirmation_execution_runner_builds_execution_package() -> None:
         ),
         (
             "release",
-            "publication-result",
+            "execution-package",
         ),
     ]

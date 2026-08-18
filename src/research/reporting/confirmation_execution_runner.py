@@ -125,6 +125,18 @@ class ConfirmationExecutionRunner:
             )
         )
 
+        execution_release_bridge = (
+            self.execution_release_bridge_builder.build(
+                execution_package=execution_package,
+            )
+        )
+
+        adapted_release = (
+            self.execution_release_adapter.execute(
+                execution_release_bridge,
+            )
+        )
+
         return self.release_execution.execute(
-            publication_result,
+            adapted_release,
         )
