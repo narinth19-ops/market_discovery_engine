@@ -16,6 +16,7 @@ CONFIRMATION_EXECUTION_RUNTIME_VERSION = 1
 
 @dataclass(frozen=True)
 class ConfirmationExecutionResult:
+    execution_identity: str
     result_identity: str
     candidate_manifest_identity: str
     execution_contract_identity: str
@@ -60,6 +61,7 @@ class ConfirmationExecutionRuntime:
         )
 
         return ConfirmationExecutionResult(
+            execution_identity=execution_identity,
             result_identity=result_identity,
             candidate_manifest_identity=(
                 candidate_manifest_identity

@@ -36,6 +36,11 @@ def verify_confirmation_execution_result(
         )
     )
 
+    if value.execution_identity != execution_identity:
+        raise ValueError(
+            "confirmation execution identity mismatch"
+        )
+
     expected = compute_confirmation_result_identity(
         confirmation_execution_identity=(
             execution_identity

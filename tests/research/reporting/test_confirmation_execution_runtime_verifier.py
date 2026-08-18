@@ -71,3 +71,24 @@ def test_confirmation_execution_runtime_verifier_rejects_identity_mutation() -> 
         module.verify_confirmation_execution_result(
             result
         )
+
+
+def test_confirmation_execution_runtime_verifier_rejects_execution_identity_mutation() -> None:
+    module = importlib.import_module(
+        VERIFIER_MODULE
+    )
+
+    result = _result()
+
+    object.__setattr__(
+        result,
+        "execution_identity",
+        "sha256:" + "e" * 64,
+    )
+
+    with pytest.raises(
+        ValueError
+    ):
+        module.verify_confirmation_execution_result(
+            result
+        )
