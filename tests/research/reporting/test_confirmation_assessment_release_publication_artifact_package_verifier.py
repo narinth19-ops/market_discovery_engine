@@ -45,7 +45,7 @@ def test_confirmation_assessment_release_publication_artifact_package_verifier_p
 
     attestation_verifier = (
         attestation_verifier_module.ConfirmationAssessmentReleasePublicationArtifactAttestationVerifier(
-            artifact_identity=attestation,
+            attestation=attestation,
         )
     )
 
