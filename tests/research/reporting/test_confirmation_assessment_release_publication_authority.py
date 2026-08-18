@@ -19,7 +19,7 @@ def test_confirmation_assessment_release_publication_authority_preserves_chain_i
 
     authority = module.ConfirmationAssessmentReleasePublicationAuthority(
         release_chain_identity="sha256:" + "1" * 64,
-        assessment_release_publication_chain_identity="sha256:" + "2" * 64,
+        assessment_release_chain_identity="sha256:" + "2" * 64,
     )
 
     assert (
@@ -28,6 +28,6 @@ def test_confirmation_assessment_release_publication_authority_preserves_chain_i
     )
 
     assert (
-        authority.assessment_release_publication_chain_identity
+        authority.assessment_release_chain_identity
         == "sha256:" + "2" * 64
     )
