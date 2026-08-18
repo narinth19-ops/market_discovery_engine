@@ -10,6 +10,10 @@ from src.research.reporting.confirmation_release_promotion import (
     ConfirmationReleasePromotion,
 )
 
+from src.research.reporting.confirmation_release_execution_bridge import (
+    ConfirmationReleaseExecutionBridge,
+)
+
 from src.research.reporting.confirmation_release_authority_verifier import (
     verify_confirmation_release_authority_identity,
 )
@@ -23,6 +27,7 @@ class ConfirmationReleaseExecution:
     def __init__(
         self,
         *,
+        bridge: ConfirmationReleaseExecutionBridge | None = None,
         authority: ConfirmationReleaseAuthority,
         promotion: ConfirmationReleasePromotion,
     ) -> None:
@@ -56,6 +61,12 @@ class ConfirmationReleaseExecution:
             raise TypeError(
                 "promotion must be ConfirmationReleasePromotion"
             )
+
+        object.__setattr__(
+            self,
+            "bridge",
+            bridge,
+        )
 
         object.__setattr__(
             self,
