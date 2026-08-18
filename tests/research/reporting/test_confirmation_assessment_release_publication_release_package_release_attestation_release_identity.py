@@ -1,0 +1,53 @@
+from __future__ import annotations
+
+import importlib
+
+
+def test_confirmation_assessment_release_publication_release_package_release_attestation_release_identity_contract_exists() -> None:
+    module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_attestation_release_identity"
+    )
+
+    assert hasattr(
+        module,
+        "ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationReleaseIdentity",
+    )
+
+
+def test_confirmation_assessment_release_publication_release_package_release_attestation_release_identity_preserves_release_package_release_attestation_release_verifier() -> None:
+    verifier_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_attestation_release_verifier"
+    )
+    module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_attestation_release_identity"
+    )
+
+    identity = module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationReleaseIdentity(
+        release_package_release_attestation_release_verifier=(
+            verifier_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationReleaseVerifier(
+                release_package_release_attestation_release=object()
+            )
+        )
+    )
+
+    assert (
+        identity.release_package_release_attestation_release_verifier
+        is not None
+    )
+
+
+def test_confirmation_assessment_release_publication_release_package_release_attestation_release_identity_rejects_invalid_release_package_release_attestation_release_verifier() -> None:
+    module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_attestation_release_identity"
+    )
+
+    try:
+        module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationReleaseIdentity(
+            release_package_release_attestation_release_verifier=object()
+        )
+    except TypeError:
+        return
+
+    raise AssertionError(
+        "invalid release_package_release_attestation_release_verifier must be rejected"
+    )
