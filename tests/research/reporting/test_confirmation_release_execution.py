@@ -15,6 +15,16 @@ def _authority():
     )
 
 
+def _promotion():
+    from src.research.reporting.confirmation_release_promotion import (
+        ConfirmationReleasePromotion,
+    )
+
+    return ConfirmationReleasePromotion(
+        release_chain_identity="sha256:" + "4" * 64,
+    )
+
+
 def test_confirmation_release_execution_exists() -> None:
     from src.research.reporting.confirmation_release_execution import (
         ConfirmationReleaseExecution,
@@ -41,6 +51,7 @@ def test_confirmation_release_execution_accepts_valid_authority() -> None:
 
     execution = ConfirmationReleaseExecution(
         authority=_authority(),
+        promotion=_promotion(),
     )
 
     assert execution.authority.authority_identity.startswith(

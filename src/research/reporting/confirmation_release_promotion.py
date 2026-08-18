@@ -2,30 +2,29 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from src.research.reporting.confirmation_release_execution import (
-    ConfirmationReleaseExecution,
-)
-
 
 @dataclass(frozen=True)
 class ConfirmationReleasePromotion:
-    execution: ConfirmationReleaseExecution
+    release_chain_identity: str
 
     def __init__(
         self,
         *,
-        execution: ConfirmationReleaseExecution,
+        release_chain_identity: str,
     ) -> None:
         if not isinstance(
-            execution,
-            ConfirmationReleaseExecution,
+            release_chain_identity,
+            str,
         ):
             raise TypeError(
-                "execution must be ConfirmationReleaseExecution"
+                "release_chain_identity must be str"
             )
 
         object.__setattr__(
             self,
-            "execution",
-            execution,
+            "release_chain_identity",
+            release_chain_identity,
         )
+
+    def promote(self) -> str:
+        return self.release_chain_identity

@@ -6,6 +6,10 @@ from src.research.reporting.confirmation_release_authority import (
     ConfirmationReleaseAuthority,
 )
 
+from src.research.reporting.confirmation_release_promotion import (
+    ConfirmationReleasePromotion,
+)
+
 from src.research.reporting.confirmation_release_authority_verifier import (
     verify_confirmation_release_authority_identity,
 )
@@ -14,11 +18,13 @@ from src.research.reporting.confirmation_release_authority_verifier import (
 @dataclass(frozen=True)
 class ConfirmationReleaseExecution:
     authority: ConfirmationReleaseAuthority
+    promotion: ConfirmationReleasePromotion
 
     def __init__(
         self,
         *,
         authority: ConfirmationReleaseAuthority,
+        promotion: ConfirmationReleasePromotion,
     ) -> None:
         if not isinstance(
             authority,
@@ -43,8 +49,25 @@ class ConfirmationReleaseExecution:
             ),
         )
 
+        if not isinstance(
+            promotion,
+            ConfirmationReleasePromotion,
+        ):
+            raise TypeError(
+                "promotion must be ConfirmationReleasePromotion"
+            )
+
         object.__setattr__(
             self,
             "authority",
             authority,
         )
+
+        object.__setattr__(
+            self,
+            "promotion",
+            promotion,
+        )
+
+    def execute(self) -> str:
+        return self.promotion.promote()
