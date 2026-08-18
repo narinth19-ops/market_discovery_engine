@@ -20,9 +20,17 @@ def test_confirmation_assessment_release_publication_release_package_release_att
         "src.research.reporting.confirmation_assessment_release_publication_release_package_release_attestation_release_identity_verifier_attestation_verifier_release_attestation"
     )
 
+    identity_verifier_attestation_verifier_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_attestation_release_identity_verifier_attestation_verifier"
+    )
+
     release = (
         release_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationReleaseIdentityVerifierAttestationVerifierRelease(
-            release_package_release_attestation_release_identity_verifier_attestation_verifier=object()
+            release_package_release_attestation_release_identity_verifier_attestation_verifier=(
+                identity_verifier_attestation_verifier_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationReleaseIdentityVerifierAttestationVerifier.__new__(
+                    identity_verifier_attestation_verifier_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationReleaseIdentityVerifierAttestationVerifier
+                )
+            )
         )
     )
 
