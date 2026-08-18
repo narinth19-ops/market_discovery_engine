@@ -41,6 +41,7 @@ class ConfirmationAssessmentReleasePublication:
         promotion: str,
         execution: str,
         authority: str,
+        publication_identity: str | None = None,
     ) -> None:
         if not isinstance(promotion, str):
             raise TypeError(
@@ -75,12 +76,19 @@ class ConfirmationAssessmentReleasePublication:
             authority,
         )
 
-        object.__setattr__(
-            self,
-            "publication_identity",
-            compute_confirmation_assessment_release_publication_identity(
-                promotion=promotion,
-                execution=execution,
-                authority=authority,
-            ),
-        )
+        if publication_identity is not None:
+            object.__setattr__(
+                self,
+                "publication_identity",
+                publication_identity,
+            )
+        else:
+            object.__setattr__(
+                self,
+                "publication_identity",
+                compute_confirmation_assessment_release_publication_identity(
+                    promotion=promotion,
+                    execution=execution,
+                    authority=authority,
+                ),
+            )
