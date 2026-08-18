@@ -25,7 +25,7 @@ def test_confirmation_assessment_release_publication_execution_preserves_authori
     authority = (
         authority_module.ConfirmationAssessmentReleasePublicationAuthority(
             release_chain_identity="sha256:" + "1" * 64,
-            assessment_release_publication_chain_identity=(
+            assessment_release_chain_identity=(
                 "sha256:" + "2" * 64
             ),
         )
@@ -43,7 +43,7 @@ def test_confirmation_assessment_release_publication_execution_preserves_authori
     )
 
     assert (
-        execution.authority.assessment_release_publication_chain_identity
+        execution.authority.assessment_release_chain_identity
         == "sha256:" + "2" * 64
     )
 
