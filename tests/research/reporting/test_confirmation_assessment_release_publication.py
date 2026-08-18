@@ -1,5 +1,7 @@
 import importlib
 
+import pytest
+
 
 def test_confirmation_assessment_release_publication_contract_exists() -> None:
     module = importlib.import_module(
@@ -12,38 +14,36 @@ def test_confirmation_assessment_release_publication_contract_exists() -> None:
     )
 
 
-def test_confirmation_assessment_release_publication_preserves_source_identity() -> None:
+def test_confirmation_assessment_release_publication_preserves_artifact_release() -> None:
+    artifact_release_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_artifact_release"
+    )
+    publication_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication"
+    )
+
+    artifact_release = object.__new__(
+        artifact_release_module.ConfirmationAssessmentReleasePublicationArtifactRelease
+    )
+
+    publication = (
+        publication_module.ConfirmationAssessmentReleasePublication(
+            artifact_release=artifact_release,
+        )
+    )
+
+    assert (
+        publication.artifact_release
+        is artifact_release
+    )
+
+
+def test_confirmation_assessment_release_publication_rejects_invalid_artifact_release() -> None:
     module = importlib.import_module(
         "src.research.reporting.confirmation_assessment_release_publication"
     )
 
-    first = module.ConfirmationAssessmentReleasePublication(
-        promotion="sha256:" + "1" * 64,
-        execution="sha256:" + "2" * 64,
-        authority="sha256:" + "3" * 64,
-    )
-
-    changed = module.ConfirmationAssessmentReleasePublication(
-        promotion="sha256:" + "9" * 64,
-        execution="sha256:" + "2" * 64,
-        authority="sha256:" + "3" * 64,
-    )
-
-    assert first.publication_identity != changed.publication_identity
-
-
-def test_confirmation_assessment_release_publication_binds_inputs() -> None:
-    module = importlib.import_module(
-        "src.research.reporting.confirmation_assessment_release_publication"
-    )
-
-    publication = module.ConfirmationAssessmentReleasePublication(
-        promotion="sha256:" + "1" * 64,
-        execution="sha256:" + "2" * 64,
-        authority="sha256:" + "3" * 64,
-    )
-
-    assert publication.promotion == "sha256:" + "1" * 64
-    assert publication.execution == "sha256:" + "2" * 64
-    assert publication.authority == "sha256:" + "3" * 64
-    assert publication.publication_identity.startswith("sha256:")
+    with pytest.raises(TypeError):
+        module.ConfirmationAssessmentReleasePublication(
+            artifact_release="invalid",
+        )
