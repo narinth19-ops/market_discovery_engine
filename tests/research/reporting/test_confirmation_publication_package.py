@@ -1,0 +1,106 @@
+from __future__ import annotations
+
+import importlib
+
+
+MODULE = (
+    "src.research.reporting."
+    "confirmation_publication_package"
+)
+
+
+def test_confirmation_publication_package_module_exists() -> None:
+    module = importlib.import_module(MODULE)
+
+    assert hasattr(
+        module,
+        "ConfirmationPublicationPackage",
+    )
+
+
+def test_confirmation_publication_package_binds_publication_inputs() -> None:
+    module = importlib.import_module(MODULE)
+
+    package_class = (
+        module.ConfirmationPublicationPackage
+    )
+
+    package = package_class(
+        release_package_identity="sha256:" + "1" * 64,
+        publication_chain_identity="sha256:" + "2" * 64,
+        artifact_identity="sha256:" + "3" * 64,
+        attestation_identity="sha256:" + "4" * 64,
+        result_identity="sha256:" + "5" * 64,
+    )
+
+    assert package.release_package_identity == (
+        "sha256:" + "1" * 64
+    )
+    assert package.publication_chain_identity == (
+        "sha256:" + "2" * 64
+    )
+    assert package.artifact_identity == (
+        "sha256:" + "3" * 64
+    )
+    assert package.attestation_identity == (
+        "sha256:" + "4" * 64
+    )
+    assert package.result_identity == (
+        "sha256:" + "5" * 64
+    )
+
+
+def test_confirmation_publication_package_identity_is_deterministic() -> None:
+    module = importlib.import_module(MODULE)
+
+    package_class = (
+        module.ConfirmationPublicationPackage
+    )
+
+    first = package_class(
+        release_package_identity="sha256:" + "1" * 64,
+        publication_chain_identity="sha256:" + "2" * 64,
+        artifact_identity="sha256:" + "3" * 64,
+        attestation_identity="sha256:" + "4" * 64,
+        result_identity="sha256:" + "5" * 64,
+    )
+
+    second = package_class(
+        release_package_identity="sha256:" + "1" * 64,
+        publication_chain_identity="sha256:" + "2" * 64,
+        artifact_identity="sha256:" + "3" * 64,
+        attestation_identity="sha256:" + "4" * 64,
+        result_identity="sha256:" + "5" * 64,
+    )
+
+    assert first.package_identity == (
+        second.package_identity
+    )
+
+
+def test_confirmation_publication_package_identity_changes_when_attestation_changes() -> None:
+    module = importlib.import_module(MODULE)
+
+    package_class = (
+        module.ConfirmationPublicationPackage
+    )
+
+    first = package_class(
+        release_package_identity="sha256:" + "1" * 64,
+        publication_chain_identity="sha256:" + "2" * 64,
+        artifact_identity="sha256:" + "3" * 64,
+        attestation_identity="sha256:" + "4" * 64,
+        result_identity="sha256:" + "5" * 64,
+    )
+
+    changed = package_class(
+        release_package_identity="sha256:" + "1" * 64,
+        publication_chain_identity="sha256:" + "2" * 64,
+        artifact_identity="sha256:" + "3" * 64,
+        attestation_identity="sha256:" + "9" * 64,
+        result_identity="sha256:" + "5" * 64,
+    )
+
+    assert first.package_identity != (
+        changed.package_identity
+    )
