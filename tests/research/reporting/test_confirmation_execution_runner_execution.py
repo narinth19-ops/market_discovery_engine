@@ -2,7 +2,7 @@ from __future__ import annotations
 
 
 class _FakeRuntime:
-    def run(self):
+    def execute(self, **kwargs):
         return "execution-result"
 
 
@@ -27,6 +27,12 @@ def test_confirmation_execution_runner_runs_full_flow() -> None:
         release_execution=_FakeReleaseExecution(),
     )
 
-    result = runner.run()
+    result = runner.run(
+        request={
+            "candidate_manifest_identity": "sha256:" + "1" * 64,
+            "execution_contract_identity": "sha256:" + "2" * 64,
+            "future_input_identity": "sha256:" + "3" * 64,
+        }
+    )
 
     assert result == "release:publication:execution-result"

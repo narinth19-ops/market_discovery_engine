@@ -2,33 +2,54 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from src.research.reporting.confirmation_execution_runtime import (
+    ConfirmationExecutionRuntime,
+)
+
+from src.research.reporting.confirmation_publication_execution import (
+    ConfirmationPublicationExecution,
+)
+
+from src.research.reporting.confirmation_release_execution import (
+    ConfirmationReleaseExecution,
+)
+
 
 @dataclass(frozen=True)
 class ConfirmationExecutionRunner:
-    execution_runtime: object
-    publication_execution: object
-    release_execution: object
+    execution_runtime: ConfirmationExecutionRuntime
+    publication_execution: ConfirmationPublicationExecution
+    release_execution: ConfirmationReleaseExecution
 
     def __init__(
         self,
         *,
-        execution_runtime: object,
-        publication_execution: object,
-        release_execution: object,
+        execution_runtime: ConfirmationExecutionRuntime,
+        publication_execution: ConfirmationPublicationExecution,
+        release_execution: ConfirmationReleaseExecution,
     ) -> None:
-        if execution_runtime is None:
+        if not hasattr(
+            execution_runtime,
+            "execute",
+        ):
             raise TypeError(
-                "execution_runtime is required"
+                "execution_runtime must expose execute"
             )
 
-        if publication_execution is None:
+        if not hasattr(
+            publication_execution,
+            "execute",
+        ):
             raise TypeError(
-                "publication_execution is required"
+                "publication_execution must expose execute"
             )
 
-        if release_execution is None:
+        if not hasattr(
+            release_execution,
+            "execute",
+        ):
             raise TypeError(
-                "release_execution is required"
+                "release_execution must expose execute"
             )
 
         object.__setattr__(
@@ -49,9 +70,23 @@ class ConfirmationExecutionRunner:
             release_execution,
         )
 
-    def run(self):
+    def run(
+        self,
+        *,
+        request: dict[str, str],
+    ):
         execution_result = (
-            self.execution_runtime.run()
+            self.execution_runtime.execute(
+                candidate_manifest_identity=(
+                    request["candidate_manifest_identity"]
+                ),
+                execution_contract_identity=(
+                    request["execution_contract_identity"]
+                ),
+                future_input_identity=(
+                    request["future_input_identity"]
+                ),
+            )
         )
 
         publication_result = (

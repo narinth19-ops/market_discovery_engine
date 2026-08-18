@@ -1,6 +1,11 @@
 from __future__ import annotations
 
 
+class _Dependency:
+    def execute(self, *args, **kwargs):
+        return None
+
+
 def test_confirmation_execution_runner_exists() -> None:
     from src.research.reporting.confirmation_execution_runner import (
         ConfirmationExecutionRunner,
@@ -34,9 +39,9 @@ def test_confirmation_execution_runner_accepts_dependencies() -> None:
     )
 
     runner = ConfirmationExecutionRunner(
-        execution_runtime=object(),
-        publication_execution=object(),
-        release_execution=object(),
+        execution_runtime=_Dependency(),
+        publication_execution=_Dependency(),
+        release_execution=_Dependency(),
     )
 
     assert runner.execution_runtime is not None
