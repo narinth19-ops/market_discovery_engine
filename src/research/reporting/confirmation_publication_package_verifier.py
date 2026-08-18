@@ -19,14 +19,20 @@ def verify_confirmation_publication_package_identity(
 
     expected = (
         compute_confirmation_publication_package_identity(
+            release_package_identity=(
+                value.release_package_identity
+            ),
             publication_chain_identity=(
                 value.publication_chain_identity
             ),
-            artifact_attestation_identity=(
-                value.artifact_attestation_identity
+            artifact_identity=(
+                value.artifact_identity
             ),
-            publication_artifact_bridge_identity=(
-                value.publication_artifact_bridge_identity
+            attestation_identity=(
+                value.attestation_identity
+            ),
+            result_identity=(
+                value.result_identity
             ),
         )
     )
