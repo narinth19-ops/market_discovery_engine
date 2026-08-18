@@ -20,8 +20,33 @@ def test_confirmation_assessment_release_publication_release_package_release_att
         "src.research.reporting.confirmation_assessment_release_publication_release_package_release_attestation_identity_verifier"
     )
 
-    identity = identity_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationIdentity(
-        release_package_release_attestation_verifier=object()
+    release_attestation_verifier_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_attestation_verifier"
+    )
+    release_attestation_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_attestation"
+    )
+    release_identity_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_attestation_identity"
+    )
+    release_package_release_identity_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_identity"
+    )
+
+    identity = release_identity_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationIdentity(
+        release_package_release_attestation_verifier=(
+            release_attestation_verifier_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationVerifier(
+                release_package_release_attestation=(
+                    release_attestation_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestation(
+                        release_package_release_identity=(
+                            release_package_release_identity_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseIdentity.__new__(
+                                release_package_release_identity_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseIdentity
+                            )
+                        )
+                    )
+                )
+            )
+        )
     )
 
     verifier = (
