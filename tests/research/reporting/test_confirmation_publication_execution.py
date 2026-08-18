@@ -17,6 +17,32 @@ def _authority() -> ConfirmationPublicationAuthority:
     )
 
 
+def _bridge():
+    from src.research.reporting.confirmation_publication_artifact_materializer import (
+        ConfirmationPublicationArtifactMaterializer,
+    )
+    from src.research.reporting.confirmation_publication_materialization_boundary import (
+        ConfirmationPublicationMaterializationBoundary,
+    )
+    from src.research.reporting.confirmation_publication_execution_materialization_bridge import (
+        ConfirmationPublicationExecutionMaterializationBridge,
+    )
+
+    materializer = ConfirmationPublicationArtifactMaterializer(
+        artifacts={
+            "artifact.txt": b"payload",
+        },
+    )
+
+    boundary = ConfirmationPublicationMaterializationBoundary(
+        materializer=materializer,
+    )
+
+    return ConfirmationPublicationExecutionMaterializationBridge(
+        materialization_boundary=boundary,
+    )
+
+
 def test_confirmation_publication_execution_module_exists() -> None:
     from src.research.reporting.confirmation_publication_execution import (
         ConfirmationPublicationExecution,
@@ -35,6 +61,7 @@ def test_confirmation_publication_execution_requires_authority() -> None:
             authority=None,
             output_dir=Path("unused"),
             artifact_names=("artifact.txt",),
+            materialization_bridge=_bridge(),
         )
 
 
@@ -47,6 +74,7 @@ def test_confirmation_publication_execution_accepts_valid_boundary() -> None:
         authority=_authority(),
         output_dir=Path("unused"),
         artifact_names=("artifact.txt",),
+        materialization_bridge=_bridge(),
     )
 
     assert execution is not None
@@ -70,6 +98,7 @@ def test_confirmation_publication_execution_rejects_mutated_authority() -> None:
             authority=authority,
             output_dir=Path("unused"),
             artifact_names=("artifact.txt",),
+            materialization_bridge=_bridge(),
         )
 
 
@@ -83,6 +112,7 @@ def test_confirmation_publication_execution_rejects_empty_artifacts() -> None:
             authority=_authority(),
             output_dir=Path("unused"),
             artifact_names=(),
+            materialization_bridge=_bridge(),
         )
 
 
@@ -99,4 +129,5 @@ def test_confirmation_publication_execution_rejects_duplicate_artifacts() -> Non
                 "artifact.txt",
                 "artifact.txt",
             ),
+            materialization_bridge=_bridge(),
         )

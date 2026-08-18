@@ -7,6 +7,10 @@ from src.research.reporting.confirmation_publication_authority import (
     ConfirmationPublicationAuthority,
 )
 
+from src.research.reporting.confirmation_publication_execution_materialization_bridge import (
+    ConfirmationPublicationExecutionMaterializationBridge,
+)
+
 from src.research.reporting.confirmation_publication_authority_verifier import (
     verify_confirmation_publication_authority_identity,
 )
@@ -19,6 +23,7 @@ class ConfirmationPublicationExecution:
         authority: ConfirmationPublicationAuthority,
         output_dir: Path,
         artifact_names: Sequence[str],
+        materialization_bridge: ConfirmationPublicationExecutionMaterializationBridge,
     ) -> None:
         if not isinstance(
             authority,
@@ -55,4 +60,21 @@ class ConfirmationPublicationExecution:
 
         self.authority = authority
         self.output_dir = Path(output_dir)
+        if not isinstance(
+            materialization_bridge,
+            ConfirmationPublicationExecutionMaterializationBridge,
+        ):
+            raise TypeError(
+                "materialization_bridge must be ConfirmationPublicationExecutionMaterializationBridge"
+            )
+
         self.artifact_names = names
+        self.materialization_bridge = materialization_bridge
+
+    def execute(
+        self,
+        staging_dir: Path,
+    ) -> tuple[str, ...]:
+        return self.materialization_bridge.execute(
+            staging_dir,
+        )

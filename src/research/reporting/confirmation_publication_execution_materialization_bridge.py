@@ -30,3 +30,14 @@ class ConfirmationPublicationExecutionMaterializationBridge:
             "materialization_boundary",
             materialization_boundary,
         )
+
+
+    def execute(
+        self,
+        staging_dir,
+    ) -> tuple[str, ...]:
+        return (
+            self.materialization_boundary
+            .materializer
+            .materialize(staging_dir)
+        )
