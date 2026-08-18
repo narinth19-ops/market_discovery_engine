@@ -18,6 +18,9 @@ def test_confirmation_assessment_release_publication_release_package_release_att
     verifier_module = importlib.import_module(
         "src.research.reporting.confirmation_assessment_release_publication_release_package_release_attestation_release_verifier"
     )
+    release_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_attestation_release"
+    )
     module = importlib.import_module(
         "src.research.reporting.confirmation_assessment_release_publication_release_package_release_attestation_release_identity"
     )
@@ -25,7 +28,11 @@ def test_confirmation_assessment_release_publication_release_package_release_att
     identity = module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationReleaseIdentity(
         release_package_release_attestation_release_verifier=(
             verifier_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationReleaseVerifier(
-                release_package_release_attestation_release=object()
+                release_package_release_attestation_release=(
+                    release_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationRelease.__new__(
+                        release_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationRelease
+                    )
+                )
             )
         )
     )
