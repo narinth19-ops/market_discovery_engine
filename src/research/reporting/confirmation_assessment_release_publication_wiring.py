@@ -4,15 +4,15 @@ from src.research.reporting.confirmation_assessment_release_publication import (
     ConfirmationAssessmentReleasePublication,
 )
 
+from src.research.reporting.confirmation_assessment_release_publication_artifact_release import (
+    ConfirmationAssessmentReleasePublicationArtifactRelease,
+)
+
 
 def build_confirmation_assessment_release_publication(
     *,
-    promotion: str,
-    execution: str,
-    authority: str,
+    artifact_release: ConfirmationAssessmentReleasePublicationArtifactRelease,
 ) -> ConfirmationAssessmentReleasePublication:
     return ConfirmationAssessmentReleasePublication(
-        promotion=promotion,
-        execution=execution,
-        authority=authority,
+        artifact_release=artifact_release,
     )
