@@ -1,0 +1,39 @@
+from __future__ import annotations
+
+from src.research.reporting.confirmation_publication_package import (
+    ConfirmationPublicationPackage,
+    compute_confirmation_publication_package_identity,
+)
+
+
+def verify_confirmation_publication_package_identity(
+    value: ConfirmationPublicationPackage,
+) -> ConfirmationPublicationPackage:
+    if not isinstance(
+        value,
+        ConfirmationPublicationPackage,
+    ):
+        raise ValueError(
+            "invalid confirmation publication package"
+        )
+
+    expected = (
+        compute_confirmation_publication_package_identity(
+            publication_chain_identity=(
+                value.publication_chain_identity
+            ),
+            artifact_attestation_identity=(
+                value.artifact_attestation_identity
+            ),
+            publication_artifact_bridge_identity=(
+                value.publication_artifact_bridge_identity
+            ),
+        )
+    )
+
+    if value.package_identity != expected:
+        raise ValueError(
+            "confirmation publication package identity mismatch"
+        )
+
+    return value
