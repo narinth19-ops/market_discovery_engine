@@ -1,6 +1,14 @@
 from __future__ import annotations
 
 
+class Dependency:
+    def execute(self, *args, **kwargs):
+        return None
+
+    def build(self, *args, **kwargs):
+        return None
+
+
 def _build_runner():
     from src.research.reporting.confirmation_execution_runner import (
         ConfirmationExecutionRunner,
@@ -22,6 +30,9 @@ def _build_runner():
         execution_runtime=Runtime(),
         publication_execution=Publication(),
         release_execution=Release(),
+        execution_package_builder=Dependency(),
+        execution_release_bridge_builder=Dependency(),
+        execution_release_adapter=Dependency(),
     )
 
 

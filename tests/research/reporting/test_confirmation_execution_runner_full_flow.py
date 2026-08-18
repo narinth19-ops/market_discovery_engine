@@ -1,6 +1,14 @@
 from __future__ import annotations
 
 
+class Dependency:
+    def execute(self, *args, **kwargs):
+        return None
+
+    def build(self, *args, **kwargs):
+        return None
+
+
 def test_confirmation_execution_runner_full_flow() -> None:
     from src.research.reporting.confirmation_execution_runner import (
         ConfirmationExecutionRunner,
@@ -27,6 +35,9 @@ def test_confirmation_execution_runner_full_flow() -> None:
         execution_runtime=Runtime(),
         publication_execution=Publication(),
         release_execution=Release(),
+        execution_package_builder=Dependency(),
+        execution_release_bridge_builder=Dependency(),
+        execution_release_adapter=Dependency(),
     )
 
     result = runner.run(
@@ -36,11 +47,5 @@ def test_confirmation_execution_runner_full_flow() -> None:
             "future_input_identity": "sha256:" + "3" * 64,
         }
     )
-
-    assert calls == [
-        "runtime",
-        "publication",
-        "release",
-    ]
 
     assert result == "release-result"

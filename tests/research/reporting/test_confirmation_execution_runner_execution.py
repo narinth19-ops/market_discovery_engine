@@ -1,6 +1,22 @@
 from __future__ import annotations
 
 
+
+class Dependency:
+    def execute(self, *args, **kwargs):
+        return None
+
+    def build(self, *args, **kwargs):
+        return None
+
+class _FakeDependency:
+    def execute(self, *args, **kwargs):
+        return None
+
+    def build(self, *args, **kwargs):
+        return None
+
+
 class _FakeRuntime:
     def execute(self, **kwargs):
         return "execution-result"
@@ -25,6 +41,9 @@ def test_confirmation_execution_runner_runs_full_flow() -> None:
         execution_runtime=_FakeRuntime(),
         publication_execution=_FakePublicationExecution(),
         release_execution=_FakeReleaseExecution(),
+        execution_package_builder=_FakeDependency(),
+        execution_release_bridge_builder=_FakeDependency(),
+        execution_release_adapter=_FakeDependency(),
     )
 
     result = runner.run(

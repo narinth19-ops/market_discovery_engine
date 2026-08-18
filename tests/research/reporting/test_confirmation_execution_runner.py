@@ -42,6 +42,9 @@ def test_confirmation_execution_runner_accepts_dependencies() -> None:
         execution_runtime=_Dependency(),
         publication_execution=_Dependency(),
         release_execution=_Dependency(),
+        execution_package_builder=_Dependency(),
+        execution_release_bridge_builder=_Dependency(),
+        execution_release_adapter=_Dependency(),
     )
 
     assert runner.execution_runtime is not None

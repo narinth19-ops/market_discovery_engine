@@ -20,6 +20,9 @@ class ConfirmationExecutionRunner:
     execution_runtime: ConfirmationExecutionRuntime
     publication_execution: ConfirmationPublicationExecution
     release_execution: ConfirmationReleaseExecution
+    execution_package_builder: object
+    execution_release_bridge_builder: object
+    execution_release_adapter: object
 
     def __init__(
         self,
@@ -27,6 +30,9 @@ class ConfirmationExecutionRunner:
         execution_runtime: ConfirmationExecutionRuntime,
         publication_execution: ConfirmationPublicationExecution,
         release_execution: ConfirmationReleaseExecution,
+        execution_package_builder: object,
+        execution_release_bridge_builder: object,
+        execution_release_adapter: object,
     ) -> None:
         if not hasattr(
             execution_runtime,
@@ -68,6 +74,24 @@ class ConfirmationExecutionRunner:
             self,
             "release_execution",
             release_execution,
+        )
+
+        object.__setattr__(
+            self,
+            "execution_package_builder",
+            execution_package_builder,
+        )
+
+        object.__setattr__(
+            self,
+            "execution_release_bridge_builder",
+            execution_release_bridge_builder,
+        )
+
+        object.__setattr__(
+            self,
+            "execution_release_adapter",
+            execution_release_adapter,
         )
 
     def run(
