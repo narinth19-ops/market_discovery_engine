@@ -113,9 +113,15 @@ class ConfirmationExecutionRunner:
             )
         )
 
+        execution_package = (
+            self.execution_package_builder.build(
+                execution_result=execution_result,
+            )
+        )
+
         publication_result = (
             self.publication_execution.execute(
-                execution_result,
+                execution_package,
             )
         )
 

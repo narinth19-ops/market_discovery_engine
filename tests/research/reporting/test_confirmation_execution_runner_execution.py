@@ -7,14 +7,20 @@ class Dependency:
         return None
 
     def build(self, *args, **kwargs):
-        return None
+        return kwargs.get(
+            "execution_result",
+            None,
+        )
 
 class _FakeDependency:
     def execute(self, *args, **kwargs):
         return None
 
     def build(self, *args, **kwargs):
-        return None
+        return kwargs.get(
+            "execution_result",
+            None,
+        )
 
 
 class _FakeRuntime:
