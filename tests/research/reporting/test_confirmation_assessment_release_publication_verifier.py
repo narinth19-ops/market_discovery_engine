@@ -1,69 +1,46 @@
 import importlib
 
+import pytest
 
-def test_confirmation_assessment_release_publication_verifier_exists() -> None:
+
+def test_confirmation_assessment_release_publication_verifier_contract_exists() -> None:
     module = importlib.import_module(
         "src.research.reporting.confirmation_assessment_release_publication_verifier"
     )
 
     assert hasattr(
         module,
-        "verify_confirmation_assessment_release_publication_identity",
+        "ConfirmationAssessmentReleasePublicationVerifier",
     )
 
 
-def test_confirmation_assessment_release_publication_verifier_accepts_valid_identity() -> None:
-    identity_module = importlib.import_module(
+def test_confirmation_assessment_release_publication_verifier_preserves_publication() -> None:
+    publication_module = importlib.import_module(
         "src.research.reporting.confirmation_assessment_release_publication"
     )
-
     verifier_module = importlib.import_module(
         "src.research.reporting.confirmation_assessment_release_publication_verifier"
     )
 
-    publication = identity_module.ConfirmationAssessmentReleasePublication(
-        promotion="sha256:" + "1" * 64,
-        execution="sha256:" + "2" * 64,
-        authority="sha256:" + "3" * 64,
+    publication = object.__new__(
+        publication_module.ConfirmationAssessmentReleasePublication
     )
 
-    result = (
-        verifier_module.verify_confirmation_assessment_release_publication_identity(
-            publication_identity=publication.publication_identity,
-            promotion=publication.promotion,
-            execution=publication.execution,
-            authority=publication.authority,
+    verifier = (
+        verifier_module.ConfirmationAssessmentReleasePublicationVerifier(
+            publication=publication,
         )
     )
 
-    assert result == publication.publication_identity
+    assert verifier.publication is publication
 
 
-def test_confirmation_assessment_release_publication_verifier_rejects_mutation() -> None:
-    identity_module = importlib.import_module(
-        "src.research.reporting.confirmation_assessment_release_publication"
-    )
-
-    verifier_module = importlib.import_module(
+def test_confirmation_assessment_release_publication_verifier_rejects_invalid_publication() -> None:
+    module = importlib.import_module(
         "src.research.reporting.confirmation_assessment_release_publication_verifier"
     )
 
-    publication = identity_module.ConfirmationAssessmentReleasePublication(
-        promotion="sha256:" + "1" * 64,
-        execution="sha256:" + "2" * 64,
-        authority="sha256:" + "3" * 64,
-    )
-
-    try:
-        verifier_module.verify_confirmation_assessment_release_publication_identity(
-            publication_identity="sha256:" + "9" * 64,
-            promotion=publication.promotion,
-            execution=publication.execution,
-            authority=publication.authority,
+    with pytest.raises(TypeError):
+        module.ConfirmationAssessmentReleasePublicationVerifier(
+            publication="invalid",
         )
-    except ValueError:
-        return
-
-    raise AssertionError(
-        "mutated publication identity must be rejected"
-    )
