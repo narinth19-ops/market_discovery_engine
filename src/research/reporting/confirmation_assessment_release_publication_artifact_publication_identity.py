@@ -1,0 +1,74 @@
+from __future__ import annotations
+
+import hashlib
+import json
+
+from src.research.reporting.confirmation_assessment_release_publication_artifact_publication_verifier import (
+    ConfirmationAssessmentReleasePublicationArtifactPublicationVerifier,
+)
+
+
+def compute_confirmation_assessment_release_publication_artifact_publication_identity(
+    *,
+    publication_identity: str,
+) -> str:
+    return (
+        "sha256:"
+        + hashlib.sha256(
+            json.dumps(
+                {
+                    "publication_identity": publication_identity,
+                },
+                sort_keys=True,
+            ).encode()
+        ).hexdigest()
+    )
+
+
+class ConfirmationAssessmentReleasePublicationArtifactPublicationIdentity:
+    def __init__(
+        self,
+        *,
+        publication: ConfirmationAssessmentReleasePublicationArtifactPublicationVerifier | None = None,
+        publication_identity: str | None = None,
+    ) -> None:
+        if publication is not None:
+            if not isinstance(
+                publication,
+                ConfirmationAssessmentReleasePublicationArtifactPublicationVerifier,
+            ):
+                raise TypeError(
+                    "publication must be ConfirmationAssessmentReleasePublicationArtifactPublicationVerifier"
+                )
+
+            canonical_input = str(publication)
+
+        elif publication_identity is not None:
+            if not isinstance(publication_identity, str):
+                raise TypeError(
+                    "publication_identity must be str"
+                )
+
+            canonical_input = publication_identity
+
+        else:
+            raise TypeError(
+                "publication or publication_identity is required"
+            )
+
+        object.__setattr__(
+            self,
+            "publication",
+            publication,
+        )
+
+        object.__setattr__(
+            self,
+            "publication_identity",
+            compute_confirmation_assessment_release_publication_artifact_publication_identity(
+                publication_identity=canonical_input,
+            ),
+        )
+
+    def __setattr__(self, name: str, value: object) -> None:
+        raise TypeError("immutable identity")
