@@ -13,37 +13,68 @@ def test_confirmation_assessment_release_publication_wiring_contract_exists() ->
 
 
 def test_confirmation_assessment_release_publication_wiring_preserves_source_identity() -> None:
-    module = importlib.import_module(
+    identity_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_artifact_publication_identity"
+    )
+    attestation_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_artifact_publication_attestation"
+    )
+    attestation_verifier_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_artifact_publication_attestation_verifier"
+    )
+    finalization_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_artifact_publication_finalization"
+    )
+    release_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_artifact_release"
+    )
+    publication_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication"
+    )
+    wiring_module = importlib.import_module(
         "src.research.reporting.confirmation_assessment_release_publication_wiring"
     )
 
-    first = module.build_confirmation_assessment_release_publication(
-        promotion="sha256:" + "1" * 64,
-        execution="sha256:" + "2" * 64,
-        authority="sha256:" + "3" * 64,
+    identity = (
+        identity_module.ConfirmationAssessmentReleasePublicationArtifactPublicationIdentity(
+            publication_identity="sha256:" + "1" * 64,
+        )
     )
 
-    changed = module.build_confirmation_assessment_release_publication(
-        promotion="sha256:" + "9" * 64,
-        execution="sha256:" + "2" * 64,
-        authority="sha256:" + "3" * 64,
+    attestation = (
+        attestation_module.ConfirmationAssessmentReleasePublicationArtifactPublicationAttestation(
+            publication_identity=identity,
+        )
     )
 
-    assert first.publication_identity != changed.publication_identity
-
-
-def test_confirmation_assessment_release_publication_wiring_binds_inputs() -> None:
-    module = importlib.import_module(
-        "src.research.reporting.confirmation_assessment_release_publication_wiring"
+    verifier = (
+        attestation_verifier_module.ConfirmationAssessmentReleasePublicationArtifactPublicationAttestationVerifier(
+            publication_attestation=attestation,
+        )
     )
 
-    publication = module.build_confirmation_assessment_release_publication(
-        promotion="sha256:" + "1" * 64,
-        execution="sha256:" + "2" * 64,
-        authority="sha256:" + "3" * 64,
+    finalization = (
+        finalization_module.ConfirmationAssessmentReleasePublicationArtifactPublicationFinalization(
+            publication_attestation_verifier=verifier,
+        )
     )
 
-    assert publication.promotion == "sha256:" + "1" * 64
-    assert publication.execution == "sha256:" + "2" * 64
-    assert publication.authority == "sha256:" + "3" * 64
-    assert publication.publication_identity.startswith("sha256:")
+    artifact_release = (
+        release_module.ConfirmationAssessmentReleasePublicationArtifactRelease(
+            finalization=finalization,
+        )
+    )
+
+    publication = (
+        wiring_module.build_confirmation_assessment_release_publication(
+            artifact_release=artifact_release,
+        )
+    )
+
+    assert (
+        publication.artifact_release.finalization
+        .publication_attestation_verifier
+        .publication_attestation
+        .publication_identity
+        is identity
+    )
