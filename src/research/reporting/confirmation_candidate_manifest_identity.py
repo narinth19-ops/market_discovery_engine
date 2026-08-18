@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from research.reporting.confirmation_candidate_manifest import (
+from src.research.reporting.confirmation_candidate_manifest import (
     ConfirmationCandidateManifest,
 )
 

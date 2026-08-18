@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from research.reporting.confirmation_execution_contract import (
+from src.research.reporting.confirmation_execution_contract import (
     ConfirmationExecutionContract,
 )
 
