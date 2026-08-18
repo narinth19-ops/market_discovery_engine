@@ -10,6 +10,9 @@ def _execution():
     from src.research.reporting.confirmation_release_execution import (
         ConfirmationReleaseExecution,
     )
+    from src.research.reporting.confirmation_release_promotion import (
+        ConfirmationReleasePromotion,
+    )
 
     authority = ConfirmationReleaseAuthority(
         publication_chain_identity="sha256:" + "1" * 64,
@@ -17,8 +20,13 @@ def _execution():
         publication_package_identity="sha256:" + "3" * 64,
     )
 
+    promotion = ConfirmationReleasePromotion(
+        release_chain_identity="sha256:" + "4" * 64,
+    )
+
     return ConfirmationReleaseExecution(
         authority=authority,
+        promotion=promotion,
     )
 
 
@@ -47,11 +55,9 @@ def test_confirmation_release_promotion_accepts_execution() -> None:
     )
 
     promotion = ConfirmationReleasePromotion(
-        execution=_execution(),
+        release_chain_identity="sha256:" + "4" * 64,
     )
 
-    assert (
-        promotion.execution.authority.authority_identity.startswith(
-            "sha256:"
-        )
+    assert promotion.release_chain_identity.startswith(
+        "sha256:"
     )
