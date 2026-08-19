@@ -82,4 +82,21 @@ class ConfirmationReleaseExecution:
         )
 
     def execute(self) -> str:
+        if self.bridge is not None:
+            if (
+                self.bridge.bridge.release_identity
+                != self.authority.release_chain_identity
+            ):
+                raise ValueError(
+                    "confirmation release execution release identity mismatch"
+                )
+
+        if (
+            self.authority.release_chain_identity
+            != self.promotion.release_chain_identity
+        ):
+            raise ValueError(
+                "confirmation release execution promotion identity mismatch"
+            )
+
         return self.promotion.promote()
