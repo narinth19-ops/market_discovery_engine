@@ -14,7 +14,7 @@ def test_confirmation_assessment_release_publication_release_package_identity_co
     )
 
 
-def test_confirmation_assessment_release_publication_release_package_identity_preserves_release_package_verifier() -> None:
+def test_confirmation_assessment_release_publication_release_package_identity_preserves_verifier() -> None:
     verifier_module = importlib.import_module(
         "src.research.reporting.confirmation_assessment_release_publication_release_package_verifier"
     )
@@ -22,23 +22,20 @@ def test_confirmation_assessment_release_publication_release_package_identity_pr
         "src.research.reporting.confirmation_assessment_release_publication_release_package_identity"
     )
 
-    release_package_verifier = object.__new__(
+    verifier = object.__new__(
         verifier_module.ConfirmationAssessmentReleasePublicationReleasePackageVerifier
     )
 
     identity = (
         identity_module.ConfirmationAssessmentReleasePublicationReleasePackageIdentity(
-            release_package_verifier=release_package_verifier,
+            release_package_verifier=verifier,
         )
     )
 
-    assert (
-        identity.release_package_verifier
-        is release_package_verifier
-    )
+    assert identity.release_package_verifier is verifier
 
 
-def test_confirmation_assessment_release_publication_release_package_identity_rejects_invalid_release_package_verifier() -> None:
+def test_confirmation_assessment_release_publication_release_package_identity_rejects_invalid_verifier() -> None:
     module = importlib.import_module(
         "src.research.reporting.confirmation_assessment_release_publication_release_package_identity"
     )
@@ -46,4 +43,34 @@ def test_confirmation_assessment_release_publication_release_package_identity_re
     with pytest.raises(TypeError):
         module.ConfirmationAssessmentReleasePublicationReleasePackageIdentity(
             release_package_verifier="invalid",
+        )
+
+
+def test_confirmation_assessment_release_publication_release_package_identity_changes_on_identity_mutation() -> None:
+    module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_identity"
+    )
+
+    first = module.ConfirmationAssessmentReleasePublicationReleasePackageIdentity(
+        release_package_identity="sha256:" + "1" * 64,
+    )
+
+    second = module.ConfirmationAssessmentReleasePublicationReleasePackageIdentity(
+        release_package_identity="sha256:" + "2" * 64,
+    )
+
+    assert (
+        first.release_package_identity
+        != second.release_package_identity
+    )
+
+
+def test_confirmation_assessment_release_publication_release_package_identity_rejects_invalid_identity_format() -> None:
+    module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_identity"
+    )
+
+    with pytest.raises(ValueError):
+        module.ConfirmationAssessmentReleasePublicationReleasePackageIdentity(
+            release_package_identity="invalid",
         )
