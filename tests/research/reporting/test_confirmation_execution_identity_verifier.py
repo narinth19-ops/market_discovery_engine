@@ -1,4 +1,5 @@
 import importlib
+import pytest
 
 
 MODULE = (
@@ -79,3 +80,33 @@ def test_confirmation_execution_identity_verifier_rejects_mutation() -> None:
     raise AssertionError(
         "mutated execution identity must be rejected"
     )
+
+
+def test_confirmation_execution_identity_verifier_rejects_invalid_identity() -> None:
+    module = importlib.import_module(MODULE)
+
+    with pytest.raises(ValueError):
+        module.verify_confirmation_execution_identity(
+            identity="invalid",
+            candidate_manifest_identity=(
+                "sha256:" + "a" * 64
+            ),
+            execution_contract_identity=(
+                "sha256:" + "b" * 64
+            ),
+        )
+
+
+def test_confirmation_execution_identity_verifier_rejects_invalid_input_identity() -> None:
+    module = importlib.import_module(MODULE)
+
+    with pytest.raises(ValueError):
+        module.verify_confirmation_execution_identity(
+            identity=(
+                "sha256:" + "c" * 64
+            ),
+            candidate_manifest_identity="invalid",
+            execution_contract_identity=(
+                "sha256:" + "b" * 64
+            ),
+        )
