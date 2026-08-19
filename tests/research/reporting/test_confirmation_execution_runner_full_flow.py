@@ -39,7 +39,7 @@ def test_confirmation_execution_runner_full_flow() -> None:
     class Adapter:
         def execute(self, value):
             calls.append("adapter")
-            return "release-result"
+            return "adapter-release-result"
 
     runner = ConfirmationExecutionRunner(
         execution_runtime=Runtime(),
@@ -58,7 +58,7 @@ def test_confirmation_execution_runner_full_flow() -> None:
         }
     )
 
-    assert result == "release-result"
+    assert result == "adapter-release-result"
 
     assert "runtime" in calls
     assert "publication" in calls
