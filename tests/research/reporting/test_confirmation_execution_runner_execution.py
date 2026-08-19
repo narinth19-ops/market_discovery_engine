@@ -70,4 +70,4 @@ def test_confirmation_execution_runner_runs_full_flow() -> None:
         }
     )
 
-    assert result == "release:execution-result"
+    assert result == "execution-result"
