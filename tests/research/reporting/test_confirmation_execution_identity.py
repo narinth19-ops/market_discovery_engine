@@ -69,3 +69,17 @@ def test_confirmation_execution_identity_changes_when_input_changes() -> None:
     )
 
     assert first != changed
+
+
+def test_confirmation_execution_identity_rejects_invalid_identity() -> None:
+    module = importlib.import_module(MODULE)
+
+    import pytest
+
+    with pytest.raises(ValueError):
+        module.compute_confirmation_execution_identity(
+            candidate_manifest_identity="invalid",
+            execution_contract_identity=(
+                "sha256:" + "2" * 64
+            ),
+        )
