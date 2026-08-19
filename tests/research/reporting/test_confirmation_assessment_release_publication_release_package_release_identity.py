@@ -44,3 +44,33 @@ def test_confirmation_assessment_release_publication_release_package_release_ide
         module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseIdentity(
             release_package_release_verifier="invalid",
         )
+
+
+def test_confirmation_assessment_release_publication_release_package_release_identity_changes_on_identity_mutation() -> None:
+    module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_identity"
+    )
+
+    first = module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseIdentity(
+        release_package_release_identity="sha256:" + "1" * 64,
+    )
+
+    second = module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseIdentity(
+        release_package_release_identity="sha256:" + "2" * 64,
+    )
+
+    assert (
+        first.release_package_release_identity
+        != second.release_package_release_identity
+    )
+
+
+def test_confirmation_assessment_release_publication_release_package_release_identity_rejects_invalid_identity_format() -> None:
+    module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_identity"
+    )
+
+    with pytest.raises(ValueError):
+        module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseIdentity(
+            release_package_release_identity="invalid",
+        )
