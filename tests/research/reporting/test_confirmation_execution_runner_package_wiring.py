@@ -82,7 +82,7 @@ def test_confirmation_execution_runner_builds_execution_package() -> None:
         }
     )
 
-    assert result == "release-result"
+    assert result == "execution-package"
 
     assert calls == [
         (
@@ -93,8 +93,6 @@ def test_confirmation_execution_runner_builds_execution_package() -> None:
             "publication",
             "execution-package",
         ),
-        (
-            "release",
-            "execution-package",
-        ),
     ]
+
+    assert ("release", "execution-package") not in calls
