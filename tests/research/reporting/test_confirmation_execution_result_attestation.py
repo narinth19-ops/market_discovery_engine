@@ -57,3 +57,14 @@ def test_confirmation_execution_result_attestation_identity_changes_when_result_
     assert first.attestation_identity != (
         changed.attestation_identity
     )
+
+
+def test_confirmation_execution_result_attestation_rejects_invalid_identity() -> None:
+    module = importlib.import_module(MODULE)
+
+    with pytest.raises(ValueError):
+        module.ConfirmationExecutionResultAttestation(
+            execution_result_identity="invalid",
+            execution_package_identity="sha256:" + "2" * 64,
+            execution_identity="sha256:" + "3" * 64,
+        )
