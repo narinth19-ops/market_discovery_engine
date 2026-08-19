@@ -156,3 +156,20 @@ def test_confirmation_execution_runtime_exposes_execution_identity() -> None:
     assert result.execution_identity.startswith(
         "sha256:"
     )
+
+
+def test_confirmation_execution_runtime_rejects_invalid_identity() -> None:
+    module = importlib.import_module(MODULE)
+
+    runtime = module.ConfirmationExecutionRuntime()
+
+    with pytest.raises(ValueError):
+        runtime.execute(
+            candidate_manifest_identity="invalid",
+            execution_contract_identity=(
+                "sha256:" + "b" * 64
+            ),
+            future_input_identity=(
+                "sha256:" + "c" * 64
+            ),
+        )
