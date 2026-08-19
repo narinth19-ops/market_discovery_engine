@@ -95,3 +95,18 @@ def test_confirmation_artifact_attestation_identity_is_deterministic() -> None:
         first.attestation_identity
         == second.attestation_identity
     )
+
+
+def test_confirmation_artifact_attestation_rejects_invalid_identity() -> None:
+    module = importlib.import_module(MODULE)
+
+    import pytest
+
+    with pytest.raises(ValueError):
+        module.ConfirmationArtifactAttestation(
+            artifact_identity="invalid",
+            publication_artifact_bridge_identity="sha256:" + "2" * 64,
+            publication_chain_identity="sha256:" + "3" * 64,
+            release_identity="sha256:" + "4" * 64,
+            result_identity="sha256:" + "5" * 64,
+        )
