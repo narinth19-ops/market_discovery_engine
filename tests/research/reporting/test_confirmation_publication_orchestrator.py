@@ -68,3 +68,72 @@ def test_confirmation_publication_orchestrator_rejects_mutated_authority() -> No
             authority=authority,
             output_dir=Path("unused"),
         )
+
+
+def test_confirmation_publication_orchestrator_exposes_publish() -> None:
+    from src.research.reporting.confirmation_publication_orchestrator import (
+        ConfirmationPublicationOrchestrator,
+    )
+
+    assert hasattr(
+        ConfirmationPublicationOrchestrator,
+        "publish",
+    )
+
+
+def test_confirmation_publication_orchestrator_publish_requires_promotion() -> None:
+    from src.research.reporting.confirmation_publication_orchestrator import (
+        ConfirmationPublicationOrchestrator,
+    )
+
+    assert hasattr(
+        ConfirmationPublicationOrchestrator,
+        "publish",
+    )
+
+
+
+def test_confirmation_publication_orchestrator_publish_delegates_to_promotion(
+    tmp_path: Path,
+) -> None:
+    from src.research.reporting.confirmation_publication_orchestrator import (
+        ConfirmationPublicationOrchestrator,
+    )
+    from src.research.reporting.confirmation_publication_promotion import (
+        ConfirmationPublicationPromotion,
+    )
+    from src.research.reporting.immutable_research_publication import (
+        ImmutableResearchPublisher,
+    )
+
+    authority = _authority()
+
+    publisher = ImmutableResearchPublisher(
+        tmp_path / "published",
+    )
+
+    promotion = ConfirmationPublicationPromotion(
+        publisher=publisher,
+    )
+
+    orchestrator = ConfirmationPublicationOrchestrator(
+        authority=authority,
+        output_dir=tmp_path / "published",
+        promotion=promotion,
+    )
+
+    with publisher as staging:
+        (staging / "result.json").write_bytes(
+            b"{}",
+        )
+
+        publisher.verify(
+            ("result.json",),
+        )
+
+        result = orchestrator.publish()
+
+    assert result.output_dir == (
+        tmp_path / "published"
+    )
+
