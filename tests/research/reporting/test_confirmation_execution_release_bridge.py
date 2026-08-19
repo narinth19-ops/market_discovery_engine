@@ -64,3 +64,15 @@ def test_confirmation_execution_release_bridge_identity_changes_when_execution_p
     assert first.bridge_identity != (
         changed.bridge_identity
     )
+
+
+def test_confirmation_execution_release_bridge_rejects_invalid_identity() -> None:
+    module = importlib.import_module(MODULE)
+
+    with pytest.raises(ValueError):
+        module.ConfirmationExecutionReleaseBridge(
+            execution_package_identity="invalid",
+            execution_identity="sha256:" + "2" * 64,
+            result_identity="sha256:" + "3" * 64,
+            release_identity="sha256:" + "4" * 64,
+        )

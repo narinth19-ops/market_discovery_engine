@@ -10,6 +10,31 @@ from src.research.provenance.canonical import (
 CONFIRMATION_EXECUTION_RELEASE_BRIDGE_CONTRACT_VERSION = 1
 
 
+def _require_sha256(
+    value: str,
+    field_name: str,
+) -> None:
+    if not isinstance(value, str):
+        raise ValueError(
+            f"{field_name} must be sha256 identity"
+        )
+
+    digest = value.removeprefix("sha256:")
+
+    if (
+        not value.startswith("sha256:")
+        or len(digest) != 64
+        or any(
+            character not in "0123456789abcdef"
+            for character in digest
+        )
+    ):
+        raise ValueError(
+            f"{field_name} must be sha256:<64 lowercase hex>"
+        )
+
+
+
 def compute_confirmation_execution_release_bridge_identity(
     *,
     execution_package_identity: str,
@@ -17,6 +42,29 @@ def compute_confirmation_execution_release_bridge_identity(
     result_identity: str,
     release_identity: str,
 ) -> str:
+    for field_name, value in (
+        (
+            "execution_package_identity",
+            execution_package_identity,
+        ),
+        (
+            "execution_identity",
+            execution_identity,
+        ),
+        (
+            "result_identity",
+            result_identity,
+        ),
+        (
+            "release_identity",
+            release_identity,
+        ),
+    ):
+        _require_sha256(
+            value,
+            field_name,
+        )
+
     return compute_research_run_id(
         {
             "confirmation_execution_release_bridge_contract_version": (
