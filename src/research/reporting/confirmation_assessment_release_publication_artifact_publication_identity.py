@@ -66,7 +66,11 @@ class ConfirmationAssessmentReleasePublicationArtifactPublicationIdentity:
                     "publication must be ConfirmationAssessmentReleasePublicationArtifactPublicationVerifier"
                 )
 
-            canonical_input = str(publication)
+            canonical_input = (
+            publication.publication.package_verifier.package
+            .artifact_attestation.attestation
+            .artifact_identity.artifact_identity
+        )
 
         elif publication_identity is not None:
             _require_sha256(

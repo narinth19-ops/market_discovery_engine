@@ -140,3 +140,107 @@ def test_confirmation_assessment_release_publication_artifact_publication_identi
         module.ConfirmationAssessmentReleasePublicationArtifactPublicationIdentity(
             publication_identity="invalid-publication",
         )
+
+
+def test_confirmation_assessment_release_publication_artifact_publication_identity_is_independent_of_object_repr() -> None:
+    import importlib
+
+    module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_artifact_publication_identity"
+    )
+
+    identity_a = module.ConfirmationAssessmentReleasePublicationArtifactPublicationIdentity(
+        publication_identity="sha256:" + "a" * 64,
+    )
+
+    identity_b = module.ConfirmationAssessmentReleasePublicationArtifactPublicationIdentity(
+        publication_identity="sha256:" + "a" * 64,
+    )
+
+    assert (
+        identity_a.publication_identity
+        ==
+        identity_b.publication_identity
+    )
+
+
+def test_confirmation_assessment_release_publication_artifact_publication_identity_uses_artifact_identity_chain() -> None:
+    import importlib
+
+    module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_artifact_publication_identity"
+    )
+
+    publication_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_artifact_publication"
+    )
+
+    class FakePublication:
+        def __str__(self) -> str:
+            return "unstable-object-representation"
+
+        package_verifier = type(
+            "Verifier",
+            (),
+            {
+                "package": type(
+                    "Package",
+                    (),
+                    {
+                        "artifact_attestation": type(
+                            "AttestationVerifier",
+                            (),
+                            {
+                                "attestation": type(
+                                    "Attestation",
+                                    (),
+                                    {
+                                        "artifact_identity": type(
+                                            "ArtifactIdentity",
+                                            (),
+                                            {
+                                                "artifact_identity": (
+                                                    "sha256:"
+                                                    + "b" * 64
+                                                )
+                                            },
+                                        )()
+                                    },
+                                )()
+                            },
+                        )()
+                    },
+                )()
+            },
+        )()
+
+    verifier_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_artifact_publication_verifier"
+    )
+
+    verifier = object.__new__(
+        verifier_module.ConfirmationAssessmentReleasePublicationArtifactPublicationVerifier
+    )
+
+    object.__setattr__(
+        verifier,
+        "publication",
+        FakePublication(),
+    )
+
+    first = (
+        module.ConfirmationAssessmentReleasePublicationArtifactPublicationIdentity(
+            publication=verifier
+        )
+    )
+
+    expected = (
+        module.compute_confirmation_assessment_release_publication_artifact_publication_identity(
+            publication_identity=(
+                "sha256:"
+                + "b" * 64
+            )
+        )
+    )
+
+    assert first.publication_identity == expected
