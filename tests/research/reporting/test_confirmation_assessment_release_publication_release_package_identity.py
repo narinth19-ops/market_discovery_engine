@@ -74,3 +74,59 @@ def test_confirmation_assessment_release_publication_release_package_identity_re
         module.ConfirmationAssessmentReleasePublicationReleasePackageIdentity(
             release_package_identity="invalid",
         )
+
+
+def test_confirmation_assessment_release_publication_release_package_identity_uses_release_package_provenance_chain() -> None:
+    import importlib
+
+    module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_identity"
+    )
+
+    verifier_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_verifier"
+    )
+
+    class FakePackage:
+        pass
+
+    class FakeVerifier:
+        pass
+
+    verifier_a = object.__new__(
+        verifier_module.ConfirmationAssessmentReleasePublicationReleasePackageVerifier
+    )
+
+    verifier_b = object.__new__(
+        verifier_module.ConfirmationAssessmentReleasePublicationReleasePackageVerifier
+    )
+
+    object.__setattr__(
+        verifier_a,
+        "package",
+        FakePackage(),
+    )
+
+    object.__setattr__(
+        verifier_b,
+        "package",
+        FakePackage(),
+    )
+
+    first = (
+        module.ConfirmationAssessmentReleasePublicationReleasePackageIdentity(
+            release_package_verifier=verifier_a,
+        )
+    )
+
+    second = (
+        module.ConfirmationAssessmentReleasePublicationReleasePackageIdentity(
+            release_package_verifier=verifier_b,
+        )
+    )
+
+    assert (
+        first.release_package_identity
+        !=
+        second.release_package_identity
+    )
