@@ -14,6 +14,30 @@ from src.research.reporting.confirmation_assessment_release_publication_artifact
 CONFIRMATION_ASSESSMENT_RELEASE_PUBLICATION_ARTIFACT_IDENTITY_CONTRACT_VERSION = 1
 
 
+def _require_sha256(
+    value: str,
+    field_name: str,
+) -> None:
+    if not isinstance(value, str):
+        raise ValueError(
+            f"{field_name} must be sha256 identity"
+        )
+
+    digest = value.removeprefix("sha256:")
+
+    if (
+        not value.startswith("sha256:")
+        or len(digest) != 64
+        or any(
+            character not in "0123456789abcdef"
+            for character in digest
+        )
+    ):
+        raise ValueError(
+            f"{field_name} must be sha256:<64 lowercase hex>"
+        )
+
+
 def compute_confirmation_assessment_release_publication_artifact_identity(
     *,
     artifact_bridge_identity: str,
@@ -83,13 +107,10 @@ class ConfirmationAssessmentReleasePublicationArtifactIdentity:
                 "artifact_bridge or artifact_bridge_identity is required"
             )
 
-        if not isinstance(
+        _require_sha256(
             artifact_bridge_identity,
-            str,
-        ):
-            raise TypeError(
-                "artifact_bridge_identity must be str"
-            )
+            "artifact_bridge_identity",
+        )
 
         object.__setattr__(
             self,

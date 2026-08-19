@@ -115,3 +115,14 @@ def test_confirmation_assessment_release_publication_artifact_identity_rejects_i
         module.ConfirmationAssessmentReleasePublicationArtifactIdentity(
             artifact_bridge="invalid",
         )
+
+
+def test_confirmation_assessment_release_publication_artifact_identity_rejects_invalid_bridge_identity_format() -> None:
+    module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_artifact_identity"
+    )
+
+    with pytest.raises(ValueError):
+        module.ConfirmationAssessmentReleasePublicationArtifactIdentity(
+            artifact_bridge_identity="invalid-bridge",
+        )
