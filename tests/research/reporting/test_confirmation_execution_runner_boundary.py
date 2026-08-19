@@ -35,6 +35,7 @@ def test_confirmation_execution_runner_accepts_execution_boundaries() -> None:
         publication_execution=_Dependency(),
         release_execution=_Dependency(),
         execution_package_builder=_Dependency(),
+        execution_boundary_builder=_Dependency(),
         execution_release_bridge_builder=_Dependency(),
         execution_release_adapter=_Dependency(),
     )

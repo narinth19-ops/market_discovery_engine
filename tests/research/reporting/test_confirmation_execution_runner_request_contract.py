@@ -31,6 +31,7 @@ def _build_runner():
         publication_execution=Publication(),
         release_execution=Release(),
         execution_package_builder=Dependency(),
+        execution_boundary_builder=Dependency(),
         execution_release_bridge_builder=Dependency(),
         execution_release_adapter=Dependency(),
     )

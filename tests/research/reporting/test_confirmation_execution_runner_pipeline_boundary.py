@@ -18,6 +18,7 @@ def test_confirmation_execution_runner_accepts_pipeline_boundaries() -> None:
         publication_execution=Dependency(),
         release_execution=Dependency(),
         execution_package_builder=Dependency(),
+        execution_boundary_builder=Dependency(),
         execution_release_bridge_builder=Dependency(),
         execution_release_adapter=Dependency(),
     )

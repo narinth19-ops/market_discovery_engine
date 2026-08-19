@@ -50,6 +50,7 @@ def test_confirmation_execution_runner_full_flow() -> None:
         publication_execution=Publication(),
         release_execution=Release(),
         execution_package_builder=Dependency(),
+        execution_boundary_builder=Dependency(),
         execution_release_bridge_builder=BridgeBuilder(),
         execution_release_adapter=Adapter(),
     )

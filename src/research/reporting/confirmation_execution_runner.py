@@ -21,6 +21,7 @@ class ConfirmationExecutionRunner:
     publication_execution: ConfirmationPublicationExecution
     release_execution: ConfirmationReleaseExecution
     execution_package_builder: object
+    execution_boundary_builder: object
     execution_release_bridge_builder: object
     execution_release_adapter: object
 
@@ -31,9 +32,11 @@ class ConfirmationExecutionRunner:
         publication_execution: ConfirmationPublicationExecution,
         release_execution: ConfirmationReleaseExecution,
         execution_package_builder: object,
+        execution_boundary_builder: object,
         execution_release_bridge_builder: object,
         execution_release_adapter: object,
     ) -> None:
+
         if not hasattr(
             execution_runtime,
             "execute",
@@ -80,6 +83,12 @@ class ConfirmationExecutionRunner:
             self,
             "execution_package_builder",
             execution_package_builder,
+        )
+
+        object.__setattr__(
+            self,
+            "execution_boundary_builder",
+            execution_boundary_builder,
         )
 
         object.__setattr__(

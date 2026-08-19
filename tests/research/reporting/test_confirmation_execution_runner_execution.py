@@ -29,8 +29,8 @@ class _FakeBridgeBuilder:
 
 
 class _FakeReleaseAdapter:
-    def execute(self, value):
-        return value
+    def execute(self, *, bridge):
+        return bridge
 
 
 class _FakeRuntime:
@@ -44,7 +44,7 @@ class _FakePublicationExecution:
 
 
 class _FakeReleaseExecution:
-    def execute(self, value):
+    def execute(self, *, bridge):
         return f"release:{value}"
 
 
@@ -58,6 +58,7 @@ def test_confirmation_execution_runner_runs_full_flow() -> None:
         publication_execution=_FakePublicationExecution(),
         release_execution=_FakeReleaseExecution(),
         execution_package_builder=_FakeDependency(),
+        execution_boundary_builder=_FakeDependency(),
         execution_release_bridge_builder=_FakeBridgeBuilder(),
         execution_release_adapter=_FakeReleaseAdapter(),
     )

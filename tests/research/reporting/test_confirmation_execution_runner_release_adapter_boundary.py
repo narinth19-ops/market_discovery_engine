@@ -53,6 +53,7 @@ def test_confirmation_execution_runner_delegates_release_execution_only_through_
         publication_execution=Publication(),
         release_execution=Release(),
         execution_package_builder=PackageBuilder(),
+        execution_boundary_builder=PackageBuilder(),
         execution_release_bridge_builder=BridgeBuilder(),
         execution_release_adapter=Adapter(),
     )

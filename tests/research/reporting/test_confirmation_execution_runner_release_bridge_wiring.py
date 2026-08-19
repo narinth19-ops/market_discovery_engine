@@ -27,11 +27,11 @@ def test_confirmation_execution_runner_builds_release_bridge() -> None:
             return "execution-bridge"
 
     class ReleaseAdapter:
-        def execute(self, value):
+        def execute(self, *, bridge):
             calls.append(
                 (
                     "adapter",
-                    value,
+                    bridge,
                 )
             )
             return "adapted-release"
@@ -49,6 +49,7 @@ def test_confirmation_execution_runner_builds_release_bridge() -> None:
         publication_execution=Publication(),
         release_execution=Release(),
         execution_package_builder=PackageBuilder(),
+        execution_boundary_builder=PackageBuilder(),
         execution_release_bridge_builder=BridgeBuilder(),
         execution_release_adapter=ReleaseAdapter(),
     )
