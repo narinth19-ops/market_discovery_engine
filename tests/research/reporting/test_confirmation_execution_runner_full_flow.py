@@ -31,13 +31,23 @@ def test_confirmation_execution_runner_full_flow() -> None:
             calls.append("release")
             return "release-result"
 
+    class BridgeBuilder:
+        def build(self, **kwargs):
+            calls.append("bridge")
+            return "execution-bridge"
+
+    class Adapter:
+        def execute(self, value):
+            calls.append("adapter")
+            return "release-result"
+
     runner = ConfirmationExecutionRunner(
         execution_runtime=Runtime(),
         publication_execution=Publication(),
         release_execution=Release(),
         execution_package_builder=Dependency(),
-        execution_release_bridge_builder=Dependency(),
-        execution_release_adapter=Dependency(),
+        execution_release_bridge_builder=BridgeBuilder(),
+        execution_release_adapter=Adapter(),
     )
 
     result = runner.run(
@@ -49,3 +59,9 @@ def test_confirmation_execution_runner_full_flow() -> None:
     )
 
     assert result == "release-result"
+
+    assert "runtime" in calls
+    assert "publication" in calls
+    assert "bridge" in calls
+    assert "adapter" in calls
+    assert "release" not in calls
