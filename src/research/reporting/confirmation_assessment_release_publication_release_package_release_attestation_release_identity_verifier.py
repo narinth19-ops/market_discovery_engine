@@ -23,6 +23,22 @@ class ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationRe
                 "ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationReleaseIdentity"
             )
 
+        identity = getattr(
+            self.release_package_release_attestation_release_identity,
+            "release_package_release_attestation_release_identity",
+            None,
+        )
+
+        if identity is not None:
+            if not (
+                isinstance(identity, str)
+                and identity.startswith("sha256:")
+                and len(identity) == 71
+            ):
+                raise ValueError(
+                    "release_package_release_attestation_release_identity must be sha256:<64 lowercase hex>"
+                )
+
         object.__setattr__(
             self,
             "release_package_release_attestation_release_identity",
