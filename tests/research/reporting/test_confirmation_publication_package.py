@@ -104,3 +104,18 @@ def test_confirmation_publication_package_identity_changes_when_attestation_chan
     assert first.package_identity != (
         changed.package_identity
     )
+
+
+def test_confirmation_publication_package_rejects_invalid_identity() -> None:
+    module = importlib.import_module(MODULE)
+
+    import pytest
+
+    with pytest.raises(ValueError):
+        module.ConfirmationPublicationPackage(
+            release_package_identity="invalid",
+            publication_chain_identity="sha256:" + "2" * 64,
+            artifact_identity="sha256:" + "3" * 64,
+            attestation_identity="sha256:" + "4" * 64,
+            result_identity="sha256:" + "5" * 64,
+        )
