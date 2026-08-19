@@ -21,6 +21,7 @@ from src.research.reporting.confirmation_release_authority_verifier import (
 
 @dataclass(frozen=True)
 class ConfirmationReleaseExecution:
+    bridge: ConfirmationReleaseExecutionBridge | None
     authority: ConfirmationReleaseAuthority
     promotion: ConfirmationReleasePromotion
 
