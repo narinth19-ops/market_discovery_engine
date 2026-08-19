@@ -3,6 +3,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Sequence
 
+from src.research.reporting.confirmation_execution_package import (
+    ConfirmationExecutionPackage,
+)
+
 from src.research.reporting.confirmation_publication_authority import (
     ConfirmationPublicationAuthority,
 )
@@ -73,8 +77,17 @@ class ConfirmationPublicationExecution:
 
     def execute(
         self,
-        staging_dir: Path,
+        execution_package: ConfirmationExecutionPackage,
     ) -> tuple[str, ...]:
+
+        if not isinstance(
+            execution_package,
+            ConfirmationExecutionPackage,
+        ):
+            raise TypeError(
+                "execution_package must be ConfirmationExecutionPackage"
+            )
+
         return self.materialization_bridge.execute(
-            staging_dir,
+            execution_package,
         )
