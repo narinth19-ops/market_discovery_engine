@@ -17,7 +17,7 @@ def test_confirmation_execution_runner_builds_execution_package() -> None:
             calls.append(
                 (
                     "package",
-                    kwargs["execution_result"],
+                    kwargs["result"],
                 )
             )
             return "execution-package"

@@ -4,12 +4,17 @@ from __future__ import annotations
 
 class Dependency:
     def execute(self, *args, **kwargs):
-        return None
+        return "execution-result"
 
     def build(self, *args, **kwargs):
-        return kwargs.get(
-            "execution_result",
-            None,
+        return (
+            kwargs.get(
+                "result",
+                kwargs.get(
+                    "execution_result",
+                    None,
+                ),
+            )
         )
 
 class _FakeDependency:
@@ -17,9 +22,14 @@ class _FakeDependency:
         return None
 
     def build(self, *args, **kwargs):
-        return kwargs.get(
-            "execution_result",
-            None,
+        return (
+            kwargs.get(
+                "result",
+                kwargs.get(
+                    "execution_result",
+                    None,
+                ),
+            )
         )
 
 

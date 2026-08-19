@@ -122,9 +122,16 @@ class ConfirmationExecutionRunner:
             )
         )
 
+        execution_boundary = (
+            self.execution_boundary_builder.build(
+                result=execution_result,
+            )
+        )
+
         execution_package = (
             self.execution_package_builder.build(
-                execution_result=execution_result,
+                result=execution_result,
+                boundary=execution_boundary,
             )
         )
 
