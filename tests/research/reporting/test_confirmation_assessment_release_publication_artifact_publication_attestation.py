@@ -49,3 +49,18 @@ def test_confirmation_assessment_release_publication_artifact_publication_attest
         module.ConfirmationAssessmentReleasePublicationArtifactPublicationAttestation(
             publication_identity="invalid",
         )
+
+
+def test_confirmation_assessment_release_publication_artifact_publication_attestation_rejects_invalid_publication_identity_format() -> None:
+    module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_artifact_publication_attestation"
+    )
+
+    identity_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_artifact_publication_identity"
+    )
+
+    with pytest.raises(ValueError):
+        identity_module.ConfirmationAssessmentReleasePublicationArtifactPublicationIdentity(
+            publication_identity="invalid-publication",
+        )

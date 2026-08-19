@@ -95,3 +95,20 @@ def test_confirmation_assessment_release_publication_artifact_publication_verifi
         module.ConfirmationAssessmentReleasePublicationArtifactPublicationVerifier(
             publication="invalid",
         )
+
+
+def test_confirmation_assessment_release_publication_artifact_publication_verifier_rejects_invalid_publication_identity_chain() -> None:
+    module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_artifact_publication_verifier"
+    )
+
+    publication_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_artifact_publication"
+    )
+
+    with pytest.raises(TypeError):
+        module.ConfirmationAssessmentReleasePublicationArtifactPublicationVerifier(
+            publication=publication_module.ConfirmationAssessmentReleasePublicationArtifactPublication(
+                package_verifier="invalid",
+            )
+        )
