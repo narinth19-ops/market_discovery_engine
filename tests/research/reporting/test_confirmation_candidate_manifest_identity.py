@@ -8,6 +8,7 @@ from src.research.reporting.confirmation_candidate_manifest_identity import (
 )
 
 
+MODULE = "src.research.reporting.confirmation_candidate_manifest_identity"
 def _manifest() -> ConfirmationCandidateManifest:
     return ConfirmationCandidateManifest(
         candidates=(
@@ -33,3 +34,22 @@ def test_confirmation_candidate_manifest_identity_matches_manifest_contract():
     identity = compute_confirmation_candidate_manifest_identity(manifest)
 
     assert identity == manifest.manifest_identity
+
+
+def test_confirmation_candidate_manifest_identity_rejects_invalid_identity() -> None:
+    import pytest
+
+    module = __import__(
+        MODULE,
+        fromlist=[
+            "compute_confirmation_candidate_manifest_identity",
+        ],
+    )
+
+    class InvalidManifest:
+        manifest_identity = "invalid"
+
+    with pytest.raises(ValueError):
+        module.compute_confirmation_candidate_manifest_identity(
+            InvalidManifest()
+        )
