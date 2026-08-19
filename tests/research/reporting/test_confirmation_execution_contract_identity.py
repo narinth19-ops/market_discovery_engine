@@ -30,3 +30,15 @@ def test_confirmation_execution_contract_identity_matches_contract_identity():
     identity = compute_confirmation_execution_contract_identity(contract)
 
     assert identity == contract.contract_identity
+
+
+def test_confirmation_execution_contract_identity_rejects_invalid_identity() -> None:
+    import pytest
+
+    class InvalidContract:
+        contract_identity = "invalid"
+
+    with pytest.raises(ValueError):
+        compute_confirmation_execution_contract_identity(
+            InvalidContract()
+        )
