@@ -39,36 +39,22 @@ def verify_confirmation_release_chain_identity(
     publication_identity: str,
     result_identity: str,
 ) -> str:
-    for field_name, value in (
-        (
-            "release_chain_identity",
-            release_chain_identity,
+
+    values = {
+        "release_chain_identity": release_chain_identity,
+        "execution_package_identity": execution_package_identity,
+        "execution_release_bridge_identity": (
+            execution_release_bridge_identity
         ),
-        (
-            "execution_package_identity",
-            execution_package_identity,
+        "release_identity": release_identity,
+        "release_attestation_identity": (
+            release_attestation_identity
         ),
-        (
-            "execution_release_bridge_identity",
-            execution_release_bridge_identity,
-        ),
-        (
-            "release_identity",
-            release_identity,
-        ),
-        (
-            "release_attestation_identity",
-            release_attestation_identity,
-        ),
-        (
-            "publication_identity",
-            publication_identity,
-        ),
-        (
-            "result_identity",
-            result_identity,
-        ),
-    ):
+        "publication_identity": publication_identity,
+        "result_identity": result_identity,
+    }
+
+    for field_name, value in values.items():
         _require_sha256(
             value,
             field_name,
