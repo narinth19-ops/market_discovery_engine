@@ -37,7 +37,11 @@ def test_confirmation_execution_runner_full_flow() -> None:
             return "execution-bridge"
 
     class Adapter:
-        def execute(self, value):
+        def execute(
+            self,
+            *,
+            bridge,
+        ):
             calls.append("adapter")
             return "adapter-release-result"
 

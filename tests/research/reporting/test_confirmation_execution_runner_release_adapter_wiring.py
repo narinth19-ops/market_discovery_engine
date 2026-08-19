@@ -21,11 +21,15 @@ def test_confirmation_execution_runner_uses_release_adapter() -> None:
             return "execution-bridge"
 
     class Adapter:
-        def execute(self, value):
+        def execute(
+            self,
+            *,
+            bridge,
+        ):
             calls.append(
                 (
                     "adapter",
-                    value,
+                    bridge,
                 )
             )
             return "adapted-release"

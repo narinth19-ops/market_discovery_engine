@@ -132,5 +132,5 @@ class ConfirmationExecutionRunner:
         )
 
         return self.execution_release_adapter.execute(
-        execution_release_bridge,
-    )
+            bridge=execution_release_bridge,
+        )
