@@ -37,30 +37,22 @@ def verify_confirmation_release_package_identity(
     publication_identity: str,
     result_identity: str,
 ) -> str:
-    _require_sha256(
-        package_identity,
-        "package_identity",
-    )
 
-    _require_sha256(
-        release_identity,
-        "release_identity",
-    )
+    values = {
+        "package_identity": package_identity,
+        "release_identity": release_identity,
+        "release_attestation_identity": (
+            release_attestation_identity
+        ),
+        "publication_identity": publication_identity,
+        "result_identity": result_identity,
+    }
 
-    _require_sha256(
-        release_attestation_identity,
-        "release_attestation_identity",
-    )
-
-    _require_sha256(
-        publication_identity,
-        "publication_identity",
-    )
-
-    _require_sha256(
-        result_identity,
-        "result_identity",
-    )
+    for field_name, value in values.items():
+        _require_sha256(
+            value,
+            field_name,
+        )
 
     expected = (
         compute_confirmation_release_package_identity(
