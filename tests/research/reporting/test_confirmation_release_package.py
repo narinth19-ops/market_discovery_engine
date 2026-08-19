@@ -53,3 +53,17 @@ def test_confirmation_release_package_identity_changes_when_release_changes() ->
     )
 
     assert first != changed
+
+
+def test_confirmation_release_package_rejects_invalid_identity() -> None:
+    module = importlib.import_module(MODULE)
+
+    import pytest
+
+    with pytest.raises(ValueError):
+        module.compute_confirmation_release_package_identity(
+            release_identity="invalid",
+            release_attestation_identity="sha256:" + "2" * 64,
+            publication_identity="sha256:" + "3" * 64,
+            result_identity="sha256:" + "4" * 64,
+        )
