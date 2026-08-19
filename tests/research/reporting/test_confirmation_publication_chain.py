@@ -104,3 +104,19 @@ def test_confirmation_publication_chain_identity_is_deterministic() -> None:
         first.chain_identity
         == second.chain_identity
     )
+
+
+def test_confirmation_publication_chain_rejects_invalid_identity() -> None:
+    module = importlib.import_module(MODULE)
+
+    import pytest
+
+    with pytest.raises(ValueError):
+        module.ConfirmationPublicationChain(
+            publication_bridge_identity="invalid",
+            release_package_identity="sha256:" + "2" * 64,
+            release_chain_identity="sha256:" + "3" * 64,
+            release_identity="sha256:" + "4" * 64,
+            publication_identity="sha256:" + "5" * 64,
+            result_identity="sha256:" + "6" * 64,
+        )
