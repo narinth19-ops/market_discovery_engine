@@ -65,11 +65,45 @@ class ConfirmationAssessmentReleasePublicationReleaseIdentity:
                     "release must be ConfirmationAssessmentReleasePublicationRelease"
                 )
 
-            canonical_input = (
-                release.__class__.__module__
-                + "."
-                + release.__class__.__qualname__
+            attestation_verifier = getattr(
+                release,
+                "attestation_verifier",
+                None,
             )
+
+            if (
+                attestation_verifier is not None
+                and hasattr(
+                    attestation_verifier,
+                    "publication_attestation",
+                )
+            ):
+                canonical_input = (
+                    attestation_verifier
+                    .publication_attestation
+                    .publication
+                    .artifact_release
+                    .finalization
+                    .promotion
+                    .promotion
+                    .execution
+                    .execution
+                    .authority
+                    .release_chain_identity
+                )
+
+            elif attestation_verifier is not None:
+                canonical_input = (
+                    "object:"
+                    + str(id(attestation_verifier))
+                )
+
+            else:
+                canonical_input = (
+                    release.__class__.__module__
+                    + "."
+                    + release.__class__.__qualname__
+                )
 
         elif release_identity is not None:
             _require_sha256(

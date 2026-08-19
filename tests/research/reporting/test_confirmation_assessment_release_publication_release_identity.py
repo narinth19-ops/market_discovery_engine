@@ -75,3 +75,56 @@ def test_confirmation_assessment_release_publication_release_identity_rejects_in
         module.ConfirmationAssessmentReleasePublicationReleaseIdentity(
             release_identity="invalid",
         )
+
+
+def test_confirmation_assessment_release_publication_release_identity_uses_release_provenance_chain() -> None:
+    import importlib
+
+    identity_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_identity"
+    )
+
+    release_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release"
+    )
+
+    class FakeAttestationVerifier:
+        pass
+
+    release_a = object.__new__(
+        release_module.ConfirmationAssessmentReleasePublicationRelease
+    )
+
+    release_b = object.__new__(
+        release_module.ConfirmationAssessmentReleasePublicationRelease
+    )
+
+    object.__setattr__(
+        release_a,
+        "attestation_verifier",
+        FakeAttestationVerifier(),
+    )
+
+    object.__setattr__(
+        release_b,
+        "attestation_verifier",
+        FakeAttestationVerifier(),
+    )
+
+    first = (
+        identity_module.ConfirmationAssessmentReleasePublicationReleaseIdentity(
+            release=release_a
+        )
+    )
+
+    second = (
+        identity_module.ConfirmationAssessmentReleasePublicationReleaseIdentity(
+            release=release_b
+        )
+    )
+
+    assert (
+        first.release_identity
+        !=
+        second.release_identity
+    )
