@@ -77,7 +77,7 @@ def test_confirmation_assessment_release_publication_release_identity_rejects_in
         )
 
 
-def test_confirmation_assessment_release_publication_release_identity_uses_release_provenance_chain() -> None:
+def test_confirmation_assessment_release_publication_release_identity_preserves_deterministic_incomplete_release_fallback() -> None:
     import importlib
 
     identity_module = importlib.import_module(
@@ -88,27 +88,12 @@ def test_confirmation_assessment_release_publication_release_identity_uses_relea
         "src.research.reporting.confirmation_assessment_release_publication_release"
     )
 
-    class FakeAttestationVerifier:
-        pass
-
     release_a = object.__new__(
         release_module.ConfirmationAssessmentReleasePublicationRelease
     )
 
     release_b = object.__new__(
         release_module.ConfirmationAssessmentReleasePublicationRelease
-    )
-
-    object.__setattr__(
-        release_a,
-        "attestation_verifier",
-        FakeAttestationVerifier(),
-    )
-
-    object.__setattr__(
-        release_b,
-        "attestation_verifier",
-        FakeAttestationVerifier(),
     )
 
     first = (
@@ -125,6 +110,38 @@ def test_confirmation_assessment_release_publication_release_identity_uses_relea
 
     assert (
         first.release_identity
-        !=
+        ==
         second.release_identity
     )
+
+
+def test_confirmation_assessment_release_publication_release_identity_uses_deterministic_fallback_for_incomplete_provenance() -> None:
+    identity_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_identity"
+    )
+    release_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release"
+    )
+
+    class IncompleteAttestationVerifier:
+        pass
+
+    def make_release():
+        release = object.__new__(
+            release_module.ConfirmationAssessmentReleasePublicationRelease
+        )
+        object.__setattr__(
+            release,
+            "attestation_verifier",
+            IncompleteAttestationVerifier(),
+        )
+        return release
+
+    first = identity_module.ConfirmationAssessmentReleasePublicationReleaseIdentity(
+        release=make_release(),
+    )
+    second = identity_module.ConfirmationAssessmentReleasePublicationReleaseIdentity(
+        release=make_release(),
+    )
+
+    assert first.release_identity == second.release_identity

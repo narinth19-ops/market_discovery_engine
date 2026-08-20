@@ -94,8 +94,9 @@ class ConfirmationAssessmentReleasePublicationReleaseIdentity:
 
             elif attestation_verifier is not None:
                 canonical_input = (
-                    "object:"
-                    + str(id(attestation_verifier))
+                    attestation_verifier.__class__.__module__
+                    + "."
+                    + attestation_verifier.__class__.__qualname__
                 )
 
             else:
