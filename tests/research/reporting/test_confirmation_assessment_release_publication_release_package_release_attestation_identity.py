@@ -93,3 +93,42 @@ def test_confirmation_assessment_release_publication_release_package_release_att
         first.release_package_release_attestation_identity
         != second.release_package_release_attestation_identity
     )
+
+
+def test_confirmation_assessment_release_publication_release_package_release_attestation_identity_rejects_malformed_nested_release_identity() -> None:
+    attestation_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_attestation"
+    )
+    identity_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_attestation_identity"
+    )
+    release_identity_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_identity"
+    )
+    verifier_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_attestation_verifier"
+    )
+
+    forged_release_identity = release_identity_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseIdentity.__new__(
+        release_identity_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseIdentity
+    )
+    object.__setattr__(
+        forged_release_identity,
+        "release_package_release_identity",
+        "not-a-sha256-identity",
+    )
+    attestation = attestation_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestation(
+        release_package_release_identity=forged_release_identity,
+    )
+    verifier = verifier_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationVerifier(
+        release_package_release_attestation=attestation,
+    )
+
+    try:
+        identity_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationIdentity(
+            release_package_release_attestation_verifier=verifier,
+        )
+    except ValueError:
+        return
+
+    raise AssertionError("malformed nested release identity must be rejected")
