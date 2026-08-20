@@ -76,7 +76,7 @@ def test_confirmation_assessment_release_publication_release_package_release_ide
         )
 
 
-def test_confirmation_assessment_release_publication_release_package_release_identity_uses_release_package_release_provenance_chain() -> None:
+def test_confirmation_assessment_release_publication_release_package_release_identity_uses_deterministic_fallback_for_incomplete_release() -> None:
     import importlib
 
     module = importlib.import_module(
@@ -124,6 +124,65 @@ def test_confirmation_assessment_release_publication_release_package_release_ide
 
     assert (
         first.release_package_release_identity
-        !=
+        ==
         second.release_package_release_identity
+    )
+
+
+def test_confirmation_assessment_release_publication_release_package_release_identity_is_stable_for_equivalent_package_identity_provenance() -> None:
+    attestation_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_attestation"
+    )
+    attestation_verifier_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_attestation_verifier"
+    )
+    identity_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_identity"
+    )
+    release_identity_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_identity"
+    )
+    release_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release"
+    )
+    release_verifier_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_verifier"
+    )
+
+    def make_verifier(digit: str):
+        package_identity = identity_module.ConfirmationAssessmentReleasePublicationReleasePackageIdentity(
+            release_package_identity="sha256:" + digit * 64,
+        )
+        attestation = attestation_module.ConfirmationAssessmentReleasePublicationReleasePackageAttestation(
+            release_package_identity=package_identity,
+        )
+        attestation_verifier = (
+            attestation_verifier_module.ConfirmationAssessmentReleasePublicationReleasePackageAttestationVerifier(
+                release_package_attestation=attestation,
+            )
+        )
+        release = release_module.ConfirmationAssessmentReleasePublicationReleasePackageRelease(
+            release_package_attestation_verifier=attestation_verifier,
+        )
+        return release_verifier_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseVerifier(
+            release_package_release=release,
+        )
+
+    first = release_identity_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseIdentity(
+        release_package_release_verifier=make_verifier("1"),
+    )
+    second = release_identity_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseIdentity(
+        release_package_release_verifier=make_verifier("1"),
+    )
+    changed = release_identity_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseIdentity(
+        release_package_release_verifier=make_verifier("2"),
+    )
+
+    assert (
+        first.release_package_release_identity
+        == second.release_package_release_identity
+    )
+    assert (
+        first.release_package_release_identity
+        != changed.release_package_release_identity
     )
