@@ -67,12 +67,34 @@ class ConfirmationAssessmentReleasePublicationReleasePackageIdentity:
                     "release_package_verifier must be ConfirmationAssessmentReleasePublicationReleasePackageVerifier"
                 )
 
-            if hasattr(
+            release_package = getattr(
                 release_package_verifier,
-                "package",
-            ):
-                canonical_input = str(
-                    release_package_verifier.package
+                "release_package",
+                None,
+            )
+            attestation_verifier = getattr(
+                release_package,
+                "release_attestation_verifier",
+                None,
+            )
+            release_attestation = getattr(
+                attestation_verifier,
+                "release_attestation",
+                None,
+            )
+            release_identity = getattr(
+                release_attestation,
+                "release_identity",
+                None,
+            )
+
+            if hasattr(release_identity, "release_identity"):
+                canonical_input = (
+                    release_identity.release_identity
+                )
+                _require_sha256(
+                    canonical_input,
+                    "release_identity",
                 )
             else:
                 canonical_input = (
