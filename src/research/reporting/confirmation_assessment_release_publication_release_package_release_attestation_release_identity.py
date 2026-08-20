@@ -61,9 +61,36 @@ class ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationRe
                     "ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationReleaseVerifier"
                 )
 
-            canonical_input = (
-                release_package_release_attestation_release_verifier.__class__.__name__
+            release = getattr(
+                release_package_release_attestation_release_verifier,
+                "release_package_release_attestation_release",
+                None,
             )
+            identity_verifier = getattr(
+                release,
+                "release_package_release_attestation_identity_verifier",
+                None,
+            )
+            attestation_identity = getattr(
+                identity_verifier,
+                "release_package_release_attestation_identity",
+                None,
+            )
+
+            if hasattr(
+                attestation_identity,
+                "release_package_release_attestation_identity",
+            ):
+                canonical_input = (
+                    attestation_identity
+                    .release_package_release_attestation_identity
+                )
+            else:
+                canonical_input = (
+                    release_package_release_attestation_release_verifier
+                    .__class__
+                    .__name__
+                )
 
         elif release_package_release_attestation_release_identity is not None:
             if not _SHA256_PATTERN.match(
