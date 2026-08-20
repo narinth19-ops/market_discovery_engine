@@ -59,9 +59,31 @@ class ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationId
                     "ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationVerifier"
                 )
 
-            canonical_input = (
-                release_package_release_attestation_verifier.__class__.__name__
+            release_attestation = getattr(
+                release_package_release_attestation_verifier,
+                "release_package_release_attestation",
+                None,
             )
+            release_identity = getattr(
+                release_attestation,
+                "release_package_release_identity",
+                None,
+            )
+
+            if hasattr(
+                release_identity,
+                "release_package_release_identity",
+            ):
+                canonical_input = (
+                    release_identity
+                    .release_package_release_identity
+                )
+            else:
+                canonical_input = (
+                    release_package_release_attestation_verifier
+                    .__class__
+                    .__name__
+                )
 
         elif release_package_release_attestation_identity is not None:
             if not _SHA256_PATTERN.match(
