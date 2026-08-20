@@ -85,6 +85,14 @@ class ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationRe
                     attestation_identity
                     .release_package_release_attestation_identity
                 )
+                if not isinstance(
+                    canonical_input,
+                    str,
+                ) or not _SHA256_PATTERN.fullmatch(canonical_input):
+                    raise ValueError(
+                        "nested release_package_release_attestation_identity "
+                        "must be sha256:<64 lowercase hex>"
+                    )
             else:
                 canonical_input = (
                     release_package_release_attestation_release_verifier
