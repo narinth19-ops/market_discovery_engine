@@ -53,3 +53,41 @@ def test_confirmation_assessment_release_publication_release_package_release_att
     raise AssertionError(
         "invalid release_package_release_attestation_release_identity_verifier must be rejected"
     )
+
+
+def test_confirmation_assessment_release_publication_release_package_release_attestation_release_identity_verifier_attestation_rejects_forged_nested_identity() -> None:
+    identity_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_attestation_release_identity"
+    )
+    verifier_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_attestation_release_identity_verifier"
+    )
+    attestation_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_package_release_attestation_release_identity_verifier_attestation"
+    )
+
+    forged_identity = identity_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationReleaseIdentity.__new__(
+        identity_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationReleaseIdentity
+    )
+    object.__setattr__(
+        forged_identity,
+        "release_package_release_attestation_release_identity",
+        "not-a-sha256-identity",
+    )
+    forged_verifier = verifier_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationReleaseIdentityVerifier.__new__(
+        verifier_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationReleaseIdentityVerifier
+    )
+    object.__setattr__(
+        forged_verifier,
+        "release_package_release_attestation_release_identity",
+        forged_identity,
+    )
+
+    try:
+        attestation_module.ConfirmationAssessmentReleasePublicationReleasePackageReleaseAttestationReleaseIdentityVerifierAttestation(
+            release_package_release_attestation_release_identity_verifier=forged_verifier,
+        )
+    except ValueError:
+        return
+
+    raise AssertionError("forged nested identity must be rejected")
