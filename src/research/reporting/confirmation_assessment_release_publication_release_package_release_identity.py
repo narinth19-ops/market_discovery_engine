@@ -67,11 +67,19 @@ class ConfirmationAssessmentReleasePublicationReleasePackageReleaseIdentity:
                     "release_package_release_verifier must be ConfirmationAssessmentReleasePublicationReleasePackageReleaseVerifier"
                 )
 
-            canonical_input = (
-                release_package_release_verifier.__class__.__module__
-                + "."
-                + release_package_release_verifier.__class__.__qualname__
-            )
+            if hasattr(
+                release_package_release_verifier,
+                "release_package_release",
+            ):
+                canonical_input = str(
+                    release_package_release_verifier.release_package_release
+                )
+            else:
+                canonical_input = (
+                    release_package_release_verifier.__class__.__module__
+                    + "."
+                    + release_package_release_verifier.__class__.__qualname__
+                )
 
         elif release_package_release_identity is not None:
             _require_sha256(
