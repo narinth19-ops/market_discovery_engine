@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import FrozenInstanceError, replace
+import json
 
 import pytest
 
@@ -17,10 +18,18 @@ from src.research.temporal_stability.physical_dataset_identity import (
     get_physical_dataset_identity,
 )
 
+from src.research.temporal_stability.authenticated_external_attestation_bytes import (
+    authenticate_external_attestation_bytes,
+)
+from src.research.temporal_stability.validated_external_attestation import (
+    validate_external_attestation,
+)
+
 
 PUBLIC_API = (
     "VerifiedRuntimeInputSupply",
     "supply_validated_physical_dataset",
+    "supply_validated_external_attestation",
 )
 
 
@@ -98,3 +107,99 @@ def test_equivalent_source_supplies_have_deterministic_identity() -> None:
 def test_issued_supply_rejects_carrier_identity_mutation() -> None:
     with pytest.raises((TypeError, ValueError)):
         replace(_valid_supply(), value_identity="sha256:" + "0" * 64)
+
+
+S15_SIGNATURE = (
+    "5alyoDPon4RS7NrCTloHKUr3SU1PhYzCv68ie635DuvOPBPgDx5yUpi4URixG+JZrQcoE+idSIU4DNl28zs6Ag=="
+)
+
+S15_RECORD_IDENTITY = (
+    "sha256:a04f3d2d99ed23950c5ac92e355ccf1f92389dac337ab0815783ea3ffb0f46f7"
+)
+
+
+def _validated_external_attestation():
+    record = {
+        "attestation_id": "S15-TEST-VECTOR-001",
+        "authority_id": "MDE_EXTERNAL_RELEASE_AUTHORITY_V1",
+        "child_manifest_sha256": "2" * 64,
+        "child_package_identity": "sha256:" + "1" * 64,
+        "issued_at_utc": "2026-08-21T00:00:00Z",
+        "record_identity": S15_RECORD_IDENTITY,
+    }
+    raw_bytes = json.dumps(
+        {
+            "envelope_version": 1,
+            "record": record,
+            "signature": S15_SIGNATURE,
+        },
+        ensure_ascii=False,
+        allow_nan=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+
+    return validate_external_attestation(
+        authenticate_external_attestation_bytes(raw_bytes)
+    )
+
+
+def _valid_external_attestation_supply():
+    return _module().supply_validated_external_attestation(
+        plan=_plan(),
+        reconciliation_id="RECON_023",
+        consumer_node_id="n02_load_external_attestation",
+        input_ordinal=1,
+        attestation=_validated_external_attestation(),
+    )
+
+
+def test_valid_external_attestation_supply_is_bound_to_exact_a9_input() -> None:
+    attestation = _validated_external_attestation()
+    supply = _valid_external_attestation_supply()
+
+    assert supply.plan_identity == _plan().plan_identity
+    assert supply.reconciliation_id == "RECON_023"
+    assert supply.consumer_node_id == "n02_load_external_attestation"
+    assert supply.input_ordinal == 1
+    assert supply.value is not None
+    assert supply.value.source_contract_id == "S15"
+    assert supply.value_identity == attestation.external_attestation_identity
+    assert supply.supply_identity.startswith("sha256:")
+
+
+def test_external_attestation_supply_rejects_wrong_consumer_coordinate() -> None:
+    with pytest.raises(ValueError):
+        _module().supply_validated_external_attestation(
+            plan=_plan(),
+            reconciliation_id="RECON_023",
+            consumer_node_id="n02_load_external_attestation",
+            input_ordinal=2,
+            attestation=_validated_external_attestation(),
+        )
+
+
+def test_external_attestation_supply_cannot_replay_onto_physical_binding() -> None:
+    with pytest.raises(ValueError):
+        _module().supply_validated_external_attestation(
+            plan=_plan(),
+            reconciliation_id="RECON_005",
+            consumer_node_id="n01_load_csv_typed",
+            input_ordinal=1,
+            attestation=_validated_external_attestation(),
+        )
+
+
+def test_external_attestation_supply_identity_is_deterministic() -> None:
+    assert (
+        _valid_external_attestation_supply().supply_identity
+        == _valid_external_attestation_supply().supply_identity
+    )
+
+
+def test_issued_external_attestation_supply_rejects_identity_mutation() -> None:
+    with pytest.raises((TypeError, ValueError)):
+        replace(
+            _valid_external_attestation_supply(),
+            value_identity="sha256:" + "0" * 64,
+        )

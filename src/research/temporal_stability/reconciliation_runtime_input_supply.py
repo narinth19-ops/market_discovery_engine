@@ -14,11 +14,13 @@ from .attested_reconciliation_execution_plan import (
 )
 from .physical_dataset_identity import get_physical_dataset_identity
 from .physical_schema_validation import ValidatedPhysicalDataset
+from .validated_external_attestation import ValidatedExternalAttestation
 
 
 __all__ = (
     "VerifiedRuntimeInputSupply",
     "supply_validated_physical_dataset",
+    "supply_validated_external_attestation",
 )
 
 
@@ -26,6 +28,7 @@ _IDENTITY = re.compile(r"sha256:[0-9a-f]{64}\Z")
 _SUPPLY_TOKEN = object()
 _SUPPLY_VERSION = 1
 _PHYSICAL_CSV_STATE = "VALIDATED_PHYSICAL_CSV_DATASET"
+_EXTERNAL_ATTESTATION_STATE = "VALIDATED_EXTERNAL_ATTESTATION"
 
 
 def _identity(projection: dict[str, object]) -> str:
@@ -68,7 +71,7 @@ class VerifiedRuntimeInputSupply:
     consumer_node_id: str
     input_ordinal: int
     source_binding_identity: str
-    value: ValidatedPhysicalDataset
+    value: ValidatedPhysicalDataset | ValidatedExternalAttestation
     value_identity: str
     supply_identity: str
     _token: InitVar[object] = None
@@ -95,10 +98,23 @@ class VerifiedRuntimeInputSupply:
             value = getattr(self, name)
             if type(value) is not str or _IDENTITY.fullmatch(value) is None:
                 raise ValueError(f"{name} must be a canonical SHA-256 identity")
-        if type(self.value) is not ValidatedPhysicalDataset:
-            raise TypeError("value must be an exact ValidatedPhysicalDataset")
-        if get_physical_dataset_identity(self.value) != self.value_identity:
-            raise ValueError("value_identity does not match physical dataset")
+        if type(self.value) is ValidatedPhysicalDataset:
+            if get_physical_dataset_identity(self.value) != self.value_identity:
+                raise ValueError(
+                    "value_identity does not match physical dataset"
+                )
+        elif type(self.value) is ValidatedExternalAttestation:
+            if (
+                self.value.external_attestation_identity
+                != self.value_identity
+            ):
+                raise ValueError(
+                    "value_identity does not match external attestation"
+                )
+        else:
+            raise TypeError(
+                "value must be an exact supported validated source carrier"
+            )
         expected = _identity(
             _supply_projection(
                 supply_version=self.supply_version,
@@ -199,6 +215,97 @@ def supply_validated_physical_dataset(
     return VerifiedRuntimeInputSupply(
         **facts,
         value=dataset,
+        supply_identity=_identity(_supply_projection(**facts)),
+        _token=_SUPPLY_TOKEN,
+    )
+
+def supply_validated_external_attestation(
+    *,
+    plan: AttestedReconciliationExecutionPlan,
+    reconciliation_id: str,
+    consumer_node_id: str,
+    input_ordinal: int,
+    attestation: ValidatedExternalAttestation,
+) -> VerifiedRuntimeInputSupply:
+    if type(plan) is not AttestedReconciliationExecutionPlan:
+        raise TypeError(
+            "plan must be an exact AttestedReconciliationExecutionPlan"
+        )
+    if type(reconciliation_id) is not str or not reconciliation_id:
+        raise TypeError(
+            "reconciliation_id must be a nonempty exact string"
+        )
+    if type(consumer_node_id) is not str or not consumer_node_id:
+        raise TypeError(
+            "consumer_node_id must be a nonempty exact string"
+        )
+    if type(input_ordinal) is not int or input_ordinal <= 0:
+        raise ValueError(
+            "input_ordinal must be a positive exact integer"
+        )
+    if type(attestation) is not ValidatedExternalAttestation:
+        raise TypeError(
+            "attestation must be an exact ValidatedExternalAttestation"
+        )
+
+    binding = _resolve_source_binding(
+        plan,
+        reconciliation_id,
+        consumer_node_id,
+        input_ordinal,
+    )
+
+    if binding.expected_state_kind != _EXTERNAL_ATTESTATION_STATE:
+        raise ValueError(
+            "source binding does not require a validated external attestation"
+        )
+
+    if binding.source_contract_id != "S15":
+        raise ValueError(
+            "external attestation source contract does not match binding"
+        )
+
+    if binding.required_members:
+        raise ValueError(
+            "external attestation binding cannot require package members"
+        )
+
+    if attestation.source_contract_id != binding.source_contract_id:
+        raise ValueError(
+            "external attestation source contract does not match binding"
+        )
+
+    available_fields = frozenset(
+        (
+            "attestation_id",
+            "authority_id",
+            "child_package_identity",
+            "child_manifest_sha256",
+            "record_identity",
+            "issued_at_utc",
+        )
+    )
+
+    if not set(binding.required_fields).issubset(available_fields):
+        raise ValueError(
+            "external attestation lacks required semantic fields"
+        )
+
+    value_identity = attestation.external_attestation_identity
+
+    facts = {
+        "supply_version": _SUPPLY_VERSION,
+        "plan_identity": plan.plan_identity,
+        "reconciliation_id": reconciliation_id,
+        "consumer_node_id": consumer_node_id,
+        "input_ordinal": input_ordinal,
+        "source_binding_identity": binding.source_binding_identity,
+        "value_identity": value_identity,
+    }
+
+    return VerifiedRuntimeInputSupply(
+        **facts,
+        value=attestation,
         supply_identity=_identity(_supply_projection(**facts)),
         _token=_SUPPLY_TOKEN,
     )
