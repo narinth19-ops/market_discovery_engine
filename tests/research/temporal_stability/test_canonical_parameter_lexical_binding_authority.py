@@ -25,7 +25,7 @@ SOURCE_LEDGER_IDENTITY = (
     "sha256:78f882ef0ba96db5a81dd55f4dab6d05ffb545dc4ab269faa04beb99af9f0fd4"
 )
 PRIMITIVE_CONTRACT_IDENTITY = (
-    "sha256:3ae17514ef4f080825bd588086d487f12ca5684967a4be31707e12aae991e8c3"
+    "sha256:7e0be3b0089629ff0b55678ea89f6da61f365eefbd7ca73cafb448a5f3ddddf2"
 )
 EXISTING_OWNER_IDENTITY = (
     "sha256:bd401765dc579ca3332a8103fcbe610df1360953b94290ded72a3e779406d144"
@@ -203,6 +203,17 @@ def test_authority_inventory_counts_are_exact() -> None:
     assert authority.new_owner_pattern_count == 9
     assert authority.new_owner_occurrence_count == 71
     assert len(authority.bindings) == 15
+
+
+def test_parent_authority_uses_current_r6_primitive_contract_authority() -> None:
+    from src.research.temporal_stability.primitive_contract_registry import (
+        get_primitive_contract_authority_identity,
+    )
+
+    assert PRIMITIVE_CONTRACT_IDENTITY == (
+        get_primitive_contract_authority_identity()
+    )
+
 
 
 def test_parent_authority_inventory_is_exact() -> None:
