@@ -11,10 +11,10 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 AUTHORITY = ROOT / (
-    "results/generation_2_temporal_stability_reconciliation_semantics_closure_r5_ff5c553_1b8ed232/"
+    "results/generation_2_temporal_stability_reconciliation_semantics_closure_r6_ff5c553_5fa5f343/"
     "closed_primitive_contracts.json"
 )
-AUTHORITY_SHA256 = "3ae17514ef4f080825bd588086d487f12ca5684967a4be31707e12aae991e8c3"
+AUTHORITY_SHA256 = "7e0be3b0089629ff0b55678ea89f6da61f365eefbd7ca73cafb448a5f3ddddf2"
 REGISTRY_AUTHORITY_IDENTITY = f"sha256:{AUTHORITY_SHA256}"
 
 
