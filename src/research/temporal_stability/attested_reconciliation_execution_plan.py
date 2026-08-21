@@ -41,14 +41,14 @@ __all__ = (
 
 _IDENTITY = re.compile(r"sha256:[0-9a-f]{64}\Z")
 _EXPECTED = {
-    "expanded_ledger_graph_identity": "sha256:78f882ef0ba96db5a81dd55f4dab6d05ffb545dc4ab269faa04beb99af9f0fd4",
-    "ledger_primitive_bindings_identity": "sha256:cb5e63a42cd7fdfd0b03225fff9c17248100f183cc4d55af2a91397b88b07b76",
+    "expanded_ledger_graph_identity": "sha256:c9888bc8fd323e104cd5672d83ffe6c03231f5e00c20160b07bb6d8b9c95fd48",
+    "ledger_primitive_bindings_identity": "sha256:79eb31eec3488622dddaf1558ea0fb8a186ba8cb9933dafa005ea374e5d7bcf0",
     "source_authority_identity": "sha256:83bedcfe702e0ba4c571e147400b2e6ab285d3cc77551421f3d725c0153893f2",
-    "primitive_contract_authority_identity": "sha256:3ae17514ef4f080825bd588086d487f12ca5684967a4be31707e12aae991e8c3",
+    "primitive_contract_authority_identity": "sha256:7e0be3b0089629ff0b55678ea89f6da61f365eefbd7ca73cafb448a5f3ddddf2",
     "render_payload_authority_identity": "sha256:ecb8fc7d242f84d98577b9f44aac8068d140ca188e76e26da03b2999ae98c102",
 }
 _EXPECTED_LEDGER_IDENTITY = (
-    "sha256:2410a517e3a7a9e27d26a40092131612d90b87f99423cfc7455e41b534381cee"
+    "sha256:ca7868291fe7da0c54bd2c702245e94fedb09763fc3d0da21960a5b70da76b82"
 )
 _CANONICAL_PARAMETER_AUTHORITY = build_canonical_parameter_authority(
     canonical_value=2,

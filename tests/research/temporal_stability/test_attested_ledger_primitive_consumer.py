@@ -12,13 +12,14 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 LEDGER = ROOT / (
-    "results/generation_2_temporal_stability_reconciliation_semantics_closure_r2_ff5c553/"
+    "results/generation_2_temporal_stability_reconciliation_semantics_"
+    "closure_r6_ff5c553_5fa5f343/"
     "expanded_ledger_graphs.json"
 )
 CONSUMER_PATH = ROOT / (
     "src/research/temporal_stability/attested_ledger_primitive_consumer.py"
 )
-LEDGER_SHA256 = "5a144be6ba931374faa28ccc3b548ebaf4c01b45d203c53619968ab5aa917c46"
+LEDGER_SHA256 = "c9888bc8fd323e104cd5672d83ffe6c03231f5e00c20160b07bb6d8b9c95fd48"
 ARTIFACT_IDENTITY = "sha256:" + "a" * 64
 
 
@@ -174,7 +175,7 @@ def test_consumer_resolves_all_ledger_references_through_registry() -> None:
     registry = _registry()
     plan = _consume()
     assert len(plan.primitive_ids) == len(plan.contracts) == 317
-    assert len(set(plan.primitive_ids)) == 31
+    assert len(set(plan.primitive_ids)) == 33
     assert all(
         contract is registry.get_primitive_contract(primitive_id)
         for primitive_id, contract in zip(
@@ -241,7 +242,7 @@ def test_consumer_rejects_altered_but_equal_context_contracts() -> None:
         _consume(registry_context=replace(context, contracts=copied))
 
 
-def test_plan_binds_historical_ledger_as_exact_registry_subset() -> None:
+def test_plan_binds_r6_ledger_as_exact_registry_inventory() -> None:
     registry = _registry()
     plan = _consume()
     ledger_inventory = set(plan.primitive_ids)
@@ -251,11 +252,8 @@ def test_plan_binds_historical_ledger_as_exact_registry_subset() -> None:
     }
 
     assert len(plan.primitive_ids) == 317
-    assert len(ledger_inventory) == 31
-    assert ledger_inventory < registry_inventory
-    assert registry_inventory - ledger_inventory == {
-        "LOAD_VALIDATED_MANIFEST_TREE"
-    }
+    assert len(ledger_inventory) == 33
+    assert ledger_inventory == registry_inventory
 
 
 def test_ledger_inventory_identity_is_deterministic_and_exact() -> None:

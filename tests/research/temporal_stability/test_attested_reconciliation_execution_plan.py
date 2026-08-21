@@ -38,13 +38,13 @@ from src.research.temporal_stability.registry_attested_artifact import (
 
 
 ROOT = Path(__file__).resolve().parents[3]
-R5 = ROOT / (
+R6 = ROOT / (
     "results/generation_2_temporal_stability_reconciliation_semantics_"
-    "closure_r5_ff5c553_1b8ed232"
+    "closure_r6_ff5c553_5fa5f343"
 )
 ATTESTED_LEDGER = ROOT / (
     "results/generation_2_temporal_stability_reconciliation_semantics_"
-    "closure_r2_ff5c553/expanded_ledger_graphs.json"
+    "closure_r6_ff5c553_5fa5f343/expanded_ledger_graphs.json"
 )
 A1 = ROOT / (
     "results/generation_2_temporal_stability_"
@@ -147,16 +147,16 @@ FIELD_INVENTORIES = {
 }
 EXPECTED_IDENTITIES = {
     "expanded_ledger_graph_identity": (
-        "sha256:78f882ef0ba96db5a81dd55f4dab6d05ffb545dc4ab269faa04beb99af9f0fd4"
+        "sha256:c9888bc8fd323e104cd5672d83ffe6c03231f5e00c20160b07bb6d8b9c95fd48"
     ),
     "ledger_primitive_bindings_identity": (
-        "sha256:cb5e63a42cd7fdfd0b03225fff9c17248100f183cc4d55af2a91397b88b07b76"
+        "sha256:79eb31eec3488622dddaf1558ea0fb8a186ba8cb9933dafa005ea374e5d7bcf0"
     ),
     "source_authority_identity": (
         "sha256:83bedcfe702e0ba4c571e147400b2e6ab285d3cc77551421f3d725c0153893f2"
     ),
     "primitive_contract_authority_identity": (
-        "sha256:3ae17514ef4f080825bd588086d487f12ca5684967a4be31707e12aae991e8c3"
+        "sha256:7e0be3b0089629ff0b55678ea89f6da61f365eefbd7ca73cafb448a5f3ddddf2"
     ),
     "render_payload_authority_identity": (
         "sha256:ecb8fc7d242f84d98577b9f44aac8068d140ca188e76e26da03b2999ae98c102"
@@ -215,16 +215,16 @@ def _registry_context() -> AttestedRegistryConsumerContext:
 def _authority_bytes() -> dict[str, bytes]:
     return {
         "expanded_ledger_graph_artifact": (
-            R5 / "expanded_ledger_graphs.json"
+            R6 / "expanded_ledger_graphs.json"
         ).read_bytes(),
         "ledger_primitive_bindings_artifact": (
-            R5 / "a7_ledger_primitive_bindings.json"
+            R6 / "a7_ledger_primitive_bindings.json"
         ).read_bytes(),
         "source_authority_artifact": (
             A1 / "authoritative_source_contract.json"
         ).read_bytes(),
         "primitive_contract_authority_artifact": (
-            R5 / "closed_primitive_contracts.json"
+            R6 / "closed_primitive_contracts.json"
         ).read_bytes(),
         "render_payload_authority_artifact": (
             RENDER / "reconciliation_render_payload_invocation_bindings.json"

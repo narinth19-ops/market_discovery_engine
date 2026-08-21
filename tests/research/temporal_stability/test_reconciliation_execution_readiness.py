@@ -39,9 +39,9 @@ from src.research.temporal_stability.registry_attested_artifact import (
 ROOT = Path(__file__).resolve().parents[3]
 LEDGER = ROOT / (
     "results/generation_2_temporal_stability_reconciliation_semantics_"
-    "closure_r2_ff5c553/expanded_ledger_graphs.json"
+    "closure_r6_ff5c553_5fa5f343/expanded_ledger_graphs.json"
 )
-LEDGER_SHA256 = "5a144be6ba931374faa28ccc3b548ebaf4c01b45d203c53619968ab5aa917c46"
+LEDGER_SHA256 = "c9888bc8fd323e104cd5672d83ffe6c03231f5e00c20160b07bb6d8b9c95fd48"
 MODULE = "src.research.temporal_stability.reconciliation_execution_readiness"
 PUBLIC_API = (
     "ReconciliationExecutionReadiness",

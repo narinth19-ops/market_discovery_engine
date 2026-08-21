@@ -12,13 +12,14 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 LEDGER = ROOT / (
-    "results/generation_2_temporal_stability_reconciliation_semantics_closure_r2_ff5c553/"
+    "results/generation_2_temporal_stability_reconciliation_semantics_"
+    "closure_r6_ff5c553_5fa5f343/"
     "expanded_ledger_graphs.json"
 )
 BOUNDARY_PATH = ROOT / (
     "src/research/temporal_stability/a7_integration_boundary.py"
 )
-LEDGER_SHA256 = "5a144be6ba931374faa28ccc3b548ebaf4c01b45d203c53619968ab5aa917c46"
+LEDGER_SHA256 = "c9888bc8fd323e104cd5672d83ffe6c03231f5e00c20160b07bb6d8b9c95fd48"
 ARTIFACT_IDENTITY = "sha256:" + "a" * 64
 
 
@@ -229,7 +230,7 @@ def test_boundary_rejects_ordering_mutation() -> None:
     assert mutated_records != original_records
     assert mutated.ledger_inventory_identity == plan.ledger_inventory_identity
     assert len(mutated_records) == 317
-    assert len(set(mutated.primitive_ids)) == 31
+    assert len(set(mutated.primitive_ids)) == 33
     assert len(set(zip(mutated.reconciliation_ids, mutated.node_ids))) == 317
     with pytest.raises((TypeError, ValueError)):
         _consume(ledger_plan=mutated)
@@ -294,7 +295,7 @@ def test_boundary_rejects_reordered_plan_with_recomputed_ledger_identity() -> No
         mutated, registry_context.primitive_inventory_identity
     )
     assert len(mutated_records) == 317
-    assert len(set(mutated.primitive_ids)) == 31
+    assert len(set(mutated.primitive_ids)) == 33
     assert len(set(zip(mutated.reconciliation_ids, mutated.node_ids))) == 317
     assert all(
         contract is registry.get_primitive_contract(primitive_id)
