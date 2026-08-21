@@ -13,12 +13,12 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[3]
-AUTHORITY = ROOT / "results/generation_2_temporal_stability_reconciliation_semantics_closure_r5_ff5c553_1b8ed232/closed_primitive_contracts.json"
+AUTHORITY = ROOT / "results/generation_2_temporal_stability_reconciliation_semantics_closure_r6_ff5c553_5fa5f343/closed_primitive_contracts.json"
 DOMAIN_PATH = ROOT / "src/research/temporal_stability/primitive_contract_domain.py"
 REGISTRY_PATH = ROOT / "src/research/temporal_stability/primitive_contract_registry.py"
-AUTHORITY_SHA256 = "3ae17514ef4f080825bd588086d487f12ca5684967a4be31707e12aae991e8c3"
-TRANSCRIPTION_AUTHORITY = ROOT / "results/generation_2_temporal_stability_reconciliation_semantics_closure_r5_ff5c553_1b8ed232/a7_registry_transcription_closure.json"
-TRANSCRIPTION_AUTHORITY_SHA256 = "558718ed9289d689360e05930cd7cfa54f0876cea317e9980089960768c37fed"
+AUTHORITY_SHA256 = "7e0be3b0089629ff0b55678ea89f6da61f365eefbd7ca73cafb448a5f3ddddf2"
+TRANSCRIPTION_AUTHORITY = ROOT / "results/generation_2_temporal_stability_reconciliation_semantics_closure_r6_ff5c553_5fa5f343/a7_registry_transcription_closure.json"
+TRANSCRIPTION_AUTHORITY_SHA256 = "eb6f025f47f1b25b3eb7c116d6c7355339021ca6f65cba543dab68edde5457c6"
 
 PRIMITIVE_IDS = (
     "BOOLEAN_ALL", "BOOLEAN_FALSE_TO_INTEGER", "BUILD_PACKAGE_TREE",
@@ -28,7 +28,8 @@ PRIMITIVE_IDS = (
     "FILTER_DUPLICATE_CLASS", "FILTER_TABLE", "GROUP_DISTINCT_COUNT",
     "GROUP_TABLE", "INNER_JOIN", "INTEGER_ADD", "JSON_POINTER_GET",
     "LOAD_COMPARATIVE_SNAPSHOT", "LOAD_CSV_TYPED",
-    "LOAD_EXTERNAL_ATTESTATION", "LOAD_JSON_TYPED", "LOAD_RAW_BYTES",
+    "LOAD_EXTERNAL_ATTESTATION", "LOAD_JSON_TYPED",
+    "LOAD_VALIDATED_FUTURE_PACKAGE_JSON_MEMBER", "LOAD_RAW_BYTES",
     "RENDER_MARKDOWN_TEMPLATE", "SET_DIFFERENCE", "SHA256_BYTES",
     "SUM_INTEGER", "TABLE_TO_SET", "VALIDATE_ENUM",
     "VALIDATE_FAMILY_MAPPING", "VALIDATE_PARENT_EDGE_IDENTITY",
@@ -64,6 +65,7 @@ RESOURCE_PRIMITIVES = {
 }
 LOADER_PARAMETERS = {
     "BUILD_PACKAGE_TREE": (), "LOAD_CSV_TYPED": (), "LOAD_JSON_TYPED": (),
+    "LOAD_VALIDATED_FUTURE_PACKAGE_JSON_MEMBER": (),
     "LOAD_RAW_BYTES": (), "LOAD_EXTERNAL_ATTESTATION": (),
     "LOAD_COMPARATIVE_SNAPSHOT": ("member_role",),
     "LOAD_VALIDATED_MANIFEST_TREE": (),
@@ -179,7 +181,7 @@ def test_registry_public_api_and_signatures_are_exact() -> None:
 def test_primitive_id_inventory_is_exact() -> None:
     domain, _ = _modules()
     assert _enum_values(domain.PrimitiveId) == PRIMITIVE_IDS
-    assert len(domain.PrimitiveId.__members__) == 32
+    assert len(domain.PrimitiveId.__members__) == 33
 
 
 def test_registry_order_version_and_identity_are_exact() -> None:
@@ -270,7 +272,7 @@ def test_registry_parameter_inventories_match_authority() -> None:
         for contract in registry.get_primitive_contracts()
     }
     assert observed == expected
-    assert len(observed) == 32
+    assert len(observed) == 33
 
 
 def test_loader_parameter_supersession_is_exact() -> None:
@@ -391,7 +393,7 @@ def test_static_transcription_matches_frozen_authority_inventory() -> None:
     authority = _authority()
     contracts = registry.get_primitive_contracts()
     assert authority["primitive_order"] == [contract.primitive_id.value for contract in contracts]
-    assert authority["coverage"]["primitive_contracts"] == len(contracts) == 32
+    assert authority["coverage"]["primitive_contracts"] == len(contracts) == 33
     assert all(contract.contract_version == 1 for contract in contracts)
     assert authority["coverage"]["historical_parameter_properties_accounted"] == 48
 
@@ -589,7 +591,7 @@ def test_canonical_projection_covers_all_thirty_two_contracts_and_all_fields() -
     _, registry = _modules()
     authority = _transcription_authority()
     projections = tuple(registry._canonical_contract_projection(contract) for contract in registry.get_primitive_contracts())
-    assert len(projections) == 32
+    assert len(projections) == 33
     assert all(tuple(item[0] for item in projection) == tuple(authority["canonical_projection_contract"]["fields"])
                for projection in projections)
     assert json.dumps(projections, sort_keys=True)
@@ -936,7 +938,7 @@ def test_second_red_complete_transcription_coverage_counts() -> None:
         parameter.authority_reference.symbol for parameter in parameters
         if parameter.authority_reference is not None
     }
-    assert (len(contracts), len(parameters), len(generics), len({entry.raw_entry for entry in generics}), len(authority_symbols)) == (32, 36, 30, 23, 15)
+    assert (len(contracts), len(parameters), len(generics), len({entry.raw_entry for entry in generics}), len(authority_symbols)) == (33, 36, 30, 23, 15)
 
 
 # Third-remediation RED: prove semantic validation remains independent of the
@@ -1397,3 +1399,84 @@ def test_load_validated_manifest_tree_contract_is_exact() -> None:
         "MANIFEST_SELF_EXCLUDED",
         "NO_PACKAGE_TREE_COMPARISON",
     )
+
+
+# A7 future-package JSON-member loader RED boundary.
+
+
+def test_future_package_json_member_loader_primitive_id_exists() -> None:
+    from src.research.temporal_stability.primitive_contract_domain import (
+        PrimitiveId,
+    )
+
+    assert hasattr(
+        PrimitiveId,
+        "LOAD_VALIDATED_FUTURE_PACKAGE_JSON_MEMBER",
+    )
+
+
+def test_future_package_json_member_loader_contract_is_exact() -> None:
+    from src.research.temporal_stability.primitive_contract_domain import (
+        ExecutionValueKind,
+        PrimitiveId,
+        TypeConstructor,
+    )
+    from src.research.temporal_stability.primitive_contract_registry import (
+        get_primitive_contract,
+    )
+
+    primitive_id = PrimitiveId.LOAD_VALIDATED_FUTURE_PACKAGE_JSON_MEMBER
+    contract = get_primitive_contract(primitive_id)
+
+    assert contract.primitive_id is primitive_id
+
+    assert len(contract.ordered_input_contracts) == 1
+    input_contract = contract.ordered_input_contracts[0]
+
+    assert input_contract.ordinal == 1
+    assert input_contract.variadic is False
+    assert input_contract.minimum_arity == 1
+    assert input_contract.maximum_arity == 1
+    assert len(input_contract.accepted_types) == 1
+
+    accepted = input_contract.accepted_types[0]
+
+    assert accepted.constructor is TypeConstructor.EXACT
+    assert (
+        accepted.execution_kind
+        is ExecutionValueKind.VALIDATED_FUTURE_PACKAGE_OBSERVATION
+    )
+    assert accepted.arguments == ()
+    assert accepted.generic_symbol is None
+    assert accepted.specialization is None
+
+    output = contract.output_contract.output_type
+
+    assert output.constructor is TypeConstructor.EXACT
+    assert output.execution_kind is ExecutionValueKind.JSON_OBJECT
+
+
+def test_load_json_typed_remains_physical_json_only() -> None:
+    from src.research.temporal_stability.primitive_contract_domain import (
+        ExecutionValueKind,
+        TypeConstructor,
+    )
+    from src.research.temporal_stability.primitive_contract_registry import (
+        get_primitive_contract,
+    )
+
+    contract = get_primitive_contract("LOAD_JSON_TYPED")
+
+    assert len(contract.ordered_input_contracts) == 1
+    accepted_types = contract.ordered_input_contracts[0].accepted_types
+
+    assert len(accepted_types) == 1
+
+    accepted = accepted_types[0]
+
+    assert accepted.constructor is TypeConstructor.EXACT
+    assert (
+        accepted.execution_kind
+        is ExecutionValueKind.VALIDATED_PHYSICAL_DATASET
+    )
+    assert accepted.specialization == "JSON"
