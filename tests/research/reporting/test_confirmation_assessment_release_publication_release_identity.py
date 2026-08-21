@@ -1,4 +1,5 @@
 import importlib
+from types import SimpleNamespace
 
 import pytest
 
@@ -145,3 +146,56 @@ def test_confirmation_assessment_release_publication_release_identity_uses_deter
     )
 
     assert first.release_identity == second.release_identity
+
+
+def test_confirmation_assessment_release_publication_release_identity_rejects_malformed_complete_release_provenance() -> None:
+    attestation_verifier_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_attestation_verifier"
+    )
+    release_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release"
+    )
+    identity_module = importlib.import_module(
+        "src.research.reporting.confirmation_assessment_release_publication_release_identity"
+    )
+
+    attestation_verifier_class = (
+        attestation_verifier_module
+        .ConfirmationAssessmentReleasePublicationAttestationVerifier
+    )
+    forged_attestation_verifier = attestation_verifier_class.__new__(
+        attestation_verifier_class
+    )
+    object.__setattr__(
+        forged_attestation_verifier,
+        "publication_attestation",
+        SimpleNamespace(
+            publication=SimpleNamespace(
+                artifact_release=SimpleNamespace(
+                    finalization=SimpleNamespace(
+                        promotion=SimpleNamespace(
+                            promotion=SimpleNamespace(
+                                execution=SimpleNamespace(
+                                    execution=SimpleNamespace(
+                                        authority=SimpleNamespace(
+                                            release_chain_identity=(
+                                                "not-a-sha256-identity"
+                                            )
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+        ),
+    )
+    release = release_module.ConfirmationAssessmentReleasePublicationRelease(
+        attestation_verifier=forged_attestation_verifier,
+    )
+
+    with pytest.raises(ValueError):
+        identity_module.ConfirmationAssessmentReleasePublicationReleaseIdentity(
+            release=release,
+        )

@@ -91,6 +91,10 @@ class ConfirmationAssessmentReleasePublicationReleaseIdentity:
                     .authority
                     .release_chain_identity
                 )
+                _require_sha256(
+                    canonical_input,
+                    "release_chain_identity",
+                )
 
             elif attestation_verifier is not None:
                 canonical_input = (
