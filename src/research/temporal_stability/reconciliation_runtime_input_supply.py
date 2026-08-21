@@ -15,12 +15,17 @@ from .attested_reconciliation_execution_plan import (
 from .physical_dataset_identity import get_physical_dataset_identity
 from .physical_schema_validation import ValidatedPhysicalDataset
 from .validated_external_attestation import ValidatedExternalAttestation
+from .runtime_observations import (
+    ValidatedRuntimeObservationPair,
+    validate_independent_runtime_observation_pair,
+)
 
 
 __all__ = (
     "VerifiedRuntimeInputSupply",
     "supply_validated_physical_dataset",
     "supply_validated_external_attestation",
+    "supply_validated_runtime_observation_pair",
 )
 
 
@@ -30,6 +35,7 @@ _SUPPLY_VERSION = 1
 _PHYSICAL_CSV_STATE = "VALIDATED_PHYSICAL_CSV_DATASET"
 _PHYSICAL_JSON_STATE = "VALIDATED_PHYSICAL_JSON_DATASET"
 _EXTERNAL_ATTESTATION_STATE = "VALIDATED_EXTERNAL_ATTESTATION"
+_RUNTIME_OBSERVATION_PAIR_STATE = "VALIDATED_RUNTIME_OBSERVATION_PAIR"
 
 
 def _identity(projection: dict[str, object]) -> str:
@@ -64,6 +70,50 @@ def _supply_projection(
     }
 
 
+def _runtime_pair_value_identity(
+    pair: ValidatedRuntimeObservationPair,
+) -> str:
+    if type(pair) is not ValidatedRuntimeObservationPair:
+        raise TypeError(
+            "pair must be an exact ValidatedRuntimeObservationPair"
+        )
+
+    # Re-run the frozen A1 pair contract. P2a does not create pair authority;
+    # it only derives an association identity from already-validated facts.
+    validated = validate_independent_runtime_observation_pair(
+        pair.baseline,
+        pair.independent_rerun,
+    )
+    if validated != pair:
+        raise ValueError("runtime observation pair validation mismatch")
+
+    def observation_projection(observation: object) -> dict[str, object]:
+        authority = observation.authority
+        return {
+            "authority_identity": authority.authority_identity,
+            "entries": [
+                {
+                    "relative_path": entry.relative_path,
+                    "byte_count": entry.byte_count,
+                    "sha256": entry.sha256,
+                }
+                for entry in observation.entries
+            ],
+            "role": observation.role.value,
+            "source_id": observation.source_id,
+        }
+
+    return _identity(
+        {
+            "runtime_observation_pair_value_contract_version": 1,
+            "baseline": observation_projection(pair.baseline),
+            "independent_rerun": observation_projection(
+                pair.independent_rerun
+            ),
+        }
+    )
+
+
 @dataclass(frozen=True)
 class VerifiedRuntimeInputSupply:
     supply_version: int
@@ -72,7 +122,11 @@ class VerifiedRuntimeInputSupply:
     consumer_node_id: str
     input_ordinal: int
     source_binding_identity: str
-    value: ValidatedPhysicalDataset | ValidatedExternalAttestation
+    value: (
+        ValidatedPhysicalDataset
+        | ValidatedExternalAttestation
+        | ValidatedRuntimeObservationPair
+    )
     value_identity: str
     supply_identity: str
     _token: InitVar[object] = None
@@ -111,6 +165,14 @@ class VerifiedRuntimeInputSupply:
             ):
                 raise ValueError(
                     "value_identity does not match external attestation"
+                )
+        elif type(self.value) is ValidatedRuntimeObservationPair:
+            if (
+                _runtime_pair_value_identity(self.value)
+                != self.value_identity
+            ):
+                raise ValueError(
+                    "value_identity does not match runtime observation pair"
                 )
         else:
             raise TypeError(
@@ -330,6 +392,113 @@ def supply_validated_external_attestation(
     return VerifiedRuntimeInputSupply(
         **facts,
         value=attestation,
+        supply_identity=_identity(_supply_projection(**facts)),
+        _token=_SUPPLY_TOKEN,
+    )
+
+def supply_validated_runtime_observation_pair(
+    *,
+    plan: AttestedReconciliationExecutionPlan,
+    reconciliation_id: str,
+    consumer_node_id: str,
+    input_ordinal: int,
+    pair: ValidatedRuntimeObservationPair,
+) -> VerifiedRuntimeInputSupply:
+    if type(plan) is not AttestedReconciliationExecutionPlan:
+        raise TypeError(
+            "plan must be an exact AttestedReconciliationExecutionPlan"
+        )
+    if type(reconciliation_id) is not str or not reconciliation_id:
+        raise TypeError(
+            "reconciliation_id must be a nonempty exact string"
+        )
+    if type(consumer_node_id) is not str or not consumer_node_id:
+        raise TypeError(
+            "consumer_node_id must be a nonempty exact string"
+        )
+    if type(input_ordinal) is not int or input_ordinal <= 0:
+        raise ValueError(
+            "input_ordinal must be a positive exact integer"
+        )
+    if type(pair) is not ValidatedRuntimeObservationPair:
+        raise TypeError(
+            "pair must be an exact ValidatedRuntimeObservationPair"
+        )
+
+    # Re-establish the frozen A1 pair invariant before supply issuance.
+    validated = validate_independent_runtime_observation_pair(
+        pair.baseline,
+        pair.independent_rerun,
+    )
+    if validated != pair:
+        raise ValueError("runtime observation pair validation mismatch")
+
+    binding = _resolve_source_binding(
+        plan,
+        reconciliation_id,
+        consumer_node_id,
+        input_ordinal,
+    )
+
+    if binding.expected_state_kind != _RUNTIME_OBSERVATION_PAIR_STATE:
+        raise ValueError(
+            "source binding does not require a runtime observation pair"
+        )
+
+    expected_members = {
+        "S08": ("BASELINE",),
+        "S09": ("INDEPENDENT_RERUN",),
+    }
+
+    expected_member = expected_members.get(binding.source_contract_id)
+    if expected_member is None:
+        raise ValueError(
+            "runtime observation pair source contract is unsupported"
+        )
+
+    if binding.required_members != expected_member:
+        raise ValueError(
+            "runtime observation pair member binding mismatch"
+        )
+
+    required_fields = frozenset(
+        ("relative_path", "bytes", "sha256", "run_identity")
+    )
+    if frozenset(binding.required_fields) != required_fields:
+        raise ValueError(
+            "runtime observation pair field binding mismatch"
+        )
+
+    if pair.baseline.source_id != "S08":
+        raise ValueError("runtime observation baseline source mismatch")
+    if pair.independent_rerun.source_id != "S09":
+        raise ValueError("runtime observation rerun source mismatch")
+
+    if binding.source_contract_id == "S08":
+        selected = pair.baseline
+    else:
+        selected = pair.independent_rerun
+
+    if selected.source_id != binding.source_contract_id:
+        raise ValueError(
+            "runtime observation source does not match binding"
+        )
+
+    value_identity = _runtime_pair_value_identity(pair)
+
+    facts = {
+        "supply_version": _SUPPLY_VERSION,
+        "plan_identity": plan.plan_identity,
+        "reconciliation_id": reconciliation_id,
+        "consumer_node_id": consumer_node_id,
+        "input_ordinal": input_ordinal,
+        "source_binding_identity": binding.source_binding_identity,
+        "value_identity": value_identity,
+    }
+
+    return VerifiedRuntimeInputSupply(
+        **facts,
+        value=pair,
         supply_identity=_identity(_supply_projection(**facts)),
         _token=_SUPPLY_TOKEN,
     )

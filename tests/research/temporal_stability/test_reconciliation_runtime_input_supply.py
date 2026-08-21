@@ -33,12 +33,20 @@ from src.research.temporal_stability.authenticated_external_attestation_bytes im
 from src.research.temporal_stability.validated_external_attestation import (
     validate_external_attestation,
 )
+from src.research.temporal_stability.runtime_observations import (
+    ValidatedRuntimeObservationPair,
+    validate_independent_runtime_observation_pair,
+)
+from tests.research.temporal_stability.test_runtime_observations import (
+    _valid_runtime_pair_members,
+)
 
 
 PUBLIC_API = (
     "VerifiedRuntimeInputSupply",
     "supply_validated_physical_dataset",
     "supply_validated_external_attestation",
+    "supply_validated_runtime_observation_pair",
 )
 
 
@@ -280,3 +288,101 @@ def test_equivalent_json_source_supplies_have_deterministic_identity() -> None:
         _valid_json_supply().supply_identity
         == _valid_json_supply().supply_identity
     )
+
+
+def _validated_runtime_pair() -> ValidatedRuntimeObservationPair:
+    baseline, rerun = _valid_runtime_pair_members()
+
+    return validate_independent_runtime_observation_pair(
+        baseline,
+        rerun,
+    )
+
+
+def _valid_runtime_pair_supply(
+    *,
+    source_id: str = "S08",
+):
+    if source_id == "S08":
+        node_id = "n01_load_comparative_snapshot"
+    elif source_id == "S09":
+        node_id = "n02_load_comparative_snapshot"
+    else:
+        raise AssertionError("unsupported runtime pair test source")
+
+    return _module().supply_validated_runtime_observation_pair(
+        plan=_plan(),
+        reconciliation_id="RECON_010",
+        consumer_node_id=node_id,
+        input_ordinal=1,
+        pair=_validated_runtime_pair(),
+    )
+
+
+def test_valid_runtime_pair_supply_is_bound_to_baseline_a9_input() -> None:
+    supply = _valid_runtime_pair_supply(source_id="S08")
+
+    assert supply.plan_identity == _plan().plan_identity
+    assert supply.reconciliation_id == "RECON_010"
+    assert supply.consumer_node_id == "n01_load_comparative_snapshot"
+    assert supply.input_ordinal == 1
+    assert type(supply.value) is ValidatedRuntimeObservationPair
+    assert supply.value.baseline.source_id == "S08"
+    assert supply.value.independent_rerun.source_id == "S09"
+    assert supply.value_identity.startswith("sha256:")
+    assert supply.supply_identity.startswith("sha256:")
+
+
+def test_valid_runtime_pair_supply_is_bound_to_rerun_a9_input() -> None:
+    supply = _valid_runtime_pair_supply(source_id="S09")
+
+    assert supply.reconciliation_id == "RECON_010"
+    assert supply.consumer_node_id == "n02_load_comparative_snapshot"
+    assert supply.input_ordinal == 1
+    assert type(supply.value) is ValidatedRuntimeObservationPair
+
+
+def test_runtime_pair_supply_identity_distinguishes_exact_a9_binding() -> None:
+    baseline = _valid_runtime_pair_supply(source_id="S08")
+    rerun = _valid_runtime_pair_supply(source_id="S09")
+
+    assert baseline.value_identity == rerun.value_identity
+    assert baseline.supply_identity != rerun.supply_identity
+
+
+def test_runtime_pair_supply_rejects_replay_onto_physical_binding() -> None:
+    with pytest.raises(ValueError):
+        _module().supply_validated_runtime_observation_pair(
+            plan=_plan(),
+            reconciliation_id="RECON_005",
+            consumer_node_id="n01_load_csv_typed",
+            input_ordinal=1,
+            pair=_validated_runtime_pair(),
+        )
+
+
+def test_runtime_pair_supply_rejects_wrong_input_type() -> None:
+    with pytest.raises(TypeError):
+        _module().supply_validated_runtime_observation_pair(
+            plan=_plan(),
+            reconciliation_id="RECON_010",
+            consumer_node_id="n01_load_comparative_snapshot",
+            input_ordinal=1,
+            pair=object(),
+        )
+
+
+def test_runtime_pair_value_identity_is_deterministic() -> None:
+    first = _valid_runtime_pair_supply(source_id="S08")
+    second = _valid_runtime_pair_supply(source_id="S08")
+
+    assert first.value_identity == second.value_identity
+    assert first.supply_identity == second.supply_identity
+
+
+def test_issued_runtime_pair_supply_rejects_value_identity_mutation() -> None:
+    with pytest.raises((TypeError, ValueError)):
+        replace(
+            _valid_runtime_pair_supply(source_id="S08"),
+            value_identity="sha256:" + "0" * 64,
+        )
