@@ -27,6 +27,9 @@ def test_confirmation_execution_runner_full_flow() -> None:
             return "publication-result"
 
     class Release:
+        class authority:
+            release_chain_identity = "sha256:" + "4" * 64
+
         def execute(self, value):
             calls.append("release")
             return "release-result"

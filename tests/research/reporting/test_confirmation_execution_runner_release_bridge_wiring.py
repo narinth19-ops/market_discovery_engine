@@ -21,7 +21,8 @@ def test_confirmation_execution_runner_builds_release_bridge() -> None:
             calls.append(
                 (
                     "bridge",
-                    kwargs["execution_package"],
+                    kwargs["package"],
+                    kwargs["release_identity"],
                 )
             )
             return "execution-bridge"
@@ -41,6 +42,9 @@ def test_confirmation_execution_runner_builds_release_bridge() -> None:
             return value
 
     class Release:
+        class authority:
+            release_chain_identity = "sha256:" + "d" * 64
+
         def execute(self, value):
             return value
 
@@ -74,6 +78,7 @@ def test_confirmation_execution_runner_builds_release_bridge() -> None:
         (
             "bridge",
             "execution-package",
+            "sha256:" + "d" * 64,
         ),
         (
             "adapter",

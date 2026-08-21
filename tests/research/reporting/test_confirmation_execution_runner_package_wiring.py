@@ -33,6 +33,9 @@ def test_confirmation_execution_runner_builds_execution_package() -> None:
             return "publication-result"
 
     class Release:
+        class authority:
+            release_chain_identity = "sha256:" + "d" * 64
+
         def execute(self, value):
             calls.append(
                 (
@@ -51,7 +54,7 @@ def test_confirmation_execution_runner_builds_execution_package() -> None:
 
     class BridgeBuilder:
         def build(self, **kwargs):
-            return kwargs["execution_package"]
+            return kwargs["package"]
 
 
     class Adapter:

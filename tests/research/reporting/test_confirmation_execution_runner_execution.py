@@ -35,7 +35,7 @@ class _FakeDependency:
 
 class _FakeBridgeBuilder:
     def build(self, **kwargs):
-        return kwargs["execution_package"]
+        return kwargs["package"]
 
 
 class _FakeReleaseAdapter:
@@ -54,6 +54,9 @@ class _FakePublicationExecution:
 
 
 class _FakeReleaseExecution:
+    class authority:
+        release_chain_identity = "sha256:" + "4" * 64
+
     def execute(self, *, bridge):
         return f"release:{value}"
 

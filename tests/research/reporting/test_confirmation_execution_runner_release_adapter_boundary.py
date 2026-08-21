@@ -39,6 +39,9 @@ def test_confirmation_execution_runner_delegates_release_execution_only_through_
             return value
 
     class Release:
+        class authority:
+            release_chain_identity = "sha256:" + "4" * 64
+
         def execute(self, value):
             calls.append(
                 (

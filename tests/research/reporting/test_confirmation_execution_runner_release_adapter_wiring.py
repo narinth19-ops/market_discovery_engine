@@ -39,6 +39,9 @@ def test_confirmation_execution_runner_uses_release_adapter() -> None:
             return value
 
     class Release:
+        class authority:
+            release_chain_identity = "sha256:" + "4" * 64
+
         def execute(self, value):
             return value
 

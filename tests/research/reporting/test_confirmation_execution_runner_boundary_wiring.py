@@ -70,6 +70,9 @@ def test_confirmation_execution_runner_builds_boundary_before_package() -> None:
             return "execution-package"
 
     class Passthrough:
+        class authority:
+            release_chain_identity = "sha256:" + "4" * 64
+
         def execute(self, *args, **kwargs):
             return "ok"
 
