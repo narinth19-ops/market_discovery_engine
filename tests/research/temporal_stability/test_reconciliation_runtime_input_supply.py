@@ -10,12 +10,21 @@ import pytest
 from tests.research.temporal_stability._test_physical_factory import (
     make_validated_physical_dataset,
 )
+from tests.research.temporal_stability.physical_schema_fixture_factory import (
+    build_minimal_valid_bytes,
+)
+from tests.research.temporal_stability.test_physical_schema_validation import (
+    _authority as make_physical_authority,
+)
 from tests.research.temporal_stability.test_attested_reconciliation_execution_plan import (
     _build as build_attested_execution_plan,
 )
 
 from src.research.temporal_stability.physical_dataset_identity import (
     get_physical_dataset_identity,
+)
+from src.research.temporal_stability.physical_schema_validation import (
+    validate_physical_schema,
 )
 
 from src.research.temporal_stability.authenticated_external_attestation_bytes import (
@@ -203,3 +212,71 @@ def test_issued_external_attestation_supply_rejects_identity_mutation() -> None:
             _valid_external_attestation_supply(),
             value_identity="sha256:" + "0" * 64,
         )
+
+
+def _validated_json_dataset(source_id: str = "S13"):
+    raw_bytes = build_minimal_valid_bytes(source_id)
+
+    dataset = validate_physical_schema(
+        make_physical_authority(
+            source_id,
+            raw_bytes,
+        )
+    )
+
+    assert dataset.format == "JSON"
+
+    return dataset
+
+
+def _valid_json_supply():
+    return _module().supply_validated_physical_dataset(
+        plan=_plan(),
+        reconciliation_id="RECON_015",
+        consumer_node_id="n01_load_json_typed",
+        input_ordinal=1,
+        dataset=_validated_json_dataset("S13"),
+    )
+
+
+def test_valid_json_source_supply_is_bound_to_exact_a9_input() -> None:
+    supply = _valid_json_supply()
+
+    assert supply.plan_identity == _plan().plan_identity
+    assert supply.reconciliation_id == "RECON_015"
+    assert supply.consumer_node_id == "n01_load_json_typed"
+    assert supply.input_ordinal == 1
+    assert supply.value.source_id == "S13"
+    assert supply.value.format == "JSON"
+    assert supply.value_identity == get_physical_dataset_identity(
+        supply.value
+    )
+
+
+def test_json_source_supply_rejects_dataset_for_different_source_binding() -> None:
+    with pytest.raises(ValueError):
+        _module().supply_validated_physical_dataset(
+            plan=_plan(),
+            reconciliation_id="RECON_015",
+            consumer_node_id="n01_load_json_typed",
+            input_ordinal=1,
+            dataset=_validated_json_dataset("S18"),
+        )
+
+
+def test_json_source_supply_rejects_physical_csv_binding() -> None:
+    with pytest.raises(ValueError):
+        _module().supply_validated_physical_dataset(
+            plan=_plan(),
+            reconciliation_id="RECON_005",
+            consumer_node_id="n01_load_csv_typed",
+            input_ordinal=1,
+            dataset=_validated_json_dataset("S13"),
+        )
+
+
+def test_equivalent_json_source_supplies_have_deterministic_identity() -> None:
+    assert (
+        _valid_json_supply().supply_identity
+        == _valid_json_supply().supply_identity
+    )

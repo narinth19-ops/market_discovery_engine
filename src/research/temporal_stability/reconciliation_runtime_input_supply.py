@@ -28,6 +28,7 @@ _IDENTITY = re.compile(r"sha256:[0-9a-f]{64}\Z")
 _SUPPLY_TOKEN = object()
 _SUPPLY_VERSION = 1
 _PHYSICAL_CSV_STATE = "VALIDATED_PHYSICAL_CSV_DATASET"
+_PHYSICAL_JSON_STATE = "VALIDATED_PHYSICAL_JSON_DATASET"
 _EXTERNAL_ATTESTATION_STATE = "VALIDATED_EXTERNAL_ATTESTATION"
 
 
@@ -191,16 +192,39 @@ def supply_validated_physical_dataset(
         consumer_node_id,
         input_ordinal,
     )
-    if binding.expected_state_kind != _PHYSICAL_CSV_STATE:
-        raise ValueError("source binding does not require a physical CSV dataset")
+    expected_formats = {
+        _PHYSICAL_CSV_STATE: "CSV",
+        _PHYSICAL_JSON_STATE: "JSON",
+    }
+
+    expected_format = expected_formats.get(
+        binding.expected_state_kind
+    )
+
+    if expected_format is None:
+        raise ValueError(
+            "source binding does not require a supported physical dataset"
+        )
+
     if binding.required_members:
-        raise ValueError("physical CSV binding cannot require package members")
+        raise ValueError(
+            "physical dataset binding cannot require package members"
+        )
+
     if dataset.source_id != binding.source_contract_id:
-        raise ValueError("physical dataset source contract does not match binding")
-    if dataset.format != "CSV":
-        raise ValueError("physical dataset format does not match binding")
+        raise ValueError(
+            "physical dataset source contract does not match binding"
+        )
+
+    if dataset.format != expected_format:
+        raise ValueError(
+            "physical dataset format does not match binding"
+        )
+
     if not set(binding.required_fields).issubset(dataset.field_names):
-        raise ValueError("physical dataset lacks required source fields")
+        raise ValueError(
+            "physical dataset lacks required source fields"
+        )
 
     value_identity = get_physical_dataset_identity(dataset)
     facts = {
