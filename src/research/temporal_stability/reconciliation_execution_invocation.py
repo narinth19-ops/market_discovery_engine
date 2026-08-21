@@ -1,0 +1,92 @@
+"""Invocation bridge from A9 reconciliation into A7 primitive execution."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import hashlib
+import json
+import re
+
+from .primitive_execution_runtime import execute_primitive
+from .primitive_execution_evidence import PrimitiveExecutionEvidencePackage
+from .reconciliation_execution_input_projection import (
+    ReconciliationPrimitiveInvocation,
+)
+
+__all__ = (
+    "ReconciliationExecutionReceipt",
+    "execute_reconciliation_invocation",
+)
+
+_IDENTITY = re.compile(r"sha256:[0-9a-f]{64}\Z")
+
+
+def _identity(value: object) -> str:
+    encoded = json.dumps(
+        value,
+        ensure_ascii=False,
+        allow_nan=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return "sha256:" + hashlib.sha256(encoded).hexdigest()
+
+
+@dataclass(frozen=True)
+class ReconciliationExecutionReceipt:
+    invocation_identity: str
+    evidence_identity: str
+    receipt_identity: str
+
+    def __post_init__(self) -> None:
+        for name in (
+            "invocation_identity",
+            "evidence_identity",
+            "receipt_identity",
+        ):
+            value = getattr(self, name)
+            if (
+                type(value) is not str
+                or _IDENTITY.fullmatch(value) is None
+            ):
+                raise ValueError(
+                    f"{name} must be SHA256 identity"
+                )
+
+
+
+def execute_reconciliation_invocation(
+    invocation: ReconciliationPrimitiveInvocation,
+    runtime,
+) -> ReconciliationExecutionReceipt:
+    if type(invocation) is not ReconciliationPrimitiveInvocation:
+        raise TypeError(
+            "invocation must be exact ReconciliationPrimitiveInvocation"
+        )
+
+    evidence = execute_primitive(
+        invocation.primitive_id,
+        invocation.inputs,
+        binding=runtime.binding,
+        dispatch=runtime.dispatch,
+    )
+
+    if type(evidence) is not PrimitiveExecutionEvidencePackage:
+        raise TypeError(
+            "A7 runtime returned invalid execution evidence"
+        )
+
+    evidence_identity = evidence.package_identity
+
+    return ReconciliationExecutionReceipt(
+        invocation_identity=invocation.invocation_identity,
+        evidence_identity=evidence_identity,
+        receipt_identity=_identity(
+            {
+                "invocation_identity": (
+                    invocation.invocation_identity
+                ),
+                "evidence_identity": evidence_identity,
+            }
+        ),
+    )
