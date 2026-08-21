@@ -112,6 +112,22 @@ class ImmutableResearchPublisher:
                 f"{self.output_dir}"
             )
 
+        verified_names = {
+            record.name
+            for record in self._verified
+        }
+        staged_names = {
+            artifact.relative_to(staging_dir).as_posix()
+            for artifact in staging_dir.rglob("*")
+            if artifact.is_file()
+        }
+        unverified_names = staged_names - verified_names
+        if unverified_names:
+            raise ValueError(
+                "publication artifact was not verified: "
+                f"{min(unverified_names)}"
+            )
+
         for record in self._verified:
             artifact = staging_dir / record.name
             if (

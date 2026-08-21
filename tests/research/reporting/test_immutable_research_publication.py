@@ -61,13 +61,14 @@ def test_publisher_reproduces_legacy_package_bytes(
         for name in ("summary.csv", "provenance.json", "manifest.json"):
             (staging / name).write_bytes((legacy / name).read_bytes())
         verified = publisher.verify(
-            ("summary.csv", "provenance.json")
+            ("summary.csv", "provenance.json", "manifest.json")
         )
         result = publisher.promote()
 
     assert tuple(record.name for record in verified) == (
         "summary.csv",
         "provenance.json",
+        "manifest.json",
     )
     assert result.output_dir == published
     assert result.artifacts == verified
@@ -132,3 +133,26 @@ def test_publisher_rejects_escaping_artifact_name(
             match="relative file name",
         ):
             publisher.verify(("../valid.csv",))
+
+
+def test_publisher_rejects_unverified_manifest_mutation_before_promotion(
+    tmp_path: Path,
+) -> None:
+    output = tmp_path / "published"
+    publisher = ImmutableResearchPublisher(output)
+
+    with publisher as staging:
+        (staging / "result.json").write_bytes(b"{}")
+        manifest = staging / "manifest.json"
+        manifest.write_bytes(b'{"version":1}')
+
+        publisher.verify(("result.json",))
+        manifest.write_bytes(b'{"version":2}')
+
+        with pytest.raises(
+            ValueError,
+            match="not verified",
+        ):
+            publisher.promote()
+
+    assert not output.exists()
