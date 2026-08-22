@@ -9,6 +9,9 @@ from src.research.reporting.confirmation_release_authority import (
 from src.research.reporting.confirmation_release_promotion import (
     ConfirmationReleasePromotion,
 )
+from src.research.reporting.confirmation_release_package import (
+    ConfirmationReleasePackage,
+)
 
 from src.research.reporting.confirmation_release_execution_bridge import (
     ConfirmationReleaseExecutionBridge,
@@ -95,7 +98,7 @@ class ConfirmationReleaseExecution:
             promotion,
         )
 
-    def execute(self) -> str:
+    def execute(self) -> ConfirmationReleasePackage:
         if self.bridge is not None:
             verify_confirmation_release_execution_bridge_identity(
                 release_execution_bridge_identity=(
@@ -114,7 +117,7 @@ class ConfirmationReleaseExecution:
 
         if (
             self.authority.release_chain_identity
-            != self.promotion.release_chain_identity
+            != self.promotion.package.release_identity
         ):
             raise ValueError(
                 "confirmation release execution promotion identity mismatch"

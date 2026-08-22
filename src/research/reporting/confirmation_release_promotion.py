@@ -38,7 +38,7 @@ class ConfirmationReleasePromotion:
         *,
         package: ConfirmationReleasePackage | None = None,
         package_identity: str | None = None,
-    ) -> str:
+    ) -> ConfirmationReleasePackage:
         if package is not None and package is not self.package:
             raise ValueError(
                 "release package carrier mismatch"
@@ -63,4 +63,4 @@ class ConfirmationReleasePromotion:
             result_identity=self.package.result_identity,
         )
 
-        return identity
+        return self.package

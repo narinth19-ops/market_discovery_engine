@@ -20,6 +20,9 @@ def test_runner_composes_with_real_release_bridge_builder() -> None:
     from src.research.reporting.confirmation_release_execution import (
         ConfirmationReleaseExecution,
     )
+    from src.research.reporting.confirmation_release_package import (
+        ConfirmationReleasePackage,
+    )
     from src.research.reporting.confirmation_release_promotion import (
         ConfirmationReleasePromotion,
     )

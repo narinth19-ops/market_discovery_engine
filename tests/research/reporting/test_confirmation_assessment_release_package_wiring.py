@@ -19,6 +19,7 @@ def test_confirmation_assessment_release_package_wiring_preserves_source_identit
 
     first = module.build_confirmation_assessment_release_package(
         assessment_release_bridge_identity="sha256:" + "1" * 64,
+        release_execution_bridge_identity="sha256:" + "5" * 64,
         release_attestation_identity="sha256:" + "2" * 64,
         publication_identity="sha256:" + "3" * 64,
         result_identity="sha256:" + "4" * 64,
@@ -26,9 +27,20 @@ def test_confirmation_assessment_release_package_wiring_preserves_source_identit
 
     changed = module.build_confirmation_assessment_release_package(
         assessment_release_bridge_identity="sha256:" + "9" * 64,
+        release_execution_bridge_identity="sha256:" + "5" * 64,
         release_attestation_identity="sha256:" + "2" * 64,
         publication_identity="sha256:" + "3" * 64,
         result_identity="sha256:" + "4" * 64,
+    )
+
+    changed_lineage = (
+        module.build_confirmation_assessment_release_package(
+            assessment_release_bridge_identity="sha256:" + "1" * 64,
+            release_execution_bridge_identity="sha256:" + "6" * 64,
+            release_attestation_identity="sha256:" + "2" * 64,
+            publication_identity="sha256:" + "3" * 64,
+            result_identity="sha256:" + "4" * 64,
+        )
     )
 
     assert (
@@ -39,6 +51,16 @@ def test_confirmation_assessment_release_package_wiring_preserves_source_identit
     assert (
         first.assessment_release_bridge_identity
         == "sha256:" + "1" * 64
+    )
+
+    assert (
+        first.release_execution_bridge_identity
+        == "sha256:" + "5" * 64
+    )
+
+    assert (
+        first.package_identity
+        != changed_lineage.package_identity
     )
 
     assert (
