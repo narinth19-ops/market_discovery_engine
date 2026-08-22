@@ -10,14 +10,12 @@ import re
 from .attested_reconciliation_execution_plan import (
     AttestedReconciliationExecutionPlan,
 )
-from .primitive_execution_evidence import (
-    PrimitiveExecutionEvidencePackage,
+from .reconciliation_execution_invocation import (
+    ReconciliationExecutionReceipt,
+    execute_reconciliation_invocation,
 )
 from .reconciliation_execution_input_projection import (
     project_reconciliation_node_inputs,
-)
-from .reconciliation_execution_invocation import (
-    execute_reconciliation_invocation,
 )
 from .primitive_registry_binding import PrimitiveRegistryBinding
 from .primitive_runtime_dispatch import RuntimeDispatchRegistry
@@ -50,7 +48,7 @@ class ReconciliationExecutionRuntimeReceipt:
     readiness_identity: str
     executed_node_count: int
     node_execution_packages: tuple[
-        PrimitiveExecutionEvidencePackage,
+        ReconciliationExecutionReceipt,
         ...
     ]
     output_bindings: tuple[
@@ -92,7 +90,7 @@ class ReconciliationExecutionRuntimeReceipt:
                 "readiness_identity": self.readiness_identity,
                 "executed_node_count": self.executed_node_count,
                 "node_execution_packages": [
-                    package.package_identity
+                    package.receipt_identity
                     for package in self.node_execution_packages
                 ],
                 "output_bindings": [
