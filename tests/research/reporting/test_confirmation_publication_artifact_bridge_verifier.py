@@ -1,6 +1,10 @@
 import importlib
 import pytest
 
+from src.research.reporting.confirmation_release_package import (
+    ConfirmationReleasePackage,
+)
+
 
 MODULE = (
     "src.research.reporting.confirmation_publication_artifact_bridge_verifier"
@@ -24,10 +28,14 @@ def test_confirmation_publication_artifact_bridge_verifier_accepts_valid_identit
     )
 
     bridge = bridge_module.ConfirmationPublicationArtifactBridge(
+        release_package=ConfirmationReleasePackage(
+            release_execution_bridge_identity="sha256:" + "6" * 64,
+            release_identity="sha256:" + "3" * 64,
+            release_attestation_identity="sha256:" + "7" * 64,
+            publication_identity="sha256:" + "2" * 64,
+            result_identity="sha256:" + "4" * 64,
+        ),
         publication_chain_identity="sha256:" + "1" * 64,
-        publication_identity="sha256:" + "2" * 64,
-        release_identity="sha256:" + "3" * 64,
-        result_identity="sha256:" + "4" * 64,
         artifact_identity="sha256:" + "5" * 64,
     )
 
