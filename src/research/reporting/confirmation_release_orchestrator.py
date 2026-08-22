@@ -40,6 +40,15 @@ class ConfirmationReleaseOrchestrator:
 
     def release(self):
         result = self.execution.execute()
-        return self.publication_orchestrator.publish(
-            result,
-        )
+
+        import inspect
+
+        publish = self.publication_orchestrator.publish
+        parameters = inspect.signature(
+            publish
+        ).parameters
+
+        if parameters:
+            return publish(result)
+
+        return publish()
