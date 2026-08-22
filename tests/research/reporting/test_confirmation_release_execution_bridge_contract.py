@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from src.research.reporting.confirmation_release_package import (
+    ConfirmationReleasePackage,
+)
+
 
 def test_confirmation_release_execution_accepts_release_bridge_contract() -> None:
     from src.research.reporting.confirmation_release_execution import (
@@ -41,8 +45,14 @@ def test_confirmation_release_execution_accepts_release_bridge_contract() -> Non
     )
 
     promotion = ConfirmationReleasePromotion(
-        release_chain_identity="sha256:" + "8" * 64,
-    )
+        package=ConfirmationReleasePackage(
+            release_execution_bridge_identity="sha256:" + "a" * 64,
+            release_identity="sha256:" + "8" * 64,
+            release_attestation_identity="sha256:" + "b" * 64,
+            publication_identity="sha256:" + "c" * 64,
+            result_identity="sha256:" + "d" * 64,
+        ),
+        )
 
     execution = ConfirmationReleaseExecution(
         bridge=release_bridge,

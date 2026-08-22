@@ -40,8 +40,14 @@ def test_runner_composes_with_real_release_bridge_builder() -> None:
             publication_package_identity="sha256:" + "9" * 64,
         ),
         promotion=ConfirmationReleasePromotion(
-            release_chain_identity=release_identity,
-        ),
+            package=ConfirmationReleasePackage(
+                release_execution_bridge_identity="sha256:" + "a" * 64,
+                release_identity=release_identity,
+                release_attestation_identity="sha256:" + "b" * 64,
+                publication_identity="sha256:" + "c" * 64,
+                result_identity="sha256:" + "d" * 64,
+            ),
+            ),
     )
 
     class Runtime:

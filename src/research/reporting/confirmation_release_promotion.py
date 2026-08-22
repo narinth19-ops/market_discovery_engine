@@ -2,29 +2,65 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from src.research.reporting.confirmation_release_package import (
+    ConfirmationReleasePackage,
+)
+from src.research.reporting.confirmation_release_package_verifier import (
+    verify_confirmation_release_package_identity,
+)
+
 
 @dataclass(frozen=True)
 class ConfirmationReleasePromotion:
-    release_chain_identity: str
+    package: ConfirmationReleasePackage
 
     def __init__(
         self,
         *,
-        release_chain_identity: str,
+        package: ConfirmationReleasePackage,
     ) -> None:
         if not isinstance(
-            release_chain_identity,
-            str,
+            package,
+            ConfirmationReleasePackage,
         ):
             raise TypeError(
-                "release_chain_identity must be str"
+                "package must be ConfirmationReleasePackage"
             )
 
         object.__setattr__(
             self,
-            "release_chain_identity",
-            release_chain_identity,
+            "package",
+            package,
         )
 
-    def promote(self) -> str:
-        return self.release_chain_identity
+    def promote(
+        self,
+        *,
+        package: ConfirmationReleasePackage | None = None,
+        package_identity: str | None = None,
+    ) -> str:
+        if package is not None and package is not self.package:
+            raise ValueError(
+                "release package carrier mismatch"
+            )
+
+        identity = (
+            package_identity
+            if package_identity is not None
+            else self.package.package_identity
+        )
+
+        verify_confirmation_release_package_identity(
+            package_identity=identity,
+            release_execution_bridge_identity=(
+                self.package.release_execution_bridge_identity
+            ),
+            release_identity=self.package.release_identity,
+            release_attestation_identity=(
+                self.package.release_attestation_identity
+            ),
+            publication_identity=self.package.publication_identity,
+            result_identity=self.package.result_identity,
+        )
+
+        return identity
