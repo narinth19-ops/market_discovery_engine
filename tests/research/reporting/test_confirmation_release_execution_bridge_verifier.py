@@ -24,6 +24,7 @@ def test_confirmation_release_execution_bridge_verifier_accepts_valid_identity()
         execution_package_identity="sha256:" + "1" * 64,
         execution_identity="sha256:" + "2" * 64,
         result_identity="sha256:" + "3" * 64,
+        publication_result=("artifact.json",),
         release_identity="sha256:" + "4" * 64,
     )
 
@@ -62,6 +63,7 @@ def test_confirmation_release_execution_bridge_verifier_rejects_identity_mutatio
         execution_package_identity="sha256:" + "1" * 64,
         execution_identity="sha256:" + "2" * 64,
         result_identity="sha256:" + "3" * 64,
+        publication_result=("artifact.json",),
         release_identity="sha256:" + "4" * 64,
     )
 

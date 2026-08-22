@@ -85,6 +85,7 @@ def test_confirmation_release_execution_rejects_release_identity_mismatch() -> N
         execution_package_identity="sha256:" + "1" * 64,
         execution_identity="sha256:" + "2" * 64,
         result_identity="sha256:" + "3" * 64,
+        publication_result=("artifact.json",),
         release_identity="sha256:" + "4" * 64,
     )
 

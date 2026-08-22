@@ -38,6 +38,7 @@ def test_confirmation_release_execution_bridge_accepts_valid_bridge() -> None:
         execution_package_identity="sha256:" + "1" * 64,
         execution_identity="sha256:" + "2" * 64,
         result_identity="sha256:" + "3" * 64,
+        publication_result=("artifact.json",),
         release_identity="sha256:" + "4" * 64,
     )
 
@@ -60,6 +61,7 @@ def test_confirmation_release_execution_bridge_has_identity() -> None:
         execution_package_identity="sha256:" + "1" * 64,
         execution_identity="sha256:" + "2" * 64,
         result_identity="sha256:" + "3" * 64,
+        publication_result=("artifact.json",),
         release_identity="sha256:" + "4" * 64,
     )
 
@@ -84,6 +86,7 @@ def test_confirmation_release_execution_bridge_identity_changes_when_bridge_chan
         execution_package_identity="sha256:" + "1" * 64,
         execution_identity="sha256:" + "2" * 64,
         result_identity="sha256:" + "3" * 64,
+        publication_result=("artifact.json",),
         release_identity="sha256:" + "4" * 64,
     )
 
@@ -91,6 +94,7 @@ def test_confirmation_release_execution_bridge_identity_changes_when_bridge_chan
         execution_package_identity="sha256:" + "9" * 64,
         execution_identity="sha256:" + "2" * 64,
         result_identity="sha256:" + "3" * 64,
+        publication_result=("artifact.json",),
         release_identity="sha256:" + "4" * 64,
     )
 
