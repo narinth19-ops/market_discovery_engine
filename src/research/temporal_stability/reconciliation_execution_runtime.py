@@ -25,6 +25,7 @@ from .reconciliation_execution_input_projection import (
 from .reconciliation_runtime_input_supply import (
     VerifiedRuntimeInputSupply,
 )
+from .primitive_execution_runtime import PrimitiveExecutionRuntime
 from .primitive_registry_binding import PrimitiveRegistryBinding
 from .primitive_runtime_dispatch import RuntimeDispatchRegistry
 
@@ -143,14 +144,10 @@ def execute_reconciliation_plan(
     packages = []
     outputs = []
 
-    runtime = type(
-        "ReconciliationInvocationRuntime",
-        (),
-        {
-            "binding": binding,
-            "dispatch": dispatch,
-        },
-    )()
+    runtime = PrimitiveExecutionRuntime(
+        binding=binding,
+        dispatch=dispatch,
+    )
 
     for node in plan.nodes:
         invocation = project_reconciliation_node_inputs(

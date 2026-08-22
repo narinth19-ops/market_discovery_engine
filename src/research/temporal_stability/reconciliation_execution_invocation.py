@@ -7,7 +7,10 @@ import hashlib
 import json
 import re
 
-from .primitive_execution_runtime import execute_primitive
+from .primitive_execution_runtime import (
+    PrimitiveExecutionRuntime,
+    execute_primitive,
+)
 from .primitive_execution_evidence import PrimitiveExecutionEvidencePackage
 from .reconciliation_execution_input_projection import (
     ReconciliationPrimitiveInvocation,
@@ -57,11 +60,15 @@ class ReconciliationExecutionReceipt:
 
 def execute_reconciliation_invocation(
     invocation: ReconciliationPrimitiveInvocation,
-    runtime,
+    runtime: PrimitiveExecutionRuntime,
 ) -> ReconciliationExecutionReceipt:
     if type(invocation) is not ReconciliationPrimitiveInvocation:
         raise TypeError(
             "invocation must be exact ReconciliationPrimitiveInvocation"
+        )
+    if type(runtime) is not PrimitiveExecutionRuntime:
+        raise TypeError(
+            "runtime must be an exact PrimitiveExecutionRuntime"
         )
 
     evidence = execute_primitive(
