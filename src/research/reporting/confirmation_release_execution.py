@@ -17,6 +17,9 @@ from src.research.reporting.confirmation_release_execution_bridge import (
 from src.research.reporting.confirmation_release_authority_verifier import (
     verify_confirmation_release_authority_identity,
 )
+from src.research.reporting.confirmation_release_execution_bridge_verifier import (
+    verify_confirmation_release_execution_bridge_identity,
+)
 
 
 @dataclass(frozen=True)
@@ -63,6 +66,17 @@ class ConfirmationReleaseExecution:
                 "promotion must be ConfirmationReleasePromotion"
             )
 
+        if (
+            bridge is not None
+            and not isinstance(
+                bridge,
+                ConfirmationReleaseExecutionBridge,
+            )
+        ):
+            raise TypeError(
+                "bridge must be ConfirmationReleaseExecutionBridge"
+            )
+
         object.__setattr__(
             self,
             "bridge",
@@ -83,6 +97,13 @@ class ConfirmationReleaseExecution:
 
     def execute(self) -> str:
         if self.bridge is not None:
+            verify_confirmation_release_execution_bridge_identity(
+                release_execution_bridge_identity=(
+                    self.bridge.release_execution_bridge_identity
+                ),
+                bridge_identity=self.bridge.bridge.bridge_identity,
+            )
+
             if (
                 self.bridge.bridge.release_identity
                 != self.authority.release_chain_identity
