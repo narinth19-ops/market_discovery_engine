@@ -114,3 +114,55 @@ def test_confirmation_execution_package_builder_rejects_invalid_boundary() -> No
     raise AssertionError(
         "builder must reject invalid boundary"
     )
+
+
+def test_confirmation_execution_package_builder_enforces_identity_verification(
+    monkeypatch,
+) -> None:
+    from src.research.reporting.confirmation_execution_package_builder import (
+        ConfirmationExecutionPackageBuilder,
+    )
+    from src.research.reporting.confirmation_execution_boundary import (
+        ConfirmationExecutionBoundary,
+    )
+    from src.research.reporting.confirmation_execution_runtime import (
+        ConfirmationExecutionRuntime,
+    )
+
+    called = False
+
+    def fake_verify(**kwargs):
+        nonlocal called
+        called = True
+        return kwargs["package_identity"]
+
+    monkeypatch.setattr(
+        "src.research.reporting.confirmation_execution_package_builder.verify_confirmation_execution_package_identity",
+        fake_verify,
+    )
+
+    result = ConfirmationExecutionRuntime().execute(
+        candidate_manifest_identity="sha256:" + "1" * 64,
+        execution_contract_identity="sha256:" + "2" * 64,
+        future_input_identity="sha256:" + "3" * 64,
+    )
+
+    boundary = ConfirmationExecutionBoundary(
+        candidate_manifest_identity=(
+            result.candidate_manifest_identity
+        ),
+        execution_contract_identity=(
+            result.execution_contract_identity
+        ),
+        future_input_identity=(
+            result.future_input_identity
+        ),
+        result_identity=result.result_identity,
+    )
+
+    ConfirmationExecutionPackageBuilder().build(
+        result=result,
+        boundary=boundary,
+    )
+
+    assert called is True

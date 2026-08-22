@@ -8,6 +8,10 @@ from src.research.reporting.confirmation_execution_package import (
     ConfirmationExecutionPackage,
 )
 
+from src.research.reporting.confirmation_execution_package_verifier import (
+    verify_confirmation_execution_package_identity,
+)
+
 from src.research.reporting.confirmation_execution_runtime import (
     ConfirmationExecutionResult,
 )
@@ -37,7 +41,7 @@ class ConfirmationExecutionPackageBuilder:
                 "boundary must be ConfirmationExecutionBoundary"
             )
 
-        return ConfirmationExecutionPackage(
+        package = ConfirmationExecutionPackage(
             candidate_manifest_identity=(
                 result.candidate_manifest_identity
             ),
@@ -57,3 +61,27 @@ class ConfirmationExecutionPackageBuilder:
                 result.result_identity
             ),
         )
+
+        verify_confirmation_execution_package_identity(
+            package_identity=package.package_identity,
+            candidate_manifest_identity=(
+                package.candidate_manifest_identity
+            ),
+            execution_contract_identity=(
+                package.execution_contract_identity
+            ),
+            execution_identity=(
+                package.execution_identity
+            ),
+            future_input_identity=(
+                package.future_input_identity
+            ),
+            execution_boundary_identity=(
+                package.execution_boundary_identity
+            ),
+            result_identity=(
+                package.result_identity
+            ),
+        )
+
+        return package
