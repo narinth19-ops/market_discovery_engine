@@ -74,4 +74,26 @@ class ConfirmationReleaseOrchestrator:
                 "release orchestrator result identity mismatch"
             )
 
+        execution_artifact_identity = getattr(
+            result,
+            "artifact_identity",
+            None,
+        )
+
+        publication_artifact_identity = getattr(
+            published,
+            "artifact_identity",
+            None,
+        )
+
+        if (
+            execution_artifact_identity is not None
+            and publication_artifact_identity is not None
+            and execution_artifact_identity
+            != publication_artifact_identity
+        ):
+            raise ValueError(
+                "release orchestrator artifact identity mismatch"
+            )
+
         return published
