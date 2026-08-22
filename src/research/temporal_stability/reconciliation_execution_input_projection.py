@@ -9,6 +9,12 @@ import re
 
 from .attested_reconciliation_execution_plan import (
     AuthorityValueInputBinding,
+    CanonicalBooleanValue,
+    CanonicalIntegerValue,
+    CanonicalMappingValue,
+    CanonicalNullValue,
+    CanonicalSequenceValue,
+    CanonicalUtf8StringValue,
     ReconciliationExecutionNode,
     SourceInputBinding,
     TypedLiteralInputBinding,
@@ -40,11 +46,47 @@ def _identity(value: object) -> str:
     return "sha256:" + hashlib.sha256(encoded).hexdigest()
 
 
-def _canonical_value(value: object) -> object:
-    if hasattr(value, "__dict__"):
-        return repr(value)
+def _project_identity_value(value: object) -> object:
+    if type(value) is CanonicalNullValue:
+        return {"type": "NULL"}
+    if type(value) is CanonicalBooleanValue:
+        return {"type": "BOOLEAN", "value": value.value}
+    if type(value) is CanonicalIntegerValue:
+        return {"type": "INTEGER", "value": value.value}
+    if type(value) is CanonicalUtf8StringValue:
+        return {"type": "UTF8_STRING", "value": value.value}
+    if type(value) is CanonicalSequenceValue:
+        return {
+            "type": "SEQUENCE",
+            "items": [
+                _project_identity_value(item)
+                for item in value.items
+            ],
+        }
+    if type(value) is CanonicalMappingValue:
+        return {
+            "type": "MAPPING",
+            "entries": [
+                {
+                    "key": key,
+                    "value": _project_identity_value(item),
+                }
+                for key, item in value.entries
+            ],
+        }
+    raise TypeError("unsupported canonical input identity projection")
 
-    return value
+
+def _tagged_identity_value(
+    kind: str,
+    **values: object,
+) -> CanonicalMappingValue:
+    return CanonicalMappingValue(
+        (
+            ("kind", CanonicalUtf8StringValue(kind)),
+            *tuple(values.items()),
+        )
+    )
 
 
 @dataclass(frozen=True)
@@ -52,6 +94,7 @@ class ReconciliationPrimitiveInvocation:
     primitive_id: PrimitiveId
     node_id: str
     inputs: tuple[object, ...]
+    input_identity_projection: tuple[object, ...]
     invocation_identity: str
 
     def __post_init__(self) -> None:
@@ -70,6 +113,16 @@ class ReconciliationPrimitiveInvocation:
                 "inputs must be exact tuple"
             )
 
+        if type(self.input_identity_projection) is not tuple:
+            raise TypeError(
+                "input_identity_projection must be exact tuple"
+            )
+
+        projected_inputs = [
+            _project_identity_value(value)
+            for value in self.input_identity_projection
+        ]
+
         if (
             type(self.invocation_identity) is not str
             or _IDENTITY.fullmatch(
@@ -84,10 +137,7 @@ class ReconciliationPrimitiveInvocation:
             {
                 "primitive_id": self.primitive_id.value,
                 "node_id": self.node_id,
-                "inputs": [
-                    _canonical_value(value)
-                    for value in self.inputs
-                ],
+                "input_identity_projection": projected_inputs,
             }
         )
 
@@ -118,7 +168,8 @@ def project_reconciliation_node_inputs(
             "prior_outputs must be exact tuple"
         )
 
-    values: list[object] = []
+    execution_values: list[object] = []
+    identity_values: list[object] = []
 
     for binding in node.ordered_inputs:
 
@@ -153,14 +204,41 @@ def project_reconciliation_node_inputs(
                     "source supply binding mismatch"
                 )
 
-            values.append(selected.value)
+            execution_values.append(selected.value)
+            identity_values.append(
+                _tagged_identity_value(
+                    "SOURCE",
+                    value_identity=CanonicalUtf8StringValue(
+                        selected.value_identity
+                    ),
+                )
+            )
 
         elif type(binding) is TypedLiteralInputBinding:
-            values.append(binding.value)
+            execution_values.append(binding.value)
+            identity_values.append(
+                _tagged_identity_value(
+                    "TYPED_LITERAL",
+                    declared_type=CanonicalUtf8StringValue(
+                        binding.declared_type
+                    ),
+                    value=binding.value,
+                )
+            )
 
         elif type(binding) is AuthorityValueInputBinding:
-            values.append(
+            execution_values.append(
                 binding.payload_projection_identity
+            )
+            identity_values.append(
+                _tagged_identity_value(
+                    "AUTHORITY_VALUE",
+                    payload_projection_identity=(
+                        CanonicalUtf8StringValue(
+                            binding.payload_projection_identity
+                        )
+                    ),
+                )
             )
 
         else:
@@ -171,15 +249,16 @@ def project_reconciliation_node_inputs(
     facts = {
         "primitive_id": node.primitive_id.value,
         "node_id": node.node_id,
-        "inputs": [
-            _canonical_value(value)
-            for value in values
+        "input_identity_projection": [
+            _project_identity_value(value)
+            for value in identity_values
         ],
     }
 
     return ReconciliationPrimitiveInvocation(
         primitive_id=node.primitive_id,
         node_id=node.node_id,
-        inputs=tuple(values),
+        inputs=tuple(execution_values),
+        input_identity_projection=tuple(identity_values),
         invocation_identity=_identity(facts),
     )

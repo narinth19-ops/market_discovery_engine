@@ -216,9 +216,9 @@ def test_invocation_identity_does_not_gain_supply_identity_contract() -> None:
         {
             "primitive_id": node.primitive_id.value,
             "node_id": node.node_id,
-            "inputs": [
-                projection._canonical_value(value)
-                for value in invocation.inputs
+            "input_identity_projection": [
+                projection._project_identity_value(value)
+                for value in invocation.input_identity_projection
             ],
         }
     )

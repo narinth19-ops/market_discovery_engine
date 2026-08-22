@@ -44,7 +44,7 @@ def test_invocation_carrier_is_frozen() -> None:
         {
             "primitive_id": next(iter(PrimitiveId)).value,
             "node_id": "node",
-            "inputs": [],
+            "input_identity_projection": [],
         }
     )
 
@@ -52,6 +52,7 @@ def test_invocation_carrier_is_frozen() -> None:
         primitive_id=next(iter(PrimitiveId)),
         node_id="node",
         inputs=(),
+        input_identity_projection=(),
         invocation_identity=invocation_identity,
     )
 
@@ -61,6 +62,7 @@ def test_invocation_carrier_is_frozen() -> None:
         "primitive_id",
         "node_id",
         "inputs",
+        "input_identity_projection",
         "invocation_identity",
     )
 
