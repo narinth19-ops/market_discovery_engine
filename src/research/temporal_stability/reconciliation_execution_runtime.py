@@ -6,14 +6,19 @@ from dataclasses import dataclass
 import hashlib
 import json
 import re
+from typing import TYPE_CHECKING
 
 from .attested_reconciliation_execution_plan import (
     AttestedReconciliationExecutionPlan,
 )
 from .reconciliation_execution_invocation import (
-    ReconciliationExecutionReceipt,
     execute_reconciliation_invocation,
 )
+
+if TYPE_CHECKING:
+    from .reconciliation_execution_invocation import (
+        ReconciliationExecutionReceipt,
+    )
 from .reconciliation_execution_input_projection import (
     project_reconciliation_node_inputs,
 )
@@ -48,7 +53,7 @@ class ReconciliationExecutionRuntimeReceipt:
     readiness_identity: str
     executed_node_count: int
     node_execution_packages: tuple[
-        ReconciliationExecutionReceipt,
+        "ReconciliationExecutionReceipt",
         ...
     ]
     output_bindings: tuple[
