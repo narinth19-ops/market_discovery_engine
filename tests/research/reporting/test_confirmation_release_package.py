@@ -19,6 +19,7 @@ def test_confirmation_release_package_identity_is_deterministic() -> None:
     module = importlib.import_module(MODULE)
 
     first = module.compute_confirmation_release_package_identity(
+        release_execution_bridge_identity="sha256:" + "5" * 64,
         release_identity="sha256:" + "1" * 64,
         release_attestation_identity="sha256:" + "2" * 64,
         publication_identity="sha256:" + "3" * 64,
@@ -26,6 +27,7 @@ def test_confirmation_release_package_identity_is_deterministic() -> None:
     )
 
     second = module.compute_confirmation_release_package_identity(
+        release_execution_bridge_identity="sha256:" + "5" * 64,
         release_identity="sha256:" + "1" * 64,
         release_attestation_identity="sha256:" + "2" * 64,
         publication_identity="sha256:" + "3" * 64,
@@ -39,6 +41,7 @@ def test_confirmation_release_package_identity_changes_when_release_changes() ->
     module = importlib.import_module(MODULE)
 
     first = module.compute_confirmation_release_package_identity(
+        release_execution_bridge_identity="sha256:" + "5" * 64,
         release_identity="sha256:" + "1" * 64,
         release_attestation_identity="sha256:" + "2" * 64,
         publication_identity="sha256:" + "3" * 64,
@@ -46,6 +49,7 @@ def test_confirmation_release_package_identity_changes_when_release_changes() ->
     )
 
     changed = module.compute_confirmation_release_package_identity(
+        release_execution_bridge_identity="sha256:" + "5" * 64,
         release_identity="sha256:" + "5" * 64,
         release_attestation_identity="sha256:" + "2" * 64,
         publication_identity="sha256:" + "3" * 64,
@@ -62,6 +66,7 @@ def test_confirmation_release_package_rejects_invalid_identity() -> None:
 
     with pytest.raises(ValueError):
         module.compute_confirmation_release_package_identity(
+            release_execution_bridge_identity="sha256:" + "5" * 64,
             release_identity="invalid",
             release_attestation_identity="sha256:" + "2" * 64,
             publication_identity="sha256:" + "3" * 64,

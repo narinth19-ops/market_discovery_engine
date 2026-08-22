@@ -32,6 +32,7 @@ def _require_sha256(
 def verify_confirmation_release_package_identity(
     *,
     package_identity: str,
+    release_execution_bridge_identity: str,
     release_identity: str,
     release_attestation_identity: str,
     publication_identity: str,
@@ -40,6 +41,9 @@ def verify_confirmation_release_package_identity(
 
     values = {
         "package_identity": package_identity,
+        "release_execution_bridge_identity": (
+            release_execution_bridge_identity
+        ),
         "release_identity": release_identity,
         "release_attestation_identity": (
             release_attestation_identity
@@ -56,6 +60,9 @@ def verify_confirmation_release_package_identity(
 
     expected = (
         compute_confirmation_release_package_identity(
+            release_execution_bridge_identity=(
+                release_execution_bridge_identity
+            ),
             release_identity=release_identity,
             release_attestation_identity=(
                 release_attestation_identity
