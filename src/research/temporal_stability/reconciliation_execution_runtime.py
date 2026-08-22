@@ -24,7 +24,7 @@ from .primitive_runtime_dispatch import RuntimeDispatchRegistry
 
 
 __all__ = (
-    "ReconciliationExecutionReceipt",
+    "ReconciliationExecutionRuntimeReceipt",
     "execute_reconciliation_plan",
 )
 
@@ -45,7 +45,7 @@ def _identity(value: object) -> str:
 
 
 @dataclass(frozen=True)
-class ReconciliationExecutionReceipt:
+class ReconciliationExecutionRuntimeReceipt:
     plan_identity: str
     readiness_identity: str
     executed_node_count: int
@@ -117,7 +117,7 @@ def execute_reconciliation_plan(
     input_supplies: tuple[object, ...],
     binding: PrimitiveRegistryBinding,
     dispatch: RuntimeDispatchRegistry,
-) -> ReconciliationExecutionReceipt:
+) -> ReconciliationExecutionRuntimeReceipt:
 
     if type(plan) is not AttestedReconciliationExecutionPlan:
         raise TypeError(
@@ -175,7 +175,7 @@ def execute_reconciliation_plan(
         "output_bindings": tuple(outputs),
     }
 
-    return ReconciliationExecutionReceipt(
+    return ReconciliationExecutionRuntimeReceipt(
         **facts,
         execution_identity=_identity(facts),
     )

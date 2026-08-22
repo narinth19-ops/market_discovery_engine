@@ -14,7 +14,7 @@ MODULE = (
 )
 
 PUBLIC_API = (
-    "ReconciliationExecutionReceipt",
+    "ReconciliationExecutionRuntimeReceipt",
     "execute_reconciliation_plan",
 )
 
@@ -35,7 +35,7 @@ def test_public_api_is_exact() -> None:
 def test_execution_receipt_is_frozen() -> None:
     module = _module()
 
-    receipt_type = module.ReconciliationExecutionReceipt
+    receipt_type = module.ReconciliationExecutionRuntimeReceipt
 
     assert hasattr(receipt_type, "__dataclass_fields__")
 
