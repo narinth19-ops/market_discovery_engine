@@ -31,6 +31,7 @@ def test_confirmation_execution_release_bridge_builder_builds_bridge() -> None:
 
     bridge = ConfirmationExecutionReleaseBridgeBuilder().build(
         package=package,
+        publication_result=("artifact.json",),
         release_identity="sha256:" + "7" * 64,
     )
 
@@ -56,6 +57,7 @@ def test_confirmation_execution_release_bridge_builder_rejects_invalid_package()
     try:
         ConfirmationExecutionReleaseBridgeBuilder().build(
             package=object(),
+            publication_result=("artifact.json",),
             release_identity="sha256:" + "7" * 64,
         )
     except TypeError:
@@ -86,6 +88,7 @@ def test_confirmation_execution_release_bridge_builder_rejects_invalid_release_i
     try:
         ConfirmationExecutionReleaseBridgeBuilder().build(
             package=package,
+            publication_result=("artifact.json",),
             release_identity=object(),
         )
     except TypeError:
@@ -116,6 +119,7 @@ def test_confirmation_execution_release_bridge_builder_rejects_malformed_release
     try:
         ConfirmationExecutionReleaseBridgeBuilder().build(
             package=package,
+            publication_result=("artifact.json",),
             release_identity="invalid",
         )
     except ValueError:

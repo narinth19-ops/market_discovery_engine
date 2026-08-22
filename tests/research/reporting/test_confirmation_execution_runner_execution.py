@@ -50,7 +50,7 @@ class _FakeRuntime:
 
 class _FakePublicationExecution:
     def execute(self, value):
-        return f"publication:{value}"
+        return ("artifact.json",)
 
 
 class _FakeReleaseExecution:

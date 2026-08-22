@@ -144,6 +144,7 @@ class ConfirmationExecutionRunner:
         execution_release_bridge = (
             self.execution_release_bridge_builder.build(
                 package=execution_package,
+            publication_result=publication_result,
                 release_identity=(
                     self.release_execution.authority.release_chain_identity
                 ),

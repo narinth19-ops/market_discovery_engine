@@ -24,7 +24,7 @@ def test_confirmation_execution_runner_full_flow() -> None:
     class Publication:
         def execute(self, value):
             calls.append("publication")
-            return "publication-result"
+            return ("artifact.json",)
 
     class Release:
         class authority:

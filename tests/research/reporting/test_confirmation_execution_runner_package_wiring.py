@@ -30,7 +30,7 @@ def test_confirmation_execution_runner_builds_execution_package() -> None:
                     value,
                 )
             )
-            return "publication-result"
+            return ("artifact.json",)
 
     class Release:
         class authority:

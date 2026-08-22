@@ -35,6 +35,7 @@ def verify_confirmation_execution_release_bridge_identity(
     execution_package_identity: str,
     execution_identity: str,
     result_identity: str,
+    publication_result: tuple[str, ...],
     release_identity: str,
 ) -> str:
     values = {
@@ -60,6 +61,7 @@ def verify_confirmation_execution_release_bridge_identity(
             ),
             execution_identity=execution_identity,
             result_identity=result_identity,
+            publication_result=publication_result,
             release_identity=release_identity,
         )
     )

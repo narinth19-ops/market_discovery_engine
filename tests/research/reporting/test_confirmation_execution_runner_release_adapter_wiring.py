@@ -36,7 +36,7 @@ def test_confirmation_execution_runner_uses_release_adapter() -> None:
 
     class Publication:
         def execute(self, value):
-            return value
+            return ("artifact.json",)
 
     class Release:
         class authority:

@@ -39,7 +39,7 @@ def test_confirmation_execution_runner_builds_release_bridge() -> None:
 
     class Publication:
         def execute(self, value):
-            return value
+            return ("artifact.json",)
 
     class Release:
         class authority:

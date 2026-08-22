@@ -34,12 +34,24 @@ def _require_sha256(
         )
 
 
+def _require_publication_result(
+    value: tuple[str, ...],
+) -> None:
+    if type(value) is not tuple:
+        raise TypeError("publication_result must be tuple")
+
+    if any(not isinstance(item, str) for item in value):
+        raise TypeError(
+            "publication_result members must be str"
+        )
+
 
 def compute_confirmation_execution_release_bridge_identity(
     *,
     execution_package_identity: str,
     execution_identity: str,
     result_identity: str,
+    publication_result: tuple[str, ...],
     release_identity: str,
 ) -> str:
     for field_name, value in (
@@ -65,6 +77,8 @@ def compute_confirmation_execution_release_bridge_identity(
             field_name,
         )
 
+    _require_publication_result(publication_result)
+
     return compute_research_run_id(
         {
             "confirmation_execution_release_bridge_contract_version": (
@@ -75,6 +89,7 @@ def compute_confirmation_execution_release_bridge_identity(
             ),
             "execution_identity": execution_identity,
             "result_identity": result_identity,
+            "publication_result": list(publication_result),
             "release_identity": release_identity,
         }
     )
@@ -86,6 +101,7 @@ class ConfirmationExecutionReleaseBridge:
     execution_package_identity: str
     execution_identity: str
     result_identity: str
+    publication_result: tuple[str, ...]
     release_identity: str
 
     def __init__(
@@ -94,6 +110,7 @@ class ConfirmationExecutionReleaseBridge:
         execution_package_identity: str,
         execution_identity: str,
         result_identity: str,
+        publication_result: tuple[str, ...],
         release_identity: str,
     ) -> None:
         object.__setattr__(
@@ -116,6 +133,12 @@ class ConfirmationExecutionReleaseBridge:
 
         object.__setattr__(
             self,
+            "publication_result",
+            publication_result,
+        )
+
+        object.__setattr__(
+            self,
             "release_identity",
             release_identity,
         )
@@ -129,6 +152,7 @@ class ConfirmationExecutionReleaseBridge:
                 ),
                 execution_identity=execution_identity,
                 result_identity=result_identity,
+                publication_result=publication_result,
                 release_identity=release_identity,
             ),
         )

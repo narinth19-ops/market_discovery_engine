@@ -36,7 +36,7 @@ def test_confirmation_execution_runner_delegates_release_execution_only_through_
 
     class Publication:
         def execute(self, value):
-            return value
+            return ("artifact.json",)
 
     class Release:
         class authority:

@@ -20,7 +20,7 @@ def _build_runner():
 
     class Publication:
         def execute(self, value):
-            return "publication-result"
+            return ("artifact.json",)
 
     class Release:
         def execute(self, value):

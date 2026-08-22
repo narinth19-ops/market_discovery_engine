@@ -38,6 +38,7 @@ class ConfirmationExecutionReleaseBridgeBuilder:
         self,
         *,
         package: ConfirmationExecutionPackage,
+        publication_result: tuple[str, ...],
         release_identity: str,
     ) -> ConfirmationExecutionReleaseBridge:
 
@@ -64,5 +65,6 @@ class ConfirmationExecutionReleaseBridgeBuilder:
             result_identity=(
                 package.result_identity
             ),
+            publication_result=publication_result,
             release_identity=release_identity,
         )

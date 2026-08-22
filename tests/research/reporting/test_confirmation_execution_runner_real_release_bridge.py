@@ -58,7 +58,7 @@ def test_runner_composes_with_real_release_bridge_builder() -> None:
 
     class Publication:
         def execute(self, value):
-            return value
+            return ("artifact.json",)
 
     class Adapter:
         def execute(self, *, bridge):
