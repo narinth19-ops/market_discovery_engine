@@ -233,6 +233,7 @@ class RuntimeObservationValidationError(ValueError):
 @dataclass(frozen=True)
 class RuntimeObservationAuthority:
     authority_contract_version: int
+    source_id: str
     issuer_identity: str
     issuer_contract_version: int
     issuer_evidence_identity: str
@@ -256,6 +257,8 @@ class RuntimeObservationAuthority:
             self.authority_contract_version,
             "authority_contract_version",
         )
+        if type(self.source_id) is not str or not self.source_id:
+            raise ValueError("source_id must be a nonempty exact string")
         _require_positive_integer(
             self.issuer_contract_version,
             "issuer_contract_version",
@@ -337,6 +340,7 @@ def _runtime_authority_identity(authority: RuntimeObservationAuthority) -> str:
         "package_contract_version": authority.package_contract_version,
         "package_instance_identity": authority.package_instance_identity,
         "scientific_run_identity": authority.scientific_run_identity,
+        "source_id": authority.source_id,
     }
     encoded = json.dumps(
         projection,
@@ -665,6 +669,11 @@ def validate_runtime_observation_authority(
         raise TypeError("source_id must be a nonempty exact string")
     if type(authority) is not RuntimeObservationAuthority:
         raise TypeError("authority must be an exact RuntimeObservationAuthority")
+    if authority.source_id != source_id:
+        raise _error(
+            "runtime authority source binding mismatch",
+            A1FailureCode.BINDING_FAILURE,
+        )
     contract = _resolve_runtime_contract(source_id)
     _validate_supported_runtime_contract_version(
         contract.role,

@@ -142,7 +142,7 @@ class RuntimePackageContractAuthority:
 
 _ISSUER_PROJECTION = {
     "authority_kind": "MDE_RUNTIME_OBSERVATION_AUTHORITY_ISSUER",
-    "authority_projection_version": 1,
+    "authority_projection_version": 2,
     "evidence_projection_version": 1,
     "issuer_contract_version": 1,
     "request_projection_version": 1,
@@ -159,7 +159,7 @@ _RUNTIME_AUTHORITY_ISSUER = RuntimeAuthorityIssuerContract(
     supported_authority_contract_versions=(1,),
     request_projection_version=1,
     evidence_projection_version=1,
-    authority_projection_version=1,
+    authority_projection_version=2,
     issuer_identity=_canonical_identity(_ISSUER_PROJECTION),
 )
 

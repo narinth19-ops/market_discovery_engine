@@ -87,6 +87,7 @@ PACKAGE_AUTHORITY_FIELDS = (
 
 ISSUED_AUTHORITY_FIELDS = (
     "authority_contract_version",
+    "source_id",
     "issuer_identity",
     "issuer_contract_version",
     "issuer_evidence_identity",
@@ -204,6 +205,7 @@ def test_runtime_issuer_supports_only_runtime_source_inventory() -> None:
     issuer = _registry_module().get_runtime_authority_issuer_contract()
     assert issuer.supported_source_ids == ("S08", "S09", "S21")
     assert issuer.supported_authority_contract_versions == (1,)
+    assert issuer.authority_projection_version == 2
 
 
 @pytest.mark.parametrize("invalid", ("", "0" * 64, "sha256:" + "A" * 64))

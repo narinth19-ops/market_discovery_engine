@@ -349,6 +349,7 @@ def verify_runtime_authority_evidence(
     assert runtime_contract is not None
     values = {
         "authority_contract_version": evidence.authority_contract_version,
+        "source_id": request.source_id,
         "issuer_identity": evidence.issuer_identity,
         "issuer_contract_version": evidence.issuer_contract_version,
         "issuer_evidence_identity": evidence.evidence_identity,

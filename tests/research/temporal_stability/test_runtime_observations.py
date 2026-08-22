@@ -55,6 +55,7 @@ PUBLIC_EXPORTS = (
 )
 AUTHORITY_FIELDS = (
     "authority_contract_version",
+    "source_id",
     "issuer_identity",
     "issuer_contract_version",
     "issuer_evidence_identity",
