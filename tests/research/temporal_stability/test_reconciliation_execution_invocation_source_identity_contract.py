@@ -239,6 +239,6 @@ def test_runtime_consumes_exact_inputs_and_receipt_binds_invocation_identity() -
     module = importlib.import_module(
         "src.research.temporal_stability.reconciliation_execution_invocation"
     )
-    source = inspect.getsource(module.execute_reconciliation_invocation)
+    source = inspect.getsource(module._execute_reconciliation_invocation)
     assert "invocation.inputs" in source
     assert "invocation.invocation_identity" in source

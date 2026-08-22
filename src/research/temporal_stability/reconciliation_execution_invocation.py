@@ -67,11 +67,17 @@ class ReconciliationExecutionReceipt:
             raise ValueError("receipt_identity mismatch")
 
 
+@dataclass(frozen=True)
+class _ReconciliationInvocationExecution:
+    receipt: ReconciliationExecutionReceipt
+    output: object
+    output_identity: str
 
-def execute_reconciliation_invocation(
+
+def _execute_reconciliation_invocation(
     invocation: ReconciliationPrimitiveInvocation,
     runtime: PrimitiveExecutionRuntime,
-) -> ReconciliationExecutionReceipt:
+) -> _ReconciliationInvocationExecution:
     if type(invocation) is not ReconciliationPrimitiveInvocation:
         raise TypeError(
             "invocation must be exact ReconciliationPrimitiveInvocation"
@@ -94,8 +100,7 @@ def execute_reconciliation_invocation(
         )
 
     evidence_identity = evidence.package_identity
-
-    return ReconciliationExecutionReceipt(
+    receipt = ReconciliationExecutionReceipt(
         invocation_identity=invocation.invocation_identity,
         evidence_identity=evidence_identity,
         receipt_identity=_identity(
@@ -107,3 +112,20 @@ def execute_reconciliation_invocation(
             }
         ),
     )
+
+    return _ReconciliationInvocationExecution(
+        receipt=receipt,
+        output=evidence.result.output,
+        output_identity=evidence.trace.output_identity,
+    )
+
+
+
+def execute_reconciliation_invocation(
+    invocation: ReconciliationPrimitiveInvocation,
+    runtime: PrimitiveExecutionRuntime,
+) -> ReconciliationExecutionReceipt:
+    return _execute_reconciliation_invocation(
+        invocation,
+        runtime,
+    ).receipt

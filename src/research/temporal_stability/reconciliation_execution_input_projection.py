@@ -15,6 +15,7 @@ from .attested_reconciliation_execution_plan import (
     CanonicalNullValue,
     CanonicalSequenceValue,
     CanonicalUtf8StringValue,
+    PriorOutputBinding,
     ReconciliationExecutionNode,
     SourceInputBinding,
     TypedLiteralInputBinding,
@@ -150,7 +151,7 @@ class ReconciliationPrimitiveInvocation:
 def project_reconciliation_node_inputs(
     node: ReconciliationExecutionNode,
     supplies: tuple[VerifiedRuntimeInputSupply, ...],
-    prior_outputs: tuple[tuple[str, object], ...],
+    prior_outputs: tuple[object, ...],
 ) -> ReconciliationPrimitiveInvocation:
 
     if type(node) is not ReconciliationExecutionNode:
@@ -237,6 +238,45 @@ def project_reconciliation_node_inputs(
                         CanonicalUtf8StringValue(
                             binding.payload_projection_identity
                         )
+                    ),
+                )
+            )
+
+        elif type(binding) is PriorOutputBinding:
+            matches = tuple(
+                prior
+                for prior in prior_outputs
+                if (
+                    getattr(prior, "reconciliation_id", None)
+                    == node.reconciliation_id
+                    and getattr(prior, "producer_node_id", None)
+                    == binding.producer_node_id
+                    and getattr(prior, "output_binding", None)
+                    == binding.output_binding
+                )
+            )
+
+            if len(matches) != 1:
+                raise ValueError(
+                    "prior output does not resolve exactly once"
+                )
+
+            selected = matches[0]
+            execution_values.append(selected.output)
+            identity_values.append(
+                _tagged_identity_value(
+                    "PRIOR_OUTPUT",
+                    reconciliation_id=CanonicalUtf8StringValue(
+                        node.reconciliation_id
+                    ),
+                    producer_node_id=CanonicalUtf8StringValue(
+                        binding.producer_node_id
+                    ),
+                    output_binding=CanonicalUtf8StringValue(
+                        binding.output_binding
+                    ),
+                    output_identity=CanonicalUtf8StringValue(
+                        selected.output_identity
                     ),
                 )
             )

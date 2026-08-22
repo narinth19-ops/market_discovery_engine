@@ -12,7 +12,7 @@ from .attested_reconciliation_execution_plan import (
     AttestedReconciliationExecutionPlan,
 )
 from .reconciliation_execution_invocation import (
-    execute_reconciliation_invocation,
+    _execute_reconciliation_invocation,
 )
 
 if TYPE_CHECKING:
@@ -118,6 +118,31 @@ class ReconciliationExecutionRuntimeReceipt:
             )
 
 
+@dataclass(frozen=True)
+class _ReconciliationRuntimeOutput:
+    reconciliation_id: str
+    producer_node_id: str
+    output_binding: str
+    output: object
+    output_identity: str
+
+    def __post_init__(self) -> None:
+        for name in (
+            "reconciliation_id",
+            "producer_node_id",
+            "output_binding",
+        ):
+            value = getattr(self, name)
+            if type(value) is not str or not value:
+                raise TypeError(f"{name} must be nonempty exact str")
+
+        if (
+            type(self.output_identity) is not str
+            or _IDENTITY.fullmatch(self.output_identity) is None
+        ):
+            raise ValueError("output_identity must be SHA256 identity")
+
+
 def execute_reconciliation_plan(
     plan: AttestedReconciliationExecutionPlan,
     readiness: object,
@@ -142,7 +167,8 @@ def execute_reconciliation_plan(
         )
 
     packages = []
-    outputs = []
+    outputs: list[_ReconciliationRuntimeOutput] = []
+    output_bindings = []
 
     runtime = PrimitiveExecutionRuntime(
         binding=binding,
@@ -156,17 +182,26 @@ def execute_reconciliation_plan(
             tuple(outputs),
         )
 
-        receipt = execute_reconciliation_invocation(
+        invocation_execution = _execute_reconciliation_invocation(
             invocation,
             runtime,
         )
 
-        packages.append(receipt)
+        packages.append(invocation_execution.receipt)
 
         outputs.append(
+            _ReconciliationRuntimeOutput(
+                reconciliation_id=node.reconciliation_id,
+                producer_node_id=node.node_id,
+                output_binding=node.output_binding,
+                output=invocation_execution.output,
+                output_identity=invocation_execution.output_identity,
+            )
+        )
+        output_bindings.append(
             (
                 node.output_binding,
-                receipt.evidence_identity,
+                invocation_execution.receipt.evidence_identity,
             )
         )
 
@@ -175,7 +210,7 @@ def execute_reconciliation_plan(
         "readiness_identity": readiness.readiness_identity,
         "executed_node_count": len(packages),
         "node_execution_packages": tuple(packages),
-        "output_bindings": tuple(outputs),
+        "output_bindings": tuple(output_bindings),
     }
 
     return ReconciliationExecutionRuntimeReceipt(
