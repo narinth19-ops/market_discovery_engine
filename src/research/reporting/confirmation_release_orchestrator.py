@@ -3,6 +3,12 @@ from __future__ import annotations
 from src.research.reporting.confirmation_release_authority import (
     ConfirmationReleaseAuthority,
 )
+from src.research.reporting.confirmation_release_package import (
+    ConfirmationReleasePackage,
+)
+from src.research.reporting.confirmation_release_package_verifier import (
+    verify_confirmation_release_package_identity,
+)
 
 
 class ConfirmationReleaseOrchestrator:
@@ -41,17 +47,30 @@ class ConfirmationReleaseOrchestrator:
     def release(self):
         result = self.execution.execute()
 
-        import inspect
+        if not isinstance(
+            result,
+            ConfirmationReleasePackage,
+        ):
+            raise TypeError(
+                "execution result must be ConfirmationReleasePackage"
+            )
 
-        publish = self.publication_orchestrator.publish
-        parameters = inspect.signature(
-            publish
-        ).parameters
+        verify_confirmation_release_package_identity(
+            package_identity=result.package_identity,
+            release_execution_bridge_identity=(
+                result.release_execution_bridge_identity
+            ),
+            release_identity=result.release_identity,
+            release_attestation_identity=(
+                result.release_attestation_identity
+            ),
+            publication_identity=result.publication_identity,
+            result_identity=result.result_identity,
+        )
 
-        if parameters:
-            published = publish(result)
-        else:
-            published = publish()
+        published = self.publication_orchestrator.publish(
+            package=result,
+        )
 
         execution_identity = getattr(
             result,

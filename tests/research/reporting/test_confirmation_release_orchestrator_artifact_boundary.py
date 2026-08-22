@@ -13,6 +13,25 @@ def _authority():
     )
 
 
+def _package():
+    from src.research.reporting.confirmation_release_package import (
+        ConfirmationReleasePackage,
+    )
+
+    package = ConfirmationReleasePackage(
+        release_execution_bridge_identity="sha256:" + "4" * 64,
+        release_identity="sha256:" + "2" * 64,
+        release_attestation_identity="sha256:" + "5" * 64,
+        publication_identity="sha256:" + "6" * 64,
+        result_identity="sha256:" + "7" * 64,
+    )
+    object.__setattr__(
+        package,
+        "artifact_identity",
+        "sha256:" + "a" * 64,
+    )
+    return package
+
 def test_confirmation_release_orchestrator_rejects_artifact_identity_drift():
     from src.research.reporting.confirmation_release_orchestrator import (
         ConfirmationReleaseOrchestrator,
@@ -20,16 +39,10 @@ def test_confirmation_release_orchestrator_rejects_artifact_identity_drift():
 
     class Execution:
         def execute(self):
-            return type(
-                "ExecutionResult",
-                (),
-                {
-                    "artifact_identity": "sha256:" + "a" * 64,
-                },
-            )()
+            return _package()
 
     class Publication:
-        def publish(self, result):
+        def publish(self, *, package):
             return type(
                 "PublicationResult",
                 (),

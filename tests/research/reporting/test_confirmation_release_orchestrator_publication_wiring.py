@@ -13,6 +13,19 @@ def _authority():
     )
 
 
+def _package():
+    from src.research.reporting.confirmation_release_package import (
+        ConfirmationReleasePackage,
+    )
+
+    return ConfirmationReleasePackage(
+        release_execution_bridge_identity="sha256:" + "4" * 64,
+        release_identity="sha256:" + "2" * 64,
+        release_attestation_identity="sha256:" + "5" * 64,
+        publication_identity="sha256:" + "6" * 64,
+        result_identity="sha256:" + "7" * 64,
+    )
+
 def test_confirmation_release_orchestrator_wires_publication_orchestrator():
     from src.research.reporting.confirmation_release_orchestrator import (
         ConfirmationReleaseOrchestrator,
@@ -20,13 +33,13 @@ def test_confirmation_release_orchestrator_wires_publication_orchestrator():
 
     class Execution:
         def execute(self):
-            return "release-result"
+            return _package()
 
     class Publication:
         def __init__(self):
             self.called = False
 
-        def publish(self):
+        def publish(self, *, package):
             self.called = True
             return "published-result"
 

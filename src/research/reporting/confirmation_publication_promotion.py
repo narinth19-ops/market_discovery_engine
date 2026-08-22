@@ -5,6 +5,9 @@ from dataclasses import dataclass
 from src.research.reporting.immutable_research_publication import (
     ImmutableResearchPublisher,
 )
+from src.research.reporting.confirmation_release_package import (
+    ConfirmationReleasePackage,
+)
 
 
 @dataclass(frozen=True)
@@ -31,5 +34,17 @@ class ConfirmationPublicationPromotion:
         )
 
 
-    def promote(self):
+    def promote(
+        self,
+        *,
+        package: ConfirmationReleasePackage,
+    ):
+        if not isinstance(
+            package,
+            ConfirmationReleasePackage,
+        ):
+            raise TypeError(
+                "package must be ConfirmationReleasePackage"
+            )
+
         return self.publisher.promote()

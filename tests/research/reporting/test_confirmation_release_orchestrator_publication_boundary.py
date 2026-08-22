@@ -15,21 +15,36 @@ def _authority():
     )
 
 
+def _package():
+    from src.research.reporting.confirmation_release_package import (
+        ConfirmationReleasePackage,
+    )
+
+    return ConfirmationReleasePackage(
+        release_execution_bridge_identity="sha256:" + "4" * 64,
+        release_identity="sha256:" + "2" * 64,
+        release_attestation_identity="sha256:" + "5" * 64,
+        publication_identity="sha256:" + "6" * 64,
+        result_identity="sha256:" + "7" * 64,
+    )
+
 def test_confirmation_release_orchestrator_publishes_release_result() -> None:
     from src.research.reporting.confirmation_release_orchestrator import (
         ConfirmationReleaseOrchestrator,
     )
 
+    release_result = _package()
+
     class Execution:
         def execute(self):
-            return "release-result"
+            return release_result
 
     class Publication:
         def __init__(self):
             self.received = None
 
-        def publish(self, value):
-            self.received = value
+        def publish(self, *, package):
+            self.received = package
             return "published-result"
 
     execution = Execution()
@@ -43,7 +58,7 @@ def test_confirmation_release_orchestrator_publishes_release_result() -> None:
 
     result = orchestrator.release()
 
-    assert publication.received == "release-result"
+    assert publication.received == release_result
     assert result == "published-result"
 
 
@@ -54,7 +69,7 @@ def test_confirmation_release_orchestrator_requires_publication_contract() -> No
 
     class Execution:
         def execute(self):
-            return "release-result"
+            return _package()
 
     with pytest.raises(AttributeError):
         ConfirmationReleaseOrchestrator(

@@ -13,6 +13,19 @@ def _authority():
     )
 
 
+def _package(*, result_identity: str):
+    from src.research.reporting.confirmation_release_package import (
+        ConfirmationReleasePackage,
+    )
+
+    return ConfirmationReleasePackage(
+        release_execution_bridge_identity="sha256:" + "4" * 64,
+        release_identity="sha256:" + "2" * 64,
+        release_attestation_identity="sha256:" + "5" * 64,
+        publication_identity="sha256:" + "6" * 64,
+        result_identity=result_identity,
+    )
+
 def test_confirmation_release_orchestrator_preserves_result_identity_boundary():
     from src.research.reporting.confirmation_release_orchestrator import (
         ConfirmationReleaseOrchestrator,
@@ -20,21 +33,17 @@ def test_confirmation_release_orchestrator_preserves_result_identity_boundary():
 
     class Execution:
         def execute(self):
-            return type(
-                "ExecutionResult",
-                (),
-                {
-                    "result_identity": "sha256:" + "a" * 64,
-                },
-            )()
+            return _package(
+                result_identity="sha256:" + "a" * 64,
+            )
 
     class Publication:
-        def publish(self, result):
+        def publish(self, *, package):
             return type(
                 "PublicationResult",
                 (),
                 {
-                    "result_identity": result.result_identity,
+                    "result_identity": package.result_identity,
                 },
             )()
 
@@ -56,16 +65,12 @@ def test_confirmation_release_orchestrator_rejects_publication_identity_drift():
 
     class Execution:
         def execute(self):
-            return type(
-                "ExecutionResult",
-                (),
-                {
-                    "result_identity": "sha256:" + "a" * 64,
-                },
-            )()
+            return _package(
+                result_identity="sha256:" + "a" * 64,
+            )
 
     class Publication:
-        def publish(self, result):
+        def publish(self, *, package):
             return type(
                 "PublicationResult",
                 (),

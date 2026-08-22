@@ -102,6 +102,9 @@ def test_confirmation_publication_orchestrator_publish_delegates_to_promotion(
     from src.research.reporting.confirmation_publication_promotion import (
         ConfirmationPublicationPromotion,
     )
+    from src.research.reporting.confirmation_release_package import (
+        ConfirmationReleasePackage,
+    )
     from src.research.reporting.immutable_research_publication import (
         ImmutableResearchPublisher,
     )
@@ -131,9 +134,16 @@ def test_confirmation_publication_orchestrator_publish_delegates_to_promotion(
             ("result.json",),
         )
 
-        result = orchestrator.publish()
+        result = orchestrator.publish(
+            package=ConfirmationReleasePackage(
+                release_execution_bridge_identity="sha256:" + "4" * 64,
+                release_identity="sha256:" + "5" * 64,
+                release_attestation_identity="sha256:" + "6" * 64,
+                publication_identity="sha256:" + "7" * 64,
+                result_identity="sha256:" + "8" * 64,
+            ),
+        )
 
     assert result.output_dir == (
         tmp_path / "published"
     )
-

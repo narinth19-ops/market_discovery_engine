@@ -15,6 +15,19 @@ def _authority():
     )
 
 
+def _package():
+    from src.research.reporting.confirmation_release_package import (
+        ConfirmationReleasePackage,
+    )
+
+    return ConfirmationReleasePackage(
+        release_execution_bridge_identity="sha256:" + "4" * 64,
+        release_identity="sha256:" + "2" * 64,
+        release_attestation_identity="sha256:" + "5" * 64,
+        publication_identity="sha256:" + "6" * 64,
+        result_identity="sha256:" + "7" * 64,
+    )
+
 def test_confirmation_release_orchestrator_executes_release_boundary() -> None:
     from src.research.reporting.confirmation_release_orchestrator import (
         ConfirmationReleaseOrchestrator,
@@ -23,14 +36,15 @@ def test_confirmation_release_orchestrator_executes_release_boundary() -> None:
     class Execution:
         def __init__(self) -> None:
             self.called = False
+            self.result = _package()
 
         def execute(self):
             self.called = True
-            return "release-result"
+            return self.result
 
     class Publication:
-        def publish(self, value):
-            return value
+        def publish(self, *, package):
+            return package
 
     execution = Execution()
     publication = Publication()
@@ -44,7 +58,7 @@ def test_confirmation_release_orchestrator_executes_release_boundary() -> None:
     result = orchestrator.release()
 
     assert execution.called is True
-    assert result == "release-result"
+    assert result == execution.result
 
 
 def test_confirmation_release_orchestrator_requires_execution_boundary() -> None:
