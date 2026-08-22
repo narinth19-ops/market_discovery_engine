@@ -22,6 +22,9 @@ if TYPE_CHECKING:
 from .reconciliation_execution_input_projection import (
     project_reconciliation_node_inputs,
 )
+from .reconciliation_runtime_input_supply import (
+    VerifiedRuntimeInputSupply,
+)
 from .primitive_registry_binding import PrimitiveRegistryBinding
 from .primitive_runtime_dispatch import RuntimeDispatchRegistry
 
@@ -117,7 +120,7 @@ class ReconciliationExecutionRuntimeReceipt:
 def execute_reconciliation_plan(
     plan: AttestedReconciliationExecutionPlan,
     readiness: object,
-    input_supplies: tuple[object, ...],
+    input_supplies: tuple[VerifiedRuntimeInputSupply, ...],
     binding: PrimitiveRegistryBinding,
     dispatch: RuntimeDispatchRegistry,
 ) -> ReconciliationExecutionRuntimeReceipt:
