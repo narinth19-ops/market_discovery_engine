@@ -56,6 +56,16 @@ class ReconciliationExecutionReceipt:
                     f"{name} must be SHA256 identity"
                 )
 
+        expected = _identity(
+            {
+                "invocation_identity": self.invocation_identity,
+                "evidence_identity": self.evidence_identity,
+            }
+        )
+
+        if self.receipt_identity != expected:
+            raise ValueError("receipt_identity mismatch")
+
 
 
 def execute_reconciliation_invocation(

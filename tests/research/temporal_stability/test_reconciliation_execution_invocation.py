@@ -32,10 +32,17 @@ def test_public_api_is_exact() -> None:
 
 def test_receipt_is_frozen() -> None:
     module = _module()
+    invocation_identity = "sha256:" + "a" * 64
+    evidence_identity = "sha256:" + "b" * 64
     receipt = module.ReconciliationExecutionReceipt(
-        invocation_identity="sha256:" + "a" * 64,
-        evidence_identity="sha256:" + "b" * 64,
-        receipt_identity="sha256:" + "c" * 64,
+        invocation_identity=invocation_identity,
+        evidence_identity=evidence_identity,
+        receipt_identity=module._identity(
+            {
+                "invocation_identity": invocation_identity,
+                "evidence_identity": evidence_identity,
+            }
+        ),
     )
     assert receipt.invocation_identity.startswith("sha256:")
 
