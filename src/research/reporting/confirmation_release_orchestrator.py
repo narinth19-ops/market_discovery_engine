@@ -49,6 +49,29 @@ class ConfirmationReleaseOrchestrator:
         ).parameters
 
         if parameters:
-            return publish(result)
+            published = publish(result)
+        else:
+            published = publish()
 
-        return publish()
+        execution_identity = getattr(
+            result,
+            "result_identity",
+            None,
+        )
+
+        publication_identity = getattr(
+            published,
+            "result_identity",
+            None,
+        )
+
+        if (
+            execution_identity is not None
+            and publication_identity is not None
+            and execution_identity != publication_identity
+        ):
+            raise ValueError(
+                "release orchestrator result identity mismatch"
+            )
+
+        return published
