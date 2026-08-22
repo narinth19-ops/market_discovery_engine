@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from .attested_reconciliation_execution_plan import (
     AttestedReconciliationExecutionPlan,
+    ReconciliationTerminalBinding,
 )
 from .reconciliation_execution_invocation import (
     _execute_reconciliation_invocation,
@@ -143,6 +144,112 @@ class _ReconciliationRuntimeOutput:
             raise ValueError("output_identity must be SHA256 identity")
 
 
+@dataclass(frozen=True)
+class _ReconciliationTerminalResult:
+    reconciliation_id: str
+    producer_node_id: str
+    terminal_output_binding: str
+    observed_type: str
+    output: object
+    output_identity: str
+
+    def __post_init__(self) -> None:
+        for name in (
+            "reconciliation_id",
+            "producer_node_id",
+            "terminal_output_binding",
+            "observed_type",
+        ):
+            value = getattr(self, name)
+            if type(value) is not str or not value:
+                raise TypeError(
+                    f"{name} must be nonempty exact str"
+                )
+
+        if (
+            type(self.output_identity) is not str
+            or _IDENTITY.fullmatch(self.output_identity) is None
+        ):
+            raise ValueError(
+                "output_identity must be SHA256 identity"
+            )
+
+
+def _resolve_reconciliation_terminal_output(
+    terminal: ReconciliationTerminalBinding,
+    outputs: tuple[_ReconciliationRuntimeOutput, ...],
+    *,
+    producer_output_type: str | None = None,
+) -> _ReconciliationTerminalResult:
+    if type(terminal) is not ReconciliationTerminalBinding:
+        raise TypeError(
+            "terminal must be exact ReconciliationTerminalBinding"
+        )
+
+    if (
+        producer_output_type is not None
+        and (
+            type(producer_output_type) is not str
+            or not producer_output_type
+        )
+    ):
+        raise TypeError(
+            "producer_output_type must be nonempty exact str"
+        )
+
+    if type(outputs) is not tuple:
+        raise TypeError(
+            "outputs must be exact tuple"
+        )
+
+    if any(
+        type(value) is not _ReconciliationRuntimeOutput
+        for value in outputs
+    ):
+        raise TypeError(
+            "outputs contains wrong carrier"
+        )
+
+    matches = tuple(
+        value
+        for value in outputs
+        if (
+            value.reconciliation_id
+            == terminal.reconciliation_id
+            and value.producer_node_id
+            == terminal.producer_node_id
+            and value.output_binding
+            == terminal.terminal_output_binding
+        )
+    )
+
+    if len(matches) != 1:
+        raise ValueError(
+            "terminal output does not resolve exactly once"
+        )
+
+    if (
+        producer_output_type is not None
+        and producer_output_type != terminal.observed_type
+    ):
+        raise ValueError(
+            "terminal observed type does not match producer output type"
+        )
+
+    selected = matches[0]
+
+    return _ReconciliationTerminalResult(
+        reconciliation_id=terminal.reconciliation_id,
+        producer_node_id=terminal.producer_node_id,
+        terminal_output_binding=(
+            terminal.terminal_output_binding
+        ),
+        observed_type=terminal.observed_type,
+        output=selected.output,
+        output_identity=selected.output_identity,
+    )
+
+
 def execute_reconciliation_plan(
     plan: AttestedReconciliationExecutionPlan,
     readiness: object,
@@ -203,6 +310,35 @@ def execute_reconciliation_plan(
                 node.output_binding,
                 invocation_execution.receipt.evidence_identity,
             )
+        )
+
+    nodes_by_coordinates = {
+        (
+            node.reconciliation_id,
+            node.node_id,
+            node.output_binding,
+        ): node
+        for node in plan.nodes
+    }
+
+    terminal_results = tuple(
+        _resolve_reconciliation_terminal_output(
+            terminal,
+            nodes_by_coordinates[
+                (
+                    terminal.reconciliation_id,
+                    terminal.producer_node_id,
+                    terminal.terminal_output_binding,
+                )
+            ].output_type,
+            tuple(outputs),
+        )
+        for terminal in plan.terminal_bindings
+    )
+
+    if len(terminal_results) != len(plan.terminal_bindings):
+        raise ValueError(
+            "terminal result inventory mismatch"
         )
 
     facts = {
