@@ -138,7 +138,22 @@ def project_reconciliation_node_inputs(
                     "source supply does not resolve exactly once"
                 )
 
-            values.append(matches[0].value)
+            selected = matches[0]
+
+            if selected.reconciliation_id != node.reconciliation_id:
+                raise ValueError(
+                    "source supply reconciliation mismatch"
+                )
+
+            if (
+                selected.source_binding_identity
+                != binding.source_binding_identity
+            ):
+                raise ValueError(
+                    "source supply binding mismatch"
+                )
+
+            values.append(selected.value)
 
         elif type(binding) is TypedLiteralInputBinding:
             values.append(binding.value)
