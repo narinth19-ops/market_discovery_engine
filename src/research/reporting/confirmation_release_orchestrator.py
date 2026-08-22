@@ -1,0 +1,32 @@
+from __future__ import annotations
+
+from src.research.reporting.confirmation_release_authority import (
+    ConfirmationReleaseAuthority,
+)
+
+
+class ConfirmationReleaseOrchestrator:
+    def __init__(
+        self,
+        *,
+        authority: ConfirmationReleaseAuthority,
+        publication_orchestrator,
+    ) -> None:
+
+        if not isinstance(
+            authority,
+            ConfirmationReleaseAuthority,
+        ):
+            raise ValueError(
+                "invalid confirmation release authority"
+            )
+
+        if publication_orchestrator is None:
+            raise TypeError(
+                "publication_orchestrator is required"
+            )
+
+        self.authority = authority
+        self.publication_orchestrator = (
+            publication_orchestrator
+        )
