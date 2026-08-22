@@ -12,6 +12,12 @@ def test_confirmation_release_orchestrator_preserves_release_authority_boundary(
 
     publication_orchestrator = object()
 
+    class Execution:
+        def execute(self):
+            return "release-result"
+
+    execution = Execution()
+
     authority = ConfirmationReleaseAuthority(
         publication_chain_identity="sha256:" + "1" * 64,
         release_chain_identity="sha256:" + "2" * 64,
@@ -21,6 +27,7 @@ def test_confirmation_release_orchestrator_preserves_release_authority_boundary(
     orchestrator = ConfirmationReleaseOrchestrator(
         authority=authority,
         publication_orchestrator=publication_orchestrator,
+        execution=execution,
     )
 
     assert (
