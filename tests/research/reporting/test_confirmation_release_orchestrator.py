@@ -53,10 +53,12 @@ def test_confirmation_release_orchestrator_preserves_dependencies() -> None:
     )
 
     publication_orchestrator = object()
+    execution = object()
 
     orchestrator = ConfirmationReleaseOrchestrator(
         authority=_authority(),
         publication_orchestrator=publication_orchestrator,
+        execution=execution,
     )
 
     assert orchestrator.authority.release_chain_identity == (
@@ -66,3 +68,5 @@ def test_confirmation_release_orchestrator_preserves_dependencies() -> None:
     assert orchestrator.publication_orchestrator is (
         publication_orchestrator
     )
+
+    assert orchestrator.execution is execution

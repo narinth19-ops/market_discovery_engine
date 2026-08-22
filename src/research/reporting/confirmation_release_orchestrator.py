@@ -11,8 +11,8 @@ class ConfirmationReleaseOrchestrator:
         *,
         authority: ConfirmationReleaseAuthority,
         publication_orchestrator,
+        execution=None,
     ) -> None:
-
         if not isinstance(
             authority,
             ConfirmationReleaseAuthority,
@@ -26,7 +26,13 @@ class ConfirmationReleaseOrchestrator:
                 "publication_orchestrator is required"
             )
 
+        if execution is None:
+            raise TypeError(
+                "execution is required"
+            )
+
         self.authority = authority
         self.publication_orchestrator = (
             publication_orchestrator
         )
+        self.execution = execution
