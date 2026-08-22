@@ -12,6 +12,10 @@ from src.research.reporting.confirmation_release_package_verifier import (
     verify_confirmation_release_package_identity,
 )
 
+from src.research.reporting.confirmation_publication_artifact_identity import (
+    ConfirmationPublicationArtifactIdentity,
+)
+
 
 CONFIRMATION_PUBLICATION_ARTIFACT_BRIDGE_IDENTITY_CONTRACT_VERSION = 1
 
@@ -57,13 +61,14 @@ class ConfirmationPublicationArtifactBridge:
     release_identity: str
     result_identity: str
     artifact_identity: str
+    artifact_identity_carrier: ConfirmationPublicationArtifactIdentity
 
     def __init__(
         self,
         *,
         release_package: ConfirmationReleasePackage,
         publication_chain_identity: str,
-        artifact_identity: str,
+        artifact_identity: ConfirmationPublicationArtifactIdentity,
     ) -> None:
         if not isinstance(
             release_package,
@@ -71,6 +76,14 @@ class ConfirmationPublicationArtifactBridge:
         ):
             raise TypeError(
                 "release_package must be ConfirmationReleasePackage"
+            )
+
+        if not isinstance(
+            artifact_identity,
+            ConfirmationPublicationArtifactIdentity,
+        ):
+            raise TypeError(
+                "artifact_identity must be ConfirmationPublicationArtifactIdentity"
             )
 
         verify_confirmation_release_package_identity(
@@ -118,8 +131,14 @@ class ConfirmationPublicationArtifactBridge:
 
         object.__setattr__(
             self,
-            "artifact_identity",
+            "artifact_identity_carrier",
             artifact_identity,
+        )
+
+        object.__setattr__(
+            self,
+            "artifact_identity",
+            artifact_identity.artifact_identity,
         )
 
         object.__setattr__(
@@ -139,7 +158,7 @@ class ConfirmationPublicationArtifactBridge:
                     release_package.result_identity
                 ),
                 artifact_identity=(
-                    artifact_identity
+                    artifact_identity.artifact_identity
                 ),
             ),
         )

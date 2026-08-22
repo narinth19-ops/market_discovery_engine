@@ -5,6 +5,19 @@ from src.research.reporting.confirmation_release_package import (
 )
 
 
+from src.research.reporting.confirmation_publication_artifact_identity import (
+    ConfirmationPublicationArtifactIdentity,
+)
+
+
+def _artifact_identity() -> ConfirmationPublicationArtifactIdentity:
+    return ConfirmationPublicationArtifactIdentity(
+        artifacts={
+            "artifact.json": b"artifact",
+        }
+    )
+
+
 def _release_package() -> ConfirmationReleasePackage:
     return ConfirmationReleasePackage(
         release_execution_bridge_identity="sha256:" + "6" * 64,
@@ -35,7 +48,7 @@ def test_confirmation_publication_artifact_bridge_binds_artifact_inputs() -> Non
     bridge = module.ConfirmationPublicationArtifactBridge(
         release_package=_release_package(),
         publication_chain_identity="sha256:" + "1" * 64,
-        artifact_identity="sha256:" + "5" * 64,
+        artifact_identity=_artifact_identity(),
     )
 
     assert bridge.publication_chain_identity == (
@@ -55,7 +68,7 @@ def test_confirmation_publication_artifact_bridge_binds_artifact_inputs() -> Non
     )
 
     assert bridge.artifact_identity == (
-        "sha256:" + "5" * 64
+        _artifact_identity().artifact_identity
     )
 
 
@@ -65,13 +78,13 @@ def test_confirmation_publication_artifact_bridge_identity_changes_when_publicat
     first = module.ConfirmationPublicationArtifactBridge(
         release_package=_release_package(),
         publication_chain_identity="sha256:" + "1" * 64,
-        artifact_identity="sha256:" + "5" * 64,
+        artifact_identity=_artifact_identity(),
     )
 
     changed = module.ConfirmationPublicationArtifactBridge(
         release_package=_release_package(),
         publication_chain_identity="sha256:" + "9" * 64,
-        artifact_identity="sha256:" + "5" * 64,
+        artifact_identity=_artifact_identity(),
     )
 
     assert (
@@ -86,13 +99,13 @@ def test_confirmation_publication_artifact_bridge_identity_is_deterministic() ->
     first = module.ConfirmationPublicationArtifactBridge(
         release_package=_release_package(),
         publication_chain_identity="sha256:" + "1" * 64,
-        artifact_identity="sha256:" + "5" * 64,
+        artifact_identity=_artifact_identity(),
     )
 
     second = module.ConfirmationPublicationArtifactBridge(
         release_package=_release_package(),
         publication_chain_identity="sha256:" + "1" * 64,
-        artifact_identity="sha256:" + "5" * 64,
+        artifact_identity=_artifact_identity(),
     )
 
     assert (

@@ -9,6 +9,10 @@ from src.research.reporting.confirmation_release_package import (
     ConfirmationReleasePackage,
 )
 
+from src.research.reporting.confirmation_publication_artifact_identity import (
+ConfirmationPublicationArtifactIdentity,
+)
+
 
 def _package() -> ConfirmationReleasePackage:
     return ConfirmationReleasePackage(
@@ -20,17 +24,30 @@ def _package() -> ConfirmationReleasePackage:
     )
 
 
+def _artifact_identity(
+    payload: bytes = b"artifact",
+) -> ConfirmationPublicationArtifactIdentity:
+    return ConfirmationPublicationArtifactIdentity(
+        artifacts={
+            "artifact.json": payload,
+        }
+    )
+
+
 def _bridge(
     package: ConfirmationReleasePackage,
     *,
-    artifact_identity: str = "sha256:" + "6" * 64,
+    artifact_identity: ConfirmationPublicationArtifactIdentity | None = None,
 ) -> ConfirmationPublicationArtifactBridge:
     return ConfirmationPublicationArtifactBridge(
         release_package=package,
         publication_chain_identity="sha256:" + "7" * 64,
-        artifact_identity=artifact_identity,
+        artifact_identity=(
+            artifact_identity
+            if artifact_identity is not None
+            else _artifact_identity()
+        ),
     )
-
 
 def test_artifact_bridge_derives_release_lineage_from_canonical_package() -> None:
     package = _package()
@@ -39,18 +56,18 @@ def test_artifact_bridge_derives_release_lineage_from_canonical_package() -> Non
     assert bridge.release_identity == package.release_identity
     assert bridge.publication_identity == package.publication_identity
     assert bridge.result_identity == package.result_identity
-    assert bridge.artifact_identity == "sha256:" + "6" * 64
+    assert bridge.artifact_identity == _artifact_identity().artifact_identity
 
 
 def test_artifact_bridge_identity_changes_with_materialized_artifact() -> None:
     package = _package()
     first = _bridge(
         package,
-        artifact_identity="sha256:" + "6" * 64,
+        artifact_identity=_artifact_identity(b"first"),
     )
     changed = _bridge(
         package,
-        artifact_identity="sha256:" + "8" * 64,
+        artifact_identity=_artifact_identity(b"changed"),
     )
 
     assert first.bridge_identity != changed.bridge_identity
@@ -85,8 +102,5 @@ def test_artifact_bridge_rejects_loose_identity_construction() -> None:
     with pytest.raises(TypeError):
         ConfirmationPublicationArtifactBridge(
             publication_chain_identity="sha256:" + "7" * 64,
-            publication_identity="sha256:" + "4" * 64,
-            release_identity="sha256:" + "2" * 64,
-            result_identity="sha256:" + "5" * 64,
-            artifact_identity="sha256:" + "6" * 64,
+            artifact_identity=_artifact_identity(b"first"),
         )

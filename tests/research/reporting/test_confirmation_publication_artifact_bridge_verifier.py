@@ -5,10 +5,22 @@ from src.research.reporting.confirmation_release_package import (
     ConfirmationReleasePackage,
 )
 
+from src.research.reporting.confirmation_publication_artifact_identity import (
+    ConfirmationPublicationArtifactIdentity,
+)
+
 
 MODULE = (
     "src.research.reporting.confirmation_publication_artifact_bridge_verifier"
 )
+
+
+def _artifact_identity() -> ConfirmationPublicationArtifactIdentity:
+    return ConfirmationPublicationArtifactIdentity(
+        artifacts={
+            "artifact.json": b"artifact",
+        }
+    )
 
 
 def test_confirmation_publication_artifact_bridge_verifier_exists() -> None:
@@ -36,7 +48,7 @@ def test_confirmation_publication_artifact_bridge_verifier_accepts_valid_identit
             result_identity="sha256:" + "4" * 64,
         ),
         publication_chain_identity="sha256:" + "1" * 64,
-        artifact_identity="sha256:" + "5" * 64,
+        artifact_identity=_artifact_identity(),
     )
 
     verifier_module.verify_confirmation_publication_artifact_bridge_identity(
@@ -69,5 +81,5 @@ def test_confirmation_publication_artifact_bridge_verifier_rejects_identity_muta
             publication_identity="sha256:" + "2" * 64,
             release_identity="sha256:" + "3" * 64,
             result_identity="sha256:" + "4" * 64,
-            artifact_identity="sha256:" + "5" * 64,
+            artifact_identity=_artifact_identity(),
         )
