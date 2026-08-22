@@ -39,4 +39,7 @@ class ConfirmationReleaseOrchestrator:
 
 
     def release(self):
-        return self.execution.execute()
+        result = self.execution.execute()
+        return self.publication_orchestrator.publish(
+            result,
+        )

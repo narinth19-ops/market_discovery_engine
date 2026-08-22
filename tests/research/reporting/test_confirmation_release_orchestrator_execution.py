@@ -28,11 +28,16 @@ def test_confirmation_release_orchestrator_executes_release_boundary() -> None:
             self.called = True
             return "release-result"
 
+    class Publication:
+        def publish(self, value):
+            return value
+
     execution = Execution()
+    publication = Publication()
 
     orchestrator = ConfirmationReleaseOrchestrator(
         authority=_authority(),
-        publication_orchestrator=object(),
+        publication_orchestrator=publication,
         execution=execution,
     )
 
