@@ -5,6 +5,10 @@ from dataclasses import dataclass
 import hashlib
 import json
 
+from src.research.reporting.confirmation_artifact_attestation import (
+    ConfirmationArtifactAttestation,
+)
+
 
 def _require_sha256(
     value: str,
@@ -34,16 +38,20 @@ def compute_confirmation_publication_package_identity(
     *,
     release_package_identity: str,
     publication_chain_identity: str,
-    artifact_identity: str,
-    attestation_identity: str,
+    artifact_attestation_identity: str,
     result_identity: str,
 ) -> str:
     payload = {
-        "artifact_identity": artifact_identity,
-        "attestation_identity": attestation_identity,
+        "artifact_attestation_identity": (
+            artifact_attestation_identity
+        ),
         "confirmation_publication_package_contract_version": 1,
-        "publication_chain_identity": publication_chain_identity,
-        "release_package_identity": release_package_identity,
+        "publication_chain_identity": (
+            publication_chain_identity
+        ),
+        "release_package_identity": (
+            release_package_identity
+        ),
         "result_identity": result_identity,
     }
 
@@ -63,10 +71,8 @@ def compute_confirmation_publication_package_identity(
 class ConfirmationPublicationPackage:
     release_package_identity: str
     publication_chain_identity: str
-    artifact_identity: str
-    attestation_identity: str
+    artifact_attestation: ConfirmationArtifactAttestation
     result_identity: str
-
     package_identity: str
 
     def __init__(
@@ -74,36 +80,31 @@ class ConfirmationPublicationPackage:
         *,
         release_package_identity: str,
         publication_chain_identity: str,
-        artifact_identity: str,
-        attestation_identity: str,
+        artifact_attestation: ConfirmationArtifactAttestation,
         result_identity: str,
     ) -> None:
-        for field_name, value in (
-            (
-                "release_package_identity",
-                release_package_identity,
-            ),
-            (
-                "publication_chain_identity",
-                publication_chain_identity,
-            ),
-            (
-                "artifact_identity",
-                artifact_identity,
-            ),
-            (
-                "attestation_identity",
-                attestation_identity,
-            ),
-            (
-                "result_identity",
-                result_identity,
-            ),
+        if not isinstance(
+            artifact_attestation,
+            ConfirmationArtifactAttestation,
         ):
-            _require_sha256(
-                value,
-                field_name,
+            raise TypeError(
+                "artifact_attestation must be ConfirmationArtifactAttestation"
             )
+
+        _require_sha256(
+            release_package_identity,
+            "release_package_identity",
+        )
+
+        _require_sha256(
+            publication_chain_identity,
+            "publication_chain_identity",
+        )
+
+        _require_sha256(
+            result_identity,
+            "result_identity",
+        )
 
         identity = (
             compute_confirmation_publication_package_identity(
@@ -113,9 +114,8 @@ class ConfirmationPublicationPackage:
                 publication_chain_identity=(
                     publication_chain_identity
                 ),
-                artifact_identity=artifact_identity,
-                attestation_identity=(
-                    attestation_identity
+                artifact_attestation_identity=(
+                    artifact_attestation.attestation_identity
                 ),
                 result_identity=result_identity,
             )
@@ -126,26 +126,25 @@ class ConfirmationPublicationPackage:
             "release_package_identity",
             release_package_identity,
         )
+
         object.__setattr__(
             self,
             "publication_chain_identity",
             publication_chain_identity,
         )
+
         object.__setattr__(
             self,
-            "artifact_identity",
-            artifact_identity,
+            "artifact_attestation",
+            artifact_attestation,
         )
-        object.__setattr__(
-            self,
-            "attestation_identity",
-            attestation_identity,
-        )
+
         object.__setattr__(
             self,
             "result_identity",
             result_identity,
         )
+
         object.__setattr__(
             self,
             "package_identity",

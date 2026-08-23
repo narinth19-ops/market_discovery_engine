@@ -25,11 +25,8 @@ def verify_confirmation_publication_package_identity(
             publication_chain_identity=(
                 value.publication_chain_identity
             ),
-            artifact_identity=(
-                value.artifact_identity
-            ),
-            attestation_identity=(
-                value.attestation_identity
+            artifact_attestation_identity=(
+                value.artifact_attestation.attestation_identity
             ),
             result_identity=(
                 value.result_identity

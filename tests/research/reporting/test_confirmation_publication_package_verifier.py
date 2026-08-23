@@ -11,6 +11,21 @@ MODULE = (
 )
 
 
+
+def _artifact_attestation():
+    module = importlib.import_module(
+        "src.research.reporting.confirmation_artifact_attestation"
+    )
+
+    return module.ConfirmationArtifactAttestation(
+        artifact_identity="sha256:" + "3" * 64,
+        publication_artifact_bridge_identity="sha256:" + "6" * 64,
+        publication_chain_identity="sha256:" + "2" * 64,
+        release_identity="sha256:" + "7" * 64,
+        result_identity="sha256:" + "5" * 64,
+    )
+
+
 def test_confirmation_publication_package_verifier_exists() -> None:
     module = importlib.import_module(MODULE)
 
@@ -31,8 +46,7 @@ def test_confirmation_publication_package_verifier_accepts_valid_identity() -> N
         identity_module.ConfirmationPublicationPackage(
             release_package_identity="sha256:" + "1" * 64,
             publication_chain_identity="sha256:" + "2" * 64,
-            artifact_identity="sha256:" + "3" * 64,
-            attestation_identity="sha256:" + "4" * 64,
+            artifact_attestation=_artifact_attestation(),
             result_identity="sha256:" + "5" * 64,
         )
     )
@@ -53,8 +67,7 @@ def test_confirmation_publication_package_verifier_rejects_identity_mutation() -
         identity_module.ConfirmationPublicationPackage(
             release_package_identity="sha256:" + "1" * 64,
             publication_chain_identity="sha256:" + "2" * 64,
-            artifact_identity="sha256:" + "3" * 64,
-            attestation_identity="sha256:" + "4" * 64,
+            artifact_attestation=_artifact_attestation(),
             result_identity="sha256:" + "5" * 64,
         )
     )
@@ -68,31 +81,31 @@ def test_confirmation_publication_package_verifier_rejects_identity_mutation() -
         "release_package_identity",
         package.release_package_identity,
     )
+
     object.__setattr__(
         mutated,
         "publication_chain_identity",
         package.publication_chain_identity,
     )
+
     object.__setattr__(
         mutated,
-        "artifact_identity",
-        package.artifact_identity,
+        "artifact_attestation",
+        package.artifact_attestation,
     )
-    object.__setattr__(
-        mutated,
-        "attestation_identity",
-        package.attestation_identity,
-    )
+
     object.__setattr__(
         mutated,
         "result_identity",
         package.result_identity,
     )
+
     object.__setattr__(
         mutated,
         "package_identity",
         "sha256:" + "9" * 64,
     )
+
 
     with pytest.raises(ValueError):
         verifier_module.verify_confirmation_publication_package_identity(
