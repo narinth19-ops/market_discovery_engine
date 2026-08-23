@@ -19,6 +19,10 @@ from src.research.reporting.confirmation_publication_authority_verifier import (
     verify_confirmation_publication_authority_identity,
 )
 
+from src.research.reporting.confirmation_execution_package_verifier import (
+    verify_confirmation_execution_package_identity,
+)
+
 
 class ConfirmationPublicationExecution:
     def __init__(
@@ -87,6 +91,24 @@ class ConfirmationPublicationExecution:
             raise TypeError(
                 "execution_package must be ConfirmationExecutionPackage"
             )
+
+        verify_confirmation_execution_package_identity(
+            package_identity=execution_package.package_identity,
+            candidate_manifest_identity=(
+                execution_package.candidate_manifest_identity
+            ),
+            execution_contract_identity=(
+                execution_package.execution_contract_identity
+            ),
+            execution_identity=execution_package.execution_identity,
+            future_input_identity=(
+                execution_package.future_input_identity
+            ),
+            execution_boundary_identity=(
+                execution_package.execution_boundary_identity
+            ),
+            result_identity=execution_package.result_identity,
+        )
 
         return self.materialization_bridge.execute(
             execution_package,
