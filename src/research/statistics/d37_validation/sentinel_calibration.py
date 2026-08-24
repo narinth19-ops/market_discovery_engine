@@ -214,12 +214,22 @@ def _stationary_ar1(
     rows: int,
     rho: float,
 ) -> np.ndarray:
-    values = np.empty((rows, 36))
-    values[:, 0] = rng.standard_normal(rows)
+    innovations = rng.standard_normal((rows, 36))
+    return _stationary_ar1_from_innovations(innovations, rho)
+
+
+def _stationary_ar1_from_innovations(
+    innovations: np.ndarray,
+    rho: float,
+) -> np.ndarray:
+    values = np.empty_like(innovations)
+    values[:, 0] = innovations[:, 0]
     scale = math.sqrt(1 - rho * rho)
-    innovations = rng.standard_normal((rows, 35))
     for month in range(1, 36):
-        values[:, month] = rho * values[:, month - 1] + scale * innovations[:, month - 1]
+        values[:, month] = (
+            rho * values[:, month - 1]
+            + scale * innovations[:, month]
+        )
     return values
 
 
@@ -255,8 +265,9 @@ def _generate(
     elif family == "N8":
         outcomes = _garch11(rng, rows)
     elif family == "N10":
-        states = _stationary_ar1(rng, rows, 0.5)
-        outcomes = np.exp(0.25 * states) * rng.standard_normal((rows, 36))
+        draws = rng.standard_normal((rows, 72))
+        states = _stationary_ar1_from_innovations(draws[:, :36], 0.5)
+        outcomes = np.exp(0.25 * states) * draws[:, 36:]
         selected = np.argpartition(states, -24, axis=1)[:, -24:]
         support = np.zeros((rows, 36), dtype=bool)
         np.put_along_axis(support, selected, True, axis=1)
