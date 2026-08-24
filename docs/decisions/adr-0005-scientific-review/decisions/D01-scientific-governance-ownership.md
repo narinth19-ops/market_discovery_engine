@@ -3,7 +3,7 @@
 ## Metadata
 
 - Decision ID: `D01`
-- Status: **PROPOSED**
+- Status: **PROPOSED — SOLO-RESEARCH GOVERNANCE REVISION**
 - Registry state: `IN_REVIEW`
 - Authority assigned: **NO**
 - Related meeting: Meeting 0 — Governance and Authority Assignment
@@ -15,9 +15,20 @@ What governance structure should own, independently review, integrate, and
 approve ADR-0005 scientific decisions while preserving custody and exposure
 separation?
 
+## Current scope correction
+
+The current proposed model is **SOLO RESEARCH GOVERNANCE WITH PRE-EXECUTION
+METHOD FREEZE**. The owner may hold the accountable scientific and acceptance
+roles. External review and separate human custody/exposure roles are optional.
+Data/method independence, immutable provenance, no peeking, fail-closed
+verification, and truthful claim language remain mandatory.
+
+The stronger hybrid/separation model below is retained as a **HISTORICAL
+STRONGER-GOVERNANCE PROPOSAL**, not the current mandatory critical path.
+
 ## Recommended model
 
-The model recommended for formal consideration is:
+The model historically recommended for formal consideration was:
 
 ```text
 Hybrid Accountable-Owner Model

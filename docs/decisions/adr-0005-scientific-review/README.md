@@ -3,6 +3,18 @@
 This workspace coordinates scientific review for **ADR-0005: Independent
 Confirmation Statistical Evaluation Contract**.
 
+## Current scope
+
+- Current governance mode: **SOLO RESEARCH — PRE-EXECUTION METHOD FREEZE**
+- External review: **OPTIONAL**
+- Implementation gate: **CLOSED — SCIENTIFIC DECISIONS OUTSTANDING**
+- Independent confirmation: **DATA + METHOD INDEPENDENCE FROM DISCOVERY OUTCOMES**
+- Not claimed: **EXTERNAL HUMAN REVIEW**
+
+The normative scope correction is recorded in
+`solo-research-scope-correction.md`. Earlier mandatory-review documents remain
+historical stronger-governance proposals, not the current critical path.
+
 ## Authority status
 
 - ADR status: **PROPOSED — Scientific Decisions Outstanding**
@@ -67,7 +79,8 @@ decision becomes authoritative only when:
 2. a complete decision record exists;
 3. prohibited decision sources are verified absent;
 4. its scientific owner approves it;
-5. its independent reviewer approves it; and
+5. the owner records required adversarial/mathematical review evidence before
+   exposure, with external human review optional; and
 6. ADR-0005 incorporates the decision normatively.
 
 `APPROVED` decisions become `FROZEN` only after ADR-0005 is accepted and the

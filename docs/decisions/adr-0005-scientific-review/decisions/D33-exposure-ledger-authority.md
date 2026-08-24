@@ -3,7 +3,7 @@
 ## Metadata
 
 - Decision ID: `D33`
-- Status: **PROPOSED**
+- Status: **EXTERNAL AUTHORITY NO LONGER MANDATORY — SOLO EXPOSURE CONTROL SPECIFICATION REQUIRED**
 - Registry state: `IN_REVIEW`
 - Exposure authority assigned: **NO**
 - Related meeting: Meeting 0 — Governance and Authority Assignment
@@ -14,6 +14,17 @@
 What independent authority should prevent, detect, record, audit, and escalate
 access to result-bearing information before complete-family evaluation and
 sealing?
+
+## Current scope correction
+
+No external exposure authority is mandatory. The owner may operate exposure
+controls only under a preregistered solo specification with no-peeking rules,
+deterministic access/run evidence where feasible, sealed family results,
+incident preservation, and fail-closed invalidation. Undetectable or unresolved
+exposure makes the run invalid.
+
+The independent-human requirements below are retained as a **HISTORICAL
+STRONGER-GOVERNANCE PROPOSAL**, not the current mandatory critical path.
 
 ## Proposed exposure authority responsibilities
 

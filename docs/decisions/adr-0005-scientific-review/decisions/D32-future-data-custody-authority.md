@@ -3,7 +3,7 @@
 ## Metadata
 
 - Decision ID: `D32`
-- Status: **PROPOSED**
+- Status: **EXTERNAL AUTHORITY NO LONGER MANDATORY — SOLO CUSTODY CONTROL SPECIFICATION REQUIRED**
 - Registry state: `IN_REVIEW`
 - Custody authority assigned: **NO**
 - Related meeting: Meeting 0 — Governance and Authority Assignment
@@ -14,6 +14,17 @@
 What independent authority should establish and preserve future-data
 eligibility, provenance, immutability, revision state, access control, and
 custody before confirmation execution?
+
+## Current scope correction
+
+No external custodian is mandatory. The owner may operate custody only through
+a preregistered solo-control specification binding eligibility cutoff,
+provenance, immutable input identity, revision state, access/run records,
+result sealing, and new-run identity rules. Unprovable integrity invalidates the
+run.
+
+The independent-human requirements below are retained as a **HISTORICAL
+STRONGER-GOVERNANCE PROPOSAL**, not the current mandatory critical path.
 
 ## Proposed custody responsibilities
 
