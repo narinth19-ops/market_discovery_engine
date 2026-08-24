@@ -1,0 +1,7 @@
+# Authoritative validated-numerics backend for ADR-0005 D37.
+# Install only with:
+#   python -m pip install --require-hashes -r requirements-statistics-validated.txt
+python-flint==0.9.0 \
+    --hash=sha256:025fd4e77f2cbbf40f63b9cd7571aad3803deb57aecd72e7c397480fe84921a0 \
+    --hash=sha256:376b88cacd30612479e839ffdba887599d3f9c8c0e214852bf80bb2b194e4d76 \
+    --hash=sha256:0e681705564a22367def0e026185af43783fd466839493baf7bc21c9e506bf15
