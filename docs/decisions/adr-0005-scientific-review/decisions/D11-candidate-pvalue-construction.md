@@ -1,7 +1,7 @@
 # D11 — Candidate-Level P-Value Construction
 
 - Decision ID: D11
-- Status: **SCIENTIFICALLY_SELECTED_PENDING_D37**
+- Status: **REMEDIATION_IN_REVIEW**
 - Approval: **NONE**
 
 ## Required contract
@@ -44,5 +44,19 @@ every `{0.05/j: j=1,...,374}` threshold before scientific freeze.
 Meeting 2C freezes that validation gate: every mandatory null/support/dependence
 design must satisfy the simultaneous exact-binomial acceptance bound, and the
 Brownian-functional survival law must meet certified Holm-tail numerical error
-requirements. D11 remains `SCIENTIFICALLY_SELECTED_PENDING_D37` until execution
-passes.
+requirements. At that checkpoint D11 remained
+`SCIENTIFICALLY_SELECTED_PENDING_D37`; the D37 disposition below supersedes
+that status.
+
+## D37 Level 1 disposition and remediation
+
+The Brownian-functional p-value is
+`REJECTED_AS_PRIMARY_BY_D37_LEVEL1` at the frozen T=36 horizon. It remains
+historical, non-decision-bearing evidence only.
+
+No replacement p-value is selected. The bounded remediation bakeoff contains
+one standard-normal HAC construction and one method-specific certified fixed-b
+construction. Both must fail closed and independently establish every
+Holm-relevant tail before either can become primary. D12/D13 remain
+`NOT_APPLICABLE` because no resampling architecture survives to the bakeoff.
+The implementation gate and Level 2 remain blocked.

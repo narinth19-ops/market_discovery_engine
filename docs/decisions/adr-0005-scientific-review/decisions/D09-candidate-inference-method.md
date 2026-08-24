@@ -1,7 +1,7 @@
 # D09 — Candidate-Level Inference Method
 
 - Decision ID: D09
-- Status: **SCIENTIFICALLY_SELECTED_PENDING_D37**
+- Status: **REMEDIATION_IN_REVIEW**
 - Approval: **NONE**
 
 ## Decision question
@@ -38,10 +38,24 @@ under the D10 envelope. Implementation gate: **CLOSED**.
 
 Meeting 2C freezes the D37 protocol before execution. It requires all mandatory
 in-envelope design-threshold cells to pass simultaneous exact-binomial
-anti-conservatism bounds and certified Brownian-reference accuracy. D09 remains
-`SCIENTIFICALLY_SELECTED_PENDING_D37`; protocol completion is not validation
+anti-conservatism bounds and certified Brownian-reference accuracy. At that
+checkpoint D09 remained `SCIENTIFICALLY_SELECTED_PENDING_D37`; the D37
+disposition below supersedes that status. Protocol completion is not validation
 success.
 
 Historical implementations and software availability are not authority. No
 future-outcome tuning or optional stopping is permitted. Implementation gate:
 **CLOSED**.
+
+## D37 Level 1 disposition and remediation
+
+Level 1 and Level 1.1 reject the Meeting 2B self-normalized method as primary
+for the frozen T=36 experiment. The generator, statistic, scaling, and certified
+asymptotic law were correct; an in-envelope positive-AR process nevertheless
+produced severe finite-sample anti-conservatism.
+
+No replacement is selected. The D37 remediation decision freezes a bounded
+synthetic comparison of deterministic small-b Bartlett HAC and b=1 Bartlett
+fixed-b HAC. D09 remains `REMEDIATION_IN_REVIEW` until that preregistered
+bakeoff supplies outcome-independent evidence. D02, D10 and D14–D16 are
+unchanged; Level 2 and the implementation gate remain blocked.
