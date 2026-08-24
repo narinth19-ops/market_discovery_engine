@@ -1,6 +1,6 @@
 # D03a — Candidate Observation Selection Authority
 
-- Status: **D03A_PARAMETER_REMAINING_OPEN**
+- Status: **D03A_SCIENTIFICALLY_COMPLETE_DEPENDENT_POLICIES_OPEN**
 
 Independent-review execution protocol is prepared. Reviewer state remains
 `NOT_ASSIGNED`; no independence assessment or scientific recommendation exists.
@@ -20,16 +20,15 @@ selection uses conjunction and exact equality after explicit aliases. F1/F2
 semantics are exact for all eight dimensions, and fitted state is recovered for
 all three fitted regimes.
 
-## Remaining parameter and dependencies
+## Remaining dependencies
 
-D03a retains one scientifically material open parameter: the minimum eligible
-fitting population required before an R4-A feature state is usable. D07 owns
-exact numeric encoding and serialization, D19 owns revision admission and
-supersession, and D25 owns final invalidation scope. D15 owns minimum supported
-months and D16 owns minimum observations per supported month. D28 binds the
-rules selected by these authorities into confirmation run identity; it does not
-originate a scientific sufficiency threshold. These dependencies do not
-authorize alteration of the selected R4-A semantics.
+D03a has no remaining scientific parameter. D07 owns exact numeric encoding and
+serialization, D19 owns revision admission and supersession, and D25 owns final
+invalidation scope. D15 owns minimum supported months and D16 owns minimum
+observations per supported month. D28 binds the rules selected by these
+authorities into confirmation run identity; it does not originate a scientific
+sufficiency threshold. These dependencies do not authorize alteration of the
+selected R4-A semantics.
 
 ## Meeting 1F solo-research scientific decision
 
@@ -62,7 +61,22 @@ boundaries. Non-fitted features retain recovered historical semantics. The
 TRUE/FALSE/UNAVAILABLE/INVALID classification is fixed, while final invalidation
 scope remains D25-owned. Scientific identity inputs are complete; exact numeric
 encoding/serialization remains D07-owned and revision admission is D19-owned.
-The minimum R4-A fitting-state population remains an open D03a parameter.
+At the Meeting 1F.1 checkpoint, the minimum R4-A fitting-state population
+remained the sole open D03a parameter. Meeting 1H resolves it below.
+
+## Meeting 1H minimum-population decision
+
+Meeting 1H selects `MIN_R4A_FITTING_POPULATION = 2`, common to all three fitted
+regime features. It is the smallest finite population for which the selected
+one-third/two-thirds linear fractional-rank quantiles can yield strictly ordered
+boundaries and make three classification regions possible. For any `n >= 2`,
+finite strictly ordered boundaries remain required; `q_low == q_high` is
+`UNAVAILABLE`, not automatically `INVALID`.
+
+INIT-D starts a feature as available only when the verified state satisfies
+both the population and boundary conditions. Otherwise it remains unavailable
+until causal expansion satisfies them. This threshold defines transformation
+availability only and makes no stability, power or evidence-sufficiency claim.
 
 ## Meeting 1D.3 constraints
 
@@ -88,7 +102,6 @@ recommendation receives required governance review.
 
 ## Approval
 
-Not approved. The minimum R4-A fitting-state population remains scientifically
-open under D03a; D07, D19 and D25 retain separate dependent policies, governance
-approval is absent, and ADR-0005 has not been accepted. No implementation is
-authorized.
+Not approved. D03a is scientifically complete with dependent policies open;
+D07, D19 and D25 retain separate authority, formal approval is absent, and
+ADR-0005 has not been accepted. No implementation is authorized.
