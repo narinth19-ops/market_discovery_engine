@@ -1,0 +1,190 @@
+{
+  "manifest_version": 1,
+  "status": "FROZEN_BEFORE_PHASE_3_EXECUTION",
+  "phase_2b_batch_result_identity": "sha256:c4f72c963e320bc6a5e4c0c910519d53af61667a315705fe19019ed700fb8ed0",
+  "phase_2b_corrected_run_identity": "sha256:e5376b7e3890bf3663910f5344f0f632857f0ccbfce650ff9efa906b507d8abc",
+  "phase_2b_code_checkpoint": "b78ac8fe6204411676ba86f7b2b457c385aefa0c",
+  "primary_robustness_set": [
+    "STRAT_G1_0001_V1",
+    "STRAT_G1_0013_V1",
+    "STRAT_G1_0002_V1",
+    "STRAT_G1_0016_V1",
+    "STRAT_G1_0019_V1",
+    "STRAT_G1_0024_V1",
+    "STRAT_G1_0027_V1",
+    "STRAT_G1_0022_V1"
+  ],
+  "secondary_diagnostic_set": [
+    "STRAT_G1_0023_V1"
+  ],
+  "cost_grid_contract": {
+    "version": 1,
+    "label": "HYPOTHETICAL_EXECUTION_COST_SENSITIVITY",
+    "unit": "DIMENSIONLESS_ROUND_TRIP_RETURN_FRACTION_PER_EXECUTED_TRADE",
+    "application": "net_trade_return = gross_price_return - round_trip_cost",
+    "common_grid": [
+      "0.0000000",
+      "0.0000025",
+      "0.0000050",
+      "0.0000075",
+      "0.0000100",
+      "0.0000125",
+      "0.0000150",
+      "0.0000200",
+      "0.0000500",
+      "0.0001000"
+    ],
+    "decimal_policy": "PARSE_FROM_EXACT_DECIMAL_STRING",
+    "edge_specific_grid_prohibited": true,
+    "historical_realized_cost_claim_prohibited": true,
+    "analytical_break_even": "c_break_even = arithmetic_mean(gross_price_return)",
+    "cumulative_at_cost": "gross_cumulative_return - trade_count * round_trip_cost",
+    "profit_factor_break_even": "PF_EQUALS_ONE_AT_C_BREAK_EVEN_WHEN_BOTH_POSITIVE_AND_NEGATIVE_SHIFTED_RETURNS_EXIST"
+  },
+  "robustness_metric_contract": {
+    "version": 1,
+    "gross_fields_preserved": true,
+    "cost_level_metrics": [
+      "trade_count",
+      "net_cumulative_return",
+      "mean_net_trade_return",
+      "median_net_trade_return",
+      "net_win_rate",
+      "net_profit_factor",
+      "net_maximum_drawdown",
+      "positive_year_count",
+      "negative_year_count",
+      "annual_net_result"
+    ],
+    "temporal_metrics": [
+      "full_period",
+      "annual_by_entry_year",
+      "first_half_2016_2020",
+      "second_half_2021_2026",
+      "fixed_segments_2015_2018_2019_2022_2023_2026",
+      "rolling_three_calendar_year_windows_step_one_2016_2018_through_2024_2026"
+    ],
+    "concentration_metrics": [
+      "largest_positive_trade_divided_by_sum_positive_returns",
+      "top_ceiling_one_percent_of_trade_count_contribution_divided_by_sum_positive_returns",
+      "top_ceiling_five_percent_of_trade_count_contribution_divided_by_sum_positive_returns",
+      "gross_cumulative_result_excluding_top_ceiling_one_percent_of_trades",
+      "gross_cumulative_result_excluding_top_ceiling_five_percent_of_trades"
+    ],
+    "contribution_order": "gross_return_desc_signal_timestamp_asc_entry_timestamp_asc_ledger_row_asc",
+    "path_metrics": [
+      "maximum_drawdown_on_additive_path_from_zero",
+      "drawdown_duration_in_executed_trades_from_prior_peak_until_recovery_at_or_above_peak",
+      "unrecovered_drawdown_censored_flag",
+      "longest_strictly_negative_return_streak",
+      "worst_entry_year",
+      "worst_fixed_segment"
+    ],
+    "overlap_metrics": [
+      "pairwise_signal_timestamp_jaccard",
+      "pairwise_entry_timestamp_jaccard",
+      "pairwise_inclusive_entry_through_exit_minute_jaccard",
+      "pairwise_inclusive_exposure_minute_intersection_divided_by_smaller_exposure_set"
+    ],
+    "winner_removal_is_strategy_rule": false,
+    "overlap_is_portfolio_construction": false
+  },
+  "segmentation_contract": {
+    "version": 1,
+    "unit": "EXECUTED_TRADE_OWNED_BY_SIGNAL_TIMESTAMP_OBSERVATION",
+    "allowed_regime_dimensions": [
+      "atr_regime",
+      "session",
+      "weekday",
+      "range_compression_regime",
+      "parkinson_volatility_regime",
+      "breakout_strength_bucket"
+    ],
+    "observation_join": "EXACT_SIGNAL_TIMESTAMP_TO_UNIQUE_BOUND_PHASE_2B_OBSERVATION",
+    "walk_forward_regime_reconstruction": "USE_FROZEN_INCREMENTAL_WALK_FORWARD_TRANSFORM_WITH_PRIOR_YEAR_STATE_ONLY",
+    "minimum_cell_reporting": "REPORT_ALL_CELLS_AND_FLAG_CELLS_WITH_FEWER_THAN_30_TRADES_OR_3_ACTIVE_YEARS",
+    "missing_feature_value": "REPORT_AS_EXPLICIT_MISSING_CELL",
+    "segmentation_changes_entry": false,
+    "diagnostic_filtering_prohibited": true,
+    "missing_or_nonunique_join": "FAIL_CLOSED"
+  },
+  "classification_contract": {
+    "version": 1,
+    "precedence": [
+      "R6",
+      "R5",
+      "R3",
+      "R4",
+      "R1",
+      "R2"
+    ],
+    "R6": "INPUT_OR_IDENTITY_FAILURE_OR_FEWER_THAN_30_TRADES_OR_FEWER_THAN_3_ACTIVE_YEARS",
+    "R5": "GROSS_CUMULATIVE_OR_MEAN_NONPOSITIVE_OR_NET_CUMULATIVE_NONPOSITIVE_AT_EVERY_STRICTLY_POSITIVE_GRID_LEVEL",
+    "R3": "ANY_FIXED_SEGMENT_NONPOSITIVE_OR_SECOND_HALF_NONPOSITIVE_OR_NOT_MAJORITY_POSITIVE_ACTIVE_YEARS_OR_AT_LEAST_HALF_ROLLING_THREE_YEAR_WINDOWS_NONPOSITIVE",
+    "R4": "CUMULATIVE_RESULT_BECOMES_NONPOSITIVE_AFTER_REMOVING_TOP_ONE_PERCENT_OF_TRADES_BY_FROZEN_CONTRIBUTION_ORDER",
+    "R1": "INDEPENDENTLY_JUSTIFIED_ROUND_TRIP_COST_REFERENCE_EXISTS_AND_NET_CUMULATIVE_AND_MEAN_AT_REFERENCE_ARE_POSITIVE_AND_NO_R3_OR_R4_FAILURE",
+    "R2": "GROSS_CUMULATIVE_AND_MEAN_POSITIVE_WITH_POSITIVE_ANALYTICAL_BREAK_EVEN_BUT_R1_NOT_ESTABLISHED",
+    "cost_authority_at_freeze": "NOT_AVAILABLE",
+    "R1_without_independent_cost_reference": "PROHIBITED",
+    "decision_evidence_table_required": true
+  },
+  "optimization_firewall": [
+    "NO_TP_CHANGE",
+    "NO_SL_CHANGE",
+    "NO_TIMEOUT_CHANGE",
+    "NO_ENTRY_CHANGE",
+    "NO_DIRECTION_CHANGE",
+    "NO_PREDICATE_CHANGE",
+    "NO_REGIME_OR_CALENDAR_FILTER",
+    "NO_COST_DEPENDENT_STRATEGY_CHANGE",
+    "NO_EDGE_COMBINATION",
+    "NO_PORTFOLIO_WEIGHTING"
+  ],
+  "phase_4_entry": "R1_ONLY_AFTER_INDEPENDENT_COST_REFERENCE_AND_COMPLETE_IDENTITY_VERIFICATION",
+  "input_ledger_identities": {
+    "STRAT_G1_0001_V1": "sha256:e9f9985b2d2bcd8895ea2ae6a78a14eafd8c78f7fde0965c4a19591bd08942f3",
+    "STRAT_G1_0013_V1": "sha256:88823b7f068cb3a7a500f66b026bbf709482dea32f5e4d23a1fb9ba85700628c",
+    "STRAT_G1_0002_V1": "sha256:5ea839fda066d9b8116f2fe9f283325306d841b9f51e8d9a013df751c805ed5b",
+    "STRAT_G1_0016_V1": "sha256:1914ec65262203981fab756fcb4a4102edc8ef2c46e3e00df798f60f9a353911",
+    "STRAT_G1_0019_V1": "sha256:4012627caa347c74b5254e308b7ebcb99f0e617ea180f152f9fd06f4081e981e",
+    "STRAT_G1_0024_V1": "sha256:27c5edfc8336cb55550d812d755156404fe9e074fcb02c42c96e9b6a263f7271",
+    "STRAT_G1_0027_V1": "sha256:d979bece61f5c10d116b665eb367940df1d34439a6f06c8b8a0bfe70fb2c3aeb",
+    "STRAT_G1_0023_V1": "sha256:0daad5d5e42ee818772b1cee9b2ce7e4b03286ced99aa252d3b576ffdc8a909d",
+    "STRAT_G1_0022_V1": "sha256:20f034d347a6caf6050787b951c7fc6bf9982fac4fa08b61bd8a84c7a6b40e13"
+  },
+  "identity_derivation": {
+    "encoding": "UTF8_CANONICAL_JSON_SORTED_KEYS_COMPACT_SEPARATORS_ALLOW_NAN_FALSE",
+    "component_preimages": "EXACT_NAMED_CONTRACT_OBJECT",
+    "protocol_preimage_fields": [
+      "protocol_version",
+      "phase_2b_batch_result_identity",
+      "phase_2b_corrected_run_identity",
+      "primary_robustness_set",
+      "secondary_diagnostic_set",
+      "cost_grid_identity",
+      "robustness_metric_contract_identity",
+      "segmentation_contract_identity",
+      "classification_contract_identity",
+      "optimization_firewall",
+      "phase_4_entry"
+    ],
+    "run_manifest_preimage_fields": [
+      "run_manifest_version",
+      "execution_status",
+      "phase_3_protocol_identity",
+      "phase_2b_batch_result_identity",
+      "phase_2b_corrected_run_identity",
+      "input_ledger_identities",
+      "cost_mode",
+      "phase_2b_code_checkpoint"
+    ]
+  },
+  "identities": {
+    "cost_grid_identity": "sha256:88c6fb943a11f8c2b0565b99f74c26a8ed2a6140cc8b88452b4d9f7c39a2425c",
+    "robustness_metric_contract_identity": "sha256:a7e35be2bdfdb8992489819de72bf4942274676722eef2a9f419dc4634d871b2",
+    "segmentation_contract_identity": "sha256:e4fb074fe65a9d5bd7c52de3e736ae8850e73215e1a260f83b1a773d6763e908",
+    "classification_contract_identity": "sha256:9d050595683df1b6de980c193c40408d931f9013041067f1ee4abd61972fb5cd",
+    "phase_3_protocol_identity": "sha256:4f3222f3f3b0cd4dc50082d47f1ff2b49eaf0db020196612ff5047615ae2834f",
+    "phase_3_run_manifest_identity": "sha256:f161be6f15c3f93c1f39d08482265e1abedc98a806f3beda048091e8f0d85be7"
+  }
+}
