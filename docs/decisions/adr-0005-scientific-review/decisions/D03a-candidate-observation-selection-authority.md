@@ -1,6 +1,6 @@
 # D03a — Candidate Observation Selection Authority
 
-- Status: **BLOCKED_BY_INDEPENDENT_ADJUDICATION**
+- Status: **D03A_PARAMETER_REMAINING_OPEN**
 
 Independent-review execution protocol is prepared. Reviewer state remains
 `NOT_ASSIGNED`; no independence assessment or scientific recommendation exists.
@@ -20,14 +20,49 @@ selection uses conjunction and exact equality after explicit aliases. F1/F2
 semantics are exact for all eight dimensions, and fitted state is recovered for
 all three fitted regimes.
 
-## Remaining decision
+## Remaining parameter and dependencies
 
-Select and freeze the prospective F3 application rule. R1 fixed recovered
-boundaries and R4 prospective prior-only updating remain scientifically
-plausible and imply different populations. Initialization, revision,
-numeric/null/unknown behavior, missing-column consequences and failure scope
-also remain open. These facts cannot be selected from implementation
-convenience.
+D03a retains one scientifically material open parameter: the minimum eligible
+fitting population required before an R4-A feature state is usable. D07 owns
+exact numeric encoding and serialization, D19 owns revision admission and
+supersession, and D25 owns final invalidation scope. D15 owns minimum supported
+months and D16 owns minimum observations per supported month. D28 binds the
+rules selected by these authorities into confirmation run identity; it does not
+originate a scientific sufficiency threshold. These dependencies do not
+authorize alteration of the selected R4-A semantics.
+
+## Meeting 1F solo-research scientific decision
+
+Under the later solo-research scope correction, Meeting 1F selects **R4-A** and
+target **C2**: fitted regime predicates mean relative market-state categories
+produced by one frozen causal expanding-state transformation. Predetermined,
+outcome-independent state evolution is not candidate adaptation. R1 is rejected
+as primary because it changes the target to one absolute historical numerical
+partition; it may only be separately identified non-decision-bearing sensitivity.
+
+The model is selected, but initialization, permitted pre-lock inputs, fitting
+population, transition timing/order, quantile/numeric/equality rules,
+unavailable/null/failure behavior, persistence, revisions, identities, and
+invalidation remain open. No implementation or confirmation execution is
+authorized.
+
+## Meeting 1F.1 parameter decision
+
+Meeting 1F.1 selects INIT-D: seed the exact last verified historical expanding
+state and extend it with authoritative finite outcome-independent market
+observations strictly before the eligibility lock. Each fitted feature has one
+shared expanding population. Observation `t` is classified from
+`STATE_(t-1)`, recorded, then admitted; thresholds update after every eligible
+observation in canonical event-time order. Current-observation self-inclusion
+is prohibited.
+
+The empirical tertile functional uses probabilities `1/3` and `2/3`, explicit
+linear interpolation at fractional rank `(n-1)p`, and right-inclusive category
+boundaries. Non-fitted features retain recovered historical semantics. The
+TRUE/FALSE/UNAVAILABLE/INVALID classification is fixed, while final invalidation
+scope remains D25-owned. Scientific identity inputs are complete; exact numeric
+encoding/serialization remains D07-owned and revision admission is D19-owned.
+The minimum R4-A fitting-state population remains an open D03a parameter.
 
 ## Meeting 1D.3 constraints
 
@@ -53,5 +88,7 @@ recommendation receives required governance review.
 
 ## Approval
 
-Not approved. Governance authority is unassigned and material feature semantics
-remain open.
+Not approved. The minimum R4-A fitting-state population remains scientifically
+open under D03a; D07, D19 and D25 retain separate dependent policies, governance
+approval is absent, and ADR-0005 has not been accepted. No implementation is
+authorized.
