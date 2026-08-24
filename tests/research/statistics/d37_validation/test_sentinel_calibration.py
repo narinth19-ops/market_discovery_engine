@@ -79,6 +79,22 @@ def test_runner_is_shard_order_invariant() -> None:
     assert forward == reverse
 
 
+@pytest.mark.parametrize("design", materialize_sentinel_designs())
+def test_runner_is_chunk_size_invariant(design: object) -> None:
+    compact = SentinelCalibrationRunner(
+        replication_count=2_000,
+        shard_count=2,
+        chunk_size=200,
+    ).run_design(design)
+    wide = SentinelCalibrationRunner(
+        replication_count=2_000,
+        shard_count=2,
+        chunk_size=500,
+    ).run_design(design)
+
+    assert compact == wide
+
+
 def test_result_binds_design_identity() -> None:
     result = SentinelCalibrationRunner(
         replication_count=1_000,
