@@ -128,14 +128,26 @@ def test_same_bar_tp_sl_collision_is_stop_first() -> None:
 
 
 def test_gap_through_take_profit_fills_conservatively_at_barrier() -> None:
-    result = evaluate((bar(0), bar(1, open_=97.0, high=97.5, low=96.5, close=97.0)))
+    result = evaluate(
+        (
+            bar(0),
+            bar(1),
+            bar(2, open_=97.0, high=97.5, low=96.5, close=97.0),
+        )
+    )
     trade = result.trades[0]
     assert trade.exit_reason is TradeExitReason.GAP_THROUGH_TAKE_PROFIT
     assert trade.exit_price == 98.0
 
 
 def test_gap_through_stop_loss_fills_at_worse_open() -> None:
-    result = evaluate((bar(0), bar(1, open_=103.0, high=103.5, low=102.5, close=103.0)))
+    result = evaluate(
+        (
+            bar(0),
+            bar(1),
+            bar(2, open_=103.0, high=103.5, low=102.5, close=103.0),
+        )
+    )
     trade = result.trades[0]
     assert trade.exit_reason is TradeExitReason.GAP_THROUGH_STOP_LOSS
     assert trade.exit_price == 103.0
