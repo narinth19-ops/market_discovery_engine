@@ -1,5 +1,20 @@
 # Fixed strategy-hypothesis registry
 
+## Authority correction
+
+Phase 1 omitted common predicate `atr_regime=high`. The pre-execution audit
+found this before event counts or PnL. All source candidates contain it;
+restoring it is `AUTHORITY_REPAIR`, not result-driven modification. Every
+displayed edge condition below inherits `atr_regime=high`.
+
+## Authority correction
+
+The original registry omitted the common discovery base predicate
+`atr_regime=high`. The Phase-2B freeze audit found the omission before event
+counts or PnL were inspected. All source candidates for all nine edges contain
+it; restoring it is an `AUTHORITY_REPAIR`, not a result-driven modification.
+Every displayed edge-specific condition below inherits `atr_regime=high`.
+
 ## Common fields
 
 All nine records inherit:

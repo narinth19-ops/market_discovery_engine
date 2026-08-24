@@ -4,6 +4,18 @@ All conditions are exact conjunctions. `t` denotes the completed one-minute
 breakout source bar. Every hypothesis uses the common short/next-open/1-ATR/
 10-bar contract; differences are limited to the frozen condition.
 
+> **Pre-execution authority repair:** Phase 1 omitted the inherited predicate
+> `atr_regime=high`. Phase 2B's freeze audit detected this before event counts
+> or PnL. Every source candidate contains it, so each displayed edge condition
+> is `atr_regime=high AND <condition>`; identity carriers bind the full tuple.
+
+> **Pre-execution authority repair:** the original Phase-1 translation omitted
+> the inherited discovery-universe predicate `atr_regime=high`. Phase 2B's
+> freeze audit detected this before event counts or PnL were inspected. Every
+> authoritative source candidate contains that predicate, so each displayed
+> edge condition below is now interpreted as `atr_regime=high AND <condition>`.
+> The identity carrier records the complete sorted predicate tuple.
+
 ## Predicate semantics
 
 | Predicate | Historical definition | Observability |
