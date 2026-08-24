@@ -96,3 +96,43 @@ def test_probe_rejects_incorrect_repository_root(tmp_path: Path) -> None:
 
     assert completed.returncode != 0
     assert "invalid Phase 3 repository root" in completed.stderr
+
+
+def test_execute_rejects_unwritable_result_carrier_before_child_execution(
+    tmp_path,
+    monkeypatch,
+) -> None:
+    import subprocess
+
+    from scripts import run_phase3b
+
+    root = REPOSITORY_ROOT
+    carrier = tmp_path / "phase3b_runner.py"
+    carrier.write_text("raise AssertionError('must not execute')\n")
+
+    calls = []
+
+    def recording_run(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("child process must not start")
+
+    monkeypatch.setattr(subprocess, "run", recording_run)
+
+    def reject_write_authority(path):
+        raise PermissionError("result carrier is not writable")
+
+    monkeypatch.setattr(
+        run_phase3b,
+        "_verify_result_carrier_write_authority",
+        reject_write_authority,
+        raising=False,
+    )
+
+    try:
+        run_phase3b._execute(root, carrier)
+    except PermissionError as exc:
+        assert "result carrier is not writable" in str(exc)
+    else:
+        raise AssertionError("unwritable result carrier must fail closed")
+
+    assert calls == []

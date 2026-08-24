@@ -65,9 +65,30 @@ if contract['identities']['phase_3_run_manifest_identity'] != expected:
     )
 
 
+def _verify_result_carrier_write_authority(runner: Path) -> None:
+    carrier_dir = runner.resolve().parent
+    probe = carrier_dir / ".phase3b-write-authority-probe"
+
+    try:
+        with probe.open("xb") as output:
+            output.write(b"phase3b-write-authority-probe\n")
+        probe.unlink()
+    except OSError as exc:
+        try:
+            probe.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise PermissionError(
+            f"Phase 3 result carrier is not writable: {carrier_dir}"
+        ) from exc
+
+
 def _execute(root: Path, runner: Path | None) -> None:
     if runner is None or not runner.resolve().is_file():
         raise SystemExit("--runner must identify the frozen Phase 3 runner")
+
+    _verify_result_carrier_write_authority(runner)
+
     subprocess.run(
         [sys.executable, str(runner.resolve())],
         cwd=root,
