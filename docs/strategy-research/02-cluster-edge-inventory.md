@@ -8,10 +8,12 @@ candidates containing any pattern assigned to the cluster; these counts
 overlap because a candidate may contain multiple canonical patterns. `Sources`
 counts candidates containing the representative pattern itself.
 
-Every listed historical direction is `+1`. The observed outcome is the simple
-close-to-close return over 10 source bars. These are descriptive,
-selection-affected Generation-1 results, not prospective confirmation or a
-trading strategy.
+Every source event has breakout signal direction `+1`, while the historical
+outcome generator has economic `trade_direction=-1`. It applies symmetric
+1-ATR take-profit/stop-loss barriers for at most 10 XAUUSD one-minute source
+bars and records `-1`, `0`, or `+1`, not a close-to-close return. These are
+descriptive, selection-affected Generation-1 results, not prospective
+confirmation or a trading strategy.
 
 Canonical evidence is reported as `confidence / lift / support reliability`.
 Temporal evidence is `median / minimum consistency`; sample support is

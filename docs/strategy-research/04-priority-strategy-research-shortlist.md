@@ -10,9 +10,11 @@ strength; it does not change the status of the underlying evidence.
 For every entry:
 
 - condition is the conjunction of the tokens in its canonical pattern;
-- frozen historical direction is `+1`;
-- observed property is positive conditional mean simple close-to-close return;
-- outcome horizon is 10 source bars;
+- source-event direction is `+1`, but frozen economic outcome direction is
+  short (`trade_direction=-1`);
+- observed property is positive conditional mean triple-barrier R outcome in
+  `{-1, 0, +1}` under symmetric 1-ATR barriers;
+- maximum outcome horizon is 10 XAUUSD one-minute source bars;
 - evidence status is `GENERATION_1_EXPLORATORY_VALIDATED` and
   `NOT_PROSPECTIVE_CONFIRMED`;
 - exact source candidates are recovered from S02 by filtering
