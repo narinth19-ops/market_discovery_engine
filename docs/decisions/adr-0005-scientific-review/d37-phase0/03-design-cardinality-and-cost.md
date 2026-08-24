@@ -1,6 +1,6 @@
 # Mandatory design cardinality and cost
 
-Status: **BLOCKED BY MISSING FROZEN MANIFEST**
+Status: **RESOLVED BY D37 PHASE 0.1**
 
 The frozen protocol names 14 DGP families, nine support families, supported
 counts 24–36, dependence variants and 374 thresholds. It also requires a
@@ -44,3 +44,11 @@ cell is about 6.5 MB, excluding metadata. Raw paths need not be stored.
 Vectorization and distributed deterministic shards can preserve scientific
 results when each shard identity fixes its stream and aggregation uses exact
 integer counts. They change execution cost, not the frozen calculations.
+
+## Phase 0.1 resolution
+
+The compatibility-constrained manifest now contains exactly 1,916 mandatory
+designs and 716,584 design-threshold cells. The exact minimum execution is
+143,316,800,000 simulated vectors, or 5,159,404,800,000 month-score elements.
+The earlier bounds remain historical planning evidence and are superseded by
+the Phase 0.1 manifest for execution authority.
