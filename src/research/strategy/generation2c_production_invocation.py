@@ -24,6 +24,10 @@ from .generation2c_portfolio_feasibility_result import (
 from .generation2c_portfolio_feasibility_runner import (
     run_generation2c_portfolio_feasibility,
 )
+from .generation2c_external_production_source_authority import (
+    load_generation2c_external_production_source_authority,
+    verify_generation2c_external_production_source_authority,
+)
 from .generation2c_sized_trade_replay_ingress import (
     GENERATION2C_REPLAY_ARTIFACT_IDENTITY,
     GENERATION2C_REPLAY_SEMANTIC_IDENTITY,
@@ -31,10 +35,6 @@ from .generation2c_sized_trade_replay_ingress import (
     ingest_generation2c_sized_trade_replay,
 )
 
-
-GENERATION2C_AUTHORIZED_CODE_COMMIT = (
-    "f3644379521680b44f4da55623a7a7b7f74a67ff"
-)
 
 GENERATION2C_TARGET_RISK_FRACTION = str(_TARGET_RISK_FRACTION)
 
@@ -125,12 +125,6 @@ def _git_output(repository_root: Path, *arguments: str) -> str:
 def _verify_repository_authority(repository_root: Path) -> None:
     if not isinstance(repository_root, Path):
         raise TypeError("repository_root must be Path")
-
-    if (
-        _git_output(repository_root, "rev-parse", "HEAD")
-        != GENERATION2C_AUTHORIZED_CODE_COMMIT
-    ):
-        raise ValueError("Generation-2C authorized code commit mismatch")
 
     if _git_output(
         repository_root,
@@ -237,6 +231,13 @@ def invoke_generation2c_production(
         strategy_hypothesis_ids=strategy_hypothesis_ids,
     )
     _verify_repository_authority(repository_root)
+    source_authority = (
+        load_generation2c_external_production_source_authority()
+    )
+    verify_generation2c_external_production_source_authority(
+        authority=source_authority,
+        repository_root=repository_root,
+    )
     _load_and_verify_generation2b_artifact(repository_root)
     ingress_result = _verify_ingress_result(
         ingest_generation2c_sized_trade_replay()

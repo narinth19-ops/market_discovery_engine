@@ -60,13 +60,19 @@ def test_production_invocation_surface_exists() -> None:
     )
 
 
-def test_authorized_code_commit_is_frozen() -> None:
+def test_legacy_literal_code_commit_authority_is_superseded() -> None:
     module = _module()
 
-    assert (
-        module.GENERATION2C_AUTHORIZED_CODE_COMMIT
-        == AUTHORIZED_CODE_COMMIT
+    assert not hasattr(
+        module,
+        "GENERATION2C_AUTHORIZED_CODE_COMMIT",
     )
+
+    source = Path(
+        "src/research/strategy/generation2c_production_invocation.py"
+    ).read_text(encoding="utf-8")
+
+    assert '"rev-parse", "HEAD"' not in source
 
 
 def test_frozen_generation2b_authority_is_exact() -> None:

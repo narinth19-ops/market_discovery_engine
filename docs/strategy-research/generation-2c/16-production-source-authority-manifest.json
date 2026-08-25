@@ -5,7 +5,7 @@
   "authorized_sources": [
     {
       "path": "src/research/strategy/generation2c_production_invocation.py",
-      "sha256": "cadb75d74f3f55056e80c54865622d18070149e27cb2490c09a1953a0591157a"
+      "sha256": "90f56cf0dc47adf9dc799a7687eeb1c0979c1c0bf2db51c369d28b1e2396f697"
     },
     {
       "path": "src/research/strategy/generation2c_sized_trade_replay_ingress.py",
@@ -28,5 +28,5 @@
       "sha256": "0fe119bbb7c8a33e995f63094639943a587db8907e48b519a2ca428c0899dd99"
     }
   ],
-  "authority_identity": "sha256:602b6b528bc5998de379025adc9c20226af2a4c56342099662620219c1eeda43"
+  "authority_identity": "sha256:04193a5e6597ddbf8b40831533686d797a523774094803697d60a321d613ff4e"
 }

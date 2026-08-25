@@ -21,7 +21,7 @@ AUTHORIZED_SOURCE_SHA256 = {
     Path(
         "src/research/strategy/"
         "generation2c_production_invocation.py"
-    ): "cadb75d74f3f55056e80c54865622d18070149e27cb2490c09a1953a0591157a",
+    ): "90f56cf0dc47adf9dc799a7687eeb1c0979c1c0bf2db51c369d28b1e2396f697",
     Path(
         "src/research/strategy/"
         "generation2c_sized_trade_replay_ingress.py"
