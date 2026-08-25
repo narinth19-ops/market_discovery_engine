@@ -52,13 +52,13 @@ def test_same_strategy_overlapping_trades_remain_distinct():
 def test_multiple_strategies_count_unique_strategies():
     trades = (
         ExposureTrade(
-            strategy_id="STRAT_A",
+            strategy_id="STRAT_G1_0001_V1",
             entry_timestamp=datetime(2025, 1, 1, 10, 0),
             exit_timestamp=datetime(2025, 1, 1, 10, 5),
             position_multiplier=Decimal("3"),
         ),
         ExposureTrade(
-            strategy_id="STRAT_B",
+            strategy_id="STRAT_G1_0013_V1",
             entry_timestamp=datetime(2025, 1, 1, 10, 0),
             exit_timestamp=datetime(2025, 1, 1, 10, 5),
             position_multiplier=Decimal("4"),

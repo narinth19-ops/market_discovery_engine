@@ -4,6 +4,13 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal
 
+from .generation2a_normalized_ledger_ingress import (
+    GENERATION2A_STRATEGY_IDS,
+)
+
+
+GENERATION2C_STRATEGY_IDS = GENERATION2A_STRATEGY_IDS
+
 
 @dataclass(frozen=True)
 class ExposureTrade:
@@ -13,6 +20,11 @@ class ExposureTrade:
     position_multiplier: Decimal
 
     def __post_init__(self) -> None:
+        if self.strategy_id not in GENERATION2C_STRATEGY_IDS:
+            raise ValueError(
+                "unknown Generation-2C strategy id"
+            )
+
         if self.entry_timestamp > self.exit_timestamp:
             raise ValueError("entry timestamp must not follow exit")
 
