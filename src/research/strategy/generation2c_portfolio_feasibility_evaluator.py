@@ -490,3 +490,168 @@ def summarize_generation2c_family_concurrency(
             / denominator
         ),
     )
+
+@dataclass(frozen=True)
+class Generation2CYearlyConcurrencySummary:
+    exposure_minute_count: int
+
+    mean_active_trade_count: Decimal
+    maximum_active_trade_count: int
+
+    mean_active_strategy_count: Decimal
+    maximum_active_strategy_count: int
+
+    mean_summed_position_multiplier: Decimal
+    p95_summed_position_multiplier: Decimal
+    p99_summed_position_multiplier: Decimal
+    maximum_summed_position_multiplier: Decimal
+
+    maximum_simultaneous_full_atr_risk_fraction: Decimal
+
+    def __post_init__(self) -> None:
+        if (
+            isinstance(self.exposure_minute_count, bool)
+            or not isinstance(self.exposure_minute_count, int)
+            or self.exposure_minute_count <= 0
+        ):
+            raise ValueError(
+                "exposure_minute_count must be positive integer"
+            )
+
+        for name in (
+            "mean_active_trade_count",
+            "mean_active_strategy_count",
+            "mean_summed_position_multiplier",
+            "p95_summed_position_multiplier",
+            "p99_summed_position_multiplier",
+            "maximum_summed_position_multiplier",
+            "maximum_simultaneous_full_atr_risk_fraction",
+        ):
+            value = getattr(self, name)
+
+            if not isinstance(value, Decimal):
+                raise TypeError(f"{name} must be Decimal")
+
+            if not value.is_finite():
+                raise ValueError(f"{name} must be finite")
+
+        for name in (
+            "maximum_active_trade_count",
+            "maximum_active_strategy_count",
+        ):
+            value = getattr(self, name)
+
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, int)
+                or value <= 0
+            ):
+                raise ValueError(
+                    f"{name} must be positive integer"
+                )
+
+
+def summarize_generation2c_yearly_concurrency(
+    exposure: dict[datetime, ExposureMinuteResult],
+) -> dict[int, Generation2CYearlyConcurrencySummary]:
+    if not isinstance(exposure, dict):
+        raise TypeError("exposure must be dict")
+
+    if not exposure:
+        return {}
+
+    by_year: dict[
+        int,
+        list[ExposureMinuteResult],
+    ] = {}
+
+    for timestamp, result in exposure.items():
+        if not isinstance(timestamp, datetime):
+            raise TypeError(
+                "exposure timestamp must be datetime"
+            )
+
+        if not isinstance(result, ExposureMinuteResult):
+            raise TypeError(
+                "exposure value must be ExposureMinuteResult"
+            )
+
+        by_year.setdefault(
+            timestamp.year,
+            [],
+        ).append(result)
+
+    summaries: dict[
+        int,
+        Generation2CYearlyConcurrencySummary,
+    ] = {}
+
+    for year in sorted(by_year):
+        rows = tuple(by_year[year])
+
+        trade_counts = tuple(
+            Decimal(row.active_trade_count)
+            for row in rows
+        )
+
+        strategy_counts = tuple(
+            Decimal(row.active_strategy_count)
+            for row in rows
+        )
+
+        summed_multipliers = tuple(
+            row.summed_position_multiplier
+            for row in rows
+        )
+
+        risk_fractions = tuple(
+            Decimal(row.active_trade_count)
+            * GENERATION2C_TARGET_RISK_FRACTION
+            for row in rows
+        )
+
+        summaries[year] = (
+            Generation2CYearlyConcurrencySummary(
+                exposure_minute_count=len(rows),
+                mean_active_trade_count=(
+                    sum(trade_counts, Decimal(0))
+                    / Decimal(len(trade_counts))
+                ),
+                maximum_active_trade_count=max(
+                    row.active_trade_count
+                    for row in rows
+                ),
+                mean_active_strategy_count=(
+                    sum(strategy_counts, Decimal(0))
+                    / Decimal(len(strategy_counts))
+                ),
+                maximum_active_strategy_count=max(
+                    row.active_strategy_count
+                    for row in rows
+                ),
+                mean_summed_position_multiplier=(
+                    sum(summed_multipliers, Decimal(0))
+                    / Decimal(len(summed_multipliers))
+                ),
+                p95_summed_position_multiplier=(
+                    compute_generation2c_quantile(
+                        summed_multipliers,
+                        Decimal("0.95"),
+                    )
+                ),
+                p99_summed_position_multiplier=(
+                    compute_generation2c_quantile(
+                        summed_multipliers,
+                        Decimal("0.99"),
+                    )
+                ),
+                maximum_summed_position_multiplier=max(
+                    summed_multipliers
+                ),
+                maximum_simultaneous_full_atr_risk_fraction=max(
+                    risk_fractions
+                ),
+            )
+        )
+
+    return summaries
