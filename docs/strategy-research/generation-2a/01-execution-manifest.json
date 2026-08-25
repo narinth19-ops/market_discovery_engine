@@ -1,0 +1,23 @@
+{
+  "batch_evaluator_code_identity": "sha256:4a495b693f5cb1bd77fb8b310713662f574001eb4a7c73c123294e4e76b13551",
+  "design_identity": "sha256:623a2d0dca44273e1cc38cce790475afea7c8860bb7eb988a8ae995f18878322",
+  "execution_status": "AUTHORIZED_NOT_EXECUTED",
+  "generation2a_execution_manifest_identity": "sha256:deca576cbb379dc474cf062d3db3c956c4c76744ecd241af203a1e690ba3b5cb",
+  "ledger_identities": {
+    "STRAT_G1_0001_V1": "sha256:e9f9985b2d2bcd8895ea2ae6a78a14eafd8c78f7fde0965c4a19591bd08942f3",
+    "STRAT_G1_0002_V1": "sha256:5ea839fda066d9b8116f2fe9f283325306d841b9f51e8d9a013df751c805ed5b",
+    "STRAT_G1_0013_V1": "sha256:88823b7f068cb3a7a500f66b026bbf709482dea32f5e4d23a1fb9ba85700628c",
+    "STRAT_G1_0016_V1": "sha256:1914ec65262203981fab756fcb4a4102edc8ef2c46e3e00df798f60f9a353911",
+    "STRAT_G1_0019_V1": "sha256:4012627caa347c74b5254e308b7ebcb99f0e617ea180f152f9fd06f4081e981e",
+    "STRAT_G1_0022_V1": "sha256:20f034d347a6caf6050787b951c7fc6bf9982fac4fa08b61bd8a84c7a6b40e13",
+    "STRAT_G1_0023_V1": "sha256:0daad5d5e42ee818772b1cee9b2ce7e4b03286ced99aa252d3b576ffdc8a909d",
+    "STRAT_G1_0024_V1": "sha256:27c5edfc8336cb55550d812d755156404fe9e074fcb02c42c96e9b6a263f7271",
+    "STRAT_G1_0027_V1": "sha256:d979bece61f5c10d116b665eb367940df1d34439a6f06c8b8a0bfe70fb2c3aeb"
+  },
+  "ledger_ingress_code_identity": "sha256:bc5deea5338541c27cbcbb36e2975a19ad4db9f46ec976822c87bf0ab7d8c587",
+  "manifest_version": 1,
+  "normalized_evaluator_code_identity": "sha256:264bf7f2d125aa1f334434ecc45ec180ce913f01c2812de0d3a37731db23f672",
+  "phase2b_batch_result_identity": "sha256:c4f72c963e320bc6a5e4c0c910519d53af61667a315705fe19019ed700fb8ed0",
+  "primary_outcome": "gross_barrier_return",
+  "repository_commit": "d6ac275f4c442c6b38b7a51767542f42811fb500"
+}
