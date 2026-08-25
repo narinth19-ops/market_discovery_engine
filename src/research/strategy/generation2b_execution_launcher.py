@@ -3,11 +3,20 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, fields
+from decimal import Decimal
+import json
 import os
 from pathlib import Path
+from typing import Mapping
 
 from .generation2a_normalized_ledger_ingress import (
     GENERATION2A_STRATEGY_IDS,
+)
+from .generation2b_execution_result import (
+    Generation2BExecutionArtifactResult,
+)
+from .generation2b_risk_normalized_reconciliation import (
+    Generation2AReconciliationReference,
 )
 
 
@@ -137,6 +146,242 @@ class Generation2BExecutionLaunchAuthority:
                 identity,
                 f"{strategy_id} ledger identity",
             )
+
+
+def _reconstruct_generation2a_reconciliation_references(
+    document: Mapping[str, object],
+) -> tuple[Generation2AReconciliationReference, ...]:
+    if not isinstance(document, Mapping):
+        raise TypeError(
+            "Generation-2A result document must be mapping"
+        )
+
+    observed_identity = document.get(
+        "generation2a_normalized_result_identity"
+    )
+
+    if (
+        observed_identity
+        != GENERATION2A_NORMALIZED_RESULT_IDENTITY
+    ):
+        raise ValueError(
+            "Generation-2A normalized result identity mismatch"
+        )
+
+    if (
+        document.get("generation2b_research_supported")
+        is not True
+    ):
+        raise ValueError(
+            "Generation-2A result does not authorize "
+            "Generation-2B research"
+        )
+
+    strategy_results = document.get("strategy_results")
+
+    if not isinstance(strategy_results, list):
+        raise TypeError(
+            "strategy_results must be list"
+        )
+
+    observed_ids = tuple(
+        item.get("strategy_hypothesis_id")
+        for item in strategy_results
+        if isinstance(item, Mapping)
+    )
+
+    if observed_ids != GENERATION2B_STRATEGY_IDS:
+        raise ValueError(
+            "Generation-2A result must match exact "
+            "Generation-2B family and order"
+        )
+
+    references = []
+
+    for item in strategy_results:
+        if not isinstance(item, Mapping):
+            raise TypeError(
+                "Generation-2A strategy result must be mapping"
+            )
+
+        references.append(
+            Generation2AReconciliationReference(
+                strategy_hypothesis_id=str(
+                    item["strategy_hypothesis_id"]
+                ),
+                classification=str(
+                    item["classification"]
+                ),
+                normalized_cumulative=Decimal(
+                    str(item["normalized_cumulative"])
+                ),
+                normalized_mean=Decimal(
+                    str(item["normalized_mean"])
+                ),
+                early=Decimal(
+                    str(item["early"])
+                ),
+                middle=Decimal(
+                    str(item["middle"])
+                ),
+                late=Decimal(
+                    str(item["late"])
+                ),
+                second_half=Decimal(
+                    str(item["second_half"])
+                ),
+                positive_year_count=int(
+                    item["positive_year_count"]
+                ),
+                negative_year_count=int(
+                    item["negative_year_count"]
+                ),
+                active_year_count=int(
+                    item["active_year_count"]
+                ),
+                nonpositive_rolling_window_count=int(
+                    item[
+                        "nonpositive_rolling_window_count"
+                    ]
+                ),
+                rolling_window_count=int(
+                    item["rolling_window_count"]
+                ),
+                top_one_percent_count=int(
+                    item["top_one_percent_count"]
+                ),
+                top_one_percent_contribution=Decimal(
+                    str(
+                        item[
+                            "top_one_percent_contribution"
+                        ]
+                    )
+                ),
+                cumulative_excluding_top_one_percent=(
+                    Decimal(
+                        str(
+                            item[
+                                "cumulative_excluding_top_one_percent"
+                            ]
+                        )
+                    )
+                ),
+            )
+        )
+
+    return tuple(references)
+
+
+def _resolve_ledger_paths(
+    *,
+    ledger_directory: Path,
+    ledger_identities: tuple[
+        tuple[str, str],
+        ...,
+    ],
+) -> dict[str, Path]:
+    if not isinstance(ledger_directory, Path):
+        raise TypeError(
+            "ledger_directory must be Path"
+        )
+
+    if not isinstance(ledger_identities, tuple):
+        raise TypeError(
+            "ledger_identities must be tuple"
+        )
+
+    observed = tuple(
+        strategy_id
+        for strategy_id, _ in ledger_identities
+    )
+
+    if observed != GENERATION2B_STRATEGY_IDS:
+        raise ValueError(
+            "ledger identities must match exact "
+            "Generation-2B family and order"
+        )
+
+    paths: dict[str, Path] = {}
+
+    for strategy_id, identity in ledger_identities:
+        _require_sha256(
+            identity,
+            f"{strategy_id} ledger identity",
+        )
+
+        paths[strategy_id] = (
+            ledger_directory
+            / f"{strategy_id}.csv"
+        )
+
+    return paths
+
+
+def _serialize_generation2b_execution_artifact(
+    artifact: Generation2BExecutionArtifactResult,
+    execution_result_identity: str,
+) -> bytes:
+    if not isinstance(
+        artifact,
+        Generation2BExecutionArtifactResult,
+    ):
+        raise TypeError(
+            "artifact must be "
+            "Generation2BExecutionArtifactResult"
+        )
+
+    _require_sha256(
+        execution_result_identity,
+        "execution_result_identity",
+    )
+
+    document = {
+        "execution_result_identity": (
+            execution_result_identity
+        ),
+        "result_version": artifact.result_version,
+        "execution_manifest_identity": (
+            artifact.execution_manifest_identity
+        ),
+        "phase2b_batch_result_identity": (
+            artifact.phase2b_batch_result_identity
+        ),
+        "ledger_identities": [
+            {
+                "strategy_hypothesis_id": strategy_id,
+                "ledger_identity": identity,
+            }
+            for strategy_id, identity
+            in artifact.ledger_identities
+        ],
+        "target_risk_fraction": (
+            artifact.target_risk_fraction
+        ),
+        "strategy_results": [
+            {
+                field.name: getattr(item, field.name)
+                for field in fields(type(item))
+            }
+            for item in artifact.strategy_results
+        ],
+        "reconciliation_results": [
+            {
+                field.name: getattr(item, field.name)
+                for field in fields(type(item))
+            }
+            for item in artifact.reconciliation_results
+        ],
+    }
+
+    return (
+        json.dumps(
+            document,
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+        ).encode("utf-8")
+        + b"\n"
+    )
 
 
 @dataclass(frozen=True)

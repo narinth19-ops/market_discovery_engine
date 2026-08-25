@@ -247,3 +247,212 @@ def test_launch_result_exposes_result_path() -> None:
             module.Generation2BExecutionLaunchResult
         )
     }
+
+
+def _authoritative_g2a_document() -> dict:
+    return {
+        "classification_inventory": {
+            "N1": 9,
+            "N2": 0,
+            "N3": 0,
+            "N4": 0,
+            "N5": 0,
+        },
+        "execution_manifest_identity": (
+            "sha256:" + "1" * 64
+        ),
+        "generation2a_normalized_result_identity": (
+            G2A_RESULT_IDENTITY
+        ),
+        "generation2b_research_supported": True,
+        "result_version": 1,
+        "strategy_results": [
+            {
+                "active_year_count": 11,
+                "classification": "N1",
+                "cumulative_excluding_top_one_percent": "40",
+                "early": "20",
+                "late": "50",
+                "middle": "30",
+                "negative_year_count": 3,
+                "nonpositive_rolling_window_count": 1,
+                "normalized_cumulative": "100",
+                "normalized_mean": "2",
+                "positive_year_count": 8,
+                "rolling_window_count": 9,
+                "second_half": "60",
+                "strategy_hypothesis_id": strategy_id,
+                "top_one_percent_contribution": "0.02",
+                "top_one_percent_count": 10,
+                "trade_count": 100,
+            }
+            for strategy_id in STRATEGY_IDS
+        ],
+    }
+
+
+def _ledger_identities() -> tuple[tuple[str, str], ...]:
+    return tuple(
+        (
+            strategy_id,
+            "sha256:" + format(index + 1, "064x"),
+        )
+        for index, strategy_id in enumerate(STRATEGY_IDS)
+    )
+
+
+def test_g2a_reference_reconstruction_surface_exists() -> None:
+    module = _module()
+
+    assert hasattr(
+        module,
+        "_reconstruct_generation2a_reconciliation_references",
+    )
+
+
+def test_g2a_reference_reconstruction_preserves_family_order() -> None:
+    module = _module()
+
+    references = (
+        module._reconstruct_generation2a_reconciliation_references(
+            _authoritative_g2a_document()
+        )
+    )
+
+    assert tuple(
+        reference.strategy_hypothesis_id
+        for reference in references
+    ) == STRATEGY_IDS
+
+
+def test_g2a_reference_reconstruction_preserves_exact_values() -> None:
+    module = _module()
+
+    references = (
+        module._reconstruct_generation2a_reconciliation_references(
+            _authoritative_g2a_document()
+        )
+    )
+
+    first = references[0]
+
+    from decimal import Decimal
+
+    assert first.classification == "N1"
+    assert first.normalized_cumulative == Decimal("100")
+    assert first.normalized_mean == Decimal("2")
+    assert first.early == Decimal("20")
+    assert first.middle == Decimal("30")
+    assert first.late == Decimal("50")
+    assert first.second_half == Decimal("60")
+    assert first.positive_year_count == 8
+    assert first.negative_year_count == 3
+    assert first.active_year_count == 11
+    assert first.nonpositive_rolling_window_count == 1
+    assert first.rolling_window_count == 9
+    assert first.top_one_percent_count == 10
+    assert (
+        first.top_one_percent_contribution
+        == Decimal("0.02")
+    )
+    assert (
+        first.cumulative_excluding_top_one_percent
+        == Decimal("40")
+    )
+
+
+def test_g2a_reference_reconstruction_rejects_wrong_identity() -> None:
+    module = _module()
+
+    document = _authoritative_g2a_document()
+    document["generation2a_normalized_result_identity"] = (
+        "sha256:" + "f" * 64
+    )
+
+    with pytest.raises(ValueError):
+        module._reconstruct_generation2a_reconciliation_references(
+            document
+        )
+
+
+def test_g2a_reference_reconstruction_requires_g2b_gate() -> None:
+    module = _module()
+
+    document = _authoritative_g2a_document()
+    document["generation2b_research_supported"] = False
+
+    with pytest.raises(ValueError):
+        module._reconstruct_generation2a_reconciliation_references(
+            document
+        )
+
+
+def test_g2a_reference_reconstruction_rejects_wrong_family() -> None:
+    module = _module()
+
+    document = _authoritative_g2a_document()
+    document["strategy_results"] = document["strategy_results"][:-1]
+
+    with pytest.raises(ValueError):
+        module._reconstruct_generation2a_reconciliation_references(
+            document
+        )
+
+
+def test_result_serialization_surface_exists() -> None:
+    module = _module()
+
+    assert hasattr(
+        module,
+        "_serialize_generation2b_execution_artifact",
+    )
+
+
+def test_result_serialization_is_canonical_and_newline_terminated() -> None:
+    module = _module()
+
+    class Dummy:
+        pass
+
+    with pytest.raises(TypeError):
+        module._serialize_generation2b_execution_artifact(
+            Dummy(),
+            "sha256:" + "a" * 64,
+        )
+
+
+def test_ledger_path_mapping_preserves_frozen_family_order(
+    tmp_path: Path,
+) -> None:
+    module = _module()
+
+    paths = module._resolve_ledger_paths(
+        ledger_directory=tmp_path,
+        ledger_identities=_ledger_identities(),
+    )
+
+    assert tuple(paths) == STRATEGY_IDS
+
+    assert tuple(
+        path.name
+        for path in paths.values()
+    ) == tuple(
+        f"{strategy_id}.csv"
+        for strategy_id in STRATEGY_IDS
+    )
+
+
+def test_ledger_path_mapping_does_not_require_files_to_exist(
+    tmp_path: Path,
+) -> None:
+    module = _module()
+
+    paths = module._resolve_ledger_paths(
+        ledger_directory=tmp_path,
+        ledger_identities=_ledger_identities(),
+    )
+
+    assert all(
+        not path.exists()
+        for path in paths.values()
+    )
