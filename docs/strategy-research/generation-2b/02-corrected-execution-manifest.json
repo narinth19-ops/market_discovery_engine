@@ -1,0 +1,22 @@
+{
+  "batch_evaluator_code_identity": "sha256:9bc42ba8d4865737bc941cabb99935823259eecd329dd74fde296a8a8495a98a",
+  "execution_status": "AUTHORIZED_NOT_EXECUTED",
+  "generation2a_normalized_result_identity": "sha256:6f3fe56780e5b203bf7bc7034561859d961bede85a342ce871b38a6cbf4517e9",
+  "generation2b_execution_manifest_identity": "sha256:d9b48ce549102049cace185852ae1a926c0eb604b92d40854bdb76c9888a3cfc",
+  "manifest_version": 1,
+  "reconciliation_code_identity": "sha256:928c4e3b75e519b8073edd54e83a2c3485e2e2037eef320e4e9ee694b009b60b",
+  "repository_commit": "7e9985a987dade56247009c4b4bb6d733dbd234c",
+  "sizing_evaluator_code_identity": "sha256:a6fd8d72e6a286064349ada84fee0fe571cd5e60dfe149f35caa3511eef33a5b",
+  "strategy_hypothesis_ids": [
+    "STRAT_G1_0001_V1",
+    "STRAT_G1_0013_V1",
+    "STRAT_G1_0002_V1",
+    "STRAT_G1_0016_V1",
+    "STRAT_G1_0019_V1",
+    "STRAT_G1_0024_V1",
+    "STRAT_G1_0027_V1",
+    "STRAT_G1_0023_V1",
+    "STRAT_G1_0022_V1"
+  ],
+  "target_risk_fraction": "0.001"
+}
