@@ -12,7 +12,6 @@ from typing import Mapping
 from .generation2c_portfolio_feasibility_evaluator import (
     GENERATION2C_STRATEGY_IDS,
     GENERATION2C_TARGET_RISK_FRACTION as _TARGET_RISK_FRACTION,
-    ExposureTrade,
 )
 from .generation2c_portfolio_feasibility_publication import (
     Generation2CPortfolioFeasibilityPublicationResult,
@@ -24,6 +23,12 @@ from .generation2c_portfolio_feasibility_result import (
 )
 from .generation2c_portfolio_feasibility_runner import (
     run_generation2c_portfolio_feasibility,
+)
+from .generation2c_sized_trade_replay_ingress import (
+    GENERATION2C_REPLAY_ARTIFACT_IDENTITY,
+    GENERATION2C_REPLAY_SEMANTIC_IDENTITY,
+    Generation2CSizedTradeReplayIngressResult,
+    ingest_generation2c_sized_trade_replay,
 )
 
 
@@ -193,24 +198,26 @@ def _load_and_verify_generation2b_artifact(
     return document
 
 
-def _verify_trades(
-    trades: tuple[ExposureTrade, ...] | None,
-) -> tuple[ExposureTrade, ...]:
-    if not isinstance(trades, tuple) or not trades:
-        raise ValueError(
-            "complete authoritative Generation-2C trades are required"
+def _verify_ingress_result(
+    ingress_result: object,
+) -> Generation2CSizedTradeReplayIngressResult:
+    if type(ingress_result) is not Generation2CSizedTradeReplayIngressResult:
+        raise TypeError(
+            "ingress result must be exact "
+            "Generation2CSizedTradeReplayIngressResult"
         )
 
-    if any(not isinstance(trade, ExposureTrade) for trade in trades):
-        raise TypeError("trades must contain ExposureTrade")
+    if ingress_result.replay_semantic_identity != (
+        GENERATION2C_REPLAY_SEMANTIC_IDENTITY
+    ):
+        raise ValueError("Generation-2C replay semantic identity mismatch")
 
-    observed_ids = {trade.strategy_id for trade in trades}
-    if observed_ids != set(GENERATION2C_STRATEGY_IDS):
-        raise ValueError(
-            "trades must contain the complete frozen strategy family"
-        )
+    if ingress_result.replay_artifact_identity != (
+        GENERATION2C_REPLAY_ARTIFACT_IDENTITY
+    ):
+        raise ValueError("Generation-2C replay artifact identity mismatch")
 
-    return trades
+    return ingress_result
 
 
 def invoke_generation2c_production(
@@ -219,7 +226,6 @@ def invoke_generation2c_production(
     generation2b_artifact_identity: str,
     target_risk_fraction: str,
     strategy_hypothesis_ids: tuple[str, ...],
-    trades: tuple[ExposureTrade, ...] | None = None,
     repository_root: Path = Path("."),
 ) -> Generation2CProductionInvocationResult:
     """Verify frozen authority, run once, then use canonical publication."""
@@ -232,14 +238,16 @@ def invoke_generation2c_production(
     )
     _verify_repository_authority(repository_root)
     _load_and_verify_generation2b_artifact(repository_root)
-    verified_trades = _verify_trades(trades)
+    ingress_result = _verify_ingress_result(
+        ingest_generation2c_sized_trade_replay()
+    )
 
     runner_result = run_generation2c_portfolio_feasibility(
         generation2b_semantic_identity=generation2b_semantic_identity,
         generation2b_artifact_identity=generation2b_artifact_identity,
         target_risk_fraction=target_risk_fraction,
         strategy_hypothesis_ids=strategy_hypothesis_ids,
-        trades=verified_trades,
+        trades=ingress_result.trades,
     )
 
     publication_result = (
