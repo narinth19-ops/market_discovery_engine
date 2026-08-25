@@ -655,3 +655,169 @@ def summarize_generation2c_yearly_concurrency(
         )
 
     return summaries
+
+@dataclass(frozen=True)
+class Generation2CStrategyExposureSummary:
+    strategy_hypothesis_id: str
+    trade_count: int
+    exposed_minute_count: int
+    family_exposure_minute_share: Decimal
+    maximum_concurrent_trade_count: int
+    maximum_summed_position_multiplier: Decimal
+    mean_active_position_multiplier: Decimal
+    median_active_position_multiplier: Decimal
+
+    def __post_init__(self) -> None:
+        if self.strategy_hypothesis_id not in GENERATION2C_STRATEGY_IDS:
+            raise ValueError(
+                "unknown Generation-2C strategy id"
+            )
+
+        for name in (
+            "trade_count",
+            "exposed_minute_count",
+            "maximum_concurrent_trade_count",
+        ):
+            value = getattr(self, name)
+
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, int)
+                or value <= 0
+            ):
+                raise ValueError(
+                    f"{name} must be positive integer"
+                )
+
+        for name in (
+            "family_exposure_minute_share",
+            "maximum_summed_position_multiplier",
+            "mean_active_position_multiplier",
+            "median_active_position_multiplier",
+        ):
+            value = getattr(self, name)
+
+            if not isinstance(value, Decimal):
+                raise TypeError(
+                    f"{name} must be Decimal"
+                )
+
+            if not value.is_finite():
+                raise ValueError(
+                    f"{name} must be finite"
+                )
+
+        if (
+            self.family_exposure_minute_share
+            <= Decimal(0)
+            or self.family_exposure_minute_share
+            > Decimal(1)
+        ):
+            raise ValueError(
+                "family exposure minute share must be "
+                "in (0, 1]"
+            )
+
+        for name in (
+            "maximum_summed_position_multiplier",
+            "mean_active_position_multiplier",
+            "median_active_position_multiplier",
+        ):
+            if getattr(self, name) <= Decimal(0):
+                raise ValueError(
+                    f"{name} must be positive"
+                )
+
+
+def summarize_generation2c_strategy_exposure(
+    trades: tuple[ExposureTrade, ...],
+    *,
+    family_exposure_minute_count: int,
+) -> Generation2CStrategyExposureSummary:
+    if not isinstance(trades, tuple):
+        raise TypeError(
+            "strategy trades must be tuple"
+        )
+
+    if not trades:
+        raise ValueError(
+            "strategy trades must not be empty"
+        )
+
+    if (
+        isinstance(family_exposure_minute_count, bool)
+        or not isinstance(family_exposure_minute_count, int)
+        or family_exposure_minute_count <= 0
+    ):
+        raise ValueError(
+            "family exposure minute count must be positive"
+        )
+
+    for trade in trades:
+        if not isinstance(trade, ExposureTrade):
+            raise TypeError(
+                "strategy trade must be ExposureTrade"
+            )
+
+    strategy_ids = {
+        trade.strategy_id
+        for trade in trades
+    }
+
+    if len(strategy_ids) != 1:
+        raise ValueError(
+            "strategy trades must contain a "
+            "single Generation-2C strategy"
+        )
+
+    strategy_id = next(iter(strategy_ids))
+
+    exposure = aggregate_concurrent_exposure(trades)
+
+    exposed_minute_count = len(exposure)
+
+    if exposed_minute_count > family_exposure_minute_count:
+        raise ValueError(
+            "family exposure minute count must not be "
+            "below strategy exposure minute count"
+        )
+
+    ordered = tuple(
+        exposure[minute]
+        for minute in sorted(exposure)
+    )
+
+    active_multipliers = tuple(
+        item.summed_position_multiplier
+        for item in ordered
+    )
+
+    return Generation2CStrategyExposureSummary(
+        strategy_hypothesis_id=strategy_id,
+        trade_count=len(trades),
+        exposed_minute_count=exposed_minute_count,
+        family_exposure_minute_share=(
+            Decimal(exposed_minute_count)
+            / Decimal(family_exposure_minute_count)
+        ),
+        maximum_concurrent_trade_count=max(
+            item.active_trade_count
+            for item in ordered
+        ),
+        maximum_summed_position_multiplier=max(
+            active_multipliers
+        ),
+        mean_active_position_multiplier=(
+            sum(
+                active_multipliers,
+                Decimal(0),
+            )
+            / Decimal(len(active_multipliers))
+        ),
+        median_active_position_multiplier=(
+            compute_generation2c_quantile(
+                active_multipliers,
+                Decimal("0.5"),
+            )
+        ),
+    )
