@@ -6,7 +6,7 @@ import pytest
 
 
 AUTHORIZED_CODE_COMMIT = (
-    "0fd3eb6ccfa90ca98037efac23d66821a61a19f6"
+    "f3644379521680b44f4da55623a7a7b7f74a67ff"
 )
 
 G2B_SEMANTIC_IDENTITY = (
