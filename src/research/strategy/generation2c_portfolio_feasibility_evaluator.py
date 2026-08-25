@@ -1260,3 +1260,222 @@ def compute_generation2c_strategy_tail_concentration(
         p99_exposure_minute_count=len(p99_rows),
         strategy_contributions=tuple(contributions),
     )
+
+@dataclass(frozen=True)
+class Generation2CExposureEpisode:
+    start_timestamp: datetime
+    end_timestamp: datetime
+    duration_minutes: int
+    peak_active_trade_count: int
+    peak_active_strategy_count: int
+    peak_summed_position_multiplier: Decimal
+    peak_simultaneous_full_atr_risk_fraction: Decimal
+    participating_strategy_ids: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.start_timestamp, datetime):
+            raise TypeError("start_timestamp must be datetime")
+
+        if not isinstance(self.end_timestamp, datetime):
+            raise TypeError("end_timestamp must be datetime")
+
+        if self.start_timestamp > self.end_timestamp:
+            raise ValueError(
+                "episode start timestamp must not follow end timestamp"
+            )
+
+        if (
+            isinstance(self.duration_minutes, bool)
+            or not isinstance(self.duration_minutes, int)
+            or self.duration_minutes <= 0
+        ):
+            raise ValueError(
+                "duration_minutes must be positive integer"
+            )
+
+        expected_duration = int(
+            (
+                self.end_timestamp
+                - self.start_timestamp
+            ).total_seconds()
+            // 60
+        ) + 1
+
+        if self.duration_minutes != expected_duration:
+            raise ValueError(
+                "episode duration does not match contiguous timestamps"
+            )
+
+        for name in (
+            "peak_active_trade_count",
+            "peak_active_strategy_count",
+        ):
+            value = getattr(self, name)
+
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, int)
+                or value <= 0
+            ):
+                raise ValueError(
+                    f"{name} must be positive integer"
+                )
+
+        for name in (
+            "peak_summed_position_multiplier",
+            "peak_simultaneous_full_atr_risk_fraction",
+        ):
+            value = getattr(self, name)
+
+            if not isinstance(value, Decimal):
+                raise TypeError(f"{name} must be Decimal")
+
+            if not value.is_finite():
+                raise ValueError(f"{name} must be finite")
+
+            if value <= Decimal(0):
+                raise ValueError(f"{name} must be positive")
+
+        if not isinstance(
+            self.participating_strategy_ids,
+            tuple,
+        ):
+            raise TypeError(
+                "participating_strategy_ids must be tuple"
+            )
+
+        if not self.participating_strategy_ids:
+            raise ValueError(
+                "episode requires participating strategy identities"
+            )
+
+        if any(
+            not isinstance(strategy_id, str)
+            for strategy_id in self.participating_strategy_ids
+        ):
+            raise TypeError(
+                "participating_strategy_ids must contain str"
+            )
+
+        if self.participating_strategy_ids != tuple(
+            sorted(self.participating_strategy_ids)
+        ):
+            raise ValueError(
+                "participating_strategy_ids must use canonical ordering"
+            )
+
+        if len(self.participating_strategy_ids) != len(
+            set(self.participating_strategy_ids)
+        ):
+            raise ValueError(
+                "participating_strategy_ids must be unique"
+            )
+
+
+def build_generation2c_contiguous_exposure_episodes(
+    exposure: dict[datetime, ExposureMinuteResult],
+) -> tuple[Generation2CExposureEpisode, ...]:
+    if not isinstance(exposure, dict):
+        raise TypeError("exposure must be dict")
+
+    if not exposure:
+        return ()
+
+    ordered: list[
+        tuple[datetime, ExposureMinuteResult]
+    ] = []
+
+    for timestamp, result in exposure.items():
+        if not isinstance(timestamp, datetime):
+            raise TypeError(
+                "exposure timestamp must be datetime"
+            )
+
+        if not isinstance(result, ExposureMinuteResult):
+            raise TypeError(
+                "exposure value must be ExposureMinuteResult"
+            )
+
+        if (
+            result.active_strategy_count > 0
+            and len(result.active_strategy_ids)
+            != result.active_strategy_count
+        ):
+            raise ValueError(
+                "strategy participation identity unavailable"
+            )
+
+        ordered.append((timestamp, result))
+
+    ordered.sort(key=lambda item: item[0])
+
+    episodes: list[Generation2CExposureEpisode] = []
+    current: list[
+        tuple[datetime, ExposureMinuteResult]
+    ] = []
+
+    def finalize(
+        rows: list[
+            tuple[datetime, ExposureMinuteResult]
+        ],
+    ) -> Generation2CExposureEpisode:
+        start_timestamp = rows[0][0]
+        end_timestamp = rows[-1][0]
+
+        participating_strategy_ids = tuple(
+            sorted(
+                {
+                    strategy_id
+                    for _, result in rows
+                    for strategy_id
+                    in result.active_strategy_ids
+                }
+            )
+        )
+
+        return Generation2CExposureEpisode(
+            start_timestamp=start_timestamp,
+            end_timestamp=end_timestamp,
+            duration_minutes=len(rows),
+            peak_active_trade_count=max(
+                result.active_trade_count
+                for _, result in rows
+            ),
+            peak_active_strategy_count=max(
+                result.active_strategy_count
+                for _, result in rows
+            ),
+            peak_summed_position_multiplier=max(
+                result.summed_position_multiplier
+                for _, result in rows
+            ),
+            peak_simultaneous_full_atr_risk_fraction=max(
+                Decimal(result.active_trade_count)
+                * GENERATION2C_TARGET_RISK_FRACTION
+                for _, result in rows
+            ),
+            participating_strategy_ids=(
+                participating_strategy_ids
+            ),
+        )
+
+    for timestamp, result in ordered:
+        if not current:
+            current.append((timestamp, result))
+            continue
+
+        previous_timestamp = current[-1][0]
+
+        if (
+            timestamp - previous_timestamp
+            == timedelta(minutes=1)
+        ):
+            current.append((timestamp, result))
+            continue
+
+        episodes.append(finalize(current))
+        current = [(timestamp, result)]
+
+    episodes.append(finalize(current))
+
+    return tuple(episodes)
