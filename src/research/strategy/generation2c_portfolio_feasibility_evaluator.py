@@ -53,6 +53,42 @@ class ExposureMinuteResult:
     active_strategy_count: int
     summed_position_multiplier: Decimal
     maximum_position_multiplier: Decimal
+    active_strategy_ids: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.active_strategy_ids, tuple):
+            raise TypeError("active_strategy_ids must be tuple")
+
+        if any(
+            not isinstance(strategy_id, str)
+            for strategy_id in self.active_strategy_ids
+        ):
+            raise TypeError(
+                "active_strategy_ids must contain str"
+            )
+
+        if self.active_strategy_ids != tuple(
+            sorted(self.active_strategy_ids)
+        ):
+            raise ValueError(
+                "active_strategy_ids must use canonical ordering"
+            )
+
+        if len(self.active_strategy_ids) != len(
+            set(self.active_strategy_ids)
+        ):
+            raise ValueError(
+                "active_strategy_ids must be unique"
+            )
+
+        if (
+            self.active_strategy_ids
+            and len(self.active_strategy_ids)
+            != self.active_strategy_count
+        ):
+            raise ValueError(
+                "active_strategy_ids count mismatch"
+            )
 
 
 def build_exposure_minutes(
@@ -107,6 +143,9 @@ def aggregate_concurrent_exposure(
             maximum_position_multiplier=max(
                 multipliers,
                 default=Decimal(0),
+            ),
+            active_strategy_ids=tuple(
+                sorted(strategy_ids)
             ),
         )
 
@@ -974,4 +1013,250 @@ def evaluate_generation2c_pairwise_overlap(
             if smaller_exposure
             else Decimal(0)
         ),
+    )
+
+@dataclass(frozen=True)
+class Generation2CStrategyTailContribution:
+    strategy_id: str
+    p95_contribution_count: int
+    p95_contribution_share: Decimal
+    p99_contribution_count: int
+    p99_contribution_share: Decimal
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.strategy_id, str):
+            raise TypeError("strategy_id must be str")
+
+        if not self.strategy_id:
+            raise ValueError("strategy_id must not be empty")
+
+        for name in (
+            "p95_contribution_count",
+            "p99_contribution_count",
+        ):
+            value = getattr(self, name)
+
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, int)
+                or value < 0
+            ):
+                raise ValueError(
+                    f"{name} must be non-negative integer"
+                )
+
+        for name in (
+            "p95_contribution_share",
+            "p99_contribution_share",
+        ):
+            value = getattr(self, name)
+
+            if not isinstance(value, Decimal):
+                raise TypeError(f"{name} must be Decimal")
+
+            if not value.is_finite():
+                raise ValueError(f"{name} must be finite")
+
+            if value < Decimal(0):
+                raise ValueError(f"{name} must be non-negative")
+
+
+@dataclass(frozen=True)
+class Generation2CStrategyTailConcentrationResult:
+    p95_threshold: Decimal
+    p99_threshold: Decimal
+    p95_exposure_minute_count: int
+    p99_exposure_minute_count: int
+    strategy_contributions: tuple[
+        Generation2CStrategyTailContribution,
+        ...,
+    ]
+
+    def __post_init__(self) -> None:
+        for name in (
+            "p95_threshold",
+            "p99_threshold",
+        ):
+            value = getattr(self, name)
+
+            if not isinstance(value, Decimal):
+                raise TypeError(f"{name} must be Decimal")
+
+            if not value.is_finite():
+                raise ValueError(f"{name} must be finite")
+
+        for name in (
+            "p95_exposure_minute_count",
+            "p99_exposure_minute_count",
+        ):
+            value = getattr(self, name)
+
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, int)
+                or value <= 0
+            ):
+                raise ValueError(
+                    f"{name} must be positive integer"
+                )
+
+        if not isinstance(self.strategy_contributions, tuple):
+            raise TypeError(
+                "strategy_contributions must be tuple"
+            )
+
+        observed = tuple(
+            item.strategy_id
+            for item in self.strategy_contributions
+        )
+
+        if observed != tuple(sorted(observed)):
+            raise ValueError(
+                "strategy contributions must use canonical ordering"
+            )
+
+        if len(observed) != len(set(observed)):
+            raise ValueError(
+                "strategy contributions must be unique"
+            )
+
+
+def compute_generation2c_strategy_tail_concentration(
+    exposure: dict[datetime, ExposureMinuteResult],
+    *,
+    strategy_ids: tuple[str, ...],
+) -> Generation2CStrategyTailConcentrationResult:
+    if not isinstance(exposure, dict):
+        raise TypeError("exposure must be dict")
+
+    if not exposure:
+        raise ValueError(
+            "family exposure must not be empty"
+        )
+
+    if not isinstance(strategy_ids, tuple):
+        raise TypeError("strategy_ids must be tuple")
+
+    if not strategy_ids:
+        raise ValueError(
+            "strategy_ids must not be empty"
+        )
+
+    if any(
+        not isinstance(strategy_id, str)
+        for strategy_id in strategy_ids
+    ):
+        raise TypeError(
+            "strategy_ids must contain str"
+        )
+
+    canonical_strategy_ids = tuple(
+        sorted(set(strategy_ids))
+    )
+
+    if len(canonical_strategy_ids) != len(strategy_ids):
+        raise ValueError(
+            "strategy_ids must be unique"
+        )
+
+    ordered = tuple(
+        (
+            timestamp,
+            exposure[timestamp],
+        )
+        for timestamp in sorted(exposure)
+    )
+
+    for timestamp, result in ordered:
+        if not isinstance(timestamp, datetime):
+            raise TypeError(
+                "exposure timestamp must be datetime"
+            )
+
+        if not isinstance(result, ExposureMinuteResult):
+            raise TypeError(
+                "exposure value must be ExposureMinuteResult"
+            )
+
+    summed_multipliers = tuple(
+        result.summed_position_multiplier
+        for _, result in ordered
+    )
+
+    p95_threshold = compute_generation2c_quantile(
+        summed_multipliers,
+        Decimal("0.95"),
+    )
+
+    p99_threshold = compute_generation2c_quantile(
+        summed_multipliers,
+        Decimal("0.99"),
+    )
+
+    p95_rows = tuple(
+        result
+        for _, result in ordered
+        if (
+            result.summed_position_multiplier
+            >= p95_threshold
+        )
+    )
+
+    p99_rows = tuple(
+        result
+        for _, result in ordered
+        if (
+            result.summed_position_multiplier
+            >= p99_threshold
+        )
+    )
+
+    if not p95_rows:
+        raise ValueError(
+            "canonical p95 tail must not be empty"
+        )
+
+    if not p99_rows:
+        raise ValueError(
+            "canonical p99 tail must not be empty"
+        )
+
+    p95_denominator = Decimal(len(p95_rows))
+    p99_denominator = Decimal(len(p99_rows))
+
+    contributions = []
+
+    for strategy_id in canonical_strategy_ids:
+        p95_count = sum(
+            strategy_id in result.active_strategy_ids
+            for result in p95_rows
+        )
+
+        p99_count = sum(
+            strategy_id in result.active_strategy_ids
+            for result in p99_rows
+        )
+
+        contributions.append(
+            Generation2CStrategyTailContribution(
+                strategy_id=strategy_id,
+                p95_contribution_count=p95_count,
+                p95_contribution_share=(
+                    Decimal(p95_count)
+                    / p95_denominator
+                ),
+                p99_contribution_count=p99_count,
+                p99_contribution_share=(
+                    Decimal(p99_count)
+                    / p99_denominator
+                ),
+            )
+        )
+
+    return Generation2CStrategyTailConcentrationResult(
+        p95_threshold=p95_threshold,
+        p99_threshold=p99_threshold,
+        p95_exposure_minute_count=len(p95_rows),
+        p99_exposure_minute_count=len(p99_rows),
+        strategy_contributions=tuple(contributions),
     )
