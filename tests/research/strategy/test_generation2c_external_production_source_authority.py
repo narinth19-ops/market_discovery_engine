@@ -9,7 +9,7 @@ import pytest
 
 AUTHORITY_PATH = Path(
     "docs/strategy-research/generation-2c/"
-    "generation2c_external_production_source_authority.json"
+    "16-production-source-authority-manifest.json"
 )
 
 PRODUCTION_OUTPUT = Path(
@@ -90,13 +90,13 @@ def test_external_authority_manifest_schema_is_exact() -> None:
     assert tuple(document) == (
         "contract_version",
         "authority_namespace",
-        "source_count",
-        "sources",
+        "authorized_source_count",
+        "authorized_sources",
         "authority_identity",
     )
     assert document["contract_version"] == 1
-    assert document["source_count"] == 6
-    assert document["sources"] == list(EXPECTED_SOURCE_ROWS)
+    assert document["authorized_source_count"] == 6
+    assert document["authorized_sources"] == list(EXPECTED_SOURCE_ROWS)
 
 
 def test_external_authority_identity_is_canonical() -> None:
@@ -106,8 +106,8 @@ def test_external_authority_identity_is_canonical() -> None:
     preimage = {
         "contract_version": document["contract_version"],
         "authority_namespace": document["authority_namespace"],
-        "source_count": document["source_count"],
-        "sources": document["sources"],
+        "authorized_source_count": document["authorized_source_count"],
+        "authorized_sources": document["authorized_sources"],
     }
 
     canonical = json.dumps(
@@ -129,9 +129,9 @@ def test_external_authority_load_returns_immutable_exact_inventory() -> None:
     result = module.load_generation2c_external_production_source_authority()
 
     assert type(result) is module.Generation2CExternalProductionSourceAuthority
-    assert result.source_count == 6
-    assert result.sources == EXPECTED_SOURCE_ROWS
-    assert isinstance(result.sources, tuple)
+    assert result.authorized_source_count == 6
+    assert result.authorized_sources == EXPECTED_SOURCE_ROWS
+    assert isinstance(result.authorized_sources, tuple)
 
 
 def test_external_authority_verifier_accepts_exact_source_bytes(
@@ -186,9 +186,9 @@ def test_external_authority_requires_exact_six_source_inventory() -> None:
     module = _module()
     authority = module.load_generation2c_external_production_source_authority()
 
-    assert authority.source_count == len(AUTHORIZED_SOURCE_SHA256)
+    assert authority.authorized_source_count == len(AUTHORIZED_SOURCE_SHA256)
     assert tuple(
-        Path(row["path"]) for row in authority.sources
+        Path(row["path"]) for row in authority.authorized_sources
     ) == tuple(AUTHORIZED_SOURCE_SHA256)
 
 
