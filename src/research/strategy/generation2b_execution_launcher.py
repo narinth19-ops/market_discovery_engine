@@ -11,6 +11,7 @@ from typing import Mapping
 
 from .generation2a_normalized_ledger_ingress import (
     GENERATION2A_STRATEGY_IDS,
+    load_generation2a_ledger,
 )
 from .generation2a_normalized_result import (
     Generation2ANormalizedBatchResult,
@@ -19,6 +20,13 @@ from .generation2a_normalized_result import (
 )
 from .generation2b_execution_result import (
     Generation2BExecutionArtifactResult,
+    compute_generation2b_execution_result_identity,
+)
+from .generation2b_execution_materializer import (
+    materialize_generation2b_execution_result,
+)
+from .generation2b_execution_runner import (
+    run_generation2b_execution,
 )
 from .generation2b_risk_normalized_reconciliation import (
     Generation2AReconciliationReference,
@@ -41,6 +49,17 @@ CORRECTED_PHASE2B_BATCH_RESULT_IDENTITY = (
 )
 
 GENERATION2B_STRATEGY_IDS = GENERATION2A_STRATEGY_IDS
+
+GENERATION2A_NORMALIZED_RESULT_PATH = Path(
+    "docs/strategy-research/generation-2a/"
+    "02-normalized-result.json"
+)
+
+CORRECTED_PHASE2B_LEDGER_DIRECTORY = Path(
+    "results/strategy_research/phase_2b/"
+    "e5376b7e3890bf3663910f5344f0f632857f0ccbfce650ff9efa906b507d8abc/"
+    "trade_ledgers"
+)
 
 
 def _require_sha256(
@@ -486,11 +505,10 @@ def launch_generation2b_corrected_execution(
     result_path: Path,
 ) -> Generation2BExecutionLaunchResult:
     """
-    Reserved orchestration boundary.
+    Execute the frozen corrected Generation-2B orchestration pipeline.
 
-    Full artifact verification, ledger loading, G2A-reference reconstruction,
-    runner execution, materialization, identity computation, and publication
-    are intentionally not wired until their integration contract is frozen.
+    Authority and all immutable upstream inputs are verified before
+    publication. Result publication is write-once.
     """
 
     if not isinstance(
@@ -507,7 +525,76 @@ def launch_generation2b_corrected_execution(
             "result_path must be Path"
         )
 
-    raise NotImplementedError(
-        "Generation-2B corrected execution integration "
-        "is not yet frozen"
+    # Fail before scientific execution if publication authority
+    # already exists.
+    if result_path.exists():
+        raise FileExistsError(result_path)
+
+    g2a_document = json.loads(
+        GENERATION2A_NORMALIZED_RESULT_PATH.read_text()
+    )
+
+    g2a_references = (
+        _reconstruct_generation2a_reconciliation_references(
+            g2a_document
+        )
+    )
+
+    ledger_paths = _resolve_ledger_paths(
+        ledger_directory=(
+            CORRECTED_PHASE2B_LEDGER_DIRECTORY
+        ),
+        ledger_identities=authority.ledger_identities,
+    )
+
+    ledgers = {}
+
+    for strategy_id, expected_identity in (
+        authority.ledger_identities
+    ):
+        ledgers[strategy_id] = load_generation2a_ledger(
+            path=ledger_paths[strategy_id],
+            strategy_id=strategy_id,
+            expected_identity=expected_identity,
+        )
+
+    execution_result = run_generation2b_execution(
+        execution_manifest_identity=(
+            authority.execution_manifest_identity
+        ),
+        ledgers=ledgers,
+        g2a_references=g2a_references,
+    )
+
+    artifact = materialize_generation2b_execution_result(
+        execution_result=execution_result,
+        phase2b_batch_result_identity=(
+            authority.phase2b_batch_result_identity
+        ),
+        ledger_identities=authority.ledger_identities,
+    )
+
+    execution_result_identity = (
+        compute_generation2b_execution_result_identity(
+            artifact
+        )
+    )
+
+    payload = (
+        _serialize_generation2b_execution_artifact(
+            artifact,
+            execution_result_identity,
+        )
+    )
+
+    _write_new_result_artifact(
+        result_path,
+        payload,
+    )
+
+    return Generation2BExecutionLaunchResult(
+        execution_result_identity=(
+            execution_result_identity
+        ),
+        result_path=result_path,
     )

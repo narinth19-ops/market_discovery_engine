@@ -508,3 +508,577 @@ def test_g2a_reference_reconstruction_recomputes_semantic_identity() -> None:
         module._reconstruct_generation2a_reconciliation_references(
             document
         )
+
+
+def test_launcher_freezes_authoritative_input_paths() -> None:
+    module = _module()
+
+    assert module.GENERATION2A_NORMALIZED_RESULT_PATH == Path(
+        "docs/strategy-research/generation-2a/"
+        "02-normalized-result.json"
+    )
+
+    assert module.CORRECTED_PHASE2B_LEDGER_DIRECTORY == Path(
+        "results/strategy_research/phase_2b/"
+        "e5376b7e3890bf3663910f5344f0f632857f0ccbfce650ff9efa906b507d8abc/"
+        "trade_ledgers"
+    )
+
+
+def test_launcher_exposes_orchestration_dependencies() -> None:
+    module = _module()
+
+    for name in (
+        "load_generation2a_ledger",
+        "run_generation2b_execution",
+        "materialize_generation2b_execution_result",
+        "compute_generation2b_execution_result_identity",
+    ):
+        assert hasattr(module, name)
+
+
+def test_launcher_loads_every_ledger_through_identity_ingress(
+    tmp_path,
+    monkeypatch,
+) -> None:
+    module = _module()
+
+    authority = module.Generation2BExecutionLaunchAuthority(
+        execution_manifest_identity=(
+            module.CORRECTED_EXECUTION_MANIFEST_IDENTITY
+        ),
+        generation2a_normalized_result_identity=(
+            module.GENERATION2A_NORMALIZED_RESULT_IDENTITY
+        ),
+        phase2b_batch_result_identity=(
+            module.CORRECTED_PHASE2B_BATCH_RESULT_IDENTITY
+        ),
+        ledger_identities=tuple(
+            (
+                strategy_id,
+                "sha256:" + format(index + 1, "064x"),
+            )
+            for index, strategy_id
+            in enumerate(module.GENERATION2B_STRATEGY_IDS)
+        ),
+    )
+
+    calls = []
+
+    monkeypatch.setattr(
+        module,
+        "GENERATION2A_NORMALIZED_RESULT_PATH",
+        tmp_path / "g2a.json",
+    )
+    monkeypatch.setattr(
+        module,
+        "CORRECTED_PHASE2B_LEDGER_DIRECTORY",
+        tmp_path / "ledgers",
+    )
+
+    (tmp_path / "g2a.json").write_text(
+        '{"placeholder":true}\n'
+    )
+
+    monkeypatch.setattr(
+        module,
+        "_reconstruct_generation2a_reconciliation_references",
+        lambda document: ("REFERENCE",),
+    )
+
+    def fake_load_generation2a_ledger(
+        *,
+        path,
+        strategy_id,
+        expected_identity,
+    ):
+        calls.append(
+            (
+                path,
+                strategy_id,
+                expected_identity,
+            )
+        )
+        return (f"ROW:{strategy_id}",)
+
+    monkeypatch.setattr(
+        module,
+        "load_generation2a_ledger",
+        fake_load_generation2a_ledger,
+    )
+
+    monkeypatch.setattr(
+        module,
+        "run_generation2b_execution",
+        lambda **kwargs: (_ for _ in ()).throw(
+            RuntimeError("STOP_AFTER_LOAD")
+        ),
+    )
+
+    with pytest.raises(
+        RuntimeError,
+        match="STOP_AFTER_LOAD",
+    ):
+        module.launch_generation2b_corrected_execution(
+            authority=authority,
+            result_path=tmp_path / "result.json",
+        )
+
+    assert tuple(
+        strategy_id
+        for _, strategy_id, _ in calls
+    ) == module.GENERATION2B_STRATEGY_IDS
+
+    assert tuple(
+        identity
+        for _, _, identity in calls
+    ) == tuple(
+        identity
+        for _, identity in authority.ledger_identities
+    )
+
+    assert tuple(
+        path
+        for path, _, _ in calls
+    ) == tuple(
+        module.CORRECTED_PHASE2B_LEDGER_DIRECTORY
+        / f"{strategy_id}.csv"
+        for strategy_id in module.GENERATION2B_STRATEGY_IDS
+    )
+
+
+def test_launcher_orchestrates_execution_before_publication(
+    tmp_path,
+    monkeypatch,
+) -> None:
+    module = _module()
+
+    authority = module.Generation2BExecutionLaunchAuthority(
+        execution_manifest_identity=(
+            module.CORRECTED_EXECUTION_MANIFEST_IDENTITY
+        ),
+        generation2a_normalized_result_identity=(
+            module.GENERATION2A_NORMALIZED_RESULT_IDENTITY
+        ),
+        phase2b_batch_result_identity=(
+            module.CORRECTED_PHASE2B_BATCH_RESULT_IDENTITY
+        ),
+        ledger_identities=tuple(
+            (
+                strategy_id,
+                "sha256:" + format(index + 1, "064x"),
+            )
+            for index, strategy_id
+            in enumerate(module.GENERATION2B_STRATEGY_IDS)
+        ),
+    )
+
+    g2a_path = tmp_path / "g2a.json"
+    g2a_path.write_text('{"authority":"g2a"}\n')
+
+    monkeypatch.setattr(
+        module,
+        "GENERATION2A_NORMALIZED_RESULT_PATH",
+        g2a_path,
+    )
+    monkeypatch.setattr(
+        module,
+        "CORRECTED_PHASE2B_LEDGER_DIRECTORY",
+        tmp_path / "ledgers",
+    )
+
+    events = []
+
+    references = ("REFS",)
+    execution_result = object()
+    artifact = object()
+    result_identity = "sha256:" + "a" * 64
+    payload = b'{"result":"canonical"}\n'
+
+    def fake_reconstruct(document):
+        events.append(("g2a", document))
+        return references
+
+    monkeypatch.setattr(
+        module,
+        "_reconstruct_generation2a_reconciliation_references",
+        fake_reconstruct,
+    )
+
+    def fake_load(
+        *,
+        path,
+        strategy_id,
+        expected_identity,
+    ):
+        events.append(
+            (
+                "ledger",
+                strategy_id,
+                path,
+                expected_identity,
+            )
+        )
+        return (f"ROW:{strategy_id}",)
+
+    monkeypatch.setattr(
+        module,
+        "load_generation2a_ledger",
+        fake_load,
+    )
+
+    def fake_run(**kwargs):
+        events.append(("run", kwargs))
+        return execution_result
+
+    monkeypatch.setattr(
+        module,
+        "run_generation2b_execution",
+        fake_run,
+    )
+
+    def fake_materialize(**kwargs):
+        events.append(("materialize", kwargs))
+        return artifact
+
+    monkeypatch.setattr(
+        module,
+        "materialize_generation2b_execution_result",
+        fake_materialize,
+    )
+
+    def fake_identity(value):
+        events.append(("identity", value))
+        return result_identity
+
+    monkeypatch.setattr(
+        module,
+        "compute_generation2b_execution_result_identity",
+        fake_identity,
+    )
+
+    def fake_serialize(value, identity):
+        events.append(("serialize", value, identity))
+        return payload
+
+    monkeypatch.setattr(
+        module,
+        "_serialize_generation2b_execution_artifact",
+        fake_serialize,
+    )
+
+    def fake_write(target, value):
+        events.append(("write", target, value))
+
+    monkeypatch.setattr(
+        module,
+        "_write_new_result_artifact",
+        fake_write,
+    )
+
+    target = tmp_path / "result.json"
+
+    result = module.launch_generation2b_corrected_execution(
+        authority=authority,
+        result_path=target,
+    )
+
+    assert result.execution_result_identity == result_identity
+    assert result.result_path == target
+
+    assert [event[0] for event in events] == (
+        ["g2a"]
+        + ["ledger"] * len(module.GENERATION2B_STRATEGY_IDS)
+        + [
+            "run",
+            "materialize",
+            "identity",
+            "serialize",
+            "write",
+        ]
+    )
+
+    run_kwargs = next(
+        event[1]
+        for event in events
+        if event[0] == "run"
+    )
+
+    assert run_kwargs["execution_manifest_identity"] == (
+        authority.execution_manifest_identity
+    )
+    assert run_kwargs["g2a_references"] is references
+    assert tuple(run_kwargs["ledgers"]) == (
+        module.GENERATION2B_STRATEGY_IDS
+    )
+
+    materialize_kwargs = next(
+        event[1]
+        for event in events
+        if event[0] == "materialize"
+    )
+
+    assert materialize_kwargs["execution_result"] is execution_result
+    assert materialize_kwargs[
+        "phase2b_batch_result_identity"
+    ] == authority.phase2b_batch_result_identity
+    assert materialize_kwargs[
+        "ledger_identities"
+    ] == authority.ledger_identities
+
+    assert events[-1] == (
+        "write",
+        target,
+        payload,
+    )
+
+
+def test_launcher_never_publishes_when_execution_fails(
+    tmp_path,
+    monkeypatch,
+) -> None:
+    module = _module()
+
+    authority = module.Generation2BExecutionLaunchAuthority(
+        execution_manifest_identity=(
+            module.CORRECTED_EXECUTION_MANIFEST_IDENTITY
+        ),
+        generation2a_normalized_result_identity=(
+            module.GENERATION2A_NORMALIZED_RESULT_IDENTITY
+        ),
+        phase2b_batch_result_identity=(
+            module.CORRECTED_PHASE2B_BATCH_RESULT_IDENTITY
+        ),
+        ledger_identities=tuple(
+            (
+                strategy_id,
+                "sha256:" + format(index + 1, "064x"),
+            )
+            for index, strategy_id
+            in enumerate(module.GENERATION2B_STRATEGY_IDS)
+        ),
+    )
+
+    g2a_path = tmp_path / "g2a.json"
+    g2a_path.write_text("{}\n")
+
+    monkeypatch.setattr(
+        module,
+        "GENERATION2A_NORMALIZED_RESULT_PATH",
+        g2a_path,
+    )
+    monkeypatch.setattr(
+        module,
+        "CORRECTED_PHASE2B_LEDGER_DIRECTORY",
+        tmp_path / "ledgers",
+    )
+    monkeypatch.setattr(
+        module,
+        "_reconstruct_generation2a_reconciliation_references",
+        lambda document: ("REF",),
+    )
+    monkeypatch.setattr(
+        module,
+        "load_generation2a_ledger",
+        lambda **kwargs: ("ROW",),
+    )
+
+    def fail_execution(**kwargs):
+        raise ValueError("EXECUTION_FAILED")
+
+    monkeypatch.setattr(
+        module,
+        "run_generation2b_execution",
+        fail_execution,
+    )
+
+    published = []
+
+    monkeypatch.setattr(
+        module,
+        "_write_new_result_artifact",
+        lambda *args: published.append(args),
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="EXECUTION_FAILED",
+    ):
+        module.launch_generation2b_corrected_execution(
+            authority=authority,
+            result_path=tmp_path / "result.json",
+        )
+
+    assert published == []
+
+
+def _launch_authority(module):
+    return module.Generation2BExecutionLaunchAuthority(
+        execution_manifest_identity=(
+            module.CORRECTED_EXECUTION_MANIFEST_IDENTITY
+        ),
+        generation2a_normalized_result_identity=(
+            module.GENERATION2A_NORMALIZED_RESULT_IDENTITY
+        ),
+        phase2b_batch_result_identity=(
+            module.CORRECTED_PHASE2B_BATCH_RESULT_IDENTITY
+        ),
+        ledger_identities=tuple(
+            (
+                strategy_id,
+                "sha256:" + format(index + 1, "064x"),
+            )
+            for index, strategy_id
+            in enumerate(module.GENERATION2B_STRATEGY_IDS)
+        ),
+    )
+
+
+def test_launcher_never_publishes_malformed_g2a_document(
+    tmp_path,
+    monkeypatch,
+) -> None:
+    module = _module()
+
+    g2a_path = tmp_path / "g2a.json"
+    g2a_path.write_text("{not-json")
+
+    monkeypatch.setattr(
+        module,
+        "GENERATION2A_NORMALIZED_RESULT_PATH",
+        g2a_path,
+    )
+
+    published = []
+
+    monkeypatch.setattr(
+        module,
+        "_write_new_result_artifact",
+        lambda *args: published.append(args),
+    )
+
+    with pytest.raises(Exception):
+        module.launch_generation2b_corrected_execution(
+            authority=_launch_authority(module),
+            result_path=tmp_path / "result.json",
+        )
+
+    assert published == []
+
+
+def test_launcher_never_publishes_when_ledger_ingress_fails(
+    tmp_path,
+    monkeypatch,
+) -> None:
+    module = _module()
+
+    g2a_path = tmp_path / "g2a.json"
+    g2a_path.write_text("{}\n")
+
+    monkeypatch.setattr(
+        module,
+        "GENERATION2A_NORMALIZED_RESULT_PATH",
+        g2a_path,
+    )
+    monkeypatch.setattr(
+        module,
+        "CORRECTED_PHASE2B_LEDGER_DIRECTORY",
+        tmp_path / "ledgers",
+    )
+    monkeypatch.setattr(
+        module,
+        "_reconstruct_generation2a_reconciliation_references",
+        lambda document: ("REF",),
+    )
+
+    def fail_ingress(**kwargs):
+        raise ValueError("LEDGER_INGRESS_FAILED")
+
+    monkeypatch.setattr(
+        module,
+        "load_generation2a_ledger",
+        fail_ingress,
+    )
+
+    published = []
+
+    monkeypatch.setattr(
+        module,
+        "_write_new_result_artifact",
+        lambda *args: published.append(args),
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="LEDGER_INGRESS_FAILED",
+    ):
+        module.launch_generation2b_corrected_execution(
+            authority=_launch_authority(module),
+            result_path=tmp_path / "result.json",
+        )
+
+    assert published == []
+
+
+def test_launcher_never_publishes_when_materialization_fails(
+    tmp_path,
+    monkeypatch,
+) -> None:
+    module = _module()
+
+    g2a_path = tmp_path / "g2a.json"
+    g2a_path.write_text("{}\n")
+
+    monkeypatch.setattr(
+        module,
+        "GENERATION2A_NORMALIZED_RESULT_PATH",
+        g2a_path,
+    )
+    monkeypatch.setattr(
+        module,
+        "CORRECTED_PHASE2B_LEDGER_DIRECTORY",
+        tmp_path / "ledgers",
+    )
+    monkeypatch.setattr(
+        module,
+        "_reconstruct_generation2a_reconciliation_references",
+        lambda document: ("REF",),
+    )
+    monkeypatch.setattr(
+        module,
+        "load_generation2a_ledger",
+        lambda **kwargs: ("ROW",),
+    )
+    monkeypatch.setattr(
+        module,
+        "run_generation2b_execution",
+        lambda **kwargs: object(),
+    )
+
+    def fail_materialization(**kwargs):
+        raise ValueError("MATERIALIZATION_FAILED")
+
+    monkeypatch.setattr(
+        module,
+        "materialize_generation2b_execution_result",
+        fail_materialization,
+    )
+
+    published = []
+
+    monkeypatch.setattr(
+        module,
+        "_write_new_result_artifact",
+        lambda *args: published.append(args),
+    )
+
+    with pytest.raises(
+        ValueError,
+        match="MATERIALIZATION_FAILED",
+    ):
+        module.launch_generation2b_corrected_execution(
+            authority=_launch_authority(module),
+            result_path=tmp_path / "result.json",
+        )
+
+    assert published == []
