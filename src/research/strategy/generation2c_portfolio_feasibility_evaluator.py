@@ -84,3 +84,31 @@ def aggregate_concurrent_exposure(
         )
 
     return exposure
+
+
+def verify_position_multiplier_identity(
+    *,
+    atr_fraction: Decimal,
+    position_multiplier: Decimal,
+    target_risk_fraction: Decimal,
+) -> bool:
+    if not atr_fraction.is_finite():
+        raise ValueError("atr fraction must be finite")
+
+    if atr_fraction <= Decimal("0"):
+        raise ValueError("atr fraction must be positive")
+
+    if not position_multiplier.is_finite():
+        raise ValueError("position multiplier must be finite")
+
+    if not target_risk_fraction.is_finite():
+        raise ValueError("target risk fraction must be finite")
+
+    expected = target_risk_fraction / atr_fraction
+
+    if position_multiplier != expected:
+        raise ValueError(
+            "position multiplier identity mismatch"
+        )
+
+    return True
