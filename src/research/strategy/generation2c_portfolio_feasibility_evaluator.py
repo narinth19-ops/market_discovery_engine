@@ -18,6 +18,7 @@ class ExposureTrade:
     entry_timestamp: datetime
     exit_timestamp: datetime
     position_multiplier: Decimal
+    signal_timestamp: datetime | None = None
 
     def __post_init__(self) -> None:
         if self.strategy_id not in GENERATION2C_STRATEGY_IDS:
@@ -30,6 +31,20 @@ class ExposureTrade:
 
         if not self.position_multiplier.is_finite():
             raise ValueError("position multiplier must be finite")
+
+        if self.signal_timestamp is not None:
+            if not isinstance(
+                self.signal_timestamp,
+                datetime,
+            ):
+                raise TypeError(
+                    "signal_timestamp must be datetime or None"
+                )
+
+            if self.signal_timestamp >= self.entry_timestamp:
+                raise ValueError(
+                    "signal timestamp must precede entry"
+                )
 
 
 @dataclass(frozen=True)
@@ -819,5 +834,144 @@ def summarize_generation2c_strategy_exposure(
                 active_multipliers,
                 Decimal("0.5"),
             )
+        ),
+    )
+
+@dataclass(frozen=True)
+class Generation2CPairwiseOverlapResult:
+    signal_jaccard: Decimal
+    entry_jaccard: Decimal
+    exposure_minute_jaccard: Decimal
+    exposure_intersection_over_smaller: Decimal
+
+    def __post_init__(self) -> None:
+        for name in (
+            "signal_jaccard",
+            "entry_jaccard",
+            "exposure_minute_jaccard",
+            "exposure_intersection_over_smaller",
+        ):
+            value = getattr(self, name)
+
+            if not isinstance(value, Decimal):
+                raise TypeError(
+                    f"{name} must be Decimal"
+                )
+
+            if not value.is_finite():
+                raise ValueError(
+                    f"{name} must be finite"
+                )
+
+            if value < Decimal(0) or value > Decimal(1):
+                raise ValueError(
+                    f"{name} must be between zero and one"
+                )
+
+
+def _generation2c_jaccard(
+    left: set[datetime],
+    right: set[datetime],
+) -> Decimal:
+    union = left | right
+
+    if not union:
+        return Decimal(0)
+
+    return (
+        Decimal(len(left & right))
+        / Decimal(len(union))
+    )
+
+
+def _generation2c_pairwise_exposure_minutes(
+    trades: tuple[ExposureTrade, ...],
+) -> set[datetime]:
+    return build_exposure_minutes(trades)
+
+
+def evaluate_generation2c_pairwise_overlap(
+    *,
+    left: tuple[ExposureTrade, ...],
+    right: tuple[ExposureTrade, ...],
+) -> Generation2CPairwiseOverlapResult:
+    if not isinstance(left, tuple):
+        raise TypeError("left must be tuple")
+
+    if not isinstance(right, tuple):
+        raise TypeError("right must be tuple")
+
+    for trade in left + right:
+        if not isinstance(trade, ExposureTrade):
+            raise TypeError(
+                "pairwise overlap requires ExposureTrade"
+            )
+
+        if trade.signal_timestamp is None:
+            raise ValueError(
+                "pairwise overlap requires signal timestamp"
+            )
+
+    left_signals = {
+        trade.signal_timestamp
+        for trade in left
+    }
+
+    right_signals = {
+        trade.signal_timestamp
+        for trade in right
+    }
+
+    left_entries = {
+        trade.entry_timestamp
+        for trade in left
+    }
+
+    right_entries = {
+        trade.entry_timestamp
+        for trade in right
+    }
+
+    left_exposure = (
+        _generation2c_pairwise_exposure_minutes(
+            left
+        )
+    )
+
+    right_exposure = (
+        _generation2c_pairwise_exposure_minutes(
+            right
+        )
+    )
+
+    exposure_intersection = len(
+        left_exposure & right_exposure
+    )
+
+    smaller_exposure = min(
+        len(left_exposure),
+        len(right_exposure),
+    )
+
+    return Generation2CPairwiseOverlapResult(
+        signal_jaccard=_generation2c_jaccard(
+            left_signals,
+            right_signals,
+        ),
+        entry_jaccard=_generation2c_jaccard(
+            left_entries,
+            right_entries,
+        ),
+        exposure_minute_jaccard=(
+            _generation2c_jaccard(
+                left_exposure,
+                right_exposure,
+            )
+        ),
+        exposure_intersection_over_smaller=(
+            Decimal(exposure_intersection)
+            / Decimal(smaller_exposure)
+            if smaller_exposure
+            else Decimal(0)
         ),
     )
