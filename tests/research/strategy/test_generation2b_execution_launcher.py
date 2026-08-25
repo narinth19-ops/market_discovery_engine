@@ -311,11 +311,20 @@ def test_g2a_reference_reconstruction_surface_exists() -> None:
 
 
 def test_g2a_reference_reconstruction_preserves_family_order() -> None:
+    import json
+
     module = _module()
+
+    document = json.loads(
+        Path(
+            "docs/strategy-research/generation-2a/"
+            "02-normalized-result.json"
+        ).read_text()
+    )
 
     references = (
         module._reconstruct_generation2a_reconciliation_references(
-            _authoritative_g2a_document()
+            document
         )
     )
 
@@ -326,38 +335,64 @@ def test_g2a_reference_reconstruction_preserves_family_order() -> None:
 
 
 def test_g2a_reference_reconstruction_preserves_exact_values() -> None:
+    import json
+    from decimal import Decimal
+
     module = _module()
+
+    document = json.loads(
+        Path(
+            "docs/strategy-research/generation-2a/"
+            "02-normalized-result.json"
+        ).read_text()
+    )
 
     references = (
         module._reconstruct_generation2a_reconciliation_references(
-            _authoritative_g2a_document()
+            document
         )
     )
 
     first = references[0]
 
-    from decimal import Decimal
-
     assert first.classification == "N1"
-    assert first.normalized_cumulative == Decimal("100")
-    assert first.normalized_mean == Decimal("2")
-    assert first.early == Decimal("20")
-    assert first.middle == Decimal("30")
-    assert first.late == Decimal("50")
-    assert first.second_half == Decimal("60")
-    assert first.positive_year_count == 8
-    assert first.negative_year_count == 3
+    assert (
+        first.normalized_cumulative
+        == Decimal("1576.6794134154382070722")
+    )
+    assert (
+        first.normalized_mean
+        == Decimal("0.02652199255509753409824047907")
+    )
+    assert (
+        first.early
+        == Decimal("519.739766947896364762")
+    )
+    assert (
+        first.middle
+        == Decimal("752.2891425083295079334")
+    )
+    assert (
+        first.late
+        == Decimal("304.6505039592123343768")
+    )
+    assert (
+        first.second_half
+        == Decimal("833.5444211914340089912")
+    )
+    assert first.positive_year_count == 10
+    assert first.negative_year_count == 1
     assert first.active_year_count == 11
-    assert first.nonpositive_rolling_window_count == 1
+    assert first.nonpositive_rolling_window_count == 0
     assert first.rolling_window_count == 9
-    assert first.top_one_percent_count == 10
+    assert first.top_one_percent_count == 595
     assert (
         first.top_one_percent_contribution
-        == Decimal("0.02")
+        == Decimal("0.01990314971719017707979149646")
     )
     assert (
         first.cumulative_excluding_top_one_percent
-        == Decimal("40")
+        == Decimal("981.6794134152801754722")
     )
 
 
@@ -456,3 +491,20 @@ def test_ledger_path_mapping_does_not_require_files_to_exist(
         not path.exists()
         for path in paths.values()
     )
+
+
+def test_g2a_reference_reconstruction_recomputes_semantic_identity() -> None:
+    module = _module()
+
+    document = _authoritative_g2a_document()
+
+    # Preserve the stored frozen identity while mutating semantic content.
+    document["strategy_results"][0]["normalized_cumulative"] = "999999"
+
+    with pytest.raises(
+        ValueError,
+        match="semantic identity",
+    ):
+        module._reconstruct_generation2a_reconciliation_references(
+            document
+        )

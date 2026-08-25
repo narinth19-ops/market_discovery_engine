@@ -12,6 +12,11 @@ from typing import Mapping
 from .generation2a_normalized_ledger_ingress import (
     GENERATION2A_STRATEGY_IDS,
 )
+from .generation2a_normalized_result import (
+    Generation2ANormalizedBatchResult,
+    Generation2ANormalizedStrategyResult,
+    compute_generation2a_normalized_result_identity,
+)
 from .generation2b_execution_result import (
     Generation2BExecutionArtifactResult,
 )
@@ -194,6 +199,38 @@ def _reconstruct_generation2a_reconciliation_references(
         raise ValueError(
             "Generation-2A result must match exact "
             "Generation-2B family and order"
+        )
+
+    typed_strategy_results = tuple(
+        Generation2ANormalizedStrategyResult(
+            **dict(item)
+        )
+        for item in strategy_results
+    )
+
+    typed_result = Generation2ANormalizedBatchResult(
+        result_version=document["result_version"],
+        execution_manifest_identity=(
+            document["execution_manifest_identity"]
+        ),
+        strategy_results=typed_strategy_results,
+        generation2b_research_supported=(
+            document["generation2b_research_supported"]
+        ),
+    )
+
+    computed_identity = (
+        compute_generation2a_normalized_result_identity(
+            typed_result
+        )
+    )
+
+    if (
+        computed_identity
+        != GENERATION2A_NORMALIZED_RESULT_IDENTITY
+    ):
+        raise ValueError(
+            "Generation-2A semantic identity mismatch"
         )
 
     references = []
