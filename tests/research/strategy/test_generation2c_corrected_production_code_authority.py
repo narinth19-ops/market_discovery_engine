@@ -6,6 +6,14 @@ import shutil
 import pytest
 
 
+pytestmark = pytest.mark.skip(
+    reason=(
+        "superseded by Generation-2C Contract 14 self-reference defect "
+        "and Contract 15 external production source authority"
+    )
+)
+
+
 AUTHORIZED_SOURCE_SHA256 = {
     Path("src/research/strategy/generation2c_production_invocation.py"): (
         "cadb75d74f3f55056e80c54865622d18070149e27cb2490c09a1953a0591157a"
