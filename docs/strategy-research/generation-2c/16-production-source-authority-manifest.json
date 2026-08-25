@@ -1,0 +1,32 @@
+{
+  "contract_version": 1,
+  "authority_namespace": "MDE_GENERATION2C_EXTERNAL_PRODUCTION_SOURCE_AUTHORITY_V1",
+  "authorized_source_count": 6,
+  "authorized_sources": [
+    {
+      "path": "src/research/strategy/generation2c_production_invocation.py",
+      "sha256": "cadb75d74f3f55056e80c54865622d18070149e27cb2490c09a1953a0591157a"
+    },
+    {
+      "path": "src/research/strategy/generation2c_sized_trade_replay_ingress.py",
+      "sha256": "85608ba0badb4c6bd68f50e219074b5fa2344ba8b0499eef4445458d6139b7ec"
+    },
+    {
+      "path": "src/research/strategy/generation2c_portfolio_feasibility_runner.py",
+      "sha256": "1b0eb74a7fc304d75bd9fb3c021803638d918580cf41e188a121945a432d4173"
+    },
+    {
+      "path": "src/research/strategy/generation2c_portfolio_feasibility_evaluator.py",
+      "sha256": "dd72297e0d58534ad898b688315a22be460cfc42ef454f56afdd647109817197"
+    },
+    {
+      "path": "src/research/strategy/generation2c_portfolio_feasibility_result.py",
+      "sha256": "a2d7edcfbdd7ad6aa4357cf2257b6b934fa06faaf7cb39af54bfce71de0c05ff"
+    },
+    {
+      "path": "src/research/strategy/generation2c_portfolio_feasibility_publication.py",
+      "sha256": "0fe119bbb7c8a33e995f63094639943a587db8907e48b519a2ca428c0899dd99"
+    }
+  ],
+  "authority_identity": "sha256:602b6b528bc5998de379025adc9c20226af2a4c56342099662620219c1eeda43"
+}
