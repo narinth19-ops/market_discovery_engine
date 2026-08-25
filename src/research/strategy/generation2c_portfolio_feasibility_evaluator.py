@@ -185,3 +185,308 @@ def verify_generation2c_upstream_authority(
         )
 
     return True
+
+
+@dataclass(frozen=True)
+class Generation2CDistributionSummary:
+    minimum: Decimal
+    median: Decimal
+    mean: Decimal
+    p75: Decimal
+    p90: Decimal
+    p95: Decimal
+    p99: Decimal
+    p999: Decimal
+    maximum: Decimal
+
+
+@dataclass(frozen=True)
+class Generation2CFamilyConcurrencyResult:
+    exposure_minute_count: int
+
+    active_trade_count: Generation2CDistributionSummary
+    active_strategy_count: Generation2CDistributionSummary
+    summed_position_multiplier: Generation2CDistributionSummary
+    maximum_position_multiplier: Generation2CDistributionSummary
+    simultaneous_full_atr_risk_fraction: Generation2CDistributionSummary
+
+    active_strategy_ge_2_count: int
+    active_strategy_ge_3_count: int
+    active_strategy_ge_5_count: int
+    active_strategy_eq_9_count: int
+
+    active_strategy_ge_2_share: Decimal
+    active_strategy_ge_3_share: Decimal
+    active_strategy_ge_5_share: Decimal
+    active_strategy_eq_9_share: Decimal
+
+    summed_multiplier_ge_5_count: int
+    summed_multiplier_ge_10_count: int
+    summed_multiplier_ge_20_count: int
+    summed_multiplier_ge_30_count: int
+
+    summed_multiplier_ge_5_share: Decimal
+    summed_multiplier_ge_10_share: Decimal
+    summed_multiplier_ge_20_share: Decimal
+    summed_multiplier_ge_30_share: Decimal
+
+
+def compute_generation2c_quantile(
+    values: tuple[Decimal, ...],
+    q: Decimal,
+) -> Decimal:
+    if not values:
+        raise ValueError(
+            "quantile requires at least one value"
+        )
+
+    if not isinstance(q, Decimal):
+        raise TypeError(
+            "quantile fraction must be Decimal"
+        )
+
+    if not q.is_finite():
+        raise ValueError(
+            "quantile fraction must be finite"
+        )
+
+    if q < Decimal(0) or q > Decimal(1):
+        raise ValueError(
+            "quantile fraction must be between 0 and 1"
+        )
+
+    ordered = tuple(sorted(values))
+
+    if len(ordered) == 1:
+        return ordered[0]
+
+    h = q * Decimal(len(ordered) - 1)
+
+    lower_index = int(
+        h.to_integral_value(
+            rounding="ROUND_FLOOR"
+        )
+    )
+    upper_index = int(
+        h.to_integral_value(
+            rounding="ROUND_CEILING"
+        )
+    )
+
+    if lower_index == upper_index:
+        return ordered[lower_index]
+
+    fraction = h - Decimal(lower_index)
+
+    return (
+        ordered[lower_index]
+        + fraction
+        * (
+            ordered[upper_index]
+            - ordered[lower_index]
+        )
+    )
+
+
+def _summarize_generation2c_distribution(
+    values: tuple[Decimal, ...],
+) -> Generation2CDistributionSummary:
+    if not values:
+        raise ValueError(
+            "distribution requires at least one value"
+        )
+
+    return Generation2CDistributionSummary(
+        minimum=min(values),
+        median=compute_generation2c_quantile(
+            values,
+            Decimal("0.5"),
+        ),
+        mean=(
+            sum(values, Decimal(0))
+            / Decimal(len(values))
+        ),
+        p75=compute_generation2c_quantile(
+            values,
+            Decimal("0.75"),
+        ),
+        p90=compute_generation2c_quantile(
+            values,
+            Decimal("0.90"),
+        ),
+        p95=compute_generation2c_quantile(
+            values,
+            Decimal("0.95"),
+        ),
+        p99=compute_generation2c_quantile(
+            values,
+            Decimal("0.99"),
+        ),
+        p999=compute_generation2c_quantile(
+            values,
+            Decimal("0.999"),
+        ),
+        maximum=max(values),
+    )
+
+
+def summarize_generation2c_family_concurrency(
+    exposure: dict[datetime, ExposureMinuteResult],
+) -> Generation2CFamilyConcurrencyResult:
+    if not exposure:
+        raise ValueError(
+            "family exposure must not be empty"
+        )
+
+    ordered = tuple(
+        exposure[minute]
+        for minute in sorted(exposure)
+    )
+
+    active_trade_counts = tuple(
+        Decimal(item.active_trade_count)
+        for item in ordered
+    )
+    active_strategy_counts = tuple(
+        Decimal(item.active_strategy_count)
+        for item in ordered
+    )
+    summed_multipliers = tuple(
+        item.summed_position_multiplier
+        for item in ordered
+    )
+    maximum_multipliers = tuple(
+        item.maximum_position_multiplier
+        for item in ordered
+    )
+    simultaneous_risk = tuple(
+        Decimal(item.active_trade_count)
+        * GENERATION2C_TARGET_RISK_FRACTION
+        for item in ordered
+    )
+
+    total = len(ordered)
+    denominator = Decimal(total)
+
+    active_strategy_ge_2_count = sum(
+        item.active_strategy_count >= 2
+        for item in ordered
+    )
+    active_strategy_ge_3_count = sum(
+        item.active_strategy_count >= 3
+        for item in ordered
+    )
+    active_strategy_ge_5_count = sum(
+        item.active_strategy_count >= 5
+        for item in ordered
+    )
+    active_strategy_eq_9_count = sum(
+        item.active_strategy_count == 9
+        for item in ordered
+    )
+
+    summed_multiplier_ge_5_count = sum(
+        item.summed_position_multiplier
+        >= Decimal("5")
+        for item in ordered
+    )
+    summed_multiplier_ge_10_count = sum(
+        item.summed_position_multiplier
+        >= Decimal("10")
+        for item in ordered
+    )
+    summed_multiplier_ge_20_count = sum(
+        item.summed_position_multiplier
+        >= Decimal("20")
+        for item in ordered
+    )
+    summed_multiplier_ge_30_count = sum(
+        item.summed_position_multiplier
+        >= Decimal("30")
+        for item in ordered
+    )
+
+    return Generation2CFamilyConcurrencyResult(
+        exposure_minute_count=total,
+        active_trade_count=(
+            _summarize_generation2c_distribution(
+                active_trade_counts
+            )
+        ),
+        active_strategy_count=(
+            _summarize_generation2c_distribution(
+                active_strategy_counts
+            )
+        ),
+        summed_position_multiplier=(
+            _summarize_generation2c_distribution(
+                summed_multipliers
+            )
+        ),
+        maximum_position_multiplier=(
+            _summarize_generation2c_distribution(
+                maximum_multipliers
+            )
+        ),
+        simultaneous_full_atr_risk_fraction=(
+            _summarize_generation2c_distribution(
+                simultaneous_risk
+            )
+        ),
+        active_strategy_ge_2_count=(
+            active_strategy_ge_2_count
+        ),
+        active_strategy_ge_3_count=(
+            active_strategy_ge_3_count
+        ),
+        active_strategy_ge_5_count=(
+            active_strategy_ge_5_count
+        ),
+        active_strategy_eq_9_count=(
+            active_strategy_eq_9_count
+        ),
+        active_strategy_ge_2_share=(
+            Decimal(active_strategy_ge_2_count)
+            / denominator
+        ),
+        active_strategy_ge_3_share=(
+            Decimal(active_strategy_ge_3_count)
+            / denominator
+        ),
+        active_strategy_ge_5_share=(
+            Decimal(active_strategy_ge_5_count)
+            / denominator
+        ),
+        active_strategy_eq_9_share=(
+            Decimal(active_strategy_eq_9_count)
+            / denominator
+        ),
+        summed_multiplier_ge_5_count=(
+            summed_multiplier_ge_5_count
+        ),
+        summed_multiplier_ge_10_count=(
+            summed_multiplier_ge_10_count
+        ),
+        summed_multiplier_ge_20_count=(
+            summed_multiplier_ge_20_count
+        ),
+        summed_multiplier_ge_30_count=(
+            summed_multiplier_ge_30_count
+        ),
+        summed_multiplier_ge_5_share=(
+            Decimal(summed_multiplier_ge_5_count)
+            / denominator
+        ),
+        summed_multiplier_ge_10_share=(
+            Decimal(summed_multiplier_ge_10_count)
+            / denominator
+        ),
+        summed_multiplier_ge_20_share=(
+            Decimal(summed_multiplier_ge_20_count)
+            / denominator
+        ),
+        summed_multiplier_ge_30_share=(
+            Decimal(summed_multiplier_ge_30_count)
+            / denominator
+        ),
+    )
