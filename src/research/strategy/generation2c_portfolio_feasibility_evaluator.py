@@ -112,3 +112,64 @@ def verify_position_multiplier_identity(
         )
 
     return True
+
+GENERATION2C_FROZEN_G2B_SEMANTIC_IDENTITY = (
+    "4afa59595084a5cf4065dcb38e4216fbd5916cb507a52ec3186bae403dad7393"
+)
+
+GENERATION2C_FROZEN_G2B_ARTIFACT_IDENTITY = (
+    "2b1fe1fa2fb312d3a1271fe7434935e8b829b723edd647ab0ebb24371daec31f"
+)
+
+GENERATION2C_TARGET_RISK_FRACTION = Decimal("0.001")
+
+
+def verify_generation2c_upstream_authority(
+    *,
+    semantic_identity: str,
+    artifact_identity: str,
+    target_risk_fraction: Decimal,
+) -> bool:
+    """Verify the exact frozen Generation-2B authority consumed by G2C."""
+
+    if not isinstance(semantic_identity, str):
+        raise TypeError("semantic_identity must be str")
+
+    if (
+        semantic_identity
+        != GENERATION2C_FROZEN_G2B_SEMANTIC_IDENTITY
+    ):
+        raise ValueError(
+            "Generation-2B semantic authority identity mismatch"
+        )
+
+    if not isinstance(artifact_identity, str):
+        raise TypeError("artifact_identity must be str")
+
+    if (
+        artifact_identity
+        != GENERATION2C_FROZEN_G2B_ARTIFACT_IDENTITY
+    ):
+        raise ValueError(
+            "Generation-2B artifact byte identity mismatch"
+        )
+
+    if not isinstance(target_risk_fraction, Decimal):
+        raise TypeError(
+            "target_risk_fraction must be Decimal"
+        )
+
+    if not target_risk_fraction.is_finite():
+        raise ValueError(
+            "target_risk_fraction must be finite"
+        )
+
+    if (
+        target_risk_fraction
+        != GENERATION2C_TARGET_RISK_FRACTION
+    ):
+        raise ValueError(
+            "Generation-2C target risk fraction mismatch"
+        )
+
+    return True
