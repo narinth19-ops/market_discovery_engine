@@ -4,6 +4,15 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
+from tests.research.strategy.test_generation2c_portfolio_feasibility_result_structure import (
+    _episodes,
+    _family,
+    _pairwise,
+    _strategy_exposure,
+    _tail,
+    _yearly,
+)
+
 
 G2B_SEMANTIC_IDENTITY = (
     "sha256:"
@@ -45,12 +54,12 @@ def _result(module, **changes):
         "generation2b_artifact_identity": G2B_ARTIFACT_IDENTITY,
         "target_risk_fraction": "0.001",
         "strategy_hypothesis_ids": STRATEGY_IDS,
-        "family_concurrency": (),
-        "yearly_concurrency": (),
-        "strategy_exposure": (),
-        "pairwise_overlap": (),
-        "strategy_tail_concentration": (),
-        "contiguous_exposure_episodes": (),
+        "family_concurrency": _family(),
+        "yearly_concurrency": _yearly(),
+        "strategy_exposure": _strategy_exposure(),
+        "pairwise_overlap": _pairwise(),
+        "strategy_tail_concentration": _tail(),
+        "contiguous_exposure_episodes": _episodes(),
     }
     values.update(changes)
 

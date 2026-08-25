@@ -2,10 +2,21 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields, is_dataclass
+from datetime import datetime
+from decimal import Decimal
 import hashlib
 import json
 import re
+
+from .generation2c_portfolio_feasibility_evaluator import (
+    Generation2CExposureEpisode,
+    Generation2CFamilyConcurrencyResult,
+    Generation2CPairwiseOverlapResult,
+    Generation2CStrategyExposureSummary,
+    Generation2CStrategyTailConcentrationResult,
+    Generation2CYearlyConcurrencySummary,
+)
 
 
 _SHA256 = re.compile(r"sha256:[0-9a-f]{64}\Z")
@@ -126,12 +137,28 @@ class Generation2CPortfolioFeasibilityResult:
                 "frozen Generation-2C family and order"
             )
 
+        if not isinstance(
+            self.family_concurrency,
+            Generation2CFamilyConcurrencyResult,
+        ):
+            raise TypeError(
+                "family_concurrency must be "
+                "Generation2CFamilyConcurrencyResult"
+            )
+
+        if not isinstance(
+            self.strategy_tail_concentration,
+            Generation2CStrategyTailConcentrationResult,
+        ):
+            raise TypeError(
+                "strategy_tail_concentration must be "
+                "Generation2CStrategyTailConcentrationResult"
+            )
+
         for name in (
-            "family_concurrency",
             "yearly_concurrency",
             "strategy_exposure",
             "pairwise_overlap",
-            "strategy_tail_concentration",
             "contiguous_exposure_episodes",
         ):
             if not isinstance(
@@ -141,6 +168,188 @@ class Generation2CPortfolioFeasibilityResult:
                 raise TypeError(
                     f"{name} must be tuple"
                 )
+
+        observed_years = []
+
+        for item in self.yearly_concurrency:
+            if (
+                not isinstance(item, tuple)
+                or len(item) != 2
+            ):
+                raise TypeError(
+                    "yearly_concurrency entries must be "
+                    "(year, Generation2CYearlyConcurrencySummary)"
+                )
+
+            year, summary = item
+
+            if (
+                isinstance(year, bool)
+                or not isinstance(year, int)
+            ):
+                raise TypeError(
+                    "yearly_concurrency year must be int"
+                )
+
+            if not isinstance(
+                summary,
+                Generation2CYearlyConcurrencySummary,
+            ):
+                raise TypeError(
+                    "yearly_concurrency summary must be "
+                    "Generation2CYearlyConcurrencySummary"
+                )
+
+            observed_years.append(year)
+
+        if tuple(observed_years) != tuple(
+            sorted(set(observed_years))
+        ):
+            raise ValueError(
+                "yearly_concurrency must use ascending unique years"
+            )
+
+        if any(
+            not isinstance(
+                item,
+                Generation2CStrategyExposureSummary,
+            )
+            for item in self.strategy_exposure
+        ):
+            raise TypeError(
+                "strategy_exposure must contain "
+                "Generation2CStrategyExposureSummary"
+            )
+
+        observed_strategy_ids = tuple(
+            item.strategy_hypothesis_id
+            for item in self.strategy_exposure
+        )
+
+        if observed_strategy_ids != GENERATION2C_STRATEGY_IDS:
+            raise ValueError(
+                "strategy_exposure must match exact "
+                "frozen Generation-2C family and order"
+            )
+
+        expected_pairs = tuple(
+            (
+                left_strategy_id,
+                right_strategy_id,
+            )
+            for left_index, left_strategy_id
+            in enumerate(GENERATION2C_STRATEGY_IDS)
+            for right_strategy_id
+            in GENERATION2C_STRATEGY_IDS[
+                left_index + 1:
+            ]
+        )
+
+        observed_pairs = []
+
+        for item in self.pairwise_overlap:
+            if (
+                not isinstance(item, tuple)
+                or len(item) != 3
+            ):
+                raise TypeError(
+                    "pairwise_overlap entries must be "
+                    "(left_strategy_id, right_strategy_id, result)"
+                )
+
+            left_strategy_id, right_strategy_id, overlap = item
+
+            if (
+                not isinstance(left_strategy_id, str)
+                or not isinstance(right_strategy_id, str)
+            ):
+                raise TypeError(
+                    "pairwise strategy identities must be str"
+                )
+
+            if not isinstance(
+                overlap,
+                Generation2CPairwiseOverlapResult,
+            ):
+                raise TypeError(
+                    "pairwise_overlap result must be "
+                    "Generation2CPairwiseOverlapResult"
+                )
+
+            observed_pairs.append(
+                (
+                    left_strategy_id,
+                    right_strategy_id,
+                )
+            )
+
+        if tuple(observed_pairs) != expected_pairs:
+            raise ValueError(
+                "pairwise_overlap must match complete "
+                "canonical Generation-2C pair family"
+            )
+
+        if any(
+            not isinstance(
+                episode,
+                Generation2CExposureEpisode,
+            )
+            for episode in self.contiguous_exposure_episodes
+        ):
+            raise TypeError(
+                "contiguous_exposure_episodes must contain "
+                "Generation2CExposureEpisode"
+            )
+
+        episode_order = tuple(
+            (
+                episode.start_timestamp,
+                episode.end_timestamp,
+            )
+            for episode in self.contiguous_exposure_episodes
+        )
+
+        if episode_order != tuple(sorted(episode_order)):
+            raise ValueError(
+                "contiguous_exposure_episodes must use "
+                "canonical chronological order"
+            )
+
+
+def _canonical_semantic_value(
+    value: object,
+) -> object:
+    if isinstance(value, Decimal):
+        if not value.is_finite():
+            raise ValueError(
+                "canonical Decimal value must be finite"
+            )
+        return str(value)
+
+    if isinstance(value, datetime):
+        return value.isoformat()
+
+    if is_dataclass(value) and not isinstance(value, type):
+        return {
+            field.name: _canonical_semantic_value(
+                getattr(value, field.name)
+            )
+            for field in fields(value)
+        }
+
+    if isinstance(value, tuple):
+        return [
+            _canonical_semantic_value(item)
+            for item in value
+        ]
+
+    if isinstance(value, (str, int, bool)) or value is None:
+        return value
+
+    raise TypeError(
+        "unsupported canonical semantic value type: "
+        f"{type(value).__name__}"
+    )
 
 
 def _result_preimage(
@@ -157,29 +366,42 @@ def _result_preimage(
         "target_risk_fraction": (
             result.target_risk_fraction
         ),
-        "strategy_hypothesis_ids": list(
-            result.strategy_hypothesis_ids
+        "strategy_hypothesis_ids": (
+            _canonical_semantic_value(
+                result.strategy_hypothesis_ids
+            )
         ),
-        "family_concurrency": list(
-            result.family_concurrency
+        "family_concurrency": (
+            _canonical_semantic_value(
+                result.family_concurrency
+            )
         ),
-        "yearly_concurrency": list(
-            result.yearly_concurrency
+        "yearly_concurrency": (
+            _canonical_semantic_value(
+                result.yearly_concurrency
+            )
         ),
-        "strategy_exposure": list(
-            result.strategy_exposure
+        "strategy_exposure": (
+            _canonical_semantic_value(
+                result.strategy_exposure
+            )
         ),
-        "pairwise_overlap": list(
-            result.pairwise_overlap
+        "pairwise_overlap": (
+            _canonical_semantic_value(
+                result.pairwise_overlap
+            )
         ),
-        "strategy_tail_concentration": list(
-            result.strategy_tail_concentration
+        "strategy_tail_concentration": (
+            _canonical_semantic_value(
+                result.strategy_tail_concentration
+            )
         ),
-        "contiguous_exposure_episodes": list(
-            result.contiguous_exposure_episodes
+        "contiguous_exposure_episodes": (
+            _canonical_semantic_value(
+                result.contiguous_exposure_episodes
+            )
         ),
     }
-
 
 def compute_generation2c_portfolio_feasibility_result_identity(
     result: Generation2CPortfolioFeasibilityResult,
