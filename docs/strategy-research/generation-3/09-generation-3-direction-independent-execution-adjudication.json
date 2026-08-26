@@ -1,0 +1,123 @@
+{
+  "adjudication_identity": "sha256:092e6ab6b0bfb640fce8d23bcaeae97689641035aedbc4c7d1888a830042bdfe",
+  "adjudication_status": "FROZEN",
+  "direction_dependent_execution_authorized": false,
+  "execution_assignment_authorized": false,
+  "generation1_strategy_outcomes_used": false,
+  "generation3_historical_evaluation": "NOT_AUTHORIZED",
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "historical_evaluation_authorized": false,
+  "historical_outcome_evidence_used": false,
+  "records": [
+    {
+      "assigned_value": null,
+      "authority_basis": "No independent Generation-3 scientific authority currently fixes this execution field without relying on Generation-1 inheritance, implementation defaults, or historical outcome evidence.",
+      "authority_type": "INSUFFICIENT_GENERATION_3_AUTHORITY",
+      "execution_authorized": false,
+      "execution_field": "cost_accounting",
+      "resolution_status": "UNRESOLVED",
+      "source_authority": null
+    },
+    {
+      "assigned_value": null,
+      "authority_basis": "No independent Generation-3 scientific authority currently fixes this execution field without relying on Generation-1 inheritance, implementation defaults, or historical outcome evidence.",
+      "authority_type": "INSUFFICIENT_GENERATION_3_AUTHORITY",
+      "execution_authorized": false,
+      "execution_field": "decision_timestamp",
+      "resolution_status": "UNRESOLVED",
+      "source_authority": null
+    },
+    {
+      "assigned_value": null,
+      "authority_basis": "No independent Generation-3 scientific authority currently fixes this execution field without relying on Generation-1 inheritance, implementation defaults, or historical outcome evidence.",
+      "authority_type": "INSUFFICIENT_GENERATION_3_AUTHORITY",
+      "execution_authorized": false,
+      "execution_field": "deterministic_timestamp_ordering",
+      "resolution_status": "UNRESOLVED",
+      "source_authority": null
+    },
+    {
+      "assigned_value": null,
+      "authority_basis": "No independent Generation-3 scientific authority currently fixes this execution field without relying on Generation-1 inheritance, implementation defaults, or historical outcome evidence.",
+      "authority_type": "INSUFFICIENT_GENERATION_3_AUTHORITY",
+      "execution_authorized": false,
+      "execution_field": "entry_price",
+      "resolution_status": "UNRESOLVED",
+      "source_authority": null
+    },
+    {
+      "assigned_value": null,
+      "authority_basis": "No independent Generation-3 scientific authority currently fixes this execution field without relying on Generation-1 inheritance, implementation defaults, or historical outcome evidence.",
+      "authority_type": "INSUFFICIENT_GENERATION_3_AUTHORITY",
+      "execution_authorized": false,
+      "execution_field": "entry_timestamp",
+      "resolution_status": "UNRESOLVED",
+      "source_authority": null
+    },
+    {
+      "assigned_value": null,
+      "authority_basis": "No independent Generation-3 scientific authority currently fixes this execution field without relying on Generation-1 inheritance, implementation defaults, or historical outcome evidence.",
+      "authority_type": "INSUFFICIENT_GENERATION_3_AUTHORITY",
+      "execution_authorized": false,
+      "execution_field": "missing_price_failure_behavior",
+      "resolution_status": "UNRESOLVED",
+      "source_authority": null
+    },
+    {
+      "assigned_value": null,
+      "authority_basis": "No independent Generation-3 scientific authority currently fixes this execution field without relying on Generation-1 inheritance, implementation defaults, or historical outcome evidence.",
+      "authority_type": "INSUFFICIENT_GENERATION_3_AUTHORITY",
+      "execution_authorized": false,
+      "execution_field": "overlap_policy",
+      "resolution_status": "UNRESOLVED",
+      "source_authority": null
+    },
+    {
+      "assigned_value": null,
+      "authority_basis": "No independent Generation-3 scientific authority currently fixes this execution field without relying on Generation-1 inheritance, implementation defaults, or historical outcome evidence.",
+      "authority_type": "INSUFFICIENT_GENERATION_3_AUTHORITY",
+      "execution_authorized": false,
+      "execution_field": "position_sizing_magnitude",
+      "resolution_status": "UNRESOLVED",
+      "source_authority": null
+    },
+    {
+      "assigned_value": null,
+      "authority_basis": "No independent Generation-3 scientific authority currently fixes this execution field without relying on Generation-1 inheritance, implementation defaults, or historical outcome evidence.",
+      "authority_type": "INSUFFICIENT_GENERATION_3_AUTHORITY",
+      "execution_authorized": false,
+      "execution_field": "repeated_signal_policy",
+      "resolution_status": "UNRESOLVED",
+      "source_authority": null
+    },
+    {
+      "assigned_value": null,
+      "authority_basis": "No independent Generation-3 scientific authority currently fixes this execution field without relying on Generation-1 inheritance, implementation defaults, or historical outcome evidence.",
+      "authority_type": "INSUFFICIENT_GENERATION_3_AUTHORITY",
+      "execution_authorized": false,
+      "execution_field": "same_bar_barrier_ordering",
+      "resolution_status": "UNRESOLVED",
+      "source_authority": null
+    },
+    {
+      "assigned_value": null,
+      "authority_basis": "No independent Generation-3 scientific authority currently fixes this execution field without relying on Generation-1 inheritance, implementation defaults, or historical outcome evidence.",
+      "authority_type": "INSUFFICIENT_GENERATION_3_AUTHORITY",
+      "execution_authorized": false,
+      "execution_field": "simultaneous_event_ownership",
+      "resolution_status": "UNRESOLVED",
+      "source_authority": null
+    },
+    {
+      "assigned_value": null,
+      "authority_basis": "No independent Generation-3 scientific authority currently fixes this execution field without relying on Generation-1 inheritance, implementation defaults, or historical outcome evidence.",
+      "authority_type": "INSUFFICIENT_GENERATION_3_AUTHORITY",
+      "execution_authorized": false,
+      "execution_field": "timeout_maximum_holding_horizon",
+      "resolution_status": "UNRESOLVED",
+      "source_authority": null
+    }
+  ],
+  "schema_version": 1,
+  "source_execution_assignment_schema_identity": "sha256:9bfcbf2852f6be0f5229ed6301a9ae6e72656b91003c83e31f4af20dbe7d9343"
+}
