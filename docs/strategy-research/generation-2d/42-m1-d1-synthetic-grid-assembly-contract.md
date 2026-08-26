@@ -1,0 +1,332 @@
+# Generation-2D M1 D1 Synthetic Grid Assembly Contract
+
+## Status
+
+PRIMARY SYNTHETIC GENERATOR GRID COMPOSITION FROZEN
+
+The mandatory G1-G8 primary generator families are composed as an additive
+union of preregistered generator cells.
+
+They are not a Cartesian product.
+
+## Grid composition authority
+
+    D1_SYNTHETIC_PARAMETER_GRID =
+        ADDITIVE_UNION_OF_PREREGISTERED_GENERATOR_CELLS
+
+    D1_SYNTHETIC_GRID_COMPOSITION_RULE =
+        NO_IMPLICIT_CROSS_FAMILY_CARTESIAN_PRODUCT
+
+    D1_SYNTHETIC_GRID_CARDINALITY =
+        20
+
+Any future compound-generator stress requires a separate prospective decision
+surface and cannot be inferred from this grid.
+
+## Explicit primary cell inventory
+
+### G1 - Independent baseline
+
+    G1_INDEPENDENT_BASELINE
+
+Primary cell count:
+
+    G1_PRIMARY_CELL_COUNT = 1
+
+### G2 - Positive AR(1) dependence
+
+    G2_AR1_RHO_PLUS_0.25
+
+    G2_AR1_RHO_PLUS_0.50
+
+    G2_AR1_RHO_PLUS_0.75
+
+Primary cell count:
+
+    G2_PRIMARY_CELL_COUNT = 3
+
+### G3 - Negative AR(1) dependence
+
+    G3_AR1_RHO_MINUS_0.25
+
+    G3_AR1_RHO_MINUS_0.50
+
+    G3_AR1_RHO_MINUS_0.75
+
+Primary cell count:
+
+    G3_PRIMARY_CELL_COUNT = 3
+
+### G4 - Deterministic alternating heteroskedasticity
+
+    G4_ALTERNATING_VARIANCE_RATIO_2
+
+    G4_ALTERNATING_VARIANCE_RATIO_4
+
+Primary cell count:
+
+    G4_PRIMARY_CELL_COUNT = 2
+
+### G5 - GARCH(1,1) volatility clustering
+
+    G5_GARCH11_PERSISTENCE_0.50
+
+    G5_GARCH11_PERSISTENCE_0.75
+
+    G5_GARCH11_PERSISTENCE_0.90
+
+Primary cell count:
+
+    G5_PRIMARY_CELL_COUNT = 3
+
+### G6 - Skewed finite-fourth-moment laws
+
+    G6_SHIFTED_EXPONENTIAL_POSITIVE_SKEW
+
+    G6_SHIFTED_EXPONENTIAL_NEGATIVE_SKEW
+
+Primary cell count:
+
+    G6_PRIMARY_CELL_COUNT = 2
+
+### G7 - Symmetric heavy-tailed finite-fourth-moment laws
+
+    G7_STUDENT_T_DF_12
+
+    G7_STUDENT_T_DF_8
+
+    G7_STUDENT_T_DF_6
+
+Primary cell count:
+
+    G7_PRIMARY_CELL_COUNT = 3
+
+### G8 - Near-degenerate long-run-variance boundary
+
+    G8_MA1_LRV_0.04_THETA_MINUS_0.80
+
+    G8_MA1_LRV_0.01_THETA_MINUS_0.90
+
+    G8_MA1_LRV_0_FAIL_CLOSED
+
+Primary cell count:
+
+    G8_PRIMARY_CELL_COUNT = 3
+
+## Cardinality identity
+
+    D1_SYNTHETIC_GRID_CARDINALITY_IDENTITY =
+        Decimal("1")
+        + Decimal("3")
+        + Decimal("3")
+        + Decimal("2")
+        + Decimal("3")
+        + Decimal("2")
+        + Decimal("3")
+        + Decimal("3")
+        == Decimal("20")
+
+## Scientific interpretation
+
+Each primary cell isolates a preregistered validation dimension.
+
+The primary grid does not authorize combinations such as:
+
+- AR dependence plus heavy tails;
+- GARCH volatility clustering plus skewness;
+- heteroskedasticity plus near-degenerate LRV;
+- any other cross-family compound process.
+
+Such compound stresses may be scientifically useful later, but they require
+their own authority and cannot modify the primary 20-cell grid after synthetic
+results are inspected.
+
+## Primary inventory identity
+
+    D1_SYNTHETIC_PRIMARY_CELL_01 =
+        G1_INDEPENDENT_BASELINE
+
+    D1_SYNTHETIC_PRIMARY_CELL_02 =
+        G2_AR1_RHO_PLUS_0.25
+
+    D1_SYNTHETIC_PRIMARY_CELL_03 =
+        G2_AR1_RHO_PLUS_0.50
+
+    D1_SYNTHETIC_PRIMARY_CELL_04 =
+        G2_AR1_RHO_PLUS_0.75
+
+    D1_SYNTHETIC_PRIMARY_CELL_05 =
+        G3_AR1_RHO_MINUS_0.25
+
+    D1_SYNTHETIC_PRIMARY_CELL_06 =
+        G3_AR1_RHO_MINUS_0.50
+
+    D1_SYNTHETIC_PRIMARY_CELL_07 =
+        G3_AR1_RHO_MINUS_0.75
+
+    D1_SYNTHETIC_PRIMARY_CELL_08 =
+        G4_ALTERNATING_VARIANCE_RATIO_2
+
+    D1_SYNTHETIC_PRIMARY_CELL_09 =
+        G4_ALTERNATING_VARIANCE_RATIO_4
+
+    D1_SYNTHETIC_PRIMARY_CELL_10 =
+        G5_GARCH11_PERSISTENCE_0.50
+
+    D1_SYNTHETIC_PRIMARY_CELL_11 =
+        G5_GARCH11_PERSISTENCE_0.75
+
+    D1_SYNTHETIC_PRIMARY_CELL_12 =
+        G5_GARCH11_PERSISTENCE_0.90
+
+    D1_SYNTHETIC_PRIMARY_CELL_13 =
+        G6_SHIFTED_EXPONENTIAL_POSITIVE_SKEW
+
+    D1_SYNTHETIC_PRIMARY_CELL_14 =
+        G6_SHIFTED_EXPONENTIAL_NEGATIVE_SKEW
+
+    D1_SYNTHETIC_PRIMARY_CELL_15 =
+        G7_STUDENT_T_DF_12
+
+    D1_SYNTHETIC_PRIMARY_CELL_16 =
+        G7_STUDENT_T_DF_8
+
+    D1_SYNTHETIC_PRIMARY_CELL_17 =
+        G7_STUDENT_T_DF_6
+
+    D1_SYNTHETIC_PRIMARY_CELL_18 =
+        G8_MA1_LRV_0.04_THETA_MINUS_0.80
+
+    D1_SYNTHETIC_PRIMARY_CELL_19 =
+        G8_MA1_LRV_0.01_THETA_MINUS_0.90
+
+    D1_SYNTHETIC_PRIMARY_CELL_20 =
+        G8_MA1_LRV_0_FAIL_CLOSED
+
+## Still unresolved
+
+    D1_SYNTHETIC_HORIZON_SET = {36}
+
+    D1_SYNTHETIC_HORIZON_ARCHITECTURE =
+        H2_MATCH_FROZEN_CALIBRATION_HORIZON
+
+    D1_SYNTHETIC_PRIMARY_HORIZON =
+        36
+
+    D1_SYNTHETIC_HORIZON_AUTHORITY =
+        DERIVED_FROM_FROZEN_CALIBRATION_MONTH_COUNT
+
+    D1_SYNTHETIC_REPLICATION_COUNT = 50000_PER_PRIMARY_CELL
+
+    D1_SYNTHETIC_SEED_RULE = MASTER_SEED_PLUS_CANONICAL_CELL_DERIVATION
+
+    D1_SYNTHETIC_REPLICATION_COUNT_PER_PRIMARY_CELL =
+        50000
+
+    D1_SYNTHETIC_TOTAL_PRIMARY_PATH_COUNT =
+        1000000
+
+    D1_SYNTHETIC_REPLICATION_STOPPING_RULE =
+        FIXED_COUNT_NO_EARLY_STOPPING
+
+    D1_SYNTHETIC_SEED_ARCHITECTURE =
+        MASTER_SEED_PLUS_CANONICAL_CELL_DERIVATION
+
+    D1_SYNTHETIC_MASTER_SEED = 1
+
+    D1_SYNTHETIC_MASTER_SEED_AUTHORITY =
+        FIXED_PUBLIC_DESIGN_CONSTANT
+
+    D1_SYNTHETIC_MASTER_SEED_DECIMAL_TEXT =
+        "1"
+
+    D1_SYNTHETIC_MASTER_SEED_DATE_DEPENDENCE =
+        PROHIBITED
+
+    D1_SYNTHETIC_MASTER_SEED_HOST_DEPENDENCE =
+        PROHIBITED
+
+    D1_SYNTHETIC_MASTER_SEED_COMMIT_DEPENDENCE =
+        PROHIBITED
+
+    D1_SYNTHETIC_MASTER_SEED_RANDOM_DRAW =
+        PROHIBITED
+
+    D1_SYNTHETIC_MASTER_SEED_RESULT_DEPENDENCE =
+        PROHIBITED
+
+    D1_SYNTHETIC_CELL_SEED_DERIVATION =
+        SHA256_DOMAIN_SEPARATED_CANONICAL_CELL_ID_V1
+
+    D1_SYNTHETIC_RNG_ALGORITHM =
+        NUMPY_PCG64
+
+    D1_SYNTHETIC_CELL_SEED_WIDTH_BITS =
+        128
+
+    D1_SYNTHETIC_CELL_SEED_BYTE_ORDER =
+        BIG_ENDIAN
+
+    D1_SYNTHETIC_CELL_SEED_DIGEST_SLICE =
+        FIRST_16_BYTES
+
+    D1_SYNTHETIC_SEED_DERIVATION_NAMESPACE =
+        MDE_GENERATION_2D_D1_SYNTHETIC_CELL_SEED_V1
+
+    D1_SYNTHETIC_SEED_CANONICAL_BYTES =
+        UTF8(
+            namespace
+            + "|"
+            + master_seed_decimal
+            + "|"
+            + canonical_primary_cell_id
+        )
+
+    D1_SYNTHETIC_SEED_DIGEST =
+        SHA256(D1_SYNTHETIC_SEED_CANONICAL_BYTES)
+
+    D1_SYNTHETIC_CELL_SEED_INTEGER =
+        UNSIGNED_BIG_ENDIAN_INTEGER(
+            FIRST_16_BYTES(D1_SYNTHETIC_SEED_DIGEST)
+        )
+
+    D1_SYNTHETIC_RNG_INSTANCE_RULE =
+        ONE_NUMPY_PCG64_INSTANCE_PER_PRIMARY_CELL
+
+    D1_SYNTHETIC_GLOBAL_RNG_STATE =
+        PROHIBITED
+
+    D1_SYNTHETIC_PYTHON_HASH_DERIVATION =
+        PROHIBITED
+
+    D1_SYNTHETIC_CELL_INDEX_SEED_DERIVATION =
+        PROHIBITED_FOR_PRIMARY
+
+    D1_SYNTHETIC_STREAM_IDENTITY_RULE =
+        CANONICAL_PRIMARY_CELL_ID_REQUIRED
+
+    D1_SYNTHETIC_MANUAL_PER_CELL_SEED_SELECTION =
+        PROHIBITED
+
+    D1_SYNTHETIC_RESULT_DEPENDENT_RESEEDING =
+        PROHIBITED
+
+    D1_SYNTHETIC_COVERAGE_ACCEPTANCE_RULE = UNRESOLVED
+
+    D1_SYNTHETIC_CRITICAL_VALUE_SELECTION_RULE = UNRESOLVED
+
+    D1_CRITICAL_VALUE = UNRESOLVED
+
+    M1_CONFIDENCE_LEVEL = UNRESOLVED
+
+    CALIBRATION_MONTH_COUNT = UNRESOLVED
+
+    P3_NUMERICAL_RISK_BUDGET_LIMIT = UNRESOLVED
+
+    P3_CALIBRATION_EXECUTION = NOT_AUTHORIZED
+
+    GENERATION_2D_EVALUATION = NOT_AUTHORIZED
+
+The synthetic grid is frozen.
+
+Synthetic execution is not authorized.
