@@ -1,12 +1,19 @@
 {
   "future_confirmation_evidence_consumed": false,
+  "generation1_phase4_entry_authority": "FALSE",
+  "generation1_phase4_entry_rule": "ONLY_R1_ROBUSTNESS_PRIORITY_MAY_ENTER_CONTROLLED_OPTIMIZATION",
   "generation_2d_evaluation_executed": false,
   "generation_2d_p3_calibration_executed": false,
-  "next_milestone": "PHASE_4_STRATEGY_RESEARCH",
+  "next_milestone": "NEW_STRATEGY_RESEARCH_TRACK_OUTSIDE_GENERATION_1_PHASE_4",
   "phase3b_closure_manifest_identity": "sha256:cf0620c0da6c29422ec03b52ebd56fa667c7326d2a6d422f5d55bf718cdb3b52",
   "phase3b_reexecution_authorized": false,
+  "phase4_entry_authorized": false,
   "phase4_entry_identity": "sha256:ef97bf185540a3abfd700f5f0d643f8bbc66760f766b955a88c59a760129cc2b",
+  "phase4_entry_identity_role": "STRUCTURAL_INFRASTRUCTURE_IDENTITY_ONLY",
+  "phase4_optimization_eligible_count": 0,
+  "phase4_optimization_family_size": 9,
   "phase4_research_execution_authorized": false,
   "schema_version": 1,
-  "status": "PHASE_4_ENTRY_OPEN"
+  "scientific_disposition": "GENERATION_1_PHASE_4_ENTRY_PROHIBITED_NO_R1_STRATEGIES",
+  "status": "PHASE_4_INFRASTRUCTURE_HANDOFF_ONLY"
 }
