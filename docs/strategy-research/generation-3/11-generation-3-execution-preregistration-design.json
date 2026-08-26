@@ -1,0 +1,134 @@
+{
+  "direction_dependent_execution_authorized": false,
+  "direction_dependent_execution_resolution": "REQUIRES_RESOLVED_DIRECTION_FIRST",
+  "execution_assignment_authorized": false,
+  "generation1_strategy_outcomes_used": false,
+  "generation3_historical_evaluation": "NOT_AUTHORIZED",
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "historical_evaluation_authorized": false,
+  "historical_outcome_evidence_used": false,
+  "preregistration_design_identity": "sha256:1505c273b459319067bf1bc79398cf659b8c7f8503741f19e9c65fc1e2c36323",
+  "preregistration_status": "DESIGN_FROZEN_VALUES_UNASSIGNED",
+  "records": [
+    {
+      "execution_authorized": false,
+      "execution_field": "cost_accounting",
+      "multiple_alternatives_allowed": false,
+      "post_evaluation_change_allowed": false,
+      "required_resolution_cardinality": 1,
+      "selected_value": null,
+      "selection_status": "UNRESOLVED"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "decision_timestamp",
+      "multiple_alternatives_allowed": false,
+      "post_evaluation_change_allowed": false,
+      "required_resolution_cardinality": 1,
+      "selected_value": null,
+      "selection_status": "UNRESOLVED"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "deterministic_timestamp_ordering",
+      "multiple_alternatives_allowed": false,
+      "post_evaluation_change_allowed": false,
+      "required_resolution_cardinality": 1,
+      "selected_value": null,
+      "selection_status": "UNRESOLVED"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "entry_price",
+      "multiple_alternatives_allowed": false,
+      "post_evaluation_change_allowed": false,
+      "required_resolution_cardinality": 1,
+      "selected_value": null,
+      "selection_status": "UNRESOLVED"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "entry_timestamp",
+      "multiple_alternatives_allowed": false,
+      "post_evaluation_change_allowed": false,
+      "required_resolution_cardinality": 1,
+      "selected_value": null,
+      "selection_status": "UNRESOLVED"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "missing_price_failure_behavior",
+      "multiple_alternatives_allowed": false,
+      "post_evaluation_change_allowed": false,
+      "required_resolution_cardinality": 1,
+      "selected_value": null,
+      "selection_status": "UNRESOLVED"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "overlap_policy",
+      "multiple_alternatives_allowed": false,
+      "post_evaluation_change_allowed": false,
+      "required_resolution_cardinality": 1,
+      "selected_value": null,
+      "selection_status": "UNRESOLVED"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "position_sizing_magnitude",
+      "multiple_alternatives_allowed": false,
+      "post_evaluation_change_allowed": false,
+      "required_resolution_cardinality": 1,
+      "selected_value": null,
+      "selection_status": "UNRESOLVED"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "repeated_signal_policy",
+      "multiple_alternatives_allowed": false,
+      "post_evaluation_change_allowed": false,
+      "required_resolution_cardinality": 1,
+      "selected_value": null,
+      "selection_status": "UNRESOLVED"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "same_bar_barrier_ordering",
+      "multiple_alternatives_allowed": false,
+      "post_evaluation_change_allowed": false,
+      "required_resolution_cardinality": 1,
+      "selected_value": null,
+      "selection_status": "UNRESOLVED"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "simultaneous_event_ownership",
+      "multiple_alternatives_allowed": false,
+      "post_evaluation_change_allowed": false,
+      "required_resolution_cardinality": 1,
+      "selected_value": null,
+      "selection_status": "UNRESOLVED"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "timeout_maximum_holding_horizon",
+      "multiple_alternatives_allowed": false,
+      "post_evaluation_change_allowed": false,
+      "required_resolution_cardinality": 1,
+      "selected_value": null,
+      "selection_status": "UNRESOLVED"
+    }
+  ],
+  "schema_version": 1,
+  "selection_rules": [
+    "FAIL_CLOSED_IF_UNRESOLVED",
+    "NO_IMPLEMENTATION_DEFAULT_INHERITANCE",
+    "NO_OUTCOME_COMPARISON",
+    "NO_PARAMETER_SEARCH",
+    "NO_PRIOR_GENERATION_EXECUTION_INHERITANCE",
+    "RESULT_FREE",
+    "SINGLE_VALUE_BEFORE_EVALUATION"
+  ],
+  "source_execution_authority_classification_identity": "sha256:8bc36ec1f9ab1c187d531fc45e14fc90557f84abff9a8f86cd133269ff84a724",
+  "unresolved_field_behavior": "FAIL_CLOSED"
+}
