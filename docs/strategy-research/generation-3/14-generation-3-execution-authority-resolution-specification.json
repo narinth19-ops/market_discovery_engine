@@ -1,0 +1,140 @@
+{
+  "authority_class_records": [
+    {
+      "alternative_performance_comparison_permitted": false,
+      "authority_class": "DATA_AVAILABILITY_CONSTRAINT",
+      "covered_execution_fields": [
+        "deterministic_timestamp_ordering"
+      ],
+      "external_source_identity_required": false,
+      "external_source_must_predate_evaluation": false,
+      "implementation_default_is_authority": false,
+      "outcome_evidence_permitted": false,
+      "parameter_search_permitted": false,
+      "pre_evaluation_freeze_required": true,
+      "prior_generation_precedent_is_authority": false,
+      "resolution_rule": "Freeze the unique execution convention implied by the availability and deterministic ordering of admissible source data, without inspecting strategy outcomes.",
+      "resolution_rule_status": "FROZEN",
+      "scientific_rationale_required": true,
+      "single_value_required": true
+    },
+    {
+      "alternative_performance_comparison_permitted": false,
+      "authority_class": "EXECUTION_FEASIBILITY_CONSTRAINT",
+      "covered_execution_fields": [
+        "entry_price",
+        "entry_timestamp"
+      ],
+      "external_source_identity_required": false,
+      "external_source_must_predate_evaluation": false,
+      "implementation_default_is_authority": false,
+      "outcome_evidence_permitted": false,
+      "parameter_search_permitted": false,
+      "pre_evaluation_freeze_required": true,
+      "prior_generation_precedent_is_authority": false,
+      "resolution_rule": "Freeze the unique executable convention that follows from observable completed information and feasible transaction timing, without using outcome performance.",
+      "resolution_rule_status": "FROZEN",
+      "scientific_rationale_required": true,
+      "single_value_required": true
+    },
+    {
+      "alternative_performance_comparison_permitted": false,
+      "authority_class": "EXPLICIT_NEW_G3_PREREGISTRATION_CHOICE",
+      "covered_execution_fields": [
+        "position_sizing_magnitude",
+        "timeout_maximum_holding_horizon"
+      ],
+      "external_source_identity_required": false,
+      "external_source_must_predate_evaluation": false,
+      "implementation_default_is_authority": false,
+      "outcome_evidence_permitted": false,
+      "parameter_search_permitted": false,
+      "pre_evaluation_freeze_required": true,
+      "prior_generation_precedent_is_authority": false,
+      "resolution_rule": "Select exactly one scientifically justified Generation-3 value before evaluation, record its rationale, and prohibit empirical comparison among alternatives.",
+      "resolution_rule_status": "FROZEN",
+      "scientific_rationale_required": true,
+      "single_value_required": true
+    },
+    {
+      "alternative_performance_comparison_permitted": false,
+      "authority_class": "EXTERNAL_MARKET_MICROSTRUCTURE_AUTHORITY",
+      "covered_execution_fields": [
+        "cost_accounting"
+      ],
+      "external_source_identity_required": true,
+      "external_source_must_predate_evaluation": true,
+      "implementation_default_is_authority": false,
+      "outcome_evidence_permitted": false,
+      "parameter_search_permitted": false,
+      "pre_evaluation_freeze_required": true,
+      "prior_generation_precedent_is_authority": false,
+      "resolution_rule": "Resolve the field from exactly one identified external market-microstructure authority that predates Generation-3 evaluation and is independent of historical strategy outcomes.",
+      "resolution_rule_status": "FROZEN",
+      "scientific_rationale_required": true,
+      "single_value_required": true
+    },
+    {
+      "alternative_performance_comparison_permitted": false,
+      "authority_class": "MECHANISTIC_MARKET_SEMANTICS",
+      "covered_execution_fields": [
+        "decision_timestamp"
+      ],
+      "external_source_identity_required": false,
+      "external_source_must_predate_evaluation": false,
+      "implementation_default_is_authority": false,
+      "outcome_evidence_permitted": false,
+      "parameter_search_permitted": false,
+      "pre_evaluation_freeze_required": true,
+      "prior_generation_precedent_is_authority": false,
+      "resolution_rule": "Resolve the field from the causal ordering of the frozen market event and predicate observability, without importing prior-generation execution choices.",
+      "resolution_rule_status": "FROZEN",
+      "scientific_rationale_required": true,
+      "single_value_required": true
+    },
+    {
+      "alternative_performance_comparison_permitted": false,
+      "authority_class": "RESEARCH_INTEGRITY_CONSTRAINT",
+      "covered_execution_fields": [
+        "missing_price_failure_behavior",
+        "overlap_policy",
+        "repeated_signal_policy",
+        "same_bar_barrier_ordering",
+        "simultaneous_event_ownership"
+      ],
+      "external_source_identity_required": false,
+      "external_source_must_predate_evaluation": false,
+      "implementation_default_is_authority": false,
+      "outcome_evidence_permitted": false,
+      "parameter_search_permitted": false,
+      "pre_evaluation_freeze_required": true,
+      "prior_generation_precedent_is_authority": false,
+      "resolution_rule": "Resolve the field using the single fail-closed convention that prevents ambiguity, overlap discretion, leakage, or post-event reinterpretation.",
+      "resolution_rule_status": "FROZEN",
+      "scientific_rationale_required": true,
+      "single_value_required": true
+    }
+  ],
+  "execution_assignment_authorized": false,
+  "execution_values_assigned": false,
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "global_prohibitions": [
+    "GENERATION_1_EXECUTION_INHERITANCE",
+    "GENERATION_2_EXECUTION_INHERITANCE",
+    "HISTORICAL_OUTCOME_COMPARISON",
+    "IMPLEMENTATION_DEFAULT_PROMOTION",
+    "MULTIPLE_COMPETING_VALUES",
+    "PARAMETER_SEARCH",
+    "PNL_BASED_SELECTION",
+    "POST_EVALUATION_VALUE_CHANGE"
+  ],
+  "historical_evaluation_authorized": false,
+  "historical_outcome_evidence_used": false,
+  "resolution_specification_identity": "sha256:92a005db760c9786731e5ae10f4b7f315126020acc1cad997d8bcb5577cc32f8",
+  "resolved_field_count": 0,
+  "schema_version": 1,
+  "source_resolution_plan_identity": "sha256:3f58e36e36d48a450e863344e7423981dc09d5aac4e975263577e62274e348e6",
+  "specification_status": "FROZEN_RESOLUTION_RULES_VALUES_UNASSIGNED",
+  "unresolved_field_count": 12,
+  "validation_mode": "FAIL_CLOSED"
+}
