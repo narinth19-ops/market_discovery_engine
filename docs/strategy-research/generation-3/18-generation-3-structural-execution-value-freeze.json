@@ -1,0 +1,116 @@
+{
+  "all_execution_values_frozen": false,
+  "artifact_status": "FROZEN",
+  "direction_dependent_execution_authorized": false,
+  "direction_dependent_execution_resolution": "REQUIRES_RESOLVED_DIRECTION_FIRST",
+  "execution_assignment_authorized": false,
+  "execution_assignment_complete": false,
+  "frozen_execution_value_count": 3,
+  "frozen_records": [
+    {
+      "execution_authorized": false,
+      "execution_field": "decision_timestamp",
+      "execution_value": "COMPLETED_CANONICAL_CONDITION_BAR_TIMESTAMP",
+      "generation1_execution_precedent_used_as_authority": false,
+      "historical_outcome_evidence_used": false,
+      "implementation_default_used_as_authority": false,
+      "parameter_search_used": false,
+      "resolution_basis": "OBSERVABILITY_BOUNDARY",
+      "value_status": "FROZEN"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "deterministic_timestamp_ordering",
+      "execution_value": "STRICT_ASCENDING_CANONICAL_SOURCE_TIMESTAMP",
+      "generation1_execution_precedent_used_as_authority": false,
+      "historical_outcome_evidence_used": false,
+      "implementation_default_used_as_authority": false,
+      "parameter_search_used": false,
+      "resolution_basis": "CANONICAL_CHRONOLOGY",
+      "value_status": "FROZEN"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "missing_price_failure_behavior",
+      "execution_value": "EXCLUDE_EVENT_WITH_EXPLICIT_REASON_NO_SUBSTITUTION",
+      "generation1_execution_precedent_used_as_authority": false,
+      "historical_outcome_evidence_used": false,
+      "implementation_default_used_as_authority": false,
+      "parameter_search_used": false,
+      "resolution_basis": "FAIL_CLOSED_DATA_INTEGRITY",
+      "value_status": "FROZEN"
+    }
+  ],
+  "generation1_execution_precedent_used_as_authority": false,
+  "generation1_strategy_outcomes_used": false,
+  "generation3_execution_authorized": false,
+  "generation3_historical_evaluation": "NOT_AUTHORIZED",
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "historical_evaluation_authorized": false,
+  "historical_outcome_evidence_used": false,
+  "implementation_defaults_used_as_authority": false,
+  "parameter_search_used": false,
+  "schema_version": 1,
+  "source_resolution_rule_identity": "sha256:2b455ff5bd6c7774093d15922aa82b68ea0115e0b6ab761c2e5751b6d46d0385",
+  "source_structural_authority_identity": "sha256:e438201a1df43198b12e8deae6122871eac06ca4e7169627d332ea95dccea865",
+  "source_value_freeze_readiness_identity": "sha256:600c8f0e154fc972ea6d237a6ac7754aa0ea92749a24a0e871d09c4bdf68f69b",
+  "structural_execution_value_freeze_identity": "sha256:b326f9f57c5baf5bc9d33fa6eec52814e41fa675d3ab2b6883ae99775b7b5c48",
+  "unresolved_execution_field_count": 9,
+  "unresolved_records": [
+    {
+      "execution_authorized": false,
+      "execution_field": "cost_accounting",
+      "execution_value": null,
+      "value_status": "UNRESOLVED"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "entry_price",
+      "execution_value": null,
+      "value_status": "UNRESOLVED"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "entry_timestamp",
+      "execution_value": null,
+      "value_status": "UNRESOLVED"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "overlap_policy",
+      "execution_value": null,
+      "value_status": "UNRESOLVED"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "position_sizing_magnitude",
+      "execution_value": null,
+      "value_status": "UNRESOLVED"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "repeated_signal_policy",
+      "execution_value": null,
+      "value_status": "UNRESOLVED"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "same_bar_barrier_ordering",
+      "execution_value": null,
+      "value_status": "UNRESOLVED"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "simultaneous_event_ownership",
+      "execution_value": null,
+      "value_status": "UNRESOLVED"
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "timeout_maximum_holding_horizon",
+      "execution_value": null,
+      "value_status": "UNRESOLVED"
+    }
+  ],
+  "validation_mode": "FAIL_CLOSED"
+}
