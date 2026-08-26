@@ -38,8 +38,8 @@ EXPECTED_SOURCES = (
     (
         "src/research/strategy/"
         "generation2c_authorized_execution_adapter.py",
-        "b19ddc43676b0244a51994037f20f538"
-        "e8f3af30707b2adc071f19966382c2fc",
+        "8a549d0f281f575ad6250fa37c0f7d310"
+        "f50ed7e9df97908e79ec27feb1b5c06",
     ),
 )
 

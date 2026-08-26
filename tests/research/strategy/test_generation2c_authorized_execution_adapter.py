@@ -34,6 +34,31 @@ def _module():
     return importlib.import_module(MODULE_NAME)
 
 
+
+@pytest.fixture(autouse=True)
+def _stub_execution_control_source_authority(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """
+    Adapter unit tests isolate claim/invocation behavior.
+
+    Runtime execution-control source verification is covered separately by
+    test_generation2c_execution_control_authority_runtime_binding.py.
+    """
+    module = _module()
+
+    monkeypatch.setattr(
+        module,
+        "load_generation2c_execution_control_source_authority",
+        lambda: object(),
+    )
+    monkeypatch.setattr(
+        module,
+        "verify_generation2c_execution_control_source_authority",
+        lambda **kwargs: None,
+    )
+
+
 def _authorization():
     values = {
         "authorization_namespace": (

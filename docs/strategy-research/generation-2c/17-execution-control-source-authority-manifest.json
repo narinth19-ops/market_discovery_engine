@@ -1,5 +1,5 @@
 {
-  "authority_identity": "sha256:85945ca288a7ce4db64883cd9e011f7389fe53febd75787304af18ede0915d67",
+  "authority_identity": "sha256:e75facf592bd36aecbbe1e3d51f05b69d1227b55ccf88da0139fdeeb8514d518",
   "authority_namespace": "MDE_GENERATION2C_EXECUTION_CONTROL_SOURCE_AUTHORITY_V1",
   "authorized_source_count": 3,
   "authorized_sources": [
@@ -13,7 +13,7 @@
     },
     {
       "path": "src/research/strategy/generation2c_authorized_execution_adapter.py",
-      "sha256": "b19ddc43676b0244a51994037f20f538e8f3af30707b2adc071f19966382c2fc"
+      "sha256": "8a549d0f281f575ad6250fa37c0f7d310f50ed7e9df97908e79ec27feb1b5c06"
     }
   ],
   "contract_version": 1

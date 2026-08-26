@@ -6,6 +6,10 @@ import json
 import os
 from pathlib import Path
 
+from .generation2c_execution_control_source_authority import (
+    load_generation2c_execution_control_source_authority,
+    verify_generation2c_execution_control_source_authority,
+)
 from .generation2c_one_time_production_execution_authorization import (
     GENERATION2C_MAXIMUM_AUTHORIZED_EXECUTION_COUNT,
     GENERATION2C_ONE_TIME_EXECUTION_AUTHORIZATION_NAMESPACE,
@@ -163,6 +167,14 @@ def execute_generation2c_authorized_production(
         raise TypeError("repository_root must be Path")
 
     _verify_authorization_identity(authorization)
+
+    control_source_authority = (
+        load_generation2c_execution_control_source_authority()
+    )
+    verify_generation2c_execution_control_source_authority(
+        authority=control_source_authority,
+        repository_root=repository_root,
+    )
 
     release_authority = _release_authority_from_execution_authorization(
         authorization
