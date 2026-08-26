@@ -1,0 +1,69 @@
+{
+  "authority_status": "NATIVE_NUMERICAL_AUTHORITY_CREATION_RULE_FROZEN",
+  "cost_accounting_authority_class": "EXTERNAL_MARKET_MICROSTRUCTURE_AUTHORITY",
+  "cost_accounting_in_scope": false,
+  "cost_accounting_resolution_status": "UNRESOLVED",
+  "direction_dependent_execution_authorized": false,
+  "direction_dependent_execution_in_scope": false,
+  "direction_dependent_execution_resolution": "REQUIRES_RESOLVED_DIRECTION_FIRST",
+  "generation3_execution_authorized": false,
+  "generation3_historical_evaluation": "NOT_AUTHORIZED",
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "governed_execution_field_count": 2,
+  "historical_evaluation_authorized": false,
+  "native_numerical_authority_creation_contract_identity": "sha256:f984826b9769d121250f613880366316cc405693e315747986eb3759b362fa6c",
+  "numerical_authority_sufficiency_requirements": [
+    "GENERATION3_NATIVE",
+    "EX_ANTE_BEFORE_HISTORICAL_STRATEGY_EVALUATION",
+    "SCIENTIFIC_QUANTITY_EXPLICIT",
+    "UNIT_AND_ADMISSIBLE_DOMAIN_EXPLICIT",
+    "SCIENTIFIC_RATIONALE_EXPLICIT",
+    "PROVENANCE_IDENTITY_EXPLICIT",
+    "DETERMINISTIC_DERIVATION_EXPLICIT",
+    "EXACTLY_ONE_ADMISSIBLE_VALUE",
+    "CANONICAL_IDENTITY_VERIFIABLE"
+  ],
+  "prohibited_numerical_authority_sources": [
+    "HISTORICAL_STRATEGY_OUTCOMES",
+    "PROFITABILITY",
+    "SHARPE_RATIO",
+    "DRAWDOWN",
+    "WIN_RATE",
+    "PROFIT_FACTOR",
+    "HISTORICAL_OUTCOME_COMPARISON",
+    "PARAMETER_SWEEP",
+    "PARAMETER_OPTIMIZATION",
+    "GRID_SEARCH",
+    "RETROSPECTIVE_SENSITIVITY_SELECTION",
+    "PRIOR_GENERATION_NUMERICAL_VALUE",
+    "IMPLEMENTATION_DEFAULT"
+  ],
+  "records": [
+    {
+      "admissible_domain": "POSITIVE_FINITE_DECIMAL",
+      "capital_risk_preference_is_market_inference": false,
+      "execution_field": "position_sizing_magnitude",
+      "numerical_authority_currently_sufficient": false,
+      "required_authority_class": "GENERATION3_NATIVE_EX_ANTE_SCALE_AUTHORITY",
+      "scientific_quantity": "COMMON_FAMILY_POSITION_SCALE_MAGNITUDE",
+      "selected_value": null,
+      "unique_value_required": true,
+      "value_freeze_authorized": false
+    },
+    {
+      "admissible_domain": "POSITIVE_INTEGER_SOURCE_INTERVALS",
+      "execution_field": "timeout_maximum_holding_horizon",
+      "mechanistic_temporal_scale_required": true,
+      "numerical_authority_currently_sufficient": false,
+      "required_authority_class": "GENERATION3_NATIVE_EX_ANTE_TEMPORAL_AUTHORITY",
+      "scientific_quantity": "MAXIMUM_HOLDING_HORIZON_IN_CANONICAL_SOURCE_INTERVALS",
+      "selected_value": null,
+      "unique_value_required": true,
+      "value_freeze_authorized": false
+    }
+  ],
+  "schema_version": 1,
+  "source_numerical_authority_adjudication_identity": "sha256:e7f70264c94f25b3d71471fe7b6646dd696e9da151e86a11b6d0a95282d019bb",
+  "validation_mode": "FAIL_CLOSED",
+  "values_selected_by_this_contract": 0
+}
