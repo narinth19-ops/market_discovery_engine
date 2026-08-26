@@ -1,0 +1,13 @@
+{
+  "contract_version": 1,
+  "authority_namespace": "MDE_GENERATION2C_ATTEMPT2_EXECUTION_BOUNDARY_AUTHORITY_V1",
+  "contract_path": "docs/strategy-research/generation-2c/22-attempt2-execution-claim-and-adapter-contract.md",
+  "contract_sha256": "2d1fde90440e5c9b8a22ec47e4dd4a3c9d43a70ec20431bc9a79c2f720e71287",
+  "adapter_path": "src/research/strategy/generation2c_post_corrective_attempt2_execution.py",
+  "adapter_sha256": "6ec1882207d463ef78adf39716538839dc25b59b1c8cffc5709f1103a4f4ab76",
+  "retry_authority_identity": "sha256:4621b4358e84e7b40fa00f70fe434cc1f45023e39d7457d7d0f7eabbf962c8da",
+  "historical_claim_path": "results/strategy_research/generation_2c/portfolio_feasibility_execution_claim.json",
+  "attempt2_claim_path": "results/strategy_research/generation_2c/portfolio_feasibility_execution_claim_attempt_2.json",
+  "production_destination": "results/strategy_research/generation_2c/portfolio_feasibility_result.json",
+  "authority_identity": "sha256:fcd1824ff97ea89f6b28ab138504febc5b793d3d947db04d75b5121812a5e7a6"
+}
