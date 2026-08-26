@@ -1,0 +1,114 @@
+{
+  "all_execution_values_must_be_frozen_before_execution": true,
+  "authority_status": "FROZEN",
+  "execution_assignment_authorized": false,
+  "execution_value_freeze_authorized": false,
+  "execution_values_assigned": false,
+  "frozen_execution_value_count": 0,
+  "generation1_execution_precedent_used_as_authority": false,
+  "generation1_strategy_outcomes_used": false,
+  "generation3_historical_evaluation": "NOT_AUTHORIZED",
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "historical_evaluation_authorized": false,
+  "historical_outcome_evidence_used": false,
+  "implementation_defaults_used_as_authority": false,
+  "non_unique_execution_choice_field_count": 6,
+  "records": [
+    {
+      "additional_g3_choice_required": false,
+      "execution_field": "decision_timestamp",
+      "execution_value": null,
+      "execution_value_frozen": false,
+      "structural_authority_status": "ESTABLISHED",
+      "structural_rationale_class": "OBSERVABILITY_BOUNDARY",
+      "uses_generation1_execution_precedent": false,
+      "uses_implementation_default": false
+    },
+    {
+      "additional_g3_choice_required": false,
+      "execution_field": "deterministic_timestamp_ordering",
+      "execution_value": null,
+      "execution_value_frozen": false,
+      "structural_authority_status": "ESTABLISHED",
+      "structural_rationale_class": "CANONICAL_CHRONOLOGY",
+      "uses_generation1_execution_precedent": false,
+      "uses_implementation_default": false
+    },
+    {
+      "additional_g3_choice_required": true,
+      "execution_field": "entry_price",
+      "execution_value": null,
+      "execution_value_frozen": false,
+      "structural_authority_status": "NOT_UNIQUELY_DETERMINED",
+      "structural_rationale_class": null,
+      "uses_generation1_execution_precedent": false,
+      "uses_implementation_default": false
+    },
+    {
+      "additional_g3_choice_required": true,
+      "execution_field": "entry_timestamp",
+      "execution_value": null,
+      "execution_value_frozen": false,
+      "structural_authority_status": "NOT_UNIQUELY_DETERMINED",
+      "structural_rationale_class": null,
+      "uses_generation1_execution_precedent": false,
+      "uses_implementation_default": false
+    },
+    {
+      "additional_g3_choice_required": false,
+      "execution_field": "missing_price_failure_behavior",
+      "execution_value": null,
+      "execution_value_frozen": false,
+      "structural_authority_status": "ESTABLISHED",
+      "structural_rationale_class": "FAIL_CLOSED_DATA_INTEGRITY",
+      "uses_generation1_execution_precedent": false,
+      "uses_implementation_default": false
+    },
+    {
+      "additional_g3_choice_required": true,
+      "execution_field": "overlap_policy",
+      "execution_value": null,
+      "execution_value_frozen": false,
+      "structural_authority_status": "NOT_UNIQUELY_DETERMINED",
+      "structural_rationale_class": null,
+      "uses_generation1_execution_precedent": false,
+      "uses_implementation_default": false
+    },
+    {
+      "additional_g3_choice_required": true,
+      "execution_field": "repeated_signal_policy",
+      "execution_value": null,
+      "execution_value_frozen": false,
+      "structural_authority_status": "NOT_UNIQUELY_DETERMINED",
+      "structural_rationale_class": null,
+      "uses_generation1_execution_precedent": false,
+      "uses_implementation_default": false
+    },
+    {
+      "additional_g3_choice_required": true,
+      "execution_field": "same_bar_barrier_ordering",
+      "execution_value": null,
+      "execution_value_frozen": false,
+      "structural_authority_status": "NOT_UNIQUELY_DETERMINED",
+      "structural_rationale_class": null,
+      "uses_generation1_execution_precedent": false,
+      "uses_implementation_default": false
+    },
+    {
+      "additional_g3_choice_required": true,
+      "execution_field": "simultaneous_event_ownership",
+      "execution_value": null,
+      "execution_value_frozen": false,
+      "structural_authority_status": "NOT_UNIQUELY_DETERMINED",
+      "structural_rationale_class": null,
+      "uses_generation1_execution_precedent": false,
+      "uses_implementation_default": false
+    }
+  ],
+  "schema_version": 1,
+  "source_readiness_identity": "sha256:600c8f0e154fc972ea6d237a6ac7754aa0ea92749a24a0e871d09c4bdf68f69b",
+  "source_resolution_specification_identity": "sha256:92a005db760c9786731e5ae10f4b7f315126020acc1cad997d8bcb5577cc32f8",
+  "structural_authority_established_field_count": 3,
+  "structural_authority_identity": "sha256:e438201a1df43198b12e8deae6122871eac06ca4e7169627d332ea95dccea865",
+  "validation_mode": "FAIL_CLOSED"
+}
