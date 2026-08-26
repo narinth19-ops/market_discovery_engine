@@ -1,0 +1,122 @@
+{
+  "classification_identity": "sha256:611cda9cfd84e7f9f96fb5aa45147b5c4bb333854fe459ed43b56d442f95a26b",
+  "classification_status": "FROZEN",
+  "direction_dependent_execution_authorized": false,
+  "execution_assignment_authorized": false,
+  "execution_values_assigned": false,
+  "generation1_execution_precedent_used_as_authority": false,
+  "generation3_execution_authorized": false,
+  "generation3_historical_evaluation": "NOT_AUTHORIZED",
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "historical_evaluation_authorized": false,
+  "historical_outcome_evidence_used": false,
+  "implementation_defaults_used_as_authority": false,
+  "parameter_search_used": false,
+  "records": [
+    {
+      "execution_field": "cost_accounting",
+      "execution_value": null,
+      "execution_value_selected": false,
+      "historical_outcome_evidence_used": false,
+      "implementation_default_used_as_authority": false,
+      "parameter_search_used": false,
+      "planned_authority_class": "EXTERNAL_MARKET_MICROSTRUCTURE_AUTHORITY",
+      "prior_generation_execution_used_as_authority": false,
+      "resolution_status": "UNRESOLVED"
+    },
+    {
+      "execution_field": "entry_price",
+      "execution_value": null,
+      "execution_value_selected": false,
+      "historical_outcome_evidence_used": false,
+      "implementation_default_used_as_authority": false,
+      "parameter_search_used": false,
+      "planned_authority_class": "EXECUTION_FEASIBILITY_CONSTRAINT",
+      "prior_generation_execution_used_as_authority": false,
+      "resolution_status": "UNRESOLVED"
+    },
+    {
+      "execution_field": "entry_timestamp",
+      "execution_value": null,
+      "execution_value_selected": false,
+      "historical_outcome_evidence_used": false,
+      "implementation_default_used_as_authority": false,
+      "parameter_search_used": false,
+      "planned_authority_class": "EXECUTION_FEASIBILITY_CONSTRAINT",
+      "prior_generation_execution_used_as_authority": false,
+      "resolution_status": "UNRESOLVED"
+    },
+    {
+      "execution_field": "overlap_policy",
+      "execution_value": null,
+      "execution_value_selected": false,
+      "historical_outcome_evidence_used": false,
+      "implementation_default_used_as_authority": false,
+      "parameter_search_used": false,
+      "planned_authority_class": "RESEARCH_INTEGRITY_CONSTRAINT",
+      "prior_generation_execution_used_as_authority": false,
+      "resolution_status": "UNRESOLVED"
+    },
+    {
+      "execution_field": "position_sizing_magnitude",
+      "execution_value": null,
+      "execution_value_selected": false,
+      "historical_outcome_evidence_used": false,
+      "implementation_default_used_as_authority": false,
+      "parameter_search_used": false,
+      "planned_authority_class": "EXPLICIT_NEW_G3_PREREGISTRATION_CHOICE",
+      "prior_generation_execution_used_as_authority": false,
+      "resolution_status": "UNRESOLVED"
+    },
+    {
+      "execution_field": "repeated_signal_policy",
+      "execution_value": null,
+      "execution_value_selected": false,
+      "historical_outcome_evidence_used": false,
+      "implementation_default_used_as_authority": false,
+      "parameter_search_used": false,
+      "planned_authority_class": "RESEARCH_INTEGRITY_CONSTRAINT",
+      "prior_generation_execution_used_as_authority": false,
+      "resolution_status": "UNRESOLVED"
+    },
+    {
+      "execution_field": "same_bar_barrier_ordering",
+      "execution_value": null,
+      "execution_value_selected": false,
+      "historical_outcome_evidence_used": false,
+      "implementation_default_used_as_authority": false,
+      "parameter_search_used": false,
+      "planned_authority_class": "RESEARCH_INTEGRITY_CONSTRAINT",
+      "prior_generation_execution_used_as_authority": false,
+      "resolution_status": "UNRESOLVED"
+    },
+    {
+      "execution_field": "simultaneous_event_ownership",
+      "execution_value": null,
+      "execution_value_selected": false,
+      "historical_outcome_evidence_used": false,
+      "implementation_default_used_as_authority": false,
+      "parameter_search_used": false,
+      "planned_authority_class": "RESEARCH_INTEGRITY_CONSTRAINT",
+      "prior_generation_execution_used_as_authority": false,
+      "resolution_status": "UNRESOLVED"
+    },
+    {
+      "execution_field": "timeout_maximum_holding_horizon",
+      "execution_value": null,
+      "execution_value_selected": false,
+      "historical_outcome_evidence_used": false,
+      "implementation_default_used_as_authority": false,
+      "parameter_search_used": false,
+      "planned_authority_class": "EXPLICIT_NEW_G3_PREREGISTRATION_CHOICE",
+      "prior_generation_execution_used_as_authority": false,
+      "resolution_status": "UNRESOLVED"
+    }
+  ],
+  "resolved_field_count": 0,
+  "schema_version": 1,
+  "source_resolution_plan_identity": "sha256:3f58e36e36d48a450e863344e7423981dc09d5aac4e975263577e62274e348e6",
+  "source_structural_execution_value_freeze_identity": "sha256:b326f9f57c5baf5bc9d33fa6eec52814e41fa675d3ab2b6883ae99775b7b5c48",
+  "unresolved_field_count": 9,
+  "validation_mode": "FAIL_CLOSED"
+}
