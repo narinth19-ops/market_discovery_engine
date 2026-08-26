@@ -1,0 +1,431 @@
+"""Verify-only Generation-2D prospective evidence custody primitives."""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+import re
+from typing import Mapping
+
+
+CUSTODY_CONTRACT_VERSION = 1
+CUSTODY_SCIENTIFIC_NAMESPACE = (
+    "MDE_GENERATION_2D_PROSPECTIVE_EVIDENCE_CUSTODY_V1"
+)
+REPOSITORY_PROVABLE_EXPOSURE_BOUNDARY = datetime(
+    2026, 6, 26, 16, 58, tzinfo=timezone.utc
+)
+
+NO_LATER_EXPOSURE = "NO_LATER_EXPOSURE"
+NO_UNRECORDED_EXTERNAL_EVIDENCE = "NO_UNRECORDED_EXTERNAL_EVIDENCE"
+PRE_CUTOFF_REJECTION_RULE = "REJECT"
+COMPLETE_UTC_MONTH_ELIGIBILITY_RULE = "COMPLETE_UTC_MONTHS_ONLY"
+PARTIAL_MONTH_REJECTION_RULE = "REJECT"
+PROVENANCE_POLICY = "REQUIRE_CANONICAL_SOURCE_AND_RETRIEVAL_PROVENANCE"
+SOURCE_IDENTITY_POLICY = "REQUIRE_IMMUTABLE_SHA256_SOURCE_MANIFEST"
+REVISION_POLICY = "REQUIRE_NEW_SOURCE_AND_CUSTODY_IDENTITY"
+ACCESS_EXPOSURE_LEDGER_POLICY = "REQUIRE_APPEND_ONLY_IDENTITY_BOUND_LEDGER"
+ACCIDENTAL_EXPOSURE_INVALIDATION_RULE = (
+    "INVALIDATED_REQUIRES_NEW_LATER_CUTOFF"
+)
+CALIBRATION_EVIDENCE_NAMESPACE = "GENERATION_2D_P3_CALIBRATION_EVIDENCE_V1"
+EVALUATION_EVIDENCE_NAMESPACE = "GENERATION_2D_EVALUATION_EVIDENCE_V1"
+CALIBRATION_EVALUATION_SEPARATION_RULE = "EVIDENCE_REUSE_PROHIBITED"
+RESULT_SEALING_POLICY = "SEAL_IDENTITY_BEFORE_RESEARCHER_INSPECTION"
+GOVERNED_SOURCE_FAMILY = "FUTURE_XAUUSD_ONE_MINUTE_MARKET_EVIDENCE"
+GOVERNED_POPULATION_DEFINITION = (
+    "CANONICAL_ELIGIBLE_EXPOSURE_MINUTES_IN_SUPPORTED_COMPLETE_UTC_MONTHS_"
+    "AT_OR_AFTER_DERIVED_CUTOFF"
+)
+
+_SHA256_IDENTITY = re.compile(r"sha256:[0-9a-f]{64}\Z")
+
+
+class Generation2DCustodyInvalidated(ValueError):
+    """Fail-closed custody or evidence-eligibility violation."""
+
+
+@dataclass(frozen=True)
+class Generation2DResearcherExposureDeclaration:
+    schema_version: int
+    last_manual_exposure_timestamp: datetime
+    post_declared_timestamp_exposure_status: str
+    unrecorded_external_evidence_status: str
+    declaration_owner: str
+    declaration_timestamp_utc: datetime
+    declaration_identity: str
+
+
+@dataclass(frozen=True)
+class Generation2DCustodyActivationContract:
+    contract_version: int
+    scientific_namespace: str
+    researcher_exposure_declaration_identity: str
+    repository_provable_exposure_boundary: datetime
+    last_researcher_exposed_timestamp: datetime
+    formal_custody_activation_timestamp_utc: datetime
+    governed_source_family: str
+    governed_source_manifest_identity: str
+    governed_population_definition: str
+    pre_cutoff_rejection_rule: str
+    complete_utc_month_eligibility_rule: str
+    partial_month_rejection_rule: str
+    provenance_policy: str
+    source_identity_policy: str
+    revision_policy: str
+    access_exposure_ledger_policy: str
+    accidental_exposure_invalidation_rule: str
+    calibration_evidence_namespace: str
+    evaluation_evidence_namespace: str
+    calibration_evaluation_separation_rule: str
+    result_sealing_policy: str
+    custody_identity: str
+
+
+def _require_exact_utc(value: datetime, name: str) -> datetime:
+    if type(value) is not datetime:
+        raise TypeError(f"{name} must be datetime")
+    if value.tzinfo is not timezone.utc:
+        raise ValueError(f"{name} must use explicit UTC timezone")
+    return value
+
+
+def _require_sha256(value: str, name: str) -> str:
+    if type(value) is not str or _SHA256_IDENTITY.fullmatch(value) is None:
+        raise ValueError(f"{name} must be lowercase sha256 identity")
+    return value
+
+
+def _canonical_value(value: object) -> object:
+    if type(value) is datetime:
+        _require_exact_utc(value, "identity timestamp")
+        return value.isoformat(timespec="microseconds").replace("+00:00", "Z")
+    if isinstance(value, Mapping):
+        return {str(key): _canonical_value(item) for key, item in value.items()}
+    if isinstance(value, (tuple, list)):
+        return [_canonical_value(item) for item in value]
+    return value
+
+
+def _identity(preimage: Mapping[str, object]) -> str:
+    payload = json.dumps(
+        _canonical_value(dict(preimage)),
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        allow_nan=False,
+    ).encode("utf-8")
+    return "sha256:" + sha256(payload).hexdigest()
+
+
+def _preimage(value: object, identity_field: str) -> dict[str, object]:
+    preimage = asdict(value)
+    preimage.pop(identity_field)
+    return preimage
+
+
+def derive_calibration_eligibility_cutoff(
+    last_researcher_exposed_timestamp: datetime,
+    custody_activation_timestamp: datetime,
+) -> datetime:
+    """Return the first UTC month boundary strictly greater than both inputs."""
+    exposure = _require_exact_utc(
+        last_researcher_exposed_timestamp,
+        "last_researcher_exposed_timestamp",
+    )
+    activation = _require_exact_utc(
+        custody_activation_timestamp,
+        "custody_activation_timestamp",
+    )
+    anchor = max(exposure, activation)
+    if anchor.month == 12:
+        return datetime(anchor.year + 1, 1, 1, tzinfo=timezone.utc)
+    return datetime(anchor.year, anchor.month + 1, 1, tzinfo=timezone.utc)
+
+
+def materialize_researcher_exposure_declaration(
+    *,
+    last_manual_exposure_timestamp: datetime,
+    post_declared_timestamp_exposure_status: str,
+    unrecorded_external_evidence_status: str,
+    declaration_owner: str,
+    declaration_timestamp_utc: datetime,
+) -> Generation2DResearcherExposureDeclaration:
+    values: dict[str, object] = {
+        "schema_version": 1,
+        "last_manual_exposure_timestamp": last_manual_exposure_timestamp,
+        "post_declared_timestamp_exposure_status": (
+            post_declared_timestamp_exposure_status
+        ),
+        "unrecorded_external_evidence_status": unrecorded_external_evidence_status,
+        "declaration_owner": declaration_owner,
+        "declaration_timestamp_utc": declaration_timestamp_utc,
+    }
+    declaration = Generation2DResearcherExposureDeclaration(
+        **values,
+        declaration_identity=_identity(values),
+    )
+    verify_researcher_exposure_declaration(declaration)
+    return declaration
+
+
+def verify_researcher_exposure_declaration(
+    declaration: Generation2DResearcherExposureDeclaration,
+) -> None:
+    if type(declaration) is not Generation2DResearcherExposureDeclaration:
+        raise TypeError("researcher exposure declaration has wrong type")
+    if declaration.schema_version != 1:
+        raise ValueError("declaration schema_version mismatch")
+    latest = _require_exact_utc(
+        declaration.last_manual_exposure_timestamp,
+        "last_manual_exposure_timestamp",
+    )
+    declared_at = _require_exact_utc(
+        declaration.declaration_timestamp_utc,
+        "declaration_timestamp_utc",
+    )
+    if latest < REPOSITORY_PROVABLE_EXPOSURE_BOUNDARY:
+        raise ValueError("declaration predates repository-provable exposure boundary")
+    if declared_at < latest:
+        raise ValueError("declaration timestamp precedes declared exposure")
+    if declaration.post_declared_timestamp_exposure_status != NO_LATER_EXPOSURE:
+        raise ValueError("later exposure status must fail closed")
+    if declaration.unrecorded_external_evidence_status != (
+        NO_UNRECORDED_EXTERNAL_EVIDENCE
+    ):
+        raise ValueError("unrecorded external evidence status must fail closed")
+    if type(declaration.declaration_owner) is not str or not (
+        declaration.declaration_owner.strip()
+    ):
+        raise ValueError("declaration_owner must be non-empty")
+    _require_sha256(declaration.declaration_identity, "declaration_identity")
+    if declaration.declaration_identity != _identity(
+        _preimage(declaration, "declaration_identity")
+    ):
+        raise ValueError("declaration identity mismatch")
+
+
+def materialize_custody_activation_contract(
+    *,
+    researcher_exposure_declaration: Generation2DResearcherExposureDeclaration,
+    formal_custody_activation_timestamp_utc: datetime,
+    governed_source_manifest_identity: str,
+) -> Generation2DCustodyActivationContract:
+    verify_researcher_exposure_declaration(researcher_exposure_declaration)
+    activation = _require_exact_utc(
+        formal_custody_activation_timestamp_utc,
+        "formal_custody_activation_timestamp_utc",
+    )
+    if activation < researcher_exposure_declaration.declaration_timestamp_utc:
+        raise ValueError("custody activation cannot precede declaration")
+    _require_sha256(
+        governed_source_manifest_identity,
+        "governed_source_manifest_identity",
+    )
+    values: dict[str, object] = {
+        "contract_version": CUSTODY_CONTRACT_VERSION,
+        "scientific_namespace": CUSTODY_SCIENTIFIC_NAMESPACE,
+        "researcher_exposure_declaration_identity": (
+            researcher_exposure_declaration.declaration_identity
+        ),
+        "repository_provable_exposure_boundary": (
+            REPOSITORY_PROVABLE_EXPOSURE_BOUNDARY
+        ),
+        "last_researcher_exposed_timestamp": (
+            researcher_exposure_declaration.last_manual_exposure_timestamp
+        ),
+        "formal_custody_activation_timestamp_utc": activation,
+        "governed_source_family": GOVERNED_SOURCE_FAMILY,
+        "governed_source_manifest_identity": governed_source_manifest_identity,
+        "governed_population_definition": GOVERNED_POPULATION_DEFINITION,
+        "pre_cutoff_rejection_rule": PRE_CUTOFF_REJECTION_RULE,
+        "complete_utc_month_eligibility_rule": (
+            COMPLETE_UTC_MONTH_ELIGIBILITY_RULE
+        ),
+        "partial_month_rejection_rule": PARTIAL_MONTH_REJECTION_RULE,
+        "provenance_policy": PROVENANCE_POLICY,
+        "source_identity_policy": SOURCE_IDENTITY_POLICY,
+        "revision_policy": REVISION_POLICY,
+        "access_exposure_ledger_policy": ACCESS_EXPOSURE_LEDGER_POLICY,
+        "accidental_exposure_invalidation_rule": (
+            ACCIDENTAL_EXPOSURE_INVALIDATION_RULE
+        ),
+        "calibration_evidence_namespace": CALIBRATION_EVIDENCE_NAMESPACE,
+        "evaluation_evidence_namespace": EVALUATION_EVIDENCE_NAMESPACE,
+        "calibration_evaluation_separation_rule": (
+            CALIBRATION_EVALUATION_SEPARATION_RULE
+        ),
+        "result_sealing_policy": RESULT_SEALING_POLICY,
+    }
+    contract = Generation2DCustodyActivationContract(
+        **values,
+        custody_identity=_identity(values),
+    )
+    verify_custody_activation_contract(
+        contract,
+        researcher_exposure_declaration=researcher_exposure_declaration,
+    )
+    return contract
+
+
+def _verify_custody_shape_and_identity(
+    contract: Generation2DCustodyActivationContract,
+) -> None:
+    if type(contract) is not Generation2DCustodyActivationContract:
+        raise TypeError("custody activation contract has wrong type")
+    expected = {
+        "contract_version": CUSTODY_CONTRACT_VERSION,
+        "scientific_namespace": CUSTODY_SCIENTIFIC_NAMESPACE,
+        "repository_provable_exposure_boundary": (
+            REPOSITORY_PROVABLE_EXPOSURE_BOUNDARY
+        ),
+        "governed_source_family": GOVERNED_SOURCE_FAMILY,
+        "governed_population_definition": GOVERNED_POPULATION_DEFINITION,
+        "pre_cutoff_rejection_rule": PRE_CUTOFF_REJECTION_RULE,
+        "complete_utc_month_eligibility_rule": (
+            COMPLETE_UTC_MONTH_ELIGIBILITY_RULE
+        ),
+        "partial_month_rejection_rule": PARTIAL_MONTH_REJECTION_RULE,
+        "provenance_policy": PROVENANCE_POLICY,
+        "source_identity_policy": SOURCE_IDENTITY_POLICY,
+        "revision_policy": REVISION_POLICY,
+        "access_exposure_ledger_policy": ACCESS_EXPOSURE_LEDGER_POLICY,
+        "accidental_exposure_invalidation_rule": (
+            ACCIDENTAL_EXPOSURE_INVALIDATION_RULE
+        ),
+        "calibration_evaluation_separation_rule": (
+            CALIBRATION_EVALUATION_SEPARATION_RULE
+        ),
+        "result_sealing_policy": RESULT_SEALING_POLICY,
+    }
+    for field_name, expected_value in expected.items():
+        if getattr(contract, field_name) != expected_value:
+            raise ValueError(f"{field_name} mismatch")
+    _require_exact_utc(
+        contract.last_researcher_exposed_timestamp,
+        "last_researcher_exposed_timestamp",
+    )
+    _require_exact_utc(
+        contract.formal_custody_activation_timestamp_utc,
+        "formal_custody_activation_timestamp_utc",
+    )
+    _require_sha256(
+        contract.researcher_exposure_declaration_identity,
+        "researcher_exposure_declaration_identity",
+    )
+    _require_sha256(
+        contract.governed_source_manifest_identity,
+        "governed_source_manifest_identity",
+    )
+    if contract.calibration_evidence_namespace == (
+        contract.evaluation_evidence_namespace
+    ):
+        raise ValueError("calibration and evaluation namespaces must be distinct")
+    if contract.calibration_evidence_namespace != CALIBRATION_EVIDENCE_NAMESPACE:
+        raise ValueError("calibration_evidence_namespace mismatch")
+    if contract.evaluation_evidence_namespace != EVALUATION_EVIDENCE_NAMESPACE:
+        raise ValueError("evaluation_evidence_namespace mismatch")
+    _require_sha256(contract.custody_identity, "custody_identity")
+    if contract.custody_identity != _identity(_preimage(contract, "custody_identity")):
+        raise ValueError("custody identity mismatch")
+
+
+def verify_custody_activation_contract(
+    contract: Generation2DCustodyActivationContract,
+    *,
+    researcher_exposure_declaration: Generation2DResearcherExposureDeclaration,
+) -> None:
+    _verify_custody_shape_and_identity(contract)
+    verify_researcher_exposure_declaration(researcher_exposure_declaration)
+    if contract.researcher_exposure_declaration_identity != (
+        researcher_exposure_declaration.declaration_identity
+    ):
+        raise ValueError("researcher exposure declaration identity mismatch")
+    if contract.last_researcher_exposed_timestamp != (
+        researcher_exposure_declaration.last_manual_exposure_timestamp
+    ):
+        raise ValueError("last researcher exposure timestamp mismatch")
+    if contract.formal_custody_activation_timestamp_utc < (
+        researcher_exposure_declaration.declaration_timestamp_utc
+    ):
+        raise ValueError("custody activation cannot precede declaration")
+
+
+def derive_contract_calibration_eligibility_cutoff(
+    contract: Generation2DCustodyActivationContract,
+) -> datetime:
+    _verify_custody_shape_and_identity(contract)
+    return derive_calibration_eligibility_cutoff(
+        contract.last_researcher_exposed_timestamp,
+        contract.formal_custody_activation_timestamp_utc,
+    )
+
+
+def _next_month_boundary(value: datetime) -> datetime:
+    if value.month == 12:
+        return datetime(value.year + 1, 1, 1, tzinfo=timezone.utc)
+    return datetime(value.year, value.month + 1, 1, tzinfo=timezone.utc)
+
+
+def verify_governed_evidence_window(
+    contract: Generation2DCustodyActivationContract,
+    *,
+    window_start_utc: datetime,
+    window_end_exclusive_utc: datetime,
+    evidence_namespace: str,
+    governed_source_manifest_identity: str,
+    access_logged: bool = True,
+    accidental_exposure_occurred: bool = False,
+    previously_used_evidence_namespaces: tuple[str, ...] = (),
+) -> None:
+    """Verify metadata for one complete governed month without reading evidence."""
+    _verify_custody_shape_and_identity(contract)
+    start = _require_exact_utc(window_start_utc, "window_start_utc")
+    end = _require_exact_utc(
+        window_end_exclusive_utc,
+        "window_end_exclusive_utc",
+    )
+    if accidental_exposure_occurred:
+        raise Generation2DCustodyInvalidated(
+            "accidental exposure invalidated custody; requires new later cutoff"
+        )
+    if type(access_logged) is not bool or not access_logged:
+        raise Generation2DCustodyInvalidated("governed evidence access must be logged")
+    if governed_source_manifest_identity != contract.governed_source_manifest_identity:
+        raise Generation2DCustodyInvalidated("governed source replacement rejected")
+    if evidence_namespace not in (
+        contract.calibration_evidence_namespace,
+        contract.evaluation_evidence_namespace,
+    ):
+        raise Generation2DCustodyInvalidated("unauthorized evidence namespace")
+    if previously_used_evidence_namespaces:
+        if any(
+            namespace
+            not in (
+                contract.calibration_evidence_namespace,
+                contract.evaluation_evidence_namespace,
+            )
+            for namespace in previously_used_evidence_namespaces
+        ):
+            raise Generation2DCustodyInvalidated(
+                "unauthorized prior evidence namespace"
+            )
+        raise Generation2DCustodyInvalidated(
+            "calibration/evaluation evidence reuse rejected"
+        )
+    cutoff = derive_contract_calibration_eligibility_cutoff(contract)
+    if start < cutoff:
+        raise Generation2DCustodyInvalidated("pre-cutoff evidence rejected")
+    if (
+        start.day != 1
+        or start.hour != 0
+        or start.minute != 0
+        or start.second != 0
+        or start.microsecond != 0
+        or end != _next_month_boundary(start)
+    ):
+        raise Generation2DCustodyInvalidated(
+            "evidence window must be exactly one complete UTC month"
+        )
