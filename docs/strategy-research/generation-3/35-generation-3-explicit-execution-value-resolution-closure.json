@@ -1,0 +1,56 @@
+{
+  "all_execution_fields_resolved": false,
+  "blocked_value_substitution_disposition": "REJECT",
+  "closure_status": "CLOSED_FAIL_CLOSED_PENDING_NEW_AUTHORITY",
+  "completion_semantics": "BOTH_FIELDS_DETERMINISTICALLY_ADJUDICATED_BLOCKED_NOT_NUMERICALLY_RESOLVED",
+  "cost_accounting_authority_class": "EXTERNAL_MARKET_MICROSTRUCTURE_AUTHORITY",
+  "cost_accounting_resolution_status": "UNRESOLVED",
+  "direction_dependent_execution_authorized": false,
+  "direction_dependent_execution_resolution": "REQUIRES_RESOLVED_DIRECTION_FIRST",
+  "execution_assignment_authorized": false,
+  "execution_value_resolution_closure_identity": "sha256:df4a12e333181db3a7629c0b368b4049a9e62b0868c040214c67cf6e73b56bdd",
+  "explicit_execution_value_records": [
+    {
+      "execution_field": "position_sizing_magnitude",
+      "missing_authority": "EXPLICIT_EX_ANTE_OWNER_OR_EXTERNAL_CAPITAL_SCALE_POLICY",
+      "resolution_status": "SCIENTIFICALLY_BLOCKED",
+      "selected_value": null,
+      "value_freeze_authorized": false,
+      "value_frozen": false
+    },
+    {
+      "execution_field": "timeout_maximum_holding_horizon",
+      "missing_authority": "GENERATION3_NATIVE_MECHANISTIC_OR_EXTERNAL_TEMPORAL_POLICY",
+      "resolution_status": "SCIENTIFICALLY_BLOCKED",
+      "selected_value": null,
+      "value_freeze_authorized": false,
+      "value_frozen": false
+    }
+  ],
+  "explicit_execution_value_resolution_complete": true,
+  "feature": "GENERATION3_EXPLICIT_EXECUTION_VALUE_RESOLUTION",
+  "further_repository_native_adjudication_available": false,
+  "generation1_timeout_horizon_authoritative_for_g3": false,
+  "generation2_target_risk_fraction_authoritative_for_g3": false,
+  "generation3_execution_authorized": false,
+  "generation3_historical_evaluation": "NOT_AUTHORIZED",
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "historical_evaluation_authorized": false,
+  "historical_outcomes_may_fill_blocked_values": false,
+  "implementation_defaults_may_fill_blocked_values": false,
+  "numerical_values_frozen_by_feature": 0,
+  "parameter_search_may_fill_blocked_values": false,
+  "remaining_unresolved_execution_field_count": 3,
+  "remaining_unresolved_execution_fields": [
+    "position_sizing_magnitude",
+    "timeout_maximum_holding_horizon",
+    "cost_accounting_transaction_cost_authority"
+  ],
+  "schema_version": 1,
+  "source_native_numerical_authority_creation_contract_identity": "sha256:f984826b9769d121250f613880366316cc405693e315747986eb3759b362fa6c",
+  "source_native_scale_authority_adjudication_identity": "sha256:ab6f5928e15d169be71e6bab4871ca595d3c4b9d00e92257fba2c387777950fe",
+  "source_native_temporal_authority_adjudication_identity": "sha256:423ead3057ed15535129ba762ab123efb32a9e9afe384f5fb529ee2d0f5a4f50",
+  "source_numerical_authority_adjudication_identity": "sha256:e7f70264c94f25b3d71471fe7b6646dd696e9da151e86a11b6d0a95282d019bb",
+  "terminal_state": "SCIENTIFICALLY_BLOCKED",
+  "validation_mode": "FAIL_CLOSED"
+}
