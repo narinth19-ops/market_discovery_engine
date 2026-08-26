@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "scientific_namespace": "MDE_GENERATION_2D_FUTURE_XAUUSD_SOURCE_ADMISSION_V1",
+  "provider": "HISTDATA",
+  "instrument": "XAUUSD",
+  "timeframe": "ONE_MINUTE",
+  "path_namespace": "generation_2d/future_xauusd/complete_utc_month/package_manifest.json",
+  "package_manifest_policy": "REQUIRE_CANONICAL_SHA256_PACKAGE_MANIFEST",
+  "source_identity_policy": "REQUIRE_IMMUTABLE_SHA256_SOURCE_MANIFEST",
+  "revision_policy": "REQUIRE_NEW_SOURCE_AND_CUSTODY_IDENTITY",
+  "pre_cutoff_evidence_rule": "REJECT",
+  "complete_utc_month_rule": "COMPLETE_UTC_MONTHS_ONLY",
+  "partial_month_rule": "REJECT",
+  "calibration_evidence_namespace": "GENERATION_2D_P3_CALIBRATION_EVIDENCE_V1",
+  "evaluation_evidence_namespace": "GENERATION_2D_EVALUATION_EVIDENCE_V1",
+  "package_state": "NO_FUTURE_PACKAGES_ADMITTED_AT_ACTIVATION",
+  "admitted_package_identities": [],
+  "authority_identity": "sha256:c6f6056b2a4a17fb50c497b8278ca083a4623bef313beef756d4907b67cf2ed6"
+}

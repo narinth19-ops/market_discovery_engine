@@ -42,6 +42,17 @@ GOVERNED_POPULATION_DEFINITION = (
     "CANONICAL_ELIGIBLE_EXPOSURE_MINUTES_IN_SUPPORTED_COMPLETE_UTC_MONTHS_"
     "AT_OR_AFTER_DERIVED_CUTOFF"
 )
+FUTURE_SOURCE_AUTHORITY_NAMESPACE = (
+    "MDE_GENERATION_2D_FUTURE_XAUUSD_SOURCE_ADMISSION_V1"
+)
+FUTURE_SOURCE_PROVIDER = "HISTDATA"
+FUTURE_SOURCE_INSTRUMENT = "XAUUSD"
+FUTURE_SOURCE_TIMEFRAME = "ONE_MINUTE"
+FUTURE_SOURCE_PATH_NAMESPACE = (
+    "generation_2d/future_xauusd/complete_utc_month/package_manifest.json"
+)
+FUTURE_SOURCE_PACKAGE_STATE = "NO_FUTURE_PACKAGES_ADMITTED_AT_ACTIVATION"
+FUTURE_SOURCE_MANIFEST_POLICY = "REQUIRE_CANONICAL_SHA256_PACKAGE_MANIFEST"
 
 _SHA256_IDENTITY = re.compile(r"sha256:[0-9a-f]{64}\Z")
 
@@ -87,6 +98,27 @@ class Generation2DCustodyActivationContract:
     calibration_evaluation_separation_rule: str
     result_sealing_policy: str
     custody_identity: str
+
+
+@dataclass(frozen=True)
+class Generation2DFutureSourceAdmissionAuthority:
+    schema_version: int
+    scientific_namespace: str
+    provider: str
+    instrument: str
+    timeframe: str
+    path_namespace: str
+    package_manifest_policy: str
+    source_identity_policy: str
+    revision_policy: str
+    pre_cutoff_evidence_rule: str
+    complete_utc_month_rule: str
+    partial_month_rule: str
+    calibration_evidence_namespace: str
+    evaluation_evidence_namespace: str
+    package_state: str
+    admitted_package_identities: tuple[str, ...]
+    authority_identity: str
 
 
 def _require_exact_utc(value: datetime, name: str) -> datetime:
@@ -270,6 +302,126 @@ def load_researcher_exposure_declaration(
     )
     verify_researcher_exposure_declaration(declaration)
     return declaration
+
+
+def materialize_future_source_admission_authority(
+) -> Generation2DFutureSourceAdmissionAuthority:
+    values: dict[str, object] = {
+        "schema_version": 1,
+        "scientific_namespace": FUTURE_SOURCE_AUTHORITY_NAMESPACE,
+        "provider": FUTURE_SOURCE_PROVIDER,
+        "instrument": FUTURE_SOURCE_INSTRUMENT,
+        "timeframe": FUTURE_SOURCE_TIMEFRAME,
+        "path_namespace": FUTURE_SOURCE_PATH_NAMESPACE,
+        "package_manifest_policy": FUTURE_SOURCE_MANIFEST_POLICY,
+        "source_identity_policy": SOURCE_IDENTITY_POLICY,
+        "revision_policy": REVISION_POLICY,
+        "pre_cutoff_evidence_rule": PRE_CUTOFF_REJECTION_RULE,
+        "complete_utc_month_rule": COMPLETE_UTC_MONTH_ELIGIBILITY_RULE,
+        "partial_month_rule": PARTIAL_MONTH_REJECTION_RULE,
+        "calibration_evidence_namespace": CALIBRATION_EVIDENCE_NAMESPACE,
+        "evaluation_evidence_namespace": EVALUATION_EVIDENCE_NAMESPACE,
+        "package_state": FUTURE_SOURCE_PACKAGE_STATE,
+        "admitted_package_identities": (),
+    }
+    authority = Generation2DFutureSourceAdmissionAuthority(
+        **values,
+        authority_identity=_identity(values),
+    )
+    verify_future_source_admission_authority(authority)
+    return authority
+
+
+def verify_future_source_admission_authority(
+    authority: Generation2DFutureSourceAdmissionAuthority,
+) -> None:
+    if type(authority) is not Generation2DFutureSourceAdmissionAuthority:
+        raise TypeError("future source admission authority has wrong type")
+    expected = {
+        "schema_version": 1,
+        "scientific_namespace": FUTURE_SOURCE_AUTHORITY_NAMESPACE,
+        "provider": FUTURE_SOURCE_PROVIDER,
+        "instrument": FUTURE_SOURCE_INSTRUMENT,
+        "timeframe": FUTURE_SOURCE_TIMEFRAME,
+        "path_namespace": FUTURE_SOURCE_PATH_NAMESPACE,
+        "package_manifest_policy": FUTURE_SOURCE_MANIFEST_POLICY,
+        "source_identity_policy": SOURCE_IDENTITY_POLICY,
+        "revision_policy": REVISION_POLICY,
+        "pre_cutoff_evidence_rule": PRE_CUTOFF_REJECTION_RULE,
+        "complete_utc_month_rule": COMPLETE_UTC_MONTH_ELIGIBILITY_RULE,
+        "partial_month_rule": PARTIAL_MONTH_REJECTION_RULE,
+        "package_state": FUTURE_SOURCE_PACKAGE_STATE,
+        "admitted_package_identities": (),
+    }
+    for field_name, expected_value in expected.items():
+        if getattr(authority, field_name) != expected_value:
+            raise ValueError(f"future source {field_name} mismatch")
+    if authority.calibration_evidence_namespace == (
+        authority.evaluation_evidence_namespace
+    ):
+        raise ValueError("future source evidence namespaces must be distinct")
+    if authority.calibration_evidence_namespace != CALIBRATION_EVIDENCE_NAMESPACE:
+        raise ValueError("future source calibration namespace mismatch")
+    if authority.evaluation_evidence_namespace != EVALUATION_EVIDENCE_NAMESPACE:
+        raise ValueError("future source evaluation namespace mismatch")
+    _require_sha256(authority.authority_identity, "authority_identity")
+    if authority.authority_identity != _identity(
+        _preimage(authority, "authority_identity")
+    ):
+        raise ValueError("future source authority identity mismatch")
+
+
+def load_future_source_admission_authority(
+    path: Path,
+) -> Generation2DFutureSourceAdmissionAuthority:
+    if not isinstance(path, Path):
+        raise TypeError("future source authority path must be Path")
+    document = json.loads(path.read_text(encoding="utf-8"))
+    expected_keys = (
+        "schema_version",
+        "scientific_namespace",
+        "provider",
+        "instrument",
+        "timeframe",
+        "path_namespace",
+        "package_manifest_policy",
+        "source_identity_policy",
+        "revision_policy",
+        "pre_cutoff_evidence_rule",
+        "complete_utc_month_rule",
+        "partial_month_rule",
+        "calibration_evidence_namespace",
+        "evaluation_evidence_namespace",
+        "package_state",
+        "admitted_package_identities",
+        "authority_identity",
+    )
+    if type(document) is not dict or tuple(document) != expected_keys:
+        raise ValueError("future source admission authority shape mismatch")
+    package_identities = document["admitted_package_identities"]
+    if type(package_identities) is not list:
+        raise ValueError("admitted_package_identities must be list")
+    authority = Generation2DFutureSourceAdmissionAuthority(
+        schema_version=document["schema_version"],
+        scientific_namespace=document["scientific_namespace"],
+        provider=document["provider"],
+        instrument=document["instrument"],
+        timeframe=document["timeframe"],
+        path_namespace=document["path_namespace"],
+        package_manifest_policy=document["package_manifest_policy"],
+        source_identity_policy=document["source_identity_policy"],
+        revision_policy=document["revision_policy"],
+        pre_cutoff_evidence_rule=document["pre_cutoff_evidence_rule"],
+        complete_utc_month_rule=document["complete_utc_month_rule"],
+        partial_month_rule=document["partial_month_rule"],
+        calibration_evidence_namespace=document["calibration_evidence_namespace"],
+        evaluation_evidence_namespace=document["evaluation_evidence_namespace"],
+        package_state=document["package_state"],
+        admitted_package_identities=tuple(package_identities),
+        authority_identity=document["authority_identity"],
+    )
+    verify_future_source_admission_authority(authority)
+    return authority
 
 
 def materialize_custody_activation_contract(

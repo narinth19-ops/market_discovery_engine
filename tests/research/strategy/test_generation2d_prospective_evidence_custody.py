@@ -15,6 +15,10 @@ SOURCE_IDENTITY = "sha256:" + "a" * 64
 OWNER_DECLARATION_PATH = Path(
     "docs/strategy-research/generation-2d/52-owner-exposure-declaration.json"
 )
+SOURCE_AUTHORITY_PATH = Path(
+    "docs/strategy-research/generation-2d/"
+    "53-future-source-admission-authority.json"
+)
 
 
 def _module():
@@ -175,6 +179,52 @@ def test_declaration_cannot_predate_repository_provable_exposure() -> None:
             ),
             declaration_owner="PROJECT_OWNER",
             declaration_timestamp_utc=DECLARATION_TIME,
+        )
+
+
+def test_future_source_authority_starts_empty_and_identity_bound() -> None:
+    module = _module()
+    authority = module.load_future_source_admission_authority(
+        SOURCE_AUTHORITY_PATH
+    )
+    module.verify_future_source_admission_authority(authority)
+    assert authority.scientific_namespace == (
+        "MDE_GENERATION_2D_FUTURE_XAUUSD_SOURCE_ADMISSION_V1"
+    )
+    assert authority.admitted_package_identities == ()
+    assert authority.package_state == "NO_FUTURE_PACKAGES_ADMITTED_AT_ACTIVATION"
+    assert authority.pre_cutoff_evidence_rule == "REJECT"
+    assert authority.partial_month_rule == "REJECT"
+
+
+def test_future_source_authority_rejects_substitution_and_namespace_reuse() -> None:
+    module = _module()
+    authority = module.load_future_source_admission_authority(
+        SOURCE_AUTHORITY_PATH
+    )
+    with pytest.raises(ValueError, match="provider"):
+        module.verify_future_source_admission_authority(
+            replace(authority, provider="SUBSTITUTED_PROVIDER")
+        )
+    with pytest.raises(ValueError, match="distinct"):
+        module.verify_future_source_admission_authority(
+            replace(
+                authority,
+                evaluation_evidence_namespace=(
+                    authority.calibration_evidence_namespace
+                ),
+            )
+        )
+
+
+def test_future_source_authority_mutation_requires_new_identity() -> None:
+    module = _module()
+    authority = module.load_future_source_admission_authority(
+        SOURCE_AUTHORITY_PATH
+    )
+    with pytest.raises(ValueError, match="package"):
+        module.verify_future_source_admission_authority(
+            replace(authority, admitted_package_identities=("sha256:" + "f" * 64,))
         )
 
 
