@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from dataclasses import FrozenInstanceError, replace
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pytest
 
@@ -11,6 +12,9 @@ REPOSITORY_BOUNDARY = datetime(2026, 6, 26, 16, 58, tzinfo=UTC)
 DECLARATION_TIME = datetime(2026, 8, 27, 3, 0, tzinfo=UTC)
 ACTIVATION_TIME = datetime(2026, 8, 27, 3, 1, tzinfo=UTC)
 SOURCE_IDENTITY = "sha256:" + "a" * 64
+OWNER_DECLARATION_PATH = Path(
+    "docs/strategy-research/generation-2d/52-owner-exposure-declaration.json"
+)
 
 
 def _module():
@@ -107,6 +111,43 @@ def test_declaration_identity_is_stable_and_mutation_is_rejected() -> None:
         module.verify_researcher_exposure_declaration(
             replace(first, declaration_owner="CHANGED")
         )
+
+
+def test_materialized_owner_declaration_binds_exact_owner_authority() -> None:
+    module = _module()
+    declaration = module.load_researcher_exposure_declaration(
+        OWNER_DECLARATION_PATH
+    )
+    module.verify_researcher_exposure_declaration(declaration)
+    assert declaration.last_manual_exposure_timestamp == REPOSITORY_BOUNDARY
+    assert declaration.post_declared_timestamp_exposure_status == (
+        module.NO_LATER_EXPOSURE
+    )
+    assert declaration.unrecorded_external_evidence_status == (
+        module.NO_UNRECORDED_EXTERNAL_EVIDENCE
+    )
+    assert declaration.declaration_authority == "PROJECT_OWNER"
+    assert declaration.project_context == "PERSONAL_SINGLE_OWNER_RESEARCH"
+    assert declaration.declaration_timestamp_utc > REPOSITORY_BOUNDARY
+
+
+def test_declaration_timestamp_does_not_redefine_exposure_boundary() -> None:
+    module = _module()
+    declaration = module.load_researcher_exposure_declaration(
+        OWNER_DECLARATION_PATH
+    )
+    later_declaration = module.materialize_researcher_exposure_declaration(
+        last_manual_exposure_timestamp=REPOSITORY_BOUNDARY,
+        post_declared_timestamp_exposure_status=module.NO_LATER_EXPOSURE,
+        unrecorded_external_evidence_status=(
+            module.NO_UNRECORDED_EXTERNAL_EVIDENCE
+        ),
+        declaration_owner="PROJECT_OWNER",
+        declaration_timestamp_utc=declaration.declaration_timestamp_utc
+        + timedelta(seconds=1),
+    )
+    assert later_declaration.last_manual_exposure_timestamp == REPOSITORY_BOUNDARY
+    assert later_declaration.declaration_identity != declaration.declaration_identity
 
 
 def test_declaration_rejects_unresolved_or_positive_later_exposure() -> None:

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "last_manual_exposure_timestamp": "2026-06-26T16:58:00.000000Z",
+  "post_declared_timestamp_exposure_status": "NO_LATER_EXPOSURE",
+  "unrecorded_external_evidence_status": "NO_UNRECORDED_EXTERNAL_EVIDENCE",
+  "declaration_owner": "PROJECT_OWNER",
+  "declaration_authority": "PROJECT_OWNER",
+  "project_context": "PERSONAL_SINGLE_OWNER_RESEARCH",
+  "declaration_timestamp_utc": "2026-08-26T12:22:54.057337Z",
+  "declaration_identity": "sha256:e255fe5fe0d331cbc6babbe4c15855411cc9f4be672d29d9658d68bcd4cc7a30"
+}

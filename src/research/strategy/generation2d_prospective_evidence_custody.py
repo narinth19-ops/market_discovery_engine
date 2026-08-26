@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from hashlib import sha256
 import json
+from pathlib import Path
 import re
 from typing import Mapping
 
@@ -20,6 +21,8 @@ REPOSITORY_PROVABLE_EXPOSURE_BOUNDARY = datetime(
 
 NO_LATER_EXPOSURE = "NO_LATER_EXPOSURE"
 NO_UNRECORDED_EXTERNAL_EVIDENCE = "NO_UNRECORDED_EXTERNAL_EVIDENCE"
+DECLARATION_AUTHORITY = "PROJECT_OWNER"
+PROJECT_CONTEXT = "PERSONAL_SINGLE_OWNER_RESEARCH"
 PRE_CUTOFF_REJECTION_RULE = "REJECT"
 COMPLETE_UTC_MONTH_ELIGIBILITY_RULE = "COMPLETE_UTC_MONTHS_ONLY"
 PARTIAL_MONTH_REJECTION_RULE = "REJECT"
@@ -54,6 +57,8 @@ class Generation2DResearcherExposureDeclaration:
     post_declared_timestamp_exposure_status: str
     unrecorded_external_evidence_status: str
     declaration_owner: str
+    declaration_authority: str
+    project_context: str
     declaration_timestamp_utc: datetime
     declaration_identity: str
 
@@ -161,6 +166,8 @@ def materialize_researcher_exposure_declaration(
         ),
         "unrecorded_external_evidence_status": unrecorded_external_evidence_status,
         "declaration_owner": declaration_owner,
+        "declaration_authority": DECLARATION_AUTHORITY,
+        "project_context": PROJECT_CONTEXT,
         "declaration_timestamp_utc": declaration_timestamp_utc,
     }
     declaration = Generation2DResearcherExposureDeclaration(
@@ -200,11 +207,69 @@ def verify_researcher_exposure_declaration(
         declaration.declaration_owner.strip()
     ):
         raise ValueError("declaration_owner must be non-empty")
+    if declaration.declaration_authority != DECLARATION_AUTHORITY:
+        raise ValueError("declaration_authority mismatch")
+    if declaration.project_context != PROJECT_CONTEXT:
+        raise ValueError("project_context mismatch")
     _require_sha256(declaration.declaration_identity, "declaration_identity")
     if declaration.declaration_identity != _identity(
         _preimage(declaration, "declaration_identity")
     ):
         raise ValueError("declaration identity mismatch")
+
+
+def _parse_utc_timestamp(value: object, name: str) -> datetime:
+    if type(value) is not str or not value.endswith("Z"):
+        raise ValueError(f"{name} must be canonical UTC timestamp")
+    try:
+        parsed = datetime.fromisoformat(value.removesuffix("Z") + "+00:00")
+    except ValueError as exc:
+        raise ValueError(f"{name} must be canonical UTC timestamp") from exc
+    return _require_exact_utc(parsed, name)
+
+
+def load_researcher_exposure_declaration(
+    path: Path,
+) -> Generation2DResearcherExposureDeclaration:
+    if not isinstance(path, Path):
+        raise TypeError("declaration path must be Path")
+    document = json.loads(path.read_text(encoding="utf-8"))
+    expected_keys = (
+        "schema_version",
+        "last_manual_exposure_timestamp",
+        "post_declared_timestamp_exposure_status",
+        "unrecorded_external_evidence_status",
+        "declaration_owner",
+        "declaration_authority",
+        "project_context",
+        "declaration_timestamp_utc",
+        "declaration_identity",
+    )
+    if type(document) is not dict or tuple(document) != expected_keys:
+        raise ValueError("researcher exposure declaration shape mismatch")
+    declaration = Generation2DResearcherExposureDeclaration(
+        schema_version=document["schema_version"],
+        last_manual_exposure_timestamp=_parse_utc_timestamp(
+            document["last_manual_exposure_timestamp"],
+            "last_manual_exposure_timestamp",
+        ),
+        post_declared_timestamp_exposure_status=document[
+            "post_declared_timestamp_exposure_status"
+        ],
+        unrecorded_external_evidence_status=document[
+            "unrecorded_external_evidence_status"
+        ],
+        declaration_owner=document["declaration_owner"],
+        declaration_authority=document["declaration_authority"],
+        project_context=document["project_context"],
+        declaration_timestamp_utc=_parse_utc_timestamp(
+            document["declaration_timestamp_utc"],
+            "declaration_timestamp_utc",
+        ),
+        declaration_identity=document["declaration_identity"],
+    )
+    verify_researcher_exposure_declaration(declaration)
+    return declaration
 
 
 def materialize_custody_activation_contract(
