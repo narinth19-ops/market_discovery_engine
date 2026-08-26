@@ -1,0 +1,74 @@
+{
+  "execution_assignment_authorized": false,
+  "execution_value_freeze_authorized": false,
+  "execution_values_assigned": false,
+  "frozen_execution_value_count": 0,
+  "generation1_strategy_outcomes_used": false,
+  "generation3_historical_evaluation": "NOT_AUTHORIZED",
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "historical_evaluation_authorized": false,
+  "historical_outcome_evidence_used": false,
+  "non_unique_execution_choice_field_count": 6,
+  "non_unique_execution_choices_governed_by_this_rule": false,
+  "parameter_search_used": false,
+  "records": [
+    {
+      "execution_field": "decision_timestamp",
+      "execution_value_frozen": false,
+      "multiple_resolution_rules_allowed": false,
+      "resolution_rule": "Resolve the decision timestamp as the timestamp of the completed canonical observation bar on which every frozen Generation-3 predicate is fully observable; no earlier timestamp and no post-observation timestamp may be substituted.",
+      "resolution_rule_cardinality": 1,
+      "resolved_execution_value": null,
+      "rule_properties": [
+        "DETERMINISTIC",
+        "RESULT_FREE",
+        "NO_PARAMETER_SEARCH",
+        "NO_IMPLEMENTATION_DEFAULT_INHERITANCE",
+        "NO_PRIOR_GENERATION_EXECUTION_INHERITANCE",
+        "FAIL_CLOSED_IF_AMBIGUOUS"
+      ],
+      "structural_rationale_class": "OBSERVABILITY_BOUNDARY"
+    },
+    {
+      "execution_field": "deterministic_timestamp_ordering",
+      "execution_value_frozen": false,
+      "multiple_resolution_rules_allowed": false,
+      "resolution_rule": "Resolve timestamp ordering as strict ascending canonical chronology using the canonical source timestamp as the sole ordering key; duplicate, decreasing, ambiguous, or noncanonical timestamps fail closed rather than receiving discretionary tie-breaking.",
+      "resolution_rule_cardinality": 1,
+      "resolved_execution_value": null,
+      "rule_properties": [
+        "DETERMINISTIC",
+        "RESULT_FREE",
+        "NO_PARAMETER_SEARCH",
+        "NO_IMPLEMENTATION_DEFAULT_INHERITANCE",
+        "NO_PRIOR_GENERATION_EXECUTION_INHERITANCE",
+        "FAIL_CLOSED_IF_AMBIGUOUS"
+      ],
+      "structural_rationale_class": "CANONICAL_CHRONOLOGY"
+    },
+    {
+      "execution_field": "missing_price_failure_behavior",
+      "execution_value_frozen": false,
+      "multiple_resolution_rules_allowed": false,
+      "resolution_rule": "Resolve missing required execution-price behavior as fail closed: an event requiring an unavailable, non-finite, noncanonical, or otherwise invalid required price is excluded with an explicit reason and no substitute, interpolation, carry-forward, fallback, or inferred execution price is permitted.",
+      "resolution_rule_cardinality": 1,
+      "resolved_execution_value": null,
+      "rule_properties": [
+        "DETERMINISTIC",
+        "RESULT_FREE",
+        "NO_PARAMETER_SEARCH",
+        "NO_IMPLEMENTATION_DEFAULT_INHERITANCE",
+        "NO_PRIOR_GENERATION_EXECUTION_INHERITANCE",
+        "FAIL_CLOSED_IF_AMBIGUOUS"
+      ],
+      "structural_rationale_class": "FAIL_CLOSED_DATA_INTEGRITY"
+    }
+  ],
+  "resolution_rule_identity": "sha256:2b455ff5bd6c7774093d15922aa82b68ea0115e0b6ab761c2e5751b6d46d0385",
+  "rule_status": "FROZEN",
+  "schema_version": 1,
+  "source_structural_authority_identity": "sha256:e438201a1df43198b12e8deae6122871eac06ca4e7169627d332ea95dccea865",
+  "source_structural_authority_path": "docs/strategy-research/generation-3/16-generation-3-structural-execution-authority.json",
+  "structurally_established_field_count": 3,
+  "validation_mode": "FAIL_CLOSED"
+}
