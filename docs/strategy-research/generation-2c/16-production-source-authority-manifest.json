@@ -17,7 +17,7 @@
     },
     {
       "path": "src/research/strategy/generation2c_portfolio_feasibility_evaluator.py",
-      "sha256": "dd72297e0d58534ad898b688315a22be460cfc42ef454f56afdd647109817197"
+      "sha256": "4660d35099ce72904ecda94240bc69ece70d72a8bec39d0cdd1f04c582aad3a7"
     },
     {
       "path": "src/research/strategy/generation2c_portfolio_feasibility_result.py",
@@ -28,5 +28,5 @@
       "sha256": "0fe119bbb7c8a33e995f63094639943a587db8907e48b519a2ca428c0899dd99"
     }
   ],
-  "authority_identity": "sha256:04193a5e6597ddbf8b40831533686d797a523774094803697d60a321d613ff4e"
+  "authority_identity": "sha256:53da07d8663d6e05a62e442e4e5388b4c349ff9883e4b3e922eceb9ff1e75b98"
 }

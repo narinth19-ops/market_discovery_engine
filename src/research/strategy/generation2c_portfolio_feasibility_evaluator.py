@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal
@@ -114,40 +115,88 @@ def aggregate_concurrent_exposure(
     if not trades:
         return exposure
 
-    minutes = build_exposure_minutes(trades)
+    events: dict[datetime, tuple[list[int], list[int]]] = {}
+    trade_values: list[tuple[str, Decimal]] = []
 
-    for minute in sorted(minutes):
-        active = tuple(
-            trade
-            for trade in trades
-            if trade.entry_timestamp <= minute <= trade.exit_timestamp
+    for trade_index, trade in enumerate(trades):
+        trade_values.append(
+            (trade.strategy_id, trade.position_multiplier)
         )
 
-        strategy_ids = {
-            trade.strategy_id
-            for trade in active
-        }
+        entry_events = events.setdefault(
+            trade.entry_timestamp,
+            ([], []),
+        )
+        entry_events[0].append(trade_index)
 
+        exit_events = events.setdefault(
+            trade.exit_timestamp,
+            ([], []),
+        )
+        exit_events[1].append(trade_index)
+
+    active_trade_indexes: set[int] = set()
+    active_strategy_counts: dict[str, int] = defaultdict(int)
+    ordered_event_minutes = sorted(events)
+
+    def build_minute_result() -> ExposureMinuteResult:
+        ordered_active_values = tuple(
+            trade_values[trade_index]
+            for trade_index in sorted(active_trade_indexes)
+        )
         multipliers = tuple(
-            trade.position_multiplier
-            for trade in active
+            multiplier
+            for _, multiplier in ordered_active_values
+        )
+        active_strategy_ids = tuple(
+            sorted(active_strategy_counts)
         )
 
-        exposure[minute] = ExposureMinuteResult(
-            active_trade_count=len(active),
-            active_strategy_count=len(strategy_ids),
+        return ExposureMinuteResult(
+            active_trade_count=len(ordered_active_values),
+            active_strategy_count=len(active_strategy_ids),
             summed_position_multiplier=sum(
                 multipliers,
                 Decimal(0),
             ),
-            maximum_position_multiplier=max(
-                multipliers,
-                default=Decimal(0),
-            ),
-            active_strategy_ids=tuple(
-                sorted(strategy_ids)
-            ),
+            maximum_position_multiplier=max(multipliers),
+            active_strategy_ids=active_strategy_ids,
         )
+
+    for event_index, event_minute in enumerate(
+        ordered_event_minutes
+    ):
+        entry_indexes, exit_indexes = events[event_minute]
+
+        for trade_index in entry_indexes:
+            strategy_id, multiplier = trade_values[trade_index]
+            active_trade_indexes.add(trade_index)
+            active_strategy_counts[strategy_id] += 1
+
+        exposure[event_minute] = build_minute_result()
+
+        for trade_index in exit_indexes:
+            strategy_id, _ = trade_values[trade_index]
+            active_trade_indexes.remove(trade_index)
+            active_strategy_counts[strategy_id] -= 1
+
+            if active_strategy_counts[strategy_id] == 0:
+                del active_strategy_counts[strategy_id]
+
+        if event_index + 1 == len(ordered_event_minutes):
+            continue
+
+        next_event_minute = ordered_event_minutes[event_index + 1]
+        minute = event_minute + timedelta(minutes=1)
+
+        if not active_trade_indexes:
+            continue
+
+        interval_result = build_minute_result()
+
+        while minute < next_event_minute:
+            exposure[minute] = interval_result
+            minute += timedelta(minutes=1)
 
     return exposure
 

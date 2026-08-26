@@ -22,7 +22,7 @@ PRODUCTION_OUTPUT = Path(
 )
 
 CURRENT_AUTHORITY_IDENTITY = (
-    "sha256:602b6b528bc5998de379025adc9c20226af2a4c56342099662620219c1eeda43"
+    "sha256:04193a5e6597ddbf8b40831533686d797a523774094803697d60a321d613ff4e"
 )
 
 CURRENT_INVOCATION_SHA256 = (
@@ -34,13 +34,20 @@ UNCHANGED_SOURCE_SHA256 = {
         "85608ba0badb4c6bd68f50e219074b5fa2344ba8b0499eef4445458d6139b7ec",
     "src/research/strategy/generation2c_portfolio_feasibility_runner.py":
         "1b0eb74a7fc304d75bd9fb3c021803638d918580cf41e188a121945a432d4173",
-    "src/research/strategy/generation2c_portfolio_feasibility_evaluator.py":
-        "dd72297e0d58534ad898b688315a22be460cfc42ef454f56afdd647109817197",
     "src/research/strategy/generation2c_portfolio_feasibility_result.py":
         "a2d7edcfbdd7ad6aa4357cf2257b6b934fa06faaf7cb39af54bfce71de0c05ff",
     "src/research/strategy/generation2c_portfolio_feasibility_publication.py":
         "0fe119bbb7c8a33e995f63094639943a587db8907e48b519a2ca428c0899dd99",
 }
+
+REVISED_EVALUATOR_PATH = (
+    "src/research/strategy/"
+    "generation2c_portfolio_feasibility_evaluator.py"
+)
+
+SUPERSEDED_EVALUATOR_SHA256 = (
+    "dd72297e0d58534ad898b688315a22be460cfc42ef454f56afdd647109817197"
+)
 
 
 def _module():
@@ -92,18 +99,31 @@ def test_revised_manifest_tracks_exact_runtime_bound_invocation_bytes() -> None:
     assert invocation_row["sha256"] != CURRENT_INVOCATION_SHA256
 
 
-def test_revised_manifest_preserves_other_five_source_authorities() -> None:
+def test_revised_manifest_changes_only_evaluator_authority() -> None:
     document = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
 
     observed = {
         row["path"]: row["sha256"]
         for row in document["authorized_sources"][1:]
+        if row["path"] != REVISED_EVALUATOR_PATH
     }
 
     assert observed == UNCHANGED_SOURCE_SHA256
 
     for path, expected in UNCHANGED_SOURCE_SHA256.items():
         assert sha256(Path(path).read_bytes()).hexdigest() == expected
+
+    evaluator_row = next(
+        row
+        for row in document["authorized_sources"]
+        if row["path"] == REVISED_EVALUATOR_PATH
+    )
+    expected = sha256(
+        Path(REVISED_EVALUATOR_PATH).read_bytes()
+    ).hexdigest()
+
+    assert evaluator_row["sha256"] == expected
+    assert expected != SUPERSEDED_EVALUATOR_SHA256
 
 
 def test_revised_manifest_identity_is_canonical_and_changed() -> None:

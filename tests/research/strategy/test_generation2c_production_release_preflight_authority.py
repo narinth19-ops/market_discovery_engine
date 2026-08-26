@@ -9,8 +9,8 @@ import pytest
 
 BRANCH = "feature/interaction-discovery"
 EXTERNAL_SOURCE_AUTHORITY_IDENTITY = (
-    "sha256:04193a5e6597ddbf8b40831533686d797"
-    "a523774094803697d60a321d613ff4e"
+    "sha256:53da07d8663d6e05a62e442e4e5388b4c"
+    "349ff9883e4b3e922eceb9ff1e75b98"
 )
 G2B_SIZING_REPLAY_AUTHORITY_IDENTITY = (
     "sha256:5295da97f54d18f8d9fdc648d6bfcc57"

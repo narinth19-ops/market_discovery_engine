@@ -33,7 +33,7 @@ AUTHORIZED_SOURCE_SHA256 = {
     Path(
         "src/research/strategy/"
         "generation2c_portfolio_feasibility_evaluator.py"
-    ): "dd72297e0d58534ad898b688315a22be460cfc42ef454f56afdd647109817197",
+    ): "4660d35099ce72904ecda94240bc69ece70d72a8bec39d0cdd1f04c582aad3a7",
     Path(
         "src/research/strategy/"
         "generation2c_portfolio_feasibility_result.py"
