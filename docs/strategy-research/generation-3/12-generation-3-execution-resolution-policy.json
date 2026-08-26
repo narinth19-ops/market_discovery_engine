@@ -1,0 +1,151 @@
+{
+  "all_12_fields_must_resolve_before_execution": true,
+  "allowed_authority_classes": [
+    "DATA_AVAILABILITY_CONSTRAINT",
+    "EXECUTION_FEASIBILITY_CONSTRAINT",
+    "EXPLICIT_NEW_G3_PREREGISTRATION_CHOICE",
+    "EXTERNAL_MARKET_MICROSTRUCTURE_AUTHORITY",
+    "MECHANISTIC_MARKET_SEMANTICS",
+    "RESEARCH_INTEGRITY_CONSTRAINT"
+  ],
+  "execution_assignment_authorized": false,
+  "generation1_strategy_outcomes_used": false,
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "historical_evaluation_authorized": false,
+  "historical_outcome_evidence_used": false,
+  "prohibited_authority_classes": [
+    "GENERATION_1_EXECUTION_PRECEDENT",
+    "GENERATION_2_EXECUTION_PRECEDENT",
+    "HISTORICAL_OUTCOME_EVIDENCE",
+    "IMPLEMENTATION_DEFAULT",
+    "PARAMETER_SEARCH",
+    "PNL_COMPARISON"
+  ],
+  "records": [
+    {
+      "execution_authorized": false,
+      "execution_field": "cost_accounting",
+      "multiple_competing_authorities_allowed": false,
+      "post_evaluation_resolution_allowed": false,
+      "required_authority_cardinality": 1,
+      "resolution_status": "UNRESOLVED",
+      "selected_authority_class": null,
+      "selected_value": null
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "decision_timestamp",
+      "multiple_competing_authorities_allowed": false,
+      "post_evaluation_resolution_allowed": false,
+      "required_authority_cardinality": 1,
+      "resolution_status": "UNRESOLVED",
+      "selected_authority_class": null,
+      "selected_value": null
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "deterministic_timestamp_ordering",
+      "multiple_competing_authorities_allowed": false,
+      "post_evaluation_resolution_allowed": false,
+      "required_authority_cardinality": 1,
+      "resolution_status": "UNRESOLVED",
+      "selected_authority_class": null,
+      "selected_value": null
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "entry_price",
+      "multiple_competing_authorities_allowed": false,
+      "post_evaluation_resolution_allowed": false,
+      "required_authority_cardinality": 1,
+      "resolution_status": "UNRESOLVED",
+      "selected_authority_class": null,
+      "selected_value": null
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "entry_timestamp",
+      "multiple_competing_authorities_allowed": false,
+      "post_evaluation_resolution_allowed": false,
+      "required_authority_cardinality": 1,
+      "resolution_status": "UNRESOLVED",
+      "selected_authority_class": null,
+      "selected_value": null
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "missing_price_failure_behavior",
+      "multiple_competing_authorities_allowed": false,
+      "post_evaluation_resolution_allowed": false,
+      "required_authority_cardinality": 1,
+      "resolution_status": "UNRESOLVED",
+      "selected_authority_class": null,
+      "selected_value": null
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "overlap_policy",
+      "multiple_competing_authorities_allowed": false,
+      "post_evaluation_resolution_allowed": false,
+      "required_authority_cardinality": 1,
+      "resolution_status": "UNRESOLVED",
+      "selected_authority_class": null,
+      "selected_value": null
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "position_sizing_magnitude",
+      "multiple_competing_authorities_allowed": false,
+      "post_evaluation_resolution_allowed": false,
+      "required_authority_cardinality": 1,
+      "resolution_status": "UNRESOLVED",
+      "selected_authority_class": null,
+      "selected_value": null
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "repeated_signal_policy",
+      "multiple_competing_authorities_allowed": false,
+      "post_evaluation_resolution_allowed": false,
+      "required_authority_cardinality": 1,
+      "resolution_status": "UNRESOLVED",
+      "selected_authority_class": null,
+      "selected_value": null
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "same_bar_barrier_ordering",
+      "multiple_competing_authorities_allowed": false,
+      "post_evaluation_resolution_allowed": false,
+      "required_authority_cardinality": 1,
+      "resolution_status": "UNRESOLVED",
+      "selected_authority_class": null,
+      "selected_value": null
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "simultaneous_event_ownership",
+      "multiple_competing_authorities_allowed": false,
+      "post_evaluation_resolution_allowed": false,
+      "required_authority_cardinality": 1,
+      "resolution_status": "UNRESOLVED",
+      "selected_authority_class": null,
+      "selected_value": null
+    },
+    {
+      "execution_authorized": false,
+      "execution_field": "timeout_maximum_holding_horizon",
+      "multiple_competing_authorities_allowed": false,
+      "post_evaluation_resolution_allowed": false,
+      "required_authority_cardinality": 1,
+      "resolution_status": "UNRESOLVED",
+      "selected_authority_class": null,
+      "selected_value": null
+    }
+  ],
+  "resolution_policy_identity": "sha256:0a6ad21674bd06af810a2acf1b184b8f3e724224fb1447fb2b3c00c1ec9cb879",
+  "resolution_status": "POLICY_FROZEN_VALUES_UNASSIGNED",
+  "schema_version": 1,
+  "source_preregistration_design_identity": "sha256:1505c273b459319067bf1bc79398cf659b8c7f8503741f19e9c65fc1e2c36323",
+  "unresolved_field_behavior": "FAIL_CLOSED"
+}
