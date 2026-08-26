@@ -53,6 +53,17 @@ FUTURE_SOURCE_PATH_NAMESPACE = (
 )
 FUTURE_SOURCE_PACKAGE_STATE = "NO_FUTURE_PACKAGES_ADMITTED_AT_ACTIVATION"
 FUTURE_SOURCE_MANIFEST_POLICY = "REQUIRE_CANONICAL_SHA256_PACKAGE_MANIFEST"
+PROSPECTIVE_CLOCK_STATUS = "STARTED"
+P3_CALIBRATION_EXECUTION_STATUS = "NOT_AUTHORIZED"
+GENERATION_2D_EVALUATION_STATUS = "NOT_AUTHORIZED"
+GENERATION_2D_CONFIRMATION_CLAIM = "NONE"
+GENERATION_2D_MAIN_DEVELOPMENT_STATUS = (
+    "PAUSED_FOR_PROSPECTIVE_EVIDENCE_ACCUMULATION"
+)
+NEXT_PRIMARY_PROJECT_MILESTONE = "STRATEGY_RESEARCH"
+CUTOFF_DERIVATION_RULE = (
+    "FIRST_UTC_MONTH_BOUNDARY_STRICTLY_AFTER_MAX_EXPOSURE_AND_ACTIVATION"
+)
 
 _SHA256_IDENTITY = re.compile(r"sha256:[0-9a-f]{64}\Z")
 
@@ -119,6 +130,33 @@ class Generation2DFutureSourceAdmissionAuthority:
     package_state: str
     admitted_package_identities: tuple[str, ...]
     authority_identity: str
+
+
+@dataclass(frozen=True)
+class Generation2DProspectiveClockCheckpoint:
+    schema_version: int
+    prospective_clock_status: str
+    owner_exposure_declaration_identity: str
+    custody_activation_identity: str
+    governed_source_authority_identity: str
+    governed_source_authority_namespace: str
+    last_manual_exposure_timestamp: datetime
+    custody_activation_timestamp_utc: datetime
+    calibration_eligibility_cutoff: datetime
+    cutoff_derivation_rule: str
+    calibration_evidence_namespace: str
+    evaluation_evidence_namespace: str
+    admitted_evidence_identities: tuple[str, ...]
+    future_observations_inspected_at_activation: bool
+    p3_calibration_execution: str
+    p3_calibration_executed: bool
+    generation_2d_evaluation: str
+    generation_2d_evaluation_executed: bool
+    generation_2d_confirmation_claim: str
+    primary_d1_required_supported_complete_utc_months: int
+    generation_2d_main_development: str
+    next_primary_project_milestone: str
+    checkpoint_identity: str
 
 
 def _require_exact_utc(value: datetime, name: str) -> datetime:
@@ -568,6 +606,212 @@ def verify_custody_activation_contract(
         researcher_exposure_declaration.declaration_timestamp_utc
     ):
         raise ValueError("custody activation cannot precede declaration")
+
+
+def load_custody_activation_contract(
+    path: Path,
+    *,
+    researcher_exposure_declaration: Generation2DResearcherExposureDeclaration,
+) -> Generation2DCustodyActivationContract:
+    if not isinstance(path, Path):
+        raise TypeError("custody activation path must be Path")
+    document = json.loads(path.read_text(encoding="utf-8"))
+    expected_keys = tuple(Generation2DCustodyActivationContract.__dataclass_fields__)
+    if type(document) is not dict or tuple(document) != expected_keys:
+        raise ValueError("custody activation contract shape mismatch")
+    timestamp_fields = (
+        "repository_provable_exposure_boundary",
+        "last_researcher_exposed_timestamp",
+        "formal_custody_activation_timestamp_utc",
+    )
+    for field_name in timestamp_fields:
+        document[field_name] = _parse_utc_timestamp(
+            document[field_name], field_name
+        )
+    contract = Generation2DCustodyActivationContract(**document)
+    verify_custody_activation_contract(
+        contract,
+        researcher_exposure_declaration=researcher_exposure_declaration,
+    )
+    return contract
+
+
+def materialize_prospective_clock_checkpoint(
+    *,
+    researcher_exposure_declaration: Generation2DResearcherExposureDeclaration,
+    future_source_authority: Generation2DFutureSourceAdmissionAuthority,
+    custody_activation_contract: Generation2DCustodyActivationContract,
+) -> Generation2DProspectiveClockCheckpoint:
+    verify_researcher_exposure_declaration(researcher_exposure_declaration)
+    verify_future_source_admission_authority(future_source_authority)
+    verify_custody_activation_contract(
+        custody_activation_contract,
+        researcher_exposure_declaration=researcher_exposure_declaration,
+    )
+    if custody_activation_contract.governed_source_manifest_identity != (
+        future_source_authority.authority_identity
+    ):
+        raise ValueError("custody governed source authority identity mismatch")
+    cutoff = derive_contract_calibration_eligibility_cutoff(
+        custody_activation_contract
+    )
+    values: dict[str, object] = {
+        "schema_version": 1,
+        "prospective_clock_status": PROSPECTIVE_CLOCK_STATUS,
+        "owner_exposure_declaration_identity": (
+            researcher_exposure_declaration.declaration_identity
+        ),
+        "custody_activation_identity": custody_activation_contract.custody_identity,
+        "governed_source_authority_identity": (
+            future_source_authority.authority_identity
+        ),
+        "governed_source_authority_namespace": (
+            future_source_authority.scientific_namespace
+        ),
+        "last_manual_exposure_timestamp": (
+            researcher_exposure_declaration.last_manual_exposure_timestamp
+        ),
+        "custody_activation_timestamp_utc": (
+            custody_activation_contract.formal_custody_activation_timestamp_utc
+        ),
+        "calibration_eligibility_cutoff": cutoff,
+        "cutoff_derivation_rule": CUTOFF_DERIVATION_RULE,
+        "calibration_evidence_namespace": CALIBRATION_EVIDENCE_NAMESPACE,
+        "evaluation_evidence_namespace": EVALUATION_EVIDENCE_NAMESPACE,
+        "admitted_evidence_identities": (),
+        "future_observations_inspected_at_activation": False,
+        "p3_calibration_execution": P3_CALIBRATION_EXECUTION_STATUS,
+        "p3_calibration_executed": False,
+        "generation_2d_evaluation": GENERATION_2D_EVALUATION_STATUS,
+        "generation_2d_evaluation_executed": False,
+        "generation_2d_confirmation_claim": GENERATION_2D_CONFIRMATION_CLAIM,
+        "primary_d1_required_supported_complete_utc_months": 36,
+        "generation_2d_main_development": (
+            GENERATION_2D_MAIN_DEVELOPMENT_STATUS
+        ),
+        "next_primary_project_milestone": NEXT_PRIMARY_PROJECT_MILESTONE,
+    }
+    checkpoint = Generation2DProspectiveClockCheckpoint(
+        **values,
+        checkpoint_identity=_identity(values),
+    )
+    verify_prospective_clock_checkpoint(
+        checkpoint,
+        researcher_exposure_declaration=researcher_exposure_declaration,
+        future_source_authority=future_source_authority,
+        custody_activation_contract=custody_activation_contract,
+    )
+    return checkpoint
+
+
+def verify_prospective_clock_checkpoint(
+    checkpoint: Generation2DProspectiveClockCheckpoint,
+    *,
+    researcher_exposure_declaration: Generation2DResearcherExposureDeclaration,
+    future_source_authority: Generation2DFutureSourceAdmissionAuthority,
+    custody_activation_contract: Generation2DCustodyActivationContract,
+) -> None:
+    if type(checkpoint) is not Generation2DProspectiveClockCheckpoint:
+        raise TypeError("prospective clock checkpoint has wrong type")
+    verify_researcher_exposure_declaration(researcher_exposure_declaration)
+    verify_future_source_admission_authority(future_source_authority)
+    verify_custody_activation_contract(
+        custody_activation_contract,
+        researcher_exposure_declaration=researcher_exposure_declaration,
+    )
+    expected = {
+        "schema_version": 1,
+        "prospective_clock_status": PROSPECTIVE_CLOCK_STATUS,
+        "owner_exposure_declaration_identity": (
+            researcher_exposure_declaration.declaration_identity
+        ),
+        "custody_activation_identity": custody_activation_contract.custody_identity,
+        "governed_source_authority_identity": (
+            future_source_authority.authority_identity
+        ),
+        "governed_source_authority_namespace": (
+            future_source_authority.scientific_namespace
+        ),
+        "last_manual_exposure_timestamp": (
+            researcher_exposure_declaration.last_manual_exposure_timestamp
+        ),
+        "custody_activation_timestamp_utc": (
+            custody_activation_contract.formal_custody_activation_timestamp_utc
+        ),
+        "calibration_eligibility_cutoff": (
+            derive_contract_calibration_eligibility_cutoff(
+                custody_activation_contract
+            )
+        ),
+        "cutoff_derivation_rule": CUTOFF_DERIVATION_RULE,
+        "calibration_evidence_namespace": CALIBRATION_EVIDENCE_NAMESPACE,
+        "evaluation_evidence_namespace": EVALUATION_EVIDENCE_NAMESPACE,
+        "admitted_evidence_identities": (),
+        "future_observations_inspected_at_activation": False,
+        "p3_calibration_execution": P3_CALIBRATION_EXECUTION_STATUS,
+        "p3_calibration_executed": False,
+        "generation_2d_evaluation": GENERATION_2D_EVALUATION_STATUS,
+        "generation_2d_evaluation_executed": False,
+        "generation_2d_confirmation_claim": GENERATION_2D_CONFIRMATION_CLAIM,
+        "primary_d1_required_supported_complete_utc_months": 36,
+        "generation_2d_main_development": (
+            GENERATION_2D_MAIN_DEVELOPMENT_STATUS
+        ),
+        "next_primary_project_milestone": NEXT_PRIMARY_PROJECT_MILESTONE,
+    }
+    if checkpoint.calibration_evidence_namespace == (
+        checkpoint.evaluation_evidence_namespace
+    ):
+        raise ValueError("clock evidence namespaces must be distinct")
+    for field_name, expected_value in expected.items():
+        if getattr(checkpoint, field_name) != expected_value:
+            raise ValueError(f"prospective clock {field_name} mismatch")
+    cutoff = _require_exact_utc(
+        checkpoint.calibration_eligibility_cutoff,
+        "calibration_eligibility_cutoff",
+    )
+    if cutoff <= checkpoint.last_manual_exposure_timestamp:
+        raise ValueError("cutoff must be after last manual exposure")
+    if cutoff <= checkpoint.custody_activation_timestamp_utc:
+        raise ValueError("cutoff must be after custody activation")
+    if (
+        cutoff.day != 1
+        or cutoff.hour != 0
+        or cutoff.minute != 0
+        or cutoff.second != 0
+        or cutoff.microsecond != 0
+    ):
+        raise ValueError("cutoff must be UTC calendar-month boundary")
+    _require_sha256(checkpoint.checkpoint_identity, "checkpoint_identity")
+    if checkpoint.checkpoint_identity != _identity(
+        _preimage(checkpoint, "checkpoint_identity")
+    ):
+        raise ValueError("prospective clock checkpoint identity mismatch")
+
+
+def load_prospective_clock_checkpoint(
+    path: Path,
+) -> Generation2DProspectiveClockCheckpoint:
+    if not isinstance(path, Path):
+        raise TypeError("prospective clock checkpoint path must be Path")
+    document = json.loads(path.read_text(encoding="utf-8"))
+    expected_keys = tuple(Generation2DProspectiveClockCheckpoint.__dataclass_fields__)
+    if type(document) is not dict or tuple(document) != expected_keys:
+        raise ValueError("prospective clock checkpoint shape mismatch")
+    timestamp_fields = (
+        "last_manual_exposure_timestamp",
+        "custody_activation_timestamp_utc",
+        "calibration_eligibility_cutoff",
+    )
+    for field_name in timestamp_fields:
+        document[field_name] = _parse_utc_timestamp(
+            document[field_name], field_name
+        )
+    evidence_identities = document["admitted_evidence_identities"]
+    if type(evidence_identities) is not list:
+        raise ValueError("admitted_evidence_identities must be list")
+    document["admitted_evidence_identities"] = tuple(evidence_identities)
+    return Generation2DProspectiveClockCheckpoint(**document)
 
 
 def derive_contract_calibration_eligibility_cutoff(

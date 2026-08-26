@@ -19,6 +19,13 @@ SOURCE_AUTHORITY_PATH = Path(
     "docs/strategy-research/generation-2d/"
     "53-future-source-admission-authority.json"
 )
+ACTIVATION_CONTRACT_PATH = Path(
+    "docs/strategy-research/generation-2d/54-custody-activation.json"
+)
+CLOCK_CHECKPOINT_PATH = Path(
+    "docs/strategy-research/generation-2d/"
+    "55-prospective-clock-start-checkpoint.json"
+)
 
 
 def _module():
@@ -374,6 +381,97 @@ def test_valid_complete_month_is_verify_only() -> None:
         )
         is None
     )
+
+
+def test_materialized_activation_and_clock_checkpoint_verify() -> None:
+    module = _module()
+    declaration = module.load_researcher_exposure_declaration(
+        OWNER_DECLARATION_PATH
+    )
+    source = module.load_future_source_admission_authority(SOURCE_AUTHORITY_PATH)
+    contract = module.load_custody_activation_contract(
+        ACTIVATION_CONTRACT_PATH,
+        researcher_exposure_declaration=declaration,
+    )
+    checkpoint = module.load_prospective_clock_checkpoint(CLOCK_CHECKPOINT_PATH)
+    module.verify_prospective_clock_checkpoint(
+        checkpoint,
+        researcher_exposure_declaration=declaration,
+        future_source_authority=source,
+        custody_activation_contract=contract,
+    )
+    assert checkpoint.prospective_clock_status == "STARTED"
+    assert checkpoint.calibration_eligibility_cutoff == datetime(
+        2026, 9, 1, tzinfo=UTC
+    )
+    assert checkpoint.admitted_evidence_identities == ()
+
+
+@pytest.mark.parametrize(
+    "replacement",
+    (
+        {"calibration_eligibility_cutoff": ACTIVATION_TIME},
+        {"calibration_eligibility_cutoff": datetime(2026, 9, 2, tzinfo=UTC)},
+        {"p3_calibration_execution": "AUTHORIZED"},
+        {"generation_2d_evaluation": "AUTHORIZED"},
+        {"admitted_evidence_identities": ("sha256:" + "e" * 64,)},
+    ),
+)
+def test_clock_checkpoint_rejects_cutoff_execution_and_evidence_mutation(
+    replacement,
+) -> None:
+    module = _module()
+    declaration = module.load_researcher_exposure_declaration(
+        OWNER_DECLARATION_PATH
+    )
+    source = module.load_future_source_admission_authority(SOURCE_AUTHORITY_PATH)
+    contract = module.load_custody_activation_contract(
+        ACTIVATION_CONTRACT_PATH,
+        researcher_exposure_declaration=declaration,
+    )
+    checkpoint = module.load_prospective_clock_checkpoint(CLOCK_CHECKPOINT_PATH)
+    with pytest.raises(ValueError):
+        module.verify_prospective_clock_checkpoint(
+            replace(checkpoint, **replacement),
+            researcher_exposure_declaration=declaration,
+            future_source_authority=source,
+            custody_activation_contract=contract,
+        )
+
+
+def test_clock_checkpoint_rejects_source_mutation_and_namespace_reuse() -> None:
+    module = _module()
+    declaration = module.load_researcher_exposure_declaration(
+        OWNER_DECLARATION_PATH
+    )
+    source = module.load_future_source_admission_authority(SOURCE_AUTHORITY_PATH)
+    contract = module.load_custody_activation_contract(
+        ACTIVATION_CONTRACT_PATH,
+        researcher_exposure_declaration=declaration,
+    )
+    checkpoint = module.load_prospective_clock_checkpoint(CLOCK_CHECKPOINT_PATH)
+    with pytest.raises(ValueError):
+        module.verify_prospective_clock_checkpoint(
+            replace(
+                checkpoint,
+                governed_source_authority_identity="sha256:" + "d" * 64,
+            ),
+            researcher_exposure_declaration=declaration,
+            future_source_authority=source,
+            custody_activation_contract=contract,
+        )
+    with pytest.raises(ValueError, match="distinct"):
+        module.verify_prospective_clock_checkpoint(
+            replace(
+                checkpoint,
+                evaluation_evidence_namespace=(
+                    checkpoint.calibration_evidence_namespace
+                ),
+            ),
+            researcher_exposure_declaration=declaration,
+            future_source_authority=source,
+            custody_activation_contract=contract,
+        )
 
 
 def test_authority_remains_unactivated_and_source_is_verify_only() -> None:
