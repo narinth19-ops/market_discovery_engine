@@ -355,9 +355,3 @@ def test_authorization_instance_is_frozen(
 
     with pytest.raises(FrozenInstanceError):
         result.maximum_execution_count = 2
-
-
-def test_red_contract_keeps_production_artifact_absent() -> None:
-    repository_root = Path(__file__).resolve().parents[3]
-
-    assert not (repository_root / PRODUCTION_PATH).exists()

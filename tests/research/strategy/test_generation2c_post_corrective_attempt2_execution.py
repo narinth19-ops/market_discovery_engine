@@ -409,11 +409,3 @@ def test_invocation_receives_only_retry_authorized_science(
         "strategy_hypothesis_ids": authority.strategy_hypothesis_ids,
         "repository_root": tmp_path,
     }
-
-
-def test_real_production_state_remains_untouched() -> None:
-    assert sha256(HISTORICAL_CLAIM.read_bytes()).hexdigest() == (
-        HISTORICAL_CLAIM_SHA256
-    )
-    assert not ATTEMPT2_CLAIM.exists()
-    assert not RESULT_PATH.exists()

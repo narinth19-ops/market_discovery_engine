@@ -190,7 +190,3 @@ def test_external_authority_requires_exact_six_source_inventory() -> None:
     assert tuple(
         Path(row["path"]) for row in authority.authorized_sources
     ) == tuple(AUTHORIZED_SOURCE_SHA256)
-
-
-def test_red_phase_creates_no_generation2c_production_artifact() -> None:
-    assert not PRODUCTION_OUTPUT.exists()

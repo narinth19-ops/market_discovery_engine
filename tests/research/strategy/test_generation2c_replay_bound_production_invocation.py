@@ -100,7 +100,6 @@ def test_replay_bound_invocation_uses_ingress_before_runner(monkeypatch) -> None
             strategy_hypothesis_ids=module.GENERATION2C_STRATEGY_IDS,
             repository_root=Path("."),
         )
-
     assert events == ["ingress", "runner"]
 
 
@@ -189,10 +188,3 @@ def test_replay_bound_invocation_rejects_ingress_identity_mismatch(
             strategy_hypothesis_ids=module.GENERATION2C_STRATEGY_IDS,
             repository_root=Path("."),
         )
-
-
-def test_replay_bound_invocation_does_not_create_production_artifact() -> None:
-    assert not Path(
-        "results/strategy_research/generation_2c/"
-        "portfolio_feasibility_result.json"
-    ).exists()

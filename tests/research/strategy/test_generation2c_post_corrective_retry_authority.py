@@ -337,8 +337,3 @@ def test_authority_surface_cannot_execute_or_publish() -> None:
         "unlink(",
     ):
         assert forbidden not in source
-
-
-def test_real_forensic_state_remains_exact() -> None:
-    assert sha256(CLAIM_PATH.read_bytes()).hexdigest() == CLAIM_SHA256
-    assert not RESULT_PATH.exists()

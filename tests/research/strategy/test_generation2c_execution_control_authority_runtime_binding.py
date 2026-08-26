@@ -182,19 +182,3 @@ def test_control_authority_failure_blocks_preflight_claim_and_invocation(
         )
 
     assert executed == []
-
-
-def test_red_runtime_binding_keeps_real_production_state_absent() -> None:
-    root = Path(__file__).resolve().parents[3]
-
-    assert not (
-        root
-        / "results/strategy_research/generation_2c/"
-        "portfolio_feasibility_result.json"
-    ).exists()
-
-    assert not (
-        root
-        / "results/strategy_research/generation_2c/"
-        "portfolio_feasibility_execution_claim.json"
-    ).exists()

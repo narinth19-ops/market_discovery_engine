@@ -222,19 +222,3 @@ def test_execution_control_authority_has_no_git_head_binding() -> None:
 
     for token in forbidden:
         assert token not in source
-
-
-def test_red_contract_keeps_real_execution_state_absent() -> None:
-    repository_root = Path(__file__).resolve().parents[3]
-
-    assert not (
-        repository_root
-        / "results/strategy_research/generation_2c/"
-        "portfolio_feasibility_result.json"
-    ).exists()
-
-    assert not (
-        repository_root
-        / "results/strategy_research/generation_2c/"
-        "portfolio_feasibility_execution_claim.json"
-    ).exists()

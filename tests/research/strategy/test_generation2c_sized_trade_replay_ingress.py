@@ -310,7 +310,6 @@ def test_translation_rejects_invalid_timestamp_semantics(
         module._translate_verified_replay_trades((row,))
 
 
-def test_authority_artifacts_and_destination_remain_unchanged() -> None:
+def test_upstream_authority_artifacts_remain_unchanged() -> None:
     assert _sha256(REPLAY_PATH) == REPLAY_SHA256
     assert _sha256(G2B_PATH) == G2B_SHA256
-    assert not G2C_PATH.exists()

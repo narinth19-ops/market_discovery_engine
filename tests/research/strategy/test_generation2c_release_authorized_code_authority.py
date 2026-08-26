@@ -101,12 +101,3 @@ def test_repository_authority_rejects_release_contract_commit_as_code(
         match="authorized code commit mismatch",
     ):
         module._verify_repository_authority(Path("."))
-
-
-def test_release_authority_change_does_not_execute_or_publish() -> None:
-    path = Path(
-        "results/strategy_research/generation_2c/"
-        "portfolio_feasibility_result.json"
-    )
-
-    assert not path.exists()

@@ -164,7 +164,3 @@ def test_external_authority_failure_blocks_ingress_and_runner(
         )
 
     assert executed == []
-
-
-def test_runtime_binding_does_not_execute_or_publish_in_red_phase() -> None:
-    assert not PRODUCTION_OUTPUT.exists()

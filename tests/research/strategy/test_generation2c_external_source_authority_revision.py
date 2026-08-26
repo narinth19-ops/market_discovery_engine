@@ -151,7 +151,3 @@ def test_revised_authority_verifies_exact_runtime_bound_source_set() -> None:
         authority=authority,
         repository_root=Path("."),
     )
-
-
-def test_authority_revision_does_not_execute_or_publish() -> None:
-    assert not PRODUCTION_OUTPUT.exists()

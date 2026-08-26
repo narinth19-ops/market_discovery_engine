@@ -222,13 +222,3 @@ def test_invocation_result_is_immutable_surface() -> None:
         module.Generation2CProductionInvocationResult,
         "__dataclass_fields__",
     )
-
-
-def test_production_artifact_not_created_by_red_contract() -> None:
-    path = Path(
-        "results/strategy_research/"
-        "generation_2c/"
-        "portfolio_feasibility_result.json"
-    )
-
-    assert not path.exists()

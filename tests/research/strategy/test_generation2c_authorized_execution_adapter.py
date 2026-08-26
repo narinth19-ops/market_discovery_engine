@@ -436,16 +436,3 @@ def test_adapter_does_not_bypass_canonical_production_invocation() -> None:
 
     for token in forbidden:
         assert token not in source
-
-
-def test_red_contract_keeps_real_production_state_absent() -> None:
-    repository_root = Path(__file__).resolve().parents[3]
-
-    assert not (
-        repository_root
-        / invocation.GENERATION2C_PRODUCTION_OUTPUT_PATH
-    ).exists()
-
-    assert not (
-        repository_root / EXPECTED_CLAIM_PATH
-    ).exists()

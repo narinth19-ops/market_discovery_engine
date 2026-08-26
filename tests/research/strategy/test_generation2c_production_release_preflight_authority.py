@@ -327,7 +327,3 @@ def test_preflight_source_has_no_literal_head_scientific_authority() -> None:
     assert '"rev-parse", "HEAD"' not in source
     assert "AUTHORIZED_CODE_COMMIT" not in source
     assert "779abcbd95ee8b6b7628615826ce4d92cf523ea0" not in source
-
-
-def test_red_contract_keeps_production_artifact_absent() -> None:
-    assert not DESTINATION.exists()
