@@ -1,0 +1,20 @@
+{
+  "authority_identity": "sha256:85945ca288a7ce4db64883cd9e011f7389fe53febd75787304af18ede0915d67",
+  "authority_namespace": "MDE_GENERATION2C_EXECUTION_CONTROL_SOURCE_AUTHORITY_V1",
+  "authorized_source_count": 3,
+  "authorized_sources": [
+    {
+      "path": "src/research/strategy/generation2c_production_release_preflight_authority.py",
+      "sha256": "0458dbc5cdbc26358784fd4c90a263c75ea9b9971ef53d299676f497214837b9"
+    },
+    {
+      "path": "src/research/strategy/generation2c_one_time_production_execution_authorization.py",
+      "sha256": "d015d1d3087661216ea44a94c0cd4e0c9fc7b123415d9ce433784b05c7dcfae0"
+    },
+    {
+      "path": "src/research/strategy/generation2c_authorized_execution_adapter.py",
+      "sha256": "b19ddc43676b0244a51994037f20f538e8f3af30707b2adc071f19966382c2fc"
+    }
+  ],
+  "contract_version": 1
+}
