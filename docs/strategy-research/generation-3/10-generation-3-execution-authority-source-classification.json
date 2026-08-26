@@ -1,0 +1,171 @@
+{
+  "classification_identity": "sha256:8bc36ec1f9ab1c187d531fc45e14fc90557f84abff9a8f86cd133269ff84a724",
+  "execution_assignment_authorized": false,
+  "generation1_strategy_outcomes_used": false,
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "historical_evaluation_authorized": false,
+  "historical_outcome_evidence_used": false,
+  "new_preregistration_required_field_count": 12,
+  "records": [
+    {
+      "assigned_value": null,
+      "authority_classification": "REQUIRES_NEW_G3_PREREGISTRATION",
+      "execution_authorized": false,
+      "execution_field": "cost_accounting",
+      "prohibited_authority_sources": [
+        "GENERATION_1_EXECUTION_PRECEDENT",
+        "GENERATION_2_EXECUTION_PRECEDENT",
+        "HISTORICAL_OUTCOME_EVIDENCE",
+        "IMPLEMENTATION_DEFAULT"
+      ],
+      "resolution_status": "UNRESOLVED"
+    },
+    {
+      "assigned_value": null,
+      "authority_classification": "REQUIRES_NEW_G3_PREREGISTRATION",
+      "execution_authorized": false,
+      "execution_field": "decision_timestamp",
+      "prohibited_authority_sources": [
+        "GENERATION_1_EXECUTION_PRECEDENT",
+        "GENERATION_2_EXECUTION_PRECEDENT",
+        "HISTORICAL_OUTCOME_EVIDENCE",
+        "IMPLEMENTATION_DEFAULT"
+      ],
+      "resolution_status": "UNRESOLVED"
+    },
+    {
+      "assigned_value": null,
+      "authority_classification": "REQUIRES_NEW_G3_PREREGISTRATION",
+      "execution_authorized": false,
+      "execution_field": "deterministic_timestamp_ordering",
+      "prohibited_authority_sources": [
+        "GENERATION_1_EXECUTION_PRECEDENT",
+        "GENERATION_2_EXECUTION_PRECEDENT",
+        "HISTORICAL_OUTCOME_EVIDENCE",
+        "IMPLEMENTATION_DEFAULT"
+      ],
+      "resolution_status": "UNRESOLVED"
+    },
+    {
+      "assigned_value": null,
+      "authority_classification": "REQUIRES_NEW_G3_PREREGISTRATION",
+      "execution_authorized": false,
+      "execution_field": "entry_price",
+      "prohibited_authority_sources": [
+        "GENERATION_1_EXECUTION_PRECEDENT",
+        "GENERATION_2_EXECUTION_PRECEDENT",
+        "HISTORICAL_OUTCOME_EVIDENCE",
+        "IMPLEMENTATION_DEFAULT"
+      ],
+      "resolution_status": "UNRESOLVED"
+    },
+    {
+      "assigned_value": null,
+      "authority_classification": "REQUIRES_NEW_G3_PREREGISTRATION",
+      "execution_authorized": false,
+      "execution_field": "entry_timestamp",
+      "prohibited_authority_sources": [
+        "GENERATION_1_EXECUTION_PRECEDENT",
+        "GENERATION_2_EXECUTION_PRECEDENT",
+        "HISTORICAL_OUTCOME_EVIDENCE",
+        "IMPLEMENTATION_DEFAULT"
+      ],
+      "resolution_status": "UNRESOLVED"
+    },
+    {
+      "assigned_value": null,
+      "authority_classification": "REQUIRES_NEW_G3_PREREGISTRATION",
+      "execution_authorized": false,
+      "execution_field": "missing_price_failure_behavior",
+      "prohibited_authority_sources": [
+        "GENERATION_1_EXECUTION_PRECEDENT",
+        "GENERATION_2_EXECUTION_PRECEDENT",
+        "HISTORICAL_OUTCOME_EVIDENCE",
+        "IMPLEMENTATION_DEFAULT"
+      ],
+      "resolution_status": "UNRESOLVED"
+    },
+    {
+      "assigned_value": null,
+      "authority_classification": "REQUIRES_NEW_G3_PREREGISTRATION",
+      "execution_authorized": false,
+      "execution_field": "overlap_policy",
+      "prohibited_authority_sources": [
+        "GENERATION_1_EXECUTION_PRECEDENT",
+        "GENERATION_2_EXECUTION_PRECEDENT",
+        "HISTORICAL_OUTCOME_EVIDENCE",
+        "IMPLEMENTATION_DEFAULT"
+      ],
+      "resolution_status": "UNRESOLVED"
+    },
+    {
+      "assigned_value": null,
+      "authority_classification": "REQUIRES_NEW_G3_PREREGISTRATION",
+      "execution_authorized": false,
+      "execution_field": "position_sizing_magnitude",
+      "prohibited_authority_sources": [
+        "GENERATION_1_EXECUTION_PRECEDENT",
+        "GENERATION_2_EXECUTION_PRECEDENT",
+        "HISTORICAL_OUTCOME_EVIDENCE",
+        "IMPLEMENTATION_DEFAULT"
+      ],
+      "resolution_status": "UNRESOLVED"
+    },
+    {
+      "assigned_value": null,
+      "authority_classification": "REQUIRES_NEW_G3_PREREGISTRATION",
+      "execution_authorized": false,
+      "execution_field": "repeated_signal_policy",
+      "prohibited_authority_sources": [
+        "GENERATION_1_EXECUTION_PRECEDENT",
+        "GENERATION_2_EXECUTION_PRECEDENT",
+        "HISTORICAL_OUTCOME_EVIDENCE",
+        "IMPLEMENTATION_DEFAULT"
+      ],
+      "resolution_status": "UNRESOLVED"
+    },
+    {
+      "assigned_value": null,
+      "authority_classification": "REQUIRES_NEW_G3_PREREGISTRATION",
+      "execution_authorized": false,
+      "execution_field": "same_bar_barrier_ordering",
+      "prohibited_authority_sources": [
+        "GENERATION_1_EXECUTION_PRECEDENT",
+        "GENERATION_2_EXECUTION_PRECEDENT",
+        "HISTORICAL_OUTCOME_EVIDENCE",
+        "IMPLEMENTATION_DEFAULT"
+      ],
+      "resolution_status": "UNRESOLVED"
+    },
+    {
+      "assigned_value": null,
+      "authority_classification": "REQUIRES_NEW_G3_PREREGISTRATION",
+      "execution_authorized": false,
+      "execution_field": "simultaneous_event_ownership",
+      "prohibited_authority_sources": [
+        "GENERATION_1_EXECUTION_PRECEDENT",
+        "GENERATION_2_EXECUTION_PRECEDENT",
+        "HISTORICAL_OUTCOME_EVIDENCE",
+        "IMPLEMENTATION_DEFAULT"
+      ],
+      "resolution_status": "UNRESOLVED"
+    },
+    {
+      "assigned_value": null,
+      "authority_classification": "REQUIRES_NEW_G3_PREREGISTRATION",
+      "execution_authorized": false,
+      "execution_field": "timeout_maximum_holding_horizon",
+      "prohibited_authority_sources": [
+        "GENERATION_1_EXECUTION_PRECEDENT",
+        "GENERATION_2_EXECUTION_PRECEDENT",
+        "HISTORICAL_OUTCOME_EVIDENCE",
+        "IMPLEMENTATION_DEFAULT"
+      ],
+      "resolution_status": "UNRESOLVED"
+    }
+  ],
+  "schema_version": 1,
+  "source_direction_independent_adjudication_identity": "sha256:092e6ab6b0bfb640fce8d23bcaeae97689641035aedbc4c7d1888a830042bdfe",
+  "structurally_resolvable_field_count": 0,
+  "unresolved_field_count": 12
+}
