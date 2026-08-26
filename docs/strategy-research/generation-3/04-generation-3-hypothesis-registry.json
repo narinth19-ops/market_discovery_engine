@@ -1,0 +1,166 @@
+{
+  "generation3_execution_contract": "NOT_YET_FROZEN",
+  "generation3_historical_evaluation": "NOT_AUTHORIZED",
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "records": [
+    {
+      "canonical_cluster_id": "CLUSTER_0025",
+      "canonical_pattern": "breakout_strength_bucket=Q1",
+      "direction": "UNRESOLVED",
+      "execution_semantics": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_01_V1",
+      "historical_evaluation_authorized": false,
+      "predicate_count": 1,
+      "semantic_signature": [
+        "EVENT_STRENGTH"
+      ],
+      "taxonomy_family": "EVENT_STRENGTH"
+    },
+    {
+      "canonical_cluster_id": "CLUSTER_0008",
+      "canonical_pattern": "breakout_strength_bucket=Q2__pdh_distance_bucket=below",
+      "direction": "UNRESOLVED",
+      "execution_semantics": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_02_V1",
+      "historical_evaluation_authorized": false,
+      "predicate_count": 2,
+      "semantic_signature": [
+        "EVENT_STRENGTH",
+        "PRICE_LOCATION"
+      ],
+      "taxonomy_family": "MULTI_DOMAIN_INTERACTION"
+    },
+    {
+      "canonical_cluster_id": "CLUSTER_0025",
+      "canonical_pattern": "breakout_strength_bucket=Q1__session=London",
+      "direction": "UNRESOLVED",
+      "execution_semantics": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_03_V1",
+      "historical_evaluation_authorized": false,
+      "predicate_count": 2,
+      "semantic_signature": [
+        "EVENT_STRENGTH",
+        "TEMPORAL_CONTEXT"
+      ],
+      "taxonomy_family": "MULTI_DOMAIN_INTERACTION"
+    },
+    {
+      "canonical_cluster_id": "CLUSTER_0007",
+      "canonical_pattern": "breakout_strength_bucket=Q3__range_compression_regime=expanded__session=Asia",
+      "direction": "UNRESOLVED",
+      "execution_semantics": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_04_V1",
+      "historical_evaluation_authorized": false,
+      "predicate_count": 3,
+      "semantic_signature": [
+        "EVENT_STRENGTH",
+        "TEMPORAL_CONTEXT",
+        "VOLATILITY_STATE"
+      ],
+      "taxonomy_family": "MULTI_DOMAIN_INTERACTION"
+    },
+    {
+      "canonical_cluster_id": "CLUSTER_0023",
+      "canonical_pattern": "breakout_strength_bucket=Q2__parkinson_volatility_regime=high",
+      "direction": "UNRESOLVED",
+      "execution_semantics": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_05_V1",
+      "historical_evaluation_authorized": false,
+      "predicate_count": 2,
+      "semantic_signature": [
+        "EVENT_STRENGTH",
+        "VOLATILITY_STATE"
+      ],
+      "taxonomy_family": "MULTI_DOMAIN_INTERACTION"
+    },
+    {
+      "canonical_cluster_id": "CLUSTER_0015",
+      "canonical_pattern": "pdh_distance_bucket=above",
+      "direction": "UNRESOLVED",
+      "execution_semantics": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_06_V1",
+      "historical_evaluation_authorized": false,
+      "predicate_count": 1,
+      "semantic_signature": [
+        "PRICE_LOCATION"
+      ],
+      "taxonomy_family": "PRICE_LOCATION"
+    },
+    {
+      "canonical_cluster_id": "CLUSTER_0018",
+      "canonical_pattern": "pdh_distance_bucket=below__session=Asia",
+      "direction": "UNRESOLVED",
+      "execution_semantics": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_07_V1",
+      "historical_evaluation_authorized": false,
+      "predicate_count": 2,
+      "semantic_signature": [
+        "PRICE_LOCATION",
+        "TEMPORAL_CONTEXT"
+      ],
+      "taxonomy_family": "MULTI_DOMAIN_INTERACTION"
+    },
+    {
+      "canonical_cluster_id": "CLUSTER_0002",
+      "canonical_pattern": "parkinson_volatility_regime=high__pdh_distance_bucket=below",
+      "direction": "UNRESOLVED",
+      "execution_semantics": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_08_V1",
+      "historical_evaluation_authorized": false,
+      "predicate_count": 2,
+      "semantic_signature": [
+        "PRICE_LOCATION",
+        "VOLATILITY_STATE"
+      ],
+      "taxonomy_family": "MULTI_DOMAIN_INTERACTION"
+    },
+    {
+      "canonical_cluster_id": "CLUSTER_0004",
+      "canonical_pattern": "session=Asia",
+      "direction": "UNRESOLVED",
+      "execution_semantics": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_09_V1",
+      "historical_evaluation_authorized": false,
+      "predicate_count": 1,
+      "semantic_signature": [
+        "TEMPORAL_CONTEXT"
+      ],
+      "taxonomy_family": "TEMPORAL_CONTEXT"
+    },
+    {
+      "canonical_cluster_id": "CLUSTER_0004",
+      "canonical_pattern": "parkinson_volatility_regime=high__session=Asia",
+      "direction": "UNRESOLVED",
+      "execution_semantics": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_10_V1",
+      "historical_evaluation_authorized": false,
+      "predicate_count": 2,
+      "semantic_signature": [
+        "TEMPORAL_CONTEXT",
+        "VOLATILITY_STATE"
+      ],
+      "taxonomy_family": "MULTI_DOMAIN_INTERACTION"
+    },
+    {
+      "canonical_cluster_id": "CLUSTER_0004",
+      "canonical_pattern": "parkinson_volatility_regime=high",
+      "direction": "UNRESOLVED",
+      "execution_semantics": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_11_V1",
+      "historical_evaluation_authorized": false,
+      "predicate_count": 1,
+      "semantic_signature": [
+        "VOLATILITY_STATE"
+      ],
+      "taxonomy_family": "VOLATILITY_STATE"
+    }
+  ],
+  "registry_identity": "sha256:17c97d579a9893cc5de86a073fd93d24dcd0dbc6150b9acbf14b3adb5be5721a",
+  "registry_status": "FROZEN_DESIGN_ANCESTRY_ONLY",
+  "schema_version": 1,
+  "selection_authority": "STAGE1_CLUSTER_FAMILY_THEN_STAGE2_SEMANTIC_SIGNATURE_MIN_COMPLEXITY_UTF8",
+  "source_canonical_clusters_identity": "sha256:2226165d68e15f2daaf2a9b70c9c47a8c781d20eef6ac865d9c21c45c65d09d4",
+  "source_canonical_patterns_identity": "sha256:7e9c4c55bd555c1469cb996db852fe9e83d84f564f02d4cc03b752bc8205c785",
+  "stage1_candidate_count": 49,
+  "stage2_candidate_count": 11
+}
