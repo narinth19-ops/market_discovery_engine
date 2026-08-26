@@ -1,0 +1,151 @@
+{
+  "assignment_status": "UNRESOLVED",
+  "direction_dependent_fields_blocked_until_direction_resolved": [
+    "direction_specific_gap_handling",
+    "position_direction",
+    "signed_pnl_accounting",
+    "signed_position_sizing",
+    "stop_loss_semantics",
+    "take_profit_semantics"
+  ],
+  "direction_independent_fields_eligible_for_result_free_freeze": [
+    "cost_accounting",
+    "decision_timestamp",
+    "deterministic_timestamp_ordering",
+    "entry_price",
+    "entry_timestamp",
+    "missing_price_failure_behavior",
+    "overlap_policy",
+    "position_sizing_magnitude",
+    "repeated_signal_policy",
+    "same_bar_barrier_ordering",
+    "simultaneous_event_ownership",
+    "timeout_maximum_holding_horizon"
+  ],
+  "fail_closed_rules": [
+    "DUPLICATE_CANDIDATE",
+    "IMPLEMENTATION_DEFAULT_SUBSTITUTION",
+    "IMPLICIT_GENERATION_1_INHERITANCE",
+    "LINEAGE_IDENTITY_MISMATCH",
+    "MISSING_CANDIDATE",
+    "MISSING_REQUIRED_EXECUTION_FIELD",
+    "MULTIPLE_EXECUTION_ALTERNATIVES",
+    "OUTCOME_INFORMED_ASSIGNMENT",
+    "UNKNOWN_CANDIDATE_ID",
+    "UNRESOLVED_DIRECTION_WITH_DIRECTION_DEPENDENT_ASSIGNMENT"
+  ],
+  "generation1_strategy_outcomes_used": false,
+  "generation3_historical_evaluation": "NOT_AUTHORIZED",
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "historical_evaluation_authorized": false,
+  "historical_outcome_evidence_used": false,
+  "optimization_authorized": false,
+  "records": [
+    {
+      "canonical_cluster_id": "CLUSTER_0025",
+      "canonical_pattern": "breakout_strength_bucket=Q1",
+      "direction_dependent_assignment_authorized": false,
+      "economic_direction": "UNRESOLVED",
+      "execution_assignment_status": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_01_V1",
+      "historical_evaluation_authorized": false
+    },
+    {
+      "canonical_cluster_id": "CLUSTER_0008",
+      "canonical_pattern": "breakout_strength_bucket=Q2__pdh_distance_bucket=below",
+      "direction_dependent_assignment_authorized": false,
+      "economic_direction": "UNRESOLVED",
+      "execution_assignment_status": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_02_V1",
+      "historical_evaluation_authorized": false
+    },
+    {
+      "canonical_cluster_id": "CLUSTER_0025",
+      "canonical_pattern": "breakout_strength_bucket=Q1__session=London",
+      "direction_dependent_assignment_authorized": false,
+      "economic_direction": "UNRESOLVED",
+      "execution_assignment_status": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_03_V1",
+      "historical_evaluation_authorized": false
+    },
+    {
+      "canonical_cluster_id": "CLUSTER_0007",
+      "canonical_pattern": "breakout_strength_bucket=Q3__range_compression_regime=expanded__session=Asia",
+      "direction_dependent_assignment_authorized": false,
+      "economic_direction": "UNRESOLVED",
+      "execution_assignment_status": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_04_V1",
+      "historical_evaluation_authorized": false
+    },
+    {
+      "canonical_cluster_id": "CLUSTER_0023",
+      "canonical_pattern": "breakout_strength_bucket=Q2__parkinson_volatility_regime=high",
+      "direction_dependent_assignment_authorized": false,
+      "economic_direction": "UNRESOLVED",
+      "execution_assignment_status": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_05_V1",
+      "historical_evaluation_authorized": false
+    },
+    {
+      "canonical_cluster_id": "CLUSTER_0015",
+      "canonical_pattern": "pdh_distance_bucket=above",
+      "direction_dependent_assignment_authorized": false,
+      "economic_direction": "UNRESOLVED",
+      "execution_assignment_status": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_06_V1",
+      "historical_evaluation_authorized": false
+    },
+    {
+      "canonical_cluster_id": "CLUSTER_0018",
+      "canonical_pattern": "pdh_distance_bucket=below__session=Asia",
+      "direction_dependent_assignment_authorized": false,
+      "economic_direction": "UNRESOLVED",
+      "execution_assignment_status": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_07_V1",
+      "historical_evaluation_authorized": false
+    },
+    {
+      "canonical_cluster_id": "CLUSTER_0002",
+      "canonical_pattern": "parkinson_volatility_regime=high__pdh_distance_bucket=below",
+      "direction_dependent_assignment_authorized": false,
+      "economic_direction": "UNRESOLVED",
+      "execution_assignment_status": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_08_V1",
+      "historical_evaluation_authorized": false
+    },
+    {
+      "canonical_cluster_id": "CLUSTER_0004",
+      "canonical_pattern": "session=Asia",
+      "direction_dependent_assignment_authorized": false,
+      "economic_direction": "UNRESOLVED",
+      "execution_assignment_status": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_09_V1",
+      "historical_evaluation_authorized": false
+    },
+    {
+      "canonical_cluster_id": "CLUSTER_0004",
+      "canonical_pattern": "parkinson_volatility_regime=high__session=Asia",
+      "direction_dependent_assignment_authorized": false,
+      "economic_direction": "UNRESOLVED",
+      "execution_assignment_status": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_10_V1",
+      "historical_evaluation_authorized": false
+    },
+    {
+      "canonical_cluster_id": "CLUSTER_0004",
+      "canonical_pattern": "parkinson_volatility_regime=high",
+      "direction_dependent_assignment_authorized": false,
+      "economic_direction": "UNRESOLVED",
+      "execution_assignment_status": "UNRESOLVED",
+      "generation3_candidate_id": "G3_DESIGN_11_V1",
+      "historical_evaluation_authorized": false
+    }
+  ],
+  "schema_identity": "sha256:9bfcbf2852f6be0f5229ed6301a9ae6e72656b91003c83e31f4af20dbe7d9343",
+  "schema_status": "FROZEN",
+  "schema_version": 1,
+  "source_direction_adjudication_identity": "sha256:43e550600f3678506848b45db121b56d6a6c9264a374e1a2452b51ecd2b81a80",
+  "source_execution_authority_path": "docs/strategy-research/generation-3/07-generation-3-execution-semantics-authority-contract.md",
+  "source_registry_identity": "sha256:17c97d579a9893cc5de86a073fd93d24dcd0dbc6150b9acbf14b3adb5be5721a",
+  "validation_mode": "FAIL_CLOSED"
+}
