@@ -1,0 +1,41 @@
+{
+  "claim_boundary": "HISTORICAL_DIRECTION_DISCOVERY_CALIBRATION_NOT_INDEPENDENT_VALIDATION",
+  "cost_optimization_authorized": false,
+  "direction_discovery_result_identity": "sha256:a85ba31887bf3596860384b07751b5ada004c7d65632ea06b22977efc42497d2",
+  "direction_flip_authorized": false,
+  "direction_qualified_strategy_family_boundary_identity": "sha256:323aac72cacab9c6545b93701faafcc8dabd180fc343df6bd37c43a620516dfb",
+  "direction_retry_authorized": false,
+  "excluded_unresolved_count": 6,
+  "excluded_unresolved_hypothesis_ids": [
+    "G3_DESIGN_01_V1",
+    "G3_DESIGN_03_V1",
+    "G3_DESIGN_05_V1",
+    "G3_DESIGN_06_V1",
+    "G3_DESIGN_09_V1",
+    "G3_DESIGN_11_V1"
+  ],
+  "historical_evaluation_authorized": false,
+  "historical_pnl_selection_authorized": false,
+  "independent_validation_claim_authorized": false,
+  "opposite_direction_test_authorized": false,
+  "profitability_ranking_authorized": false,
+  "prospective_validation_required": true,
+  "qualified_direction": "SHORT",
+  "qualified_direction_mutable": false,
+  "qualified_hypothesis_count": 5,
+  "qualified_hypothesis_ids": [
+    "G3_DESIGN_02_V1",
+    "G3_DESIGN_04_V1",
+    "G3_DESIGN_07_V1",
+    "G3_DESIGN_08_V1",
+    "G3_DESIGN_10_V1"
+  ],
+  "schema_version": 1,
+  "source_m117_identity": "sha256:484496142ac0f93ef4e04956d0a814a82bc1a1b182667040d69939d24b6a4baa",
+  "strategy_runtime_invocation_authorized": false,
+  "terminal_disposition": "GENERATION3_DIRECTION_QUALIFIED_STRATEGY_FAMILY_FROZEN_5_SHORT_HYPOTHESES_EXECUTION_SEMANTICS_BOUNDARY_REQUIRED",
+  "timeout_optimization_authorized": false,
+  "tp_sl_optimization_authorized": false,
+  "unresolved_direction_assignment_authorized": false,
+  "unresolved_rescue_authorized": false
+}
