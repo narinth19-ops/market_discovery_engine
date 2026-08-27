@@ -1,0 +1,40 @@
+{
+  "admissible_direction_outputs": [
+    "LONG",
+    "SHORT",
+    "UNRESOLVED"
+  ],
+  "data_derived_direction_discovery_architecture_readjudication_identity": "sha256:73ef1e1ce07a224c3152954c276d36a4f7c01bcef4c067dbf31f3d207e9065f1",
+  "data_derived_direction_discovery_required": true,
+  "direction_change_after_validation_opened_allowed": false,
+  "direction_discovery_and_validation_data_separation_required": true,
+  "direction_discovery_outcomes_inspected_by_this_artifact": false,
+  "direction_discovery_protocol_must_be_frozen_before_outcomes": true,
+  "direction_must_freeze_before_validation": true,
+  "direction_selected": false,
+  "economic_direction": "UNRESOLVED",
+  "generation3_historical_result_count": 0,
+  "historical_evaluation_invoked_by_this_artifact": false,
+  "historical_profitability_direction_optimization_allowed": false,
+  "manual_direction_override_allowed": false,
+  "opposite_direction_retry_after_validation_failure_allowed": false,
+  "owner_selected_direction_primary_research_path": false,
+  "runtime_invocation_authorized": false,
+  "schema_version": 1,
+  "selected_direction": null,
+  "source_owner_direction_policy_submission_requirement_terminal_closure_identity": "sha256:881e5ead34551a2aded1da0bcdf3279022aae7ad9f806629edf97c0e2a2977cb",
+  "target_architecture": [
+    "FROZEN_G3_HYPOTHESES",
+    "FROZEN_DIRECTION_DISCOVERY_PROTOCOL",
+    "DIRECTION_DISCOVERY_DATA",
+    "LONG|SHORT|UNRESOLVED",
+    "DIRECTION_FREEZE",
+    "UNTOUCHED_VALIDATION",
+    "PASS|FAIL"
+  ],
+  "terminal_disposition": "GENERATION3_DATA_DERIVED_DIRECTION_DISCOVERY_ARCHITECTURE_REQUIRED",
+  "tp_sl_timeout_cost_optimization_allowed": false,
+  "unresolved_direction_is_valid_terminal_outcome": true,
+  "untouched_validation_required_after_direction_discovery": true,
+  "validation_outcomes_inspected_by_this_artifact": false
+}
