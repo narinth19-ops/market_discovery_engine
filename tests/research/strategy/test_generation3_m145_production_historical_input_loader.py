@@ -1,4 +1,5 @@
 from pathlib import Path
+import hashlib
 import importlib
 import inspect
 from datetime import datetime, timedelta
@@ -13,6 +14,13 @@ RESULT = Path(
     "results/strategy_research/generation_3/"
     "historical_evaluation_result.json"
 )
+RESULT_SHA256 = (
+    "d9724b6159fbf44870e944390f8e36644e46044bf02ef2037cb697a2c8068fc0"
+)
+
+
+def _result_sha256() -> str:
+    return hashlib.sha256(RESULT.read_bytes()).hexdigest()
 
 M144 = (
     "sha256:"
@@ -46,6 +54,11 @@ def test_loader_exposes_observation_loader() -> None:
         "load_generation3_m145_production_observation_rows",
     )
 
+    assert hasattr(
+        m,
+        "load_generation3_m145_production_calibration_observation_rows",
+    )
+
 
 def test_loader_exposes_raw_bar_loader() -> None:
     m = _module()
@@ -62,11 +75,15 @@ def test_loaders_accept_no_scientific_overrides() -> None:
     obs = inspect.signature(
         m.load_generation3_m145_production_observation_rows
     )
+    calibration = inspect.signature(
+        m.load_generation3_m145_production_calibration_observation_rows
+    )
     bars = inspect.signature(
         m.load_generation3_m145_production_canonical_bar_rows
     )
 
     assert len(obs.parameters) == 0
+    assert len(calibration.parameters) == 0
     assert len(bars.parameters) == 0
 
 
@@ -109,8 +126,10 @@ def test_loader_does_not_authorize_execution() -> None:
 
 
 def test_importing_loader_does_not_create_result() -> None:
+    before_sha = _result_sha256()
     _module()
-    assert not RESULT.exists()
+    assert before_sha == RESULT_SHA256
+    assert _result_sha256() == RESULT_SHA256
 
 
 def test_partition_identity_is_verified_before_parse(
@@ -213,7 +232,7 @@ def test_loader_import_still_does_not_consume_m145() -> None:
     assert m.GENERATION3_RUNTIME_INVOCATION_AUTHORIZED is False
     assert m.GENERATION3_RESULT_MATERIALIZATION_AUTHORIZED is False
     assert m.GENERATION3_M145_AUTHORIZATION_CONSUMPTION_ALLOWED is False
-    assert not RESULT.exists()
+    assert _result_sha256() == RESULT_SHA256
 
 
 def _bar(timestamp: datetime, close: float = 100.0) -> dict[str, object]:

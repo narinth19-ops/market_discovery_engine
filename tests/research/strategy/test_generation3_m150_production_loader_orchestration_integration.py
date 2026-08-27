@@ -1,4 +1,5 @@
 from datetime import datetime
+import hashlib
 import importlib
 import inspect
 from pathlib import Path
@@ -8,6 +9,13 @@ RESULT_PATH = Path(
     "results/strategy_research/generation_3/"
     "historical_evaluation_result.json"
 )
+RESULT_SHA256 = (
+    "d9724b6159fbf44870e944390f8e36644e46044bf02ef2037cb697a2c8068fc0"
+)
+
+
+def _result_sha256() -> str:
+    return hashlib.sha256(RESULT_PATH.read_bytes()).hexdigest()
 
 EXPECTED_HYPOTHESES = (
     "G3_DESIGN_02_V1",
@@ -60,6 +68,12 @@ def test_m150_production_loader_orchestration_boundary(monkeypatch) -> None:
             "parkinson_volatility_regime": "normal",
         },
     )
+    calibration_rows = (
+        {
+            **observation_rows[0],
+            "timestamp": datetime(2015, 1, 1, 0, 0),
+        },
+    )
 
     canonical_bar_rows = (
         {
@@ -72,10 +86,13 @@ def test_m150_production_loader_orchestration_boundary(monkeypatch) -> None:
     )
 
     expected_observation_rows = observation_rows
+    expected_calibration_rows = calibration_rows
     expected_canonical_bar_rows = canonical_bar_rows
 
     calls = {
         "observation_loader": 0,
+        "calibration_loader": 0,
+        "regime_materializer": 0,
         "bar_loader": 0,
         "payload_builder": 0,
     }
@@ -83,6 +100,16 @@ def test_m150_production_loader_orchestration_boundary(monkeypatch) -> None:
     def fake_observation_loader():
         calls["observation_loader"] += 1
         return observation_rows
+
+    def fake_calibration_loader():
+        calls["calibration_loader"] += 1
+        return calibration_rows
+
+    def fake_regime_materializer(*, calibration_rows, runtime_rows):
+        calls["regime_materializer"] += 1
+        assert calibration_rows is expected_calibration_rows
+        assert runtime_rows is expected_observation_rows
+        return runtime_rows
 
     def fake_bar_loader():
         calls["bar_loader"] += 1
@@ -124,6 +151,16 @@ def test_m150_production_loader_orchestration_boundary(monkeypatch) -> None:
     )
     monkeypatch.setattr(
         m,
+        "load_generation3_m145_production_calibration_observation_rows",
+        fake_calibration_loader,
+    )
+    monkeypatch.setattr(
+        m,
+        "materialize_generation3_production_observation_regimes",
+        fake_regime_materializer,
+    )
+    monkeypatch.setattr(
+        m,
         "load_generation3_m145_production_canonical_bar_rows",
         fake_bar_loader,
         raising=False,
@@ -134,12 +171,14 @@ def test_m150_production_loader_orchestration_boundary(monkeypatch) -> None:
         fake_payload_builder,
     )
 
-    assert not RESULT_PATH.exists()
+    before_sha = _result_sha256()
 
     payload = entrypoint()
 
     assert calls == {
         "observation_loader": 1,
+        "calibration_loader": 1,
+        "regime_materializer": 1,
         "bar_loader": 1,
         "payload_builder": 1,
     }
@@ -162,7 +201,8 @@ def test_m150_production_loader_orchestration_boundary(monkeypatch) -> None:
     ]
 
     # M150 is construction/integration only.
-    assert not RESULT_PATH.exists()
+    assert before_sha == RESULT_SHA256
+    assert _result_sha256() == RESULT_SHA256
 
 
 def test_m150_boundary_does_not_expose_execution_or_publication() -> None:
@@ -173,7 +213,7 @@ def test_m150_boundary_does_not_expose_execution_or_publication() -> None:
     )
     assert hasattr(m, entrypoint_name)
 
-    assert not RESULT_PATH.exists()
+    before_sha = _result_sha256()
 
     # M150 must not expose the one-shot execution surface.
     assert not hasattr(
@@ -192,4 +232,5 @@ def test_m150_boundary_does_not_expose_execution_or_publication() -> None:
         is False
     )
 
-    assert not RESULT_PATH.exists()
+    assert before_sha == RESULT_SHA256
+    assert _result_sha256() == RESULT_SHA256

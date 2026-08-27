@@ -18,7 +18,11 @@ from .generation3_m145_production_historical_input_loader import (
     GENERATION3_M145_AUTHORIZATION_CONSUMPTION_ALLOWED,
     GENERATION3_PRODUCTION_RUNTIME_INGRESS_INPUT_IDENTITY_FREEZE_IDENTITY,
     load_generation3_m145_production_canonical_bar_rows,
+    load_generation3_m145_production_calibration_observation_rows,
     load_generation3_m145_production_observation_rows,
+)
+from .generation3_production_observation_regime_materialization import (
+    materialize_generation3_production_observation_regimes,
 )
 
 
@@ -39,8 +43,15 @@ def build_generation3_m150_production_historical_result_payload(
             "Generation-3 M150 loader unexpectedly permits M145 consumption"
         )
 
-    observation_rows = (
+    calibration_rows = (
+        load_generation3_m145_production_calibration_observation_rows()
+    )
+    raw_observation_rows = (
         load_generation3_m145_production_observation_rows()
+    )
+    observation_rows = materialize_generation3_production_observation_regimes(
+        calibration_rows=calibration_rows,
+        runtime_rows=raw_observation_rows,
     )
     canonical_bar_rows = (
         load_generation3_m145_production_canonical_bar_rows()

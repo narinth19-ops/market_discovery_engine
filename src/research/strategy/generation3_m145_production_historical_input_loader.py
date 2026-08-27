@@ -254,6 +254,38 @@ def load_generation3_m145_production_observation_rows(
     return tuple(rows)
 
 
+def load_generation3_m145_production_calibration_observation_rows(
+) -> tuple[dict[str, object], ...]:
+    """Load exact frozen 2015 calibration prior-state observations."""
+    document = _load_m144()
+    partitions = _observation_partitions(document)
+    by_year = {int(item["year"]): item for item in partitions}
+
+    if set(by_year) != set(range(2015, 2026)):
+        raise RuntimeError(
+            "Generation-3 frozen observation year inventory mismatch"
+        )
+
+    path = _verify_partition(
+        by_year[2015],
+        expected_year=2015,
+        expected_role="CALIBRATION_PRIOR_STATE_ONLY",
+    )
+    frame = pd.read_parquet(path)
+    records = frame.to_dict(orient="records")
+
+    for record in records:
+        timestamp = record.get("timestamp")
+        if isinstance(timestamp, pd.Timestamp):
+            record["timestamp"] = timestamp.to_pydatetime()
+        elif not isinstance(timestamp, datetime):
+            raise RuntimeError(
+                "Generation-3 observation timestamp is not datetime"
+            )
+
+    return tuple(records)
+
+
 def _parse_raw_m1_timestamp(value: str) -> datetime:
     try:
         return datetime.strptime(value, "%Y%m%d %H%M%S")
