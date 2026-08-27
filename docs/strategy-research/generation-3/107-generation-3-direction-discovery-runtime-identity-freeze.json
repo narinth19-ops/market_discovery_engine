@@ -1,0 +1,23 @@
+{
+  "canonical_result_destination": "results/strategy_research/generation_3/direction_discovery_result.json",
+  "direction_outcomes_inspected_by_this_artifact": false,
+  "observation_input_manifest_authority": "M96_AND_M97_BYTE_BOUND_2015_2025",
+  "one_shot_no_overwrite": true,
+  "production_forward_returns_materialized": false,
+  "raw_price_input_manifest_authority": "M97_2016_2025_PLUS_M105_2026_ENDPOINT_ONLY",
+  "runtime_identity_freeze_identity": "sha256:32ac6923099814a31c149b5794fe8cdcaaec20d28c1e4397c90f3109f51e9695",
+  "runtime_implementation_identities": {
+    "scripts/run_generation3_direction_discovery.py": "sha256:39b95ad52a21bb563858b1dcdcd7c090babbfbb0a40ab592abd53c8e19b5a03d",
+    "src/research/statistics/benjamini_hochberg.py": "sha256:62b51cf19fcad1f87937777016f0eab8d63c1031833f618e900372b3629bf32f",
+    "src/research/statistics/exact_paired_sign_flip.py": "sha256:32c452807ecd52217e0da8ef573fb0ae7c0d1a4fd1092ee0bbe945d46b5214cf",
+    "src/research/strategy/generation3_direction_discovery_execution.py": "sha256:84534963daa1161f98987428b3fd8a7f317483ff13b608ca452b04b2f31774c0",
+    "src/research/strategy/generation3_direction_discovery_runtime.py": "sha256:357c0f567dd67b052eb43365d64836e41ca933357ef61e0d5bf751cd7127c5b4",
+    "src/research/walk_forward/incremental.py": "sha256:9964f69b8db6172891ba9476e766967ed0253eef3be08d0ec7b16a5bc27180f8"
+  },
+  "runtime_invocation_authorized": false,
+  "schema_version": 1,
+  "source_m104_identity": "sha256:0e8e8639f55e09c21d6fe8496ff7154b3d70bb0907f809d37f29e14ed10abdc4",
+  "source_m105_identity": "sha256:bf886ec62d3ba322833a2c6c824dde6dc918c24479996a21a6d06ebce5fc0633",
+  "source_m106_identity": "sha256:498beab5e60a2efd154b6cb9633389592d0b42e5cd61fe2849a86c560ac00b9c",
+  "terminal_disposition": "DIRECTION_DISCOVERY_RUNTIME_IDENTITIES_FROZEN_EXECUTION_AUTHORIZATION_REQUIRED"
+}
