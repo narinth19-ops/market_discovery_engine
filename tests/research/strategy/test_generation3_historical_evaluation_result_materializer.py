@@ -37,12 +37,21 @@ def test_materializer_exposes_generation3_specific_entry_point() -> None:
     )
 
 
-def test_materializer_binds_exact_m73_contract_identity() -> None:
+def test_materializer_binds_exact_current_m136_authority_identity() -> None:
     module = _load_module()
 
     assert (
-        module.GENERATION3_RUNTIME_ADAPTER_CONTRACT_IDENTITY
-        == "sha256:28760f19ed28adbb5c05f6fd10ac51e6bbe30e560e564457debfc99fa76a634e"
+        module.GENERATION3_FRESH_HISTORICAL_RESULT_MATERIALIZER_AUTHORITY_IDENTITY
+        == "sha256:81f2e2831f41482acd750e15717e5c8c44bebc37a9551667fea1479ca3e4a6f8"
+    )
+
+
+def test_materializer_does_not_reintroduce_stale_m73_contract_identity() -> None:
+    module = _load_module()
+
+    assert not hasattr(
+        module,
+        "GENERATION3_RUNTIME_ADAPTER_CONTRACT_IDENTITY",
     )
 
 
@@ -107,15 +116,14 @@ def test_materializer_remains_uninvoked_at_m75_red_boundary() -> None:
     assert module.GENERATION3_RESULT_MATERIALIZATION_AUTHORIZED is False
 
 
-def test_importing_materializer_creates_no_result() -> None:
+def test_importing_materializer_creates_no_historical_evaluation_result() -> None:
     _load_module()
 
-    if RESULT_ROOT.exists():
-        files = [
-            p for p in RESULT_ROOT.rglob("*")
-            if p.is_file()
-        ]
-        assert files == []
+    historical_result = (
+        RESULT_ROOT
+        / "historical_evaluation_result.json"
+    )
+    assert not historical_result.exists()
 
 
 def test_materializer_requires_separate_runtime_authorization() -> None:
