@@ -1,0 +1,103 @@
+{
+  "arbitrary_constant_substitution_allowed": false,
+  "calendar_exposure": {
+    "categories_may_be_collapsed": false,
+    "holding_bars_is_elapsed_clock_time": false,
+    "holding_bars_may_proxy_rollover_crossing": false,
+    "holding_bars_semantics": "CANONICAL_BAR_COUNT",
+    "required_categories": [
+      "CONTIGUOUS",
+      "INTRADAY_OR_WEEKDAY_GAP",
+      "WEEKEND_GAP"
+    ]
+  },
+  "economic_evaluation_authorized": false,
+  "economic_evaluation_performed": false,
+  "economic_claim_when_any_component_unavailable": "PROHIBITED_FAIL_CLOSED",
+  "economic_feasibility_claim_separate": true,
+  "economic_feasibility_v1_contract_identity": "sha256:52f9d25e24f62016bbdb6f5b6e079e699e0b5322ca58bf4446da33e8c0cd0d38",
+  "empirical_component_rules": {
+    "commission": {
+      "missing_status": "UNAVAILABLE",
+      "required_source": "EXPLICIT_VENUE_ACCOUNT_FEE_SCHEDULE",
+      "venue_and_account_context_required": true
+    },
+    "financing": {
+      "application": "ONLY_TRADES_CROSSING_ACTUAL_ROLLOVER_BOUNDARY",
+      "missing_status": "UNAVAILABLE",
+      "required_source": "EMPIRICAL_SWAP_ROLLOVER_SCHEDULE",
+      "rollover_calendar_and_timezone_required": true
+    },
+    "slippage": {
+      "missing_status": "UNAVAILABLE",
+      "required_source": "EMPIRICAL_EXECUTION_SLIPPAGE_OBSERVATIONS"
+    },
+    "spread": {
+      "missing_status": "UNAVAILABLE",
+      "required_source": "EMPIRICAL_BID_ASK_OR_EQUIVALENT_QUOTE_SOURCE"
+    }
+  },
+  "empirical_cost_result": "NOT_YET_AVAILABLE",
+  "empirical_cost_values": null,
+  "feature": "GENERATION3_ECONOMIC_FEASIBILITY_V1_CONTRACT",
+  "frozen_hypothesis_ids": [
+    "G3_DESIGN_02_V1",
+    "G3_DESIGN_04_V1",
+    "G3_DESIGN_07_V1",
+    "G3_DESIGN_08_V1",
+    "G3_DESIGN_10_V1"
+  ],
+  "gross_claim_boundary": "HISTORICAL_GROSS_MATHEMATICAL_PROPERTY_ONLY",
+  "gross_hypothesis_mutation_allowed": false,
+  "historical_evaluation_rerun_authorized": false,
+  "historical_stress_assumptions": {
+    "economic_feasibility_claim_allowed": false,
+    "empirical_cost_authority": false,
+    "joint_return_fraction": "0.001",
+    "per_component_return_fraction": "0.00025",
+    "role": "HISTORICAL_STRESS_ASSUMPTIONS_ONLY"
+  },
+  "immutable_scientific_state": {
+    "direction_mutation_allowed": false,
+    "gross_hypothesis_mutation_allowed": false,
+    "timeout_mutation_allowed": false,
+    "tp_sl_mutation_allowed": false
+  },
+  "implicit_zero_cost_allowed": false,
+  "missing_empirical_component_behavior": "UNAVAILABLE",
+  "result_independence": {
+    "break_even_threshold_may_infer_cost": false,
+    "gross_expectancy_may_infer_cost": false,
+    "hypothesis_pass_status_may_select_source": false,
+    "profitability_may_select_broker_or_source": false
+  },
+  "schema_version": 1,
+  "source_corrective_result_path": "results/strategy_research/generation_3/historical_evaluation_result_corrective_v1.json",
+  "source_corrective_result_sha256": "b31f3880db7b498215880c5bc47eb68424b574ad7b1c8adfe2e88b9713cf4591",
+  "source_gross_conclusion_path": "results/strategy_research/generation_3/gross_property_conclusion_corrective_v1.json",
+  "source_gross_conclusion_sha256": "2659634806461583549482d323e9ada3f65eb5b10d4577dabd22084748a72459",
+  "source_gross_family_disposition": "5_OF_5_RETAINED_GROSS_PROPERTY",
+  "temporal_forensic_reference": {
+    "G3_DESIGN_02_V1": {
+      "intraday_or_weekday_gap": 314,
+      "weekend_gap": 14
+    },
+    "G3_DESIGN_04_V1": {
+      "intraday_or_weekday_gap": 19,
+      "weekend_gap": 0
+    },
+    "G3_DESIGN_07_V1": {
+      "intraday_or_weekday_gap": 101,
+      "weekend_gap": 0
+    },
+    "G3_DESIGN_08_V1": {
+      "intraday_or_weekday_gap": 121,
+      "weekend_gap": 12
+    },
+    "G3_DESIGN_10_V1": {
+      "intraday_or_weekday_gap": 18,
+      "weekend_gap": 0
+    }
+  },
+  "terminal_disposition": "ECONOMIC_FEASIBILITY_V1_CONTRACT_FROZEN_EMPIRICAL_COST_RESULT_NOT_YET_AVAILABLE"
+}
