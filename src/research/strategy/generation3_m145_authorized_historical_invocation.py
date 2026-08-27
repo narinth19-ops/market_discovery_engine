@@ -71,6 +71,36 @@ GENERATION3_PARAMETER_SEARCH_ALLOWED = False
 
 GENERATION3_ACTUAL_INVOCATION_PERFORMED = False
 
+# M147 production orchestration requirements.
+#
+# These flags describe the exact production wiring boundary only.
+# They do not authorize or perform historical execution.
+
+GENERATION3_PRODUCTION_RUNTIME_INGRESS_REQUIRED = True
+GENERATION3_PRODUCTION_RUNTIME_INPUT_MUTATION_ALLOWED = False
+
+GENERATION3_EXECUTE_ALL_COST_SCENARIOS = True
+
+GENERATION3_DETERMINISTIC_RESULT_PAYLOAD_REQUIRED = True
+GENERATION3_RESULT_IDENTITY_REQUIRED_BEFORE_PUBLICATION = True
+
+GENERATION3_RESULT_EXCLUSIVE_CREATE_REQUIRED = True
+
+
+def orchestrate_generation3_m145_historical_evaluation_once() -> None:
+    """Production orchestration boundary; execution remains fail-closed.
+
+    The eventual implementation must connect only the frozen production
+    ingress, exact five SHORT hypotheses, six frozen cost scenarios,
+    deterministic result construction, and exclusive-create publication.
+
+    M147 does not execute historical outcomes or consume M145.
+    """
+    raise RuntimeError(
+        "Generation-3 M145 production orchestration wiring is defined, "
+        "but actual one-shot historical execution remains a separate milestone"
+    )
+
 
 def execute_generation3_m145_authorized_historical_evaluation_once() -> None:
     """Fail closed before the independently tested production orchestration."""
