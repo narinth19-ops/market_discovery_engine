@@ -1,0 +1,30 @@
+{
+  "admissible_direction_authority_classes": [
+    "GENERATION3_NATIVE_MECHANISTIC_DIRECTION_AUTHORITY",
+    "GENERATION3_EXTERNAL_DIRECTION_AUTHORITY",
+    "GENERATION3_EXPLICIT_EX_ANTE_OWNER_DIRECTION_POLICY"
+  ],
+  "complete_frozen_generation3_family_required": true,
+  "direction_authority_resolution_preflight_identity": "sha256:13cf9a7f33b3ecce09e413720536925676ea12997760143e4abc2926177b6458",
+  "direction_dependent_execution_authorized": false,
+  "direction_selected": false,
+  "economic_direction_status": "UNRESOLVED",
+  "existing_generation3_direction_authority_available": false,
+  "generation1_direction_authoritative_for_generation3": false,
+  "generation1_direction_inheritance_allowed": false,
+  "generation3_family_identity": "sha256:17c97d579a9893cc5de86a073fd93d24dcd0dbc6150b9acbf14b3adb5be5721a",
+  "generation3_family_size": 11,
+  "generation3_historical_outcomes_evaluated": false,
+  "generation3_historical_result_count": 0,
+  "historical_performance_direction_selection_allowed": false,
+  "repository_native_direction_authority_available": false,
+  "result_dependent_direction_selection_allowed": false,
+  "runtime_invocation_authorized": false,
+  "schema_version": 1,
+  "selected_direction": null,
+  "source_runtime_authorization_consistency_readjudication_identity": "sha256:320b3f88181192a1275f702c9593ab30c2b5d883de69675ba826de131a1c71ca",
+  "stop_loss_resolution_by_this_artifact": false,
+  "take_profit_resolution_by_this_artifact": false,
+  "terminal_disposition": "DIRECTION_AUTHORITY_RESOLUTION_PREFLIGHT_COMPLETE",
+  "validation_mode": "FAIL_CLOSED_DIRECTION_AUTHORITY_REQUIRED"
+}
