@@ -1,0 +1,29 @@
+{
+  "deterministic_runtime_occurrence_construction_authorized": false,
+  "fresh_historical_runtime_ingress_readiness_identity": "sha256:7eec82dabf8780250f04fd5448714391702ed33dc18dc3cbc75b3a4be87ccf19",
+  "historical_pnl_inspected": false,
+  "historical_runtime_invoked": false,
+  "lineage_adjudication": [
+    {"canonical_pattern":"breakout_strength_bucket=Q2__pdh_distance_bucket=below","cluster_id":"CLUSTER_0008","exact_candidate_equals_pattern_count":0,"hypothesis_id":"G3_DESIGN_02_V1","matched_parent_count":51,"selected_parent_count":8},
+    {"canonical_pattern":"breakout_strength_bucket=Q3__range_compression_regime=expanded__session=Asia","cluster_id":"CLUSTER_0007","exact_candidate_equals_pattern_count":0,"hypothesis_id":"G3_DESIGN_04_V1","matched_parent_count":3,"selected_parent_count":2},
+    {"canonical_pattern":"pdh_distance_bucket=below__session=Asia","cluster_id":"CLUSTER_0018","exact_candidate_equals_pattern_count":0,"hypothesis_id":"G3_DESIGN_07_V1","matched_parent_count":65,"selected_parent_count":12},
+    {"canonical_pattern":"parkinson_volatility_regime=high__pdh_distance_bucket=below","cluster_id":"CLUSTER_0002","exact_candidate_equals_pattern_count":0,"hypothesis_id":"G3_DESIGN_08_V1","matched_parent_count":128,"selected_parent_count":37},
+    {"canonical_pattern":"parkinson_volatility_regime=high__session=Asia","cluster_id":"CLUSTER_0004","exact_candidate_equals_pattern_count":0,"hypothesis_id":"G3_DESIGN_10_V1","matched_parent_count":65,"selected_parent_count":21}
+  ],
+  "lineage_csv_identity": "sha256:52179aea8157179a906d21478b66c1bff4755419b8536948ce853beb0e8899df",
+  "lineage_defines_condition_bar_atr14": false,
+  "lineage_defines_occurrence_timestamps": false,
+  "lineage_loaded_observations": false,
+  "lineage_provenance_identity": "sha256:4b5736b83ea892016f46743cc3189d6048afe4d9cd3225842a8cc9790e778ae3",
+  "lineage_selects_unique_parent_per_hypothesis": false,
+  "lineage_semantics": "NORMALIZED_PATTERN_SUBSET_OF_NORMALIZED_CANDIDATE",
+  "lineage_summary_identity": "sha256:2f960d8f037e2e295e5bceabfc45ff10c0c390971d8dabe6852bb3c1b6e55d03",
+  "m139_authorization_consumed": false,
+  "required_missing_authority": ["EXACT_OCCURRENCE_TIMESTAMP_MATERIALIZATION_RULE","CONDITION_BAR_ATR14_BINDING","UNIQUE_SOURCE_EDGE_AND_CANDIDATE_IDENTITY_PER_FROZEN_HYPOTHESIS"],
+  "runtime_invocation_authorized": false,
+  "schema_version": 1,
+  "source_m118_identity": "sha256:323aac72cacab9c6545b93701faafcc8dabd180fc343df6bd37c43a620516dfb",
+  "source_m139_identity": "sha256:793358790e58db93abcbf76e5a26ef4886dfe63237d298f3a795b6dc877f4f91",
+  "terminal_disposition": "FRESH_HISTORICAL_RUNTIME_INGRESS_BLOCKED_LINEAGE_MEMBERSHIP_NOT_OCCURRENCE_AUTHORITY",
+  "trade_counts_inspected": false
+}
