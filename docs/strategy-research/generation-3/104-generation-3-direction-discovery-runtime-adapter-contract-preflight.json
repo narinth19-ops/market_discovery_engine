@@ -1,0 +1,83 @@
+{
+  "annual_aggregation": {
+    "annual_score": "ARITHMETIC_MEAN_OF_ADMISSIBLE_EVENT_LEVEL_FORWARD_RETURNS_BY_EVENT_YEAR",
+    "clipping_or_winsorization": "PROHIBITED",
+    "event_weighting": "EQUAL",
+    "folds": [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+    "overlap_suppression": "PROHIBITED",
+    "strategy_execution_constraints": "PROHIBITED",
+    "trade_or_volatility_weighting": "PROHIBITED"
+  },
+  "annual_conditional_effects_computed": false,
+  "annual_support_and_bh_semantics": {
+    "compatible_prior_contract": "CANDIDATE_PROPERTY_CONTRIBUTION_COMPLETE_SCHEDULED_FOLDS_REQUIRED",
+    "incomplete_fold_status": "UNSUPPORTED",
+    "non_evaluable_bh_family_treatment": "UNRESOLVED",
+    "non_evaluable_hypothesis_may_disappear_from_family": false,
+    "required_boundary": "DEDICATED_ANNUAL_SUPPORT_AND_COMPLETE_BH_FAMILY_AUTHORITY"
+  },
+  "bh_correction_executed": false,
+  "direction_outcomes_inspected_by_this_artifact": false,
+  "event_membership": {
+    "hypothesis_processing_order": ["G3_DESIGN_01_V1", "G3_DESIGN_02_V1", "G3_DESIGN_03_V1", "G3_DESIGN_04_V1", "G3_DESIGN_05_V1", "G3_DESIGN_06_V1", "G3_DESIGN_07_V1", "G3_DESIGN_08_V1", "G3_DESIGN_09_V1", "G3_DESIGN_10_V1", "G3_DESIGN_11_V1"],
+    "null_matches": false,
+    "operator": "EXACT_EQUALITY_CONJUNCTION",
+    "outcome_or_execution_influence_prohibited": true,
+    "registry_predicates_only": true,
+    "timestamp_source": "AUTHORIZED_OBSERVATION_ROW_TIMESTAMP"
+  },
+  "generation3_family_identity": "sha256:17c97d579a9893cc5de86a073fd93d24dcd0dbc6150b9acbf14b3adb5be5721a",
+  "generation3_historical_result_count": 0,
+  "observation_sources": {
+    "calibration_2015_is_direction_fold": false,
+    "calibration_2015_path": "data/cache/observations/observations_2015.parquet",
+    "calibration_2015_sha256": "sha256:5a50e69354a9ef9f62e4acb767a0d7b88037c0d2cc197607371814c75372a292",
+    "evaluated_partition_manifest_source": "M96_CANDIDATE_DIRECTION_DISCOVERY_OBSERVATION_PARTITIONS",
+    "evaluated_years": [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+    "outcome_value_use_prohibited": true,
+    "role": "PREDICATE_FEATURE_AND_EVENT_TIMESTAMP_SOURCE_ONLY"
+  },
+  "production_forward_returns_materialized": false,
+  "raw_price_join": {
+    "duplicate_or_nonmonotonic_or_nonfinite_behavior": "FAIL_CLOSED",
+    "entry": "EXACT_RAW_CLOSE_AT_EVENT_TIMESTAMP",
+    "event_timestamp_missing_behavior": "FAIL_CLOSED",
+    "future_endpoint_unavailable_behavior": "FAIL_CLOSED",
+    "horizon_value": 10,
+    "return_formula": "(FUTURE_CLOSE-ENTRY_CLOSE)/ENTRY_CLOSE",
+    "source": "M97_BYTE_BOUND_RAW_XAUUSD_M1_YEARLY_FILES",
+    "year_boundary_event_fold": "EVENT_TIMESTAMP_CALENDAR_YEAR"
+  },
+  "result_destination": {
+    "fail_if_exists": true,
+    "no_overwrite": true,
+    "one_shot_materialization": true,
+    "path": "results/strategy_research/generation_3/direction_discovery_result.json"
+  },
+  "result_schema": {
+    "claim_boundary": "HISTORICAL_DIRECTION_DISCOVERY_CALIBRATION_NOT_INDEPENDENT_VALIDATION",
+    "family_size": 11,
+    "global_fields_required": ["protocol_identities", "family_identity", "raw_input_identities", "runtime_implementation_identities", "result_identity", "execution_timestamp", "claim_boundary"],
+    "hypothesis_fields_required": ["hypothesis_id", "canonical_pattern", "event_counts_by_year", "annual_scores_2016_2025", "supported", "evaluable", "estimand", "sign_flip_statistic", "raw_p_value", "adjusted_p_value", "bh_significant", "direction_disposition", "exclusion_or_failure_reason"]
+  },
+  "runtime_adapter_contract_preflight_identity": "sha256:0e8e8639f55e09c21d6fe8496ff7154b3d70bb0907f809d37f29e14ed10abdc4",
+  "runtime_invocation_authorized": false,
+  "schema_version": 1,
+  "sign_flip_test_executed": false,
+  "source_bar_temporal_semantics": {
+    "m101_m103_language": "10_M1_SOURCE_BARS_EQUALS_10_MINUTES",
+    "m97_language": "10_CANONICAL_SOURCE_ROWS_AFTER_EVENT_ROW",
+    "raw_source_contains_session_or_missing_minute_gaps": true,
+    "required_boundary": "DEDICATED_SOURCE_BAR_TEMPORAL_AND_CROSS_YEAR_ENDPOINT_SEMANTICS_AUTHORITY",
+    "silent_equivalence_prohibited": true,
+    "status": "MATERIALLY_AMBIGUOUS",
+    "year_boundary_endpoint_semantics": "UNRESOLVED",
+    "year_2026_candidate_raw_path": "data/unzipped/xauusd_2026/DAT_ASCII_XAUUSD_M1_2026.csv",
+    "year_2026_candidate_raw_sha256": "sha256:87d4c1da41d85923199744ca962ba015d54ee609bcf8882310770074dc5393d4"
+  },
+  "source_m103_identity": "sha256:5450e8301ea89e17489a4e513418be2bf23ce7270f79148b6f76c3413cb3f34f",
+  "source_m95_identity": "sha256:11626f76ba05eb2510c03de767da0bc93f5fa5255f70c95771ad13da3538f3db",
+  "source_m97_identity": "sha256:c2e5ddf97defb566fcbce6f5dbfb0da1d3b6b6f5cb99b73bb690c85ef658e337",
+  "terminal_disposition": "DIRECTION_DISCOVERY_RUNTIME_ADAPTER_CONTRACT_PREFLIGHT_BLOCKED_SCIENTIFIC_AUTHORITIES_REQUIRED",
+  "unresolved_scientific_authorities": ["SOURCE_BAR_VERSUS_ELAPSED_MINUTE_AND_CROSS_YEAR_ENDPOINT_SEMANTICS", "NON_EVALUABLE_HYPOTHESIS_COMPLETE_BH_FAMILY_SEMANTICS"]
+}
