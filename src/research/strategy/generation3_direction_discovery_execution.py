@@ -34,17 +34,96 @@ def canonical_identity(payload: Mapping[str, object], field: str) -> str:
 
 
 def load_raw_prices(paths: list[Path]) -> pd.DataFrame:
+    if not paths:
+        raise ValueError("at least one raw price path is required")
+
+    columns = [
+        "timestamp",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+    ]
+
     frames = [
         pd.read_csv(
-            path, sep=";", header=None,
-            names=["timestamp", "open", "high", "low", "close", "volume"],
-            usecols=[0, 4], dtype={0: "string", 4: "float64"},
+            path,
+            sep=";",
+            header=None,
+            names=columns,
+            dtype="string",
         )
         for path in paths
     ]
-    raw = pd.concat(frames, ignore_index=True)
-    raw["timestamp"] = pd.to_datetime(raw["timestamp"], format="%Y%m%d %H%M%S")
-    return raw
+
+    raw = pd.concat(
+        frames,
+        ignore_index=True,
+    )
+
+    raw["timestamp"] = pd.to_datetime(
+        raw["timestamp"],
+        format="%Y%m%d %H%M%S",
+        errors="raise",
+    )
+
+    payload_columns = [
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume",
+    ]
+
+    duplicated = raw["timestamp"].duplicated(
+        keep=False
+    )
+
+    if duplicated.any():
+        duplicate_rows = raw.loc[
+            duplicated,
+            ["timestamp", *payload_columns],
+        ]
+
+        for timestamp, group in duplicate_rows.groupby(
+            "timestamp",
+            sort=False,
+        ):
+            payloads = group[
+                payload_columns
+            ].drop_duplicates()
+
+            if len(payloads) != 1:
+                raise ValueError(
+                    "conflicting duplicate timestamp "
+                    f"{timestamp.isoformat()}"
+                )
+
+        raw = raw.drop_duplicates(
+            subset=["timestamp"],
+            keep="first",
+        )
+
+    raw = (
+        raw.sort_values(
+            "timestamp",
+            kind="stable",
+        )
+        .reset_index(drop=True)
+    )
+
+    raw["close"] = pd.to_numeric(
+        raw["close"],
+        errors="coerce",
+    )
+
+    return raw[
+        [
+            "timestamp",
+            "close",
+        ]
+    ].copy()
 
 
 class DirectionDiscoveryExecution:
