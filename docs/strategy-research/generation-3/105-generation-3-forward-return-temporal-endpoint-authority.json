@@ -1,0 +1,39 @@
+{
+  "adjudication_basis": "LATEST_EXPLICIT_OWNER_MEASUREMENT_POLICY_AND_M101_CONVERSION_CONTRACT",
+  "cross_year_rule": {
+    "allowed": true,
+    "endpoint_supplier_becomes_direction_fold": false,
+    "fold_label": "EVENT_TIMESTAMP_CALENDAR_YEAR",
+    "scientific_reason": "CONTINUOUS_MEASUREMENT_HORIZON_ACROSS_FILESYSTEM_PARTITIONS",
+    "year_2026_direction_outcomes_allowed": false,
+    "year_2026_raw_path": "data/unzipped/xauusd_2026/DAT_ASCII_XAUUSD_M1_2026.csv",
+    "year_2026_raw_sha256": "sha256:87d4c1da41d85923199744ca962ba015d54ee609bcf8882310770074dc5393d4"
+  },
+  "direction_outcomes_inspected_by_this_artifact": false,
+  "endpoint_rule": {
+    "both_row_offset_and_elapsed_time_must_hold": true,
+    "elapsed_minutes": 10,
+    "gap_crossing_allowed": false,
+    "missing_endpoint_behavior": "EVENT_FORWARD_RETURN_INADMISSIBLE_FAIL_CLOSED",
+    "required_timestamp": "EVENT_TIMESTAMP_PLUS_EXACTLY_10_MINUTES",
+    "row_offset": 10
+  },
+  "fail_closed_conditions": [
+    "EVENT_TIMESTAMP_ABSENT",
+    "DUPLICATE_RAW_TIMESTAMP",
+    "NON_MONOTONIC_RAW_TIMESTAMPS",
+    "NONFINITE_OR_MISSING_CLOSE",
+    "ROW_PLUS_10_UNAVAILABLE",
+    "ROW_PLUS_10_TIMESTAMP_NOT_EVENT_PLUS_10_MINUTES"
+  ],
+  "forward_returns_materialized": false,
+  "generation3_historical_result_count": 0,
+  "raw_partition_sequence": [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+  "runtime_invocation_authorized": false,
+  "schema_version": 1,
+  "source_m101_identity": "sha256:8e354ce90bd64002f3edcd6c6d915be5207f8a043cbb316f4fde37b728b60fc1",
+  "source_m103_identity": "sha256:5450e8301ea89e17489a4e513418be2bf23ce7270f79148b6f76c3413cb3f34f",
+  "source_m104_identity": "sha256:0e8e8639f55e09c21d6fe8496ff7154b3d70bb0907f809d37f29e14ed10abdc4",
+  "temporal_endpoint_authority_identity": "sha256:bf886ec62d3ba322833a2c6c824dde6dc918c24479996a21a6d06ebce5fc0633",
+  "terminal_disposition": "FORWARD_RETURN_TEMPORAL_ENDPOINT_AUTHORITY_FROZEN_ANNUAL_SUPPORT_BH_AUTHORITY_REQUIRED"
+}
