@@ -1,0 +1,50 @@
+{
+  "admissible_next_authority_paths": [
+    "EXPLICIT_EX_ANTE_OWNER_TEMPORAL_POLICY",
+    "EXTERNAL_TEMPORAL_POLICY_AUTHORITY"
+  ],
+  "cost_accounting_transaction_cost_authority_status": "UNRESOLVED_OUT_OF_SCOPE",
+  "deterministic_native_timeout_derivable": false,
+  "execution_field": "timeout_maximum_holding_horizon",
+  "feature": "GENERATION3_TIMEOUT_OWNER_TEMPORAL_POLICY_DECISION_PREFLIGHT",
+  "generation1_10_source_bars_authoritative": false,
+  "generation3_execution_authorized": false,
+  "generation3_historical_evaluation": "NOT_AUTHORIZED",
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "historical_outcomes_may_supply_authority": false,
+  "implementation_defaults_may_supply_authority": false,
+  "m55_creates_temporal_mechanism": false,
+  "minimum_owner_decision_schema": [
+    "governed_execution_field",
+    "authority_owner_identity",
+    "authority_source_identity",
+    "authority_provenance",
+    "effective_date_or_validity_period",
+    "ex_ante_mechanistic_or_temporal_rationale",
+    "canonical_source_interval_definition",
+    "exactly_one_positive_integer_source_interval_count",
+    "generation3_execution_mapping",
+    "historical_result_independence_declaration",
+    "pre_historical_evaluation_freeze_declaration"
+  ],
+  "owner_decision_required": true,
+  "owner_path_is_external_to_repository_native_mechanism": true,
+  "position_sizing_authority": "GENERATION3_EXPLICIT_EX_ANTE_OWNER_CAPITAL_POLICY_V1",
+  "position_sizing_magnitude": "0.001",
+  "remaining_unresolved_execution_field_count": 2,
+  "remaining_unresolved_execution_fields": [
+    "timeout_maximum_holding_horizon",
+    "cost_accounting_transaction_cost_authority"
+  ],
+  "repository_native_timeout_resolution_remains_exhausted": true,
+  "schema_version": 1,
+  "selected_timeout_maximum_holding_horizon": null,
+  "source_cost_architecture_freeze_identity": "sha256:2adbe0a267a8e8ae0d703bd121398f6ce12ed27b221f9f1b4ccf556ec91be2be",
+  "source_timeout_authority_acquisition_contract_identity": "sha256:46ca4fed4572ba69f0b58fd81e8e0b73020eaa973352f65066045d628ea255de",
+  "source_timeout_authority_availability_adjudication_identity": "sha256:d5e037453bcedb4e868625882e7ef3d73e4e31798fe45bd17e81ca1131e03ef1",
+  "source_timeout_authority_preflight_identity": "sha256:e8fd85ca7fa690ddec964cd3ca716a3fdf69062a44f67ae5af951b4e887da70c",
+  "timeout_owner_temporal_policy_decision_preflight_identity": "sha256:1c9c8daaf26442ce337c9c7515831b7099f23cc937f030ed9268655f0f7de8fb",
+  "timeout_value_frozen": false,
+  "timeout_value_selected": false,
+  "validation_mode": "FAIL_CLOSED"
+}
