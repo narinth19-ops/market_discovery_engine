@@ -1,0 +1,157 @@
+{
+  "annual_conditional_effects_computed": false,
+  "bh_correction_executed": false,
+  "candidate_mechanistic_derivations": [
+    {
+      "candidate_rule": "FORWARD_RETURN_HORIZON_EQUALS_ONE_ROW_BREAKOUT_EVENT_FORMATION_WINDOW",
+      "classification": "PLAUSIBLE_BUT_NOT_UNIQUE",
+      "candidate_result": "1_SOURCE_ROW",
+      "reason": "The trigger compares the event close with the previous row high, but event formation does not prove the duration over which the property should express itself."
+    },
+    {
+      "candidate_rule": "FORWARD_RETURN_HORIZON_EQUALS_MAXIMUM_FEATURE_LOOKBACK",
+      "classification": "PLAUSIBLE_BUT_NOT_UNIQUE",
+      "candidate_result": "20_SOURCE_ROWS",
+      "reason": "Twenty rows is shared by two state estimators, but a state-estimation window is not uniquely constitutive of a future effect horizon."
+    },
+    {
+      "candidate_rule": "FORWARD_RETURN_HORIZON_EQUALS_ATR_NORMALIZATION_LOOKBACK",
+      "classification": "NOT_SCIENTIFICALLY_JUSTIFIED",
+      "candidate_result": "14_SOURCE_ROWS",
+      "reason": "ATR supplies scale normalization for breakout strength and PDH distance; no frozen rule maps its lookback to effect duration."
+    },
+    {
+      "candidate_rule": "FORWARD_RETURN_HORIZON_EQUALS_MINIMUM_STATE_EVOLUTION_TIMESCALE",
+      "classification": "PLAUSIBLE_BUT_NOT_UNIQUE",
+      "candidate_result": "NOT_UNIQUE_ACROSS_EVENT_STATE_AND_CALENDAR_FEATURES",
+      "reason": "One-row event formation, rolling state updates, session boundaries, and prior-day changes are distinct clocks without a frozen dominance rule."
+    },
+    {
+      "candidate_rule": "FORWARD_RETURN_HORIZON_EQUALS_NEXT_SESSION_OR_PRIOR_DAY_BOUNDARY",
+      "classification": "PLAUSIBLE_BUT_NOT_UNIQUE",
+      "candidate_result": "VARIABLE_CLOCK_TIME",
+      "reason": "Calendar predicates define context but not a common fixed row horizon; boundary distance varies by event timestamp and hypothesis."
+    },
+    {
+      "candidate_rule": "FEATURE_SPECIFIC_HORIZONS_COMBINED_BY_FAMILY_MINIMUM_MAXIMUM_OR_MEDIAN",
+      "classification": "NOT_SCIENTIFICALLY_JUSTIFIED",
+      "candidate_result": "MULTIPLE_POSSIBLE_VALUES",
+      "reason": "The frozen family did not preregister hypothesis-specific horizons or a family aggregation rule."
+    },
+    {
+      "candidate_rule": "ENDOGENOUS_EVENT_DECAY_TIMESCALE",
+      "classification": "NOT_SCIENTIFICALLY_JUSTIFIED",
+      "candidate_result": "NO_FROZEN_DECAY_MODEL_OR_PARAMETER",
+      "reason": "Estimating decay from realized returns would inspect outcomes; no outcome-independent decay law is frozen."
+    },
+    {
+      "candidate_rule": "INHERIT_GENERATION3_TRADE_TIMEOUT",
+      "classification": "EXECUTION_SEMANTICS_NOT_MEASUREMENT_SEMANTICS",
+      "candidate_result": "10_BARS_REJECTED_AS_MEASUREMENT_AUTHORITY",
+      "reason": "The timeout is an executed-position exposure cap and cannot substitute for a forward-return estimand horizon."
+    }
+  ],
+  "direction_outcomes_inspected_by_this_artifact": false,
+  "direction_selected": false,
+  "execution_timeout_inheritance_allowed": false,
+  "feature_timescale_inventory": [
+    {
+      "classification": "EVENT_FORMATION_WINDOW",
+      "feature": "breakout_event_formation",
+      "measurement_horizon_authority": false,
+      "semantics": "Event close exceeds immediately previous source-row high.",
+      "source_identity": "sha256:e7a0c49d011add873ca4fc74e0f6352a8c517ce8ab0ac3888b0b200d17ca10e5",
+      "timescale": "1_SOURCE_ROW"
+    },
+    {
+      "classification": "STATE_ESTIMATION_LOOKBACK",
+      "feature": "atr_normalization",
+      "measurement_horizon_authority": false,
+      "semantics": "Rolling arithmetic mean of 14 true-range observations used as feature scale.",
+      "source_identity": "sha256:a1c6b3911ba3aa3b72ed4cc923abfa21468390511839e50900fb7de9f304f131",
+      "timescale": "14_SOURCE_ROWS"
+    },
+    {
+      "classification": "EVENT_FORMATION_WINDOW",
+      "feature": "breakout_strength_bucket",
+      "measurement_horizon_authority": false,
+      "semantics": "Current close beyond previous-row high, normalized by ATR-14, then assigned fixed magnitude buckets.",
+      "source_identity": "sha256:ed238404e131cc619a69ed9ef2b19eb90596c4109353c5b24f84afe60d03a404",
+      "timescale": "1_SOURCE_ROW_EVENT_WITH_14_SOURCE_ROW_SCALE"
+    },
+    {
+      "classification": "STATE_ESTIMATION_LOOKBACK",
+      "feature": "range_compression_regime",
+      "measurement_horizon_authority": false,
+      "semantics": "Current candle range divided by rolling mean candle range over 20 source rows; regime thresholds use prior-state walk-forward calibration.",
+      "source_identity": "sha256:b3ce81a8628b964cfd13652ffdbe67b2dbbc213f92a9c729da0d0d381bc09cf4",
+      "timescale": "20_SOURCE_ROWS"
+    },
+    {
+      "classification": "STATE_ESTIMATION_LOOKBACK",
+      "feature": "parkinson_volatility_regime",
+      "measurement_horizon_authority": false,
+      "semantics": "Rolling Parkinson high-low volatility over 20 source rows; regime thresholds use prior-state walk-forward calibration.",
+      "source_identity": "sha256:250d536070071e4bd4118d9a2f3be187716dad515f4b5d4a55f3faa70b657010",
+      "timescale": "20_SOURCE_ROWS"
+    },
+    {
+      "classification": "CALENDAR_CONTEXT",
+      "feature": "pdh_distance_bucket",
+      "measurement_horizon_authority": false,
+      "semantics": "Current close distance from previous calendar-day high normalized by ATR-14.",
+      "source_identity": "sha256:7b3ef49248937b698f396f54f7145b11248e89665cb0f0a64972c80834dd6c52",
+      "timescale": "PREVIOUS_CALENDAR_DAY"
+    },
+    {
+      "classification": "CALENDAR_CONTEXT",
+      "feature": "session",
+      "measurement_horizon_authority": false,
+      "semantics": "Clock-time label from event timestamp; G3 uses Asia and London contexts.",
+      "source_identity": "sha256:400e67bcdc1e3070ca8a187c5c4f8b1589c6897dbcb34b4d9714643ab21de97e",
+      "timescale": "ASIA_00_TO_08_AND_LONDON_08_TO_13_CLOCK_CONTEXT"
+    }
+  ],
+  "forward_return_outcomes_materialized": false,
+  "generation3_family_identity": "sha256:17c97d579a9893cc5de86a073fd93d24dcd0dbc6150b9acbf14b3adb5be5721a",
+  "generation3_historical_result_count": 0,
+  "historical_strategy_pnl_computed": false,
+  "hypothesis_semantics_inventory": [
+    {"candidate_id": "G3_DESIGN_01_V1", "predicates": ["breakout_strength_bucket=Q1"], "taxonomy_family": "EVENT_STRENGTH"},
+    {"candidate_id": "G3_DESIGN_02_V1", "predicates": ["breakout_strength_bucket=Q2", "pdh_distance_bucket=below"], "taxonomy_family": "MULTI_DOMAIN_INTERACTION"},
+    {"candidate_id": "G3_DESIGN_03_V1", "predicates": ["breakout_strength_bucket=Q1", "session=London"], "taxonomy_family": "MULTI_DOMAIN_INTERACTION"},
+    {"candidate_id": "G3_DESIGN_04_V1", "predicates": ["breakout_strength_bucket=Q3", "range_compression_regime=expanded", "session=Asia"], "taxonomy_family": "MULTI_DOMAIN_INTERACTION"},
+    {"candidate_id": "G3_DESIGN_05_V1", "predicates": ["breakout_strength_bucket=Q2", "parkinson_volatility_regime=high"], "taxonomy_family": "MULTI_DOMAIN_INTERACTION"},
+    {"candidate_id": "G3_DESIGN_06_V1", "predicates": ["pdh_distance_bucket=above"], "taxonomy_family": "PRICE_LOCATION"},
+    {"candidate_id": "G3_DESIGN_07_V1", "predicates": ["pdh_distance_bucket=below", "session=Asia"], "taxonomy_family": "MULTI_DOMAIN_INTERACTION"},
+    {"candidate_id": "G3_DESIGN_08_V1", "predicates": ["parkinson_volatility_regime=high", "pdh_distance_bucket=below"], "taxonomy_family": "MULTI_DOMAIN_INTERACTION"},
+    {"candidate_id": "G3_DESIGN_09_V1", "predicates": ["session=Asia"], "taxonomy_family": "TEMPORAL_CONTEXT"},
+    {"candidate_id": "G3_DESIGN_10_V1", "predicates": ["parkinson_volatility_regime=high", "session=Asia"], "taxonomy_family": "MULTI_DOMAIN_INTERACTION"},
+    {"candidate_id": "G3_DESIGN_11_V1", "predicates": ["parkinson_volatility_regime=high"], "taxonomy_family": "VOLATILITY_STATE"}
+  ],
+  "hypothesis_specific_horizons_preregistered": false,
+  "native_mechanistic_admissibility_test": {
+    "applies_same_rule_to_family_unless_hypothesis_specific_preregistered": true,
+    "derivable_before_outcome_exposure": true,
+    "deterministic_derivation_required": true,
+    "exactly_one_horizon_required": true,
+    "no_arbitrary_rounding_or_choice": true,
+    "no_execution_timeout_inheritance": true,
+    "no_realized_return_reference": true,
+    "represents_expected_market_property_expression_timescale": true
+  },
+  "native_mechanistic_horizon_authority_preflight_identity": "sha256:4d7cbd411235362e00a7060c727c03fd23d053f01a1a652dced6983e0ae7181d",
+  "outcome_dependent_derivation_allowed": false,
+  "owner_value_requested_by_this_artifact": false,
+  "runtime_invocation_authorized": false,
+  "schema_version": 1,
+  "selected_forward_return_horizon": null,
+  "selected_forward_return_horizon_unit": null,
+  "sign_flip_test_executed": false,
+  "source_feature_config_identity": "sha256:8004afd2172fe7bae595b6bc225531cfd03bb258e10c3e5a491bd06cb3a69e5a",
+  "source_horizon_authority_readjudication_identity": "sha256:20aab8e356532779f64cca92daf113eeac677d1e1df82a48ca0dff7fddf9f6af",
+  "source_hypothesis_registry_byte_identity": "sha256:660ec2074e48a5d9c5506883b2361f1bb17b4b227dacd8c703430140606b9e1f",
+  "source_scientific_taxonomy_identity": "sha256:91aaed72ee8fa8ede53353d02393d650ed760d8034699becbe86b83cd948bded",
+  "terminal_disposition": "GENERATION3_NATIVE_MECHANISTIC_HORIZON_AUTHORITY_AMBIGUOUS",
+  "unique_native_mechanistic_rule_exists": false
+}
