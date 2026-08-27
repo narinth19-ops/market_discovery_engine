@@ -1,0 +1,124 @@
+{
+  "admissible_preexisting_authority_count": 0,
+  "annual_conditional_effects_computed": false,
+  "authority_status": "NOT_AVAILABLE",
+  "bh_correction_executed": false,
+  "candidate_authority_sources": [
+    {
+      "candidate_value_or_rule": "CONFIGURABLE_POSITIVE_INTEGER_HORIZON",
+      "classification": "IMPLEMENTATION_MECHANISM_ONLY",
+      "path": "src/research/signals/forward_return.py",
+      "reason": "Defines row-offset mechanics and the M95 formula but supplies no scientific numeric horizon.",
+      "sha256": "sha256:9b4a8272fccfdfdf9a8b7d5d00b5a10fc756be55b5ecf7cd3843f36a46d34194"
+    },
+    {
+      "candidate_value_or_rule": "DEFAULT_HORIZON_1",
+      "classification": "IMPLEMENTATION_MECHANISM_ONLY",
+      "path": "src/research/signals/breakout_research.py",
+      "reason": "Constructor default is not a preregistered or scientific authority for Generation-3.",
+      "sha256": "sha256:0c785be808cbc5cf55dc294d449139e04048a43b7cd2f362e550caf2febf7569"
+    },
+    {
+      "candidate_value_or_rule": "EXPLORATORY_HORIZONS_1_5_10_20",
+      "classification": "HISTORICAL_REFERENCE_ONLY",
+      "path": "scripts/archive/run_breakout_research.py",
+      "reason": "Archived multi-horizon exploratory loop compares outcomes and cannot confer a unique ex-ante authority.",
+      "sha256": "sha256:b2fd0a15b8bbd1da5f18853d874c9317c5bf40dd0906905626a767d6e3acdd65"
+    },
+    {
+      "candidate_value_or_rule": "TRIPLE_BARRIER_MAX_HOLDING_10",
+      "classification": "HISTORICAL_REFERENCE_ONLY",
+      "path": "scripts/run_candidate_discovery.py",
+      "reason": "Creates cached TripleBarrier outcomes; its timeout is not the fixed-horizon forward-return measurement quantity.",
+      "sha256": "sha256:400e67bcdc1e3070ca8a187c5c4f8b1589c6897dbcb34b4d9714643ab21de97e"
+    },
+    {
+      "candidate_value_or_rule": "OUTCOME_HORIZON_UNRESOLVED",
+      "classification": "NOT_RELEVANT",
+      "path": "docs/decisions/adr-0005-scientific-review/meeting-1e/observation-horizon-coupling.md",
+      "reason": "Normatively separates outcome horizon from experiment duration but selects no numeric value.",
+      "sha256": "sha256:81a4a2e8268e812d9df8d4f9dbd2a5dd94d433c569f7ff84d4b9c88011a77645"
+    },
+    {
+      "candidate_value_or_rule": "MULTIPLE_HISTORICAL_GENERATORS_NO_CANONICAL_MAPPING",
+      "classification": "HISTORICAL_REFERENCE_ONLY",
+      "path": "docs/decisions/adr-0005-scientific-review/meeting-1e/observation-outcome-authority-trace.md",
+      "reason": "Proves historical mechanisms while explicitly requiring a separate scientific horizon choice.",
+      "sha256": "sha256:b62cdc1faa1677b7b57c3a3018a2c80cb18e98fdb4b931e4f6c03677d535aa36"
+    },
+    {
+      "candidate_value_or_rule": "CONFIGURABLE_FORWARD_RETURN_AND_BARRIER_HORIZONS",
+      "classification": "HISTORICAL_REFERENCE_ONLY",
+      "path": "docs/decisions/adr-0005-scientific-review/meeting-1e/historical-outcome-semantics.md",
+      "reason": "Records historical implementation facts and explicitly denies them accepted scientific-contract status.",
+      "sha256": "sha256:2ca8070541b1e3f3dda4f3fcbd9344be24dc86efa8277d9ce71a8de53e8bf054"
+    },
+    {
+      "candidate_value_or_rule": "AUTHORITY_OPTIONS_NONE_SELECTED",
+      "classification": "HISTORICAL_REFERENCE_ONLY",
+      "path": "docs/decisions/adr-0005-scientific-review/meeting-1e1/outcome-horizon-authority-options.md",
+      "reason": "Catalogues authority classes and historical references but states that no horizon is selected.",
+      "sha256": "sha256:d3caf1d70f6c4fac35ea921196b56f50d691457b6c364dd82ae9cea70ac087d1"
+    },
+    {
+      "candidate_value_or_rule": "THREE_AUTHORITY_SOURCE_CLASSES_NONE_SELECTED",
+      "classification": "HISTORICAL_REFERENCE_ONLY",
+      "path": "docs/decisions/adr-0005-scientific-review/meeting-1e3/support-population-and-horizon-review.md",
+      "reason": "Requires an independently justified horizon and explicitly records NONE SELECTED.",
+      "sha256": "sha256:d3455cee2c68e12335b6a58ceb96dc7847b8b32011efb2f272d554f81ce11671"
+    },
+    {
+      "candidate_value_or_rule": "UNFILLED_SELECTED_OBSERVATION_HORIZON",
+      "classification": "NOT_RELEVANT",
+      "path": "docs/decisions/adr-0005-scientific-review/meeting-1e3/independent-expanded-reviewer-decision-form.md",
+      "reason": "Unfilled form supplies neither reviewer authority nor a horizon value.",
+      "sha256": "sha256:bf5912609cd32700193cbe3f1393c13bedc638b86df79be16b35ca7055c63785"
+    },
+    {
+      "candidate_value_or_rule": "GENERATION3_TRADE_TIMEOUT_10_BARS",
+      "classification": "NOT_RELEVANT",
+      "path": "docs/strategy-research/generation-3/67-generation-3-timeout-owner-temporal-policy-resolution-closure.json",
+      "reason": "Frozen execution exposure cap is a trade timeout, not a forward-return measurement horizon.",
+      "sha256": "sha256:71fd3dd83967caa04389d2066ca68feec93bad3cc2686f13fabb4ab0c7191852"
+    },
+    {
+      "candidate_value_or_rule": "FORWARD_RETURN_FORMULA_WITHOUT_HORIZON",
+      "classification": "NOT_RELEVANT",
+      "path": "docs/strategy-research/generation-3/95-generation-3-historical-direction-discovery-protocol.json",
+      "reason": "Freezes formula and annual folds but contains no measurement-horizon value or derivation rule.",
+      "sha256": "sha256:18f0bb2007971e907a12334fa6c7c7365e0606e5140fce1fe6f42c0bb7679041"
+    }
+  ],
+  "direction_outcomes_inspected_by_this_artifact": false,
+  "direction_selected": false,
+  "forward_return_horizon_authority_readjudication_identity": "sha256:20aab8e356532779f64cca92daf113eeac677d1e1df82a48ca0dff7fddf9f6af",
+  "forward_return_outcomes_materialized": false,
+  "future_admissible_authority_classes": [
+    "EXTERNAL_DOMAIN_MEASUREMENT_HORIZON_AUTHORITY",
+    "GENERATION3_NATIVE_MECHANISTIC_HORIZON_AUTHORITY",
+    "EXPLICIT_EX_ANTE_OWNER_MEASUREMENT_POLICY"
+  ],
+  "generation3_historical_result_count": 0,
+  "historical_strategy_pnl_computed": false,
+  "horizon_semantic_separation": {
+    "atr_lookback": {"scientific_quantity": "VOLATILITY_FEATURE_ESTIMATION_WINDOW", "substitution_allowed": false},
+    "feature_lookbacks": {"scientific_quantity": "PREDICATE_FEATURE_CONSTRUCTION_WINDOWS", "substitution_allowed": false},
+    "forward_return_measurement_horizon": {"scientific_quantity": "FUTURE_CLOSE_ROW_OFFSET_FROM_EVENT_CLOSE", "status": "UNRESOLVED"},
+    "trade_timeout_maximum_holding_horizon": {"scientific_quantity": "EXECUTED_POSITION_EXPOSURE_CAP", "substitution_allowed": false},
+    "triple_barrier_horizon": {"scientific_quantity": "BARRIER_PATH_MONITORING_AND_TIMEOUT_WINDOW", "substitution_allowed": false},
+    "walk_forward_fold_length": {"scientific_quantity": "ANNUAL_INFERENCE_PARTITION_LENGTH", "substitution_allowed": false}
+  },
+  "implementation_defaults_may_supply_authority": false,
+  "multiple_horizon_trial_allowed": false,
+  "owner_measurement_policy_is_last_resort": true,
+  "owner_value_requested_by_this_artifact": false,
+  "runtime_invocation_authorized": false,
+  "schema_version": 1,
+  "selected_forward_return_horizon": null,
+  "selected_forward_return_horizon_unit": null,
+  "sign_flip_test_executed": false,
+  "source_historical_direction_discovery_protocol_identity": "sha256:11626f76ba05eb2510c03de767da0bc93f5fa5255f70c95771ad13da3538f3db",
+  "source_input_authority_readjudication_identity": "sha256:c2e5ddf97defb566fcbce6f5dbfb0da1d3b6b6f5cb99b73bb690c85ef658e337",
+  "terminal_disposition": "FORWARD_RETURN_HORIZON_AUTHORITY_NOT_AVAILABLE_FAIL_CLOSED",
+  "unique_forward_return_horizon_exists": false
+}
