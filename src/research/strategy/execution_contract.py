@@ -13,6 +13,7 @@ __all__ = (
     "StrategyExecutionContract",
     "compute_strategy_execution_contract_identity",
     "fixed_generation1_execution_contract",
+    "fixed_generation3_execution_contract",
 )
 
 
@@ -139,6 +140,24 @@ def fixed_generation1_execution_contract() -> StrategyExecutionContract:
         "timeout_bars": 10,
         "repeated_signal_policy": "IGNORE_WHILE_PENDING_OR_OPEN",
         "collision_policy": "SAME_BAR_BOTH_HIT_STOP_LOSS_FIRST",
+        "gap_policy": "TP_AT_BARRIER_SL_AT_ADVERSE_OPEN",
+        "return_convention": "SHORT_ENTRY_MINUS_EXIT_OVER_ENTRY",
+        "cost_accounting": "NET_EQUALS_GROSS_MINUS_ADDITIVE_RETURN_COSTS",
+    }
+    identity = compute_strategy_execution_contract_identity(**values)
+    return StrategyExecutionContract(**values, contract_identity=identity)
+
+def fixed_generation3_execution_contract() -> StrategyExecutionContract:
+    values = {
+        "contract_version": 1,
+        "direction": -1,
+        "entry_timing": "EXACT_T_PLUS_ONE_CANONICAL_SOURCE_INTERVAL_OPEN",
+        "atr_authority": "CONDITION_BAR_ATR14",
+        "take_profit_atr_multiple": 1.25,
+        "stop_loss_atr_multiple": 0.90,
+        "timeout_bars": 10,
+        "repeated_signal_policy": "IGNORE_WHILE_PENDING_OR_OPEN",
+        "collision_policy": "AMBIGUOUS_SAME_BAR_BOTH_HIT_EXCLUDE_EXPLICITLY",
         "gap_policy": "TP_AT_BARRIER_SL_AT_ADVERSE_OPEN",
         "return_convention": "SHORT_ENTRY_MINUS_EXIT_OVER_ENTRY",
         "cost_accounting": "NET_EQUALS_GROSS_MINUS_ADDITIVE_RETURN_COSTS",

@@ -231,8 +231,12 @@ class FixedHypothesisBacktestEvaluator:
 
             if open_trade is not None:
                 completed = self._evaluate_bar(open_trade, current_bar, costs)
-                if completed is not None:
+                if isinstance(completed, TradeRecord):
                     trades.append(completed)
+                    last_exit_timestamp = current_bar.timestamp
+                    open_trade = None
+                elif isinstance(completed, EventExclusion):
+                    exclusions.append(completed)
                     last_exit_timestamp = current_bar.timestamp
                     open_trade = None
 
@@ -301,7 +305,7 @@ class FixedHypothesisBacktestEvaluator:
         trade: _OpenTrade,
         bar: CanonicalBar,
         costs: TransactionCostConfig,
-    ) -> TradeRecord | None:
+    ) -> TradeRecord | EventExclusion | None:
         trade.holding_bars += 1
         if bar.open >= trade.stop_loss:
             return self._record(trade, bar, float(bar.open), TradeExitReason.GAP_THROUGH_STOP_LOSS, costs)
@@ -311,6 +315,15 @@ class FixedHypothesisBacktestEvaluator:
         hit_tp = bar.low <= trade.take_profit
         hit_sl = bar.high >= trade.stop_loss
         if hit_tp and hit_sl:
+            if (
+                self.contract.collision_policy
+                == "AMBIGUOUS_SAME_BAR_BOTH_HIT_EXCLUDE_EXPLICITLY"
+            ):
+                return self._exclude_open_trade(
+                    trade,
+                    "ambiguous_same_bar_barrier_ordering",
+                )
+
             return self._record(
                 trade,
                 bar,
@@ -325,6 +338,19 @@ class FixedHypothesisBacktestEvaluator:
         if trade.holding_bars == self.contract.timeout_bars:
             return self._record(trade, bar, float(bar.close), TradeExitReason.TIMEOUT, costs)
         return None
+
+    @staticmethod
+    def _exclude_open_trade(
+        trade: _OpenTrade,
+        reason: str,
+    ) -> EventExclusion:
+        return EventExclusion(
+            strategy_hypothesis_id=trade.event.strategy_hypothesis_id,
+            source_edge_id=trade.event.source_edge_id,
+            source_candidate_identity=trade.event.source_candidate_identity,
+            signal_timestamp=trade.event.timestamp,
+            reason=reason,
+        )
 
     def _record(
         self,
