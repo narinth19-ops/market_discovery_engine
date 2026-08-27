@@ -1,0 +1,18 @@
+{
+  "canonical_historical_result_created": false,
+  "cost_accounting_mapping": "TARGET_RISK_FRACTION_0_001_TIMES_FROZEN_COST_UNITS",
+  "exact_hypothesis_ids": ["G3_DESIGN_02_V1","G3_DESIGN_04_V1","G3_DESIGN_07_V1","G3_DESIGN_08_V1","G3_DESIGN_10_V1"],
+  "historical_pnl_inspected": false,
+  "historical_runtime_ingress_implementation_identity": "sha256:044bff2904fb10329e61a5c40da2ed92064578da870895aa67a18b4b941ba721",
+  "implementation_path": "src/research/strategy/generation3_historical_runtime_ingress.py",
+  "implementation_sha256": "sha256:9c9aa907cd6a5962dd2155f2087f66d581eb5bee572b8690f106b6f1d68344ee",
+  "m139_authorization_consumed": false,
+  "production_historical_runtime_invoked": false,
+  "result_mapping_mode": "PURE_IN_MEMORY_NO_DESTINATION_WRITE",
+  "runtime_invocation_authorized": false,
+  "schema_version": 1,
+  "source_m142_identity": "sha256:8bbc7cc200e09a9b0937f40ecf9a1f268947e4ce06923e8582e8f4495d5d435c",
+  "synthetic_tdd_only": true,
+  "terminal_disposition": "GENERATION3_HISTORICAL_RUNTIME_INGRESS_IMPLEMENTED_SYNTHETICALLY_VERIFIED_PRODUCTION_INPUT_IDENTITY_REFREEZE_REQUIRED",
+  "trade_counts_inspected": false
+}
