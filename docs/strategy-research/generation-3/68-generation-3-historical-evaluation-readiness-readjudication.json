@@ -1,0 +1,23 @@
+{
+  "broker_agnostic_cost_robustness_prerequisite": "SATISFIED_FROZEN_SIX_SCENARIOS",
+  "broker_specific_cost_authority_required_for_scientific_evaluation": false,
+  "broker_specific_cost_authority_status": "UNRESOLVED_DEPLOYMENT_ONLY",
+  "explicit_authorization_boundary_required": true,
+  "feature": "GENERATION3_HISTORICAL_EVALUATION_READINESS_READJUDICATION",
+  "generation3_execution_authorized": false,
+  "generation3_historical_evaluation": "NOT_AUTHORIZED",
+  "generation3_historical_outcomes_evaluated": false,
+  "generation3_historical_result_count": 0,
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "historical_evaluation_authorized": false,
+  "historical_evaluation_blocker_count": 0,
+  "historical_evaluation_blockers": [],
+  "historical_evaluation_readiness_readjudication_identity": "sha256:851dc0ec79954809dbd386d30c0ff493db94f069854ebdf4ac08759ff0a2a4d5",
+  "position_sizing_prerequisite": "SATISFIED_FROZEN_0.001",
+  "readiness_disposition": "HISTORICAL_EVALUATION_AUTHORITY_READY",
+  "schema_version": 1,
+  "source_prior_readiness_adjudication_identity": "sha256:8412f6dfadd49d7bf9476ac73a923f475d4bc01a08678976b2e9f345e416049d",
+  "source_timeout_resolution_closure_identity": "sha256:8937b61813a2d0812725064bdf7936722ad7b54ab1c669dffbe22d09ed3f04d7",
+  "timeout_prerequisite": "SATISFIED_FROZEN_10_BARS",
+  "validation_mode": "FAIL_CLOSED"
+}
