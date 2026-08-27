@@ -1,0 +1,28 @@
+{
+  "admissible_future_direction_authority_classes": [
+    "EXPLICIT_EX_ANTE_OWNER_DIRECTION_POLICY",
+    "EXTERNAL_DOMAIN_DIRECTION_AUTHORITY",
+    "GENERATION3_NATIVE_MECHANISTIC_DIRECTION_AUTHORITY"
+  ],
+  "authority_must_predate_historical_evaluation": true,
+  "complete_frozen_generation3_family_coverage_required": true,
+  "current_direction_authority_acquisition_path_exhausted": true,
+  "direction_authority_acquisition_terminal_closure_identity": "sha256:deabfc57d7afcb691e134074b2f65e567bfdca416a00f3cdd2c474abc008f507",
+  "direction_dependent_execution_authorized": false,
+  "direction_selected": false,
+  "economic_direction": "UNRESOLVED",
+  "generation1_direction_inheritance_allowed": false,
+  "generation3_family_size": 11,
+  "generation3_historical_result_count": 0,
+  "historical_evaluation_invoked_by_this_artifact": false,
+  "historical_outcomes_may_create_direction_authority": false,
+  "new_admissible_direction_authority_required": true,
+  "prior_generation_direction_may_substitute": false,
+  "repository_native_direction_authority_available": false,
+  "result_independence_required": true,
+  "runtime_invocation_authorized": false,
+  "schema_version": 1,
+  "selected_direction": null,
+  "source_direction_authority_intake_availability_adjudication_identity": "sha256:e1181fd90ba378f189636a725fc44fefe9fd484374e479ba0479f3bcae5fc4bc",
+  "terminal_disposition": "DIRECTION_AUTHORITY_ACQUISITION_TERMINALLY_FAIL_CLOSED_EXTERNAL_OR_OWNER_AUTHORITY_REQUIRED"
+}
