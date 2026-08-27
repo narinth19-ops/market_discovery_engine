@@ -1,0 +1,31 @@
+{
+  "affected_years": [2019, 2020, 2021, 2022, 2023, 2024, 2025],
+  "annual_conditional_effects_computed": false,
+  "automatic_deduplication_allowed": false,
+  "bh_correction_executed": false,
+  "direction_outcomes_inspected": false,
+  "duplicate_rows_per_affected_year": 120,
+  "duplicate_timestamp_count_per_affected_year": 60,
+  "duplicate_timestamp_fail_closed_closure_identity": "sha256:3ccc332b7a3f0f35f787d0f55deabc6539cf4960ba2c567b2daa118b0c5b2dfb",
+  "failure_stage": "RAW_PRICE_STRUCTURAL_VALIDATION_BEFORE_EVENT_FORWARD_RETURN_LOOP",
+  "first_or_last_row_selection_allowed": false,
+  "forward_returns_materialized": false,
+  "global_duplicate_timestamp_count": 420,
+  "observed_duplicate_windows": [
+    "2019-10-27T19:00:00/2019-10-27T19:59:00",
+    "2020-10-25T19:00:00/2020-10-25T19:59:00",
+    "2021-10-31T19:00:00/2021-10-31T19:59:00",
+    "2022-10-30T19:00:00/2022-10-30T19:59:00",
+    "2023-10-29T19:00:00/2023-10-29T19:59:00",
+    "2024-10-27T19:00:00/2024-10-27T19:59:00",
+    "2025-10-26T19:00:00/2025-10-26T19:59:00"
+  ],
+  "production_result_created": false,
+  "required_next_authority": "RAW_PRICE_DUPLICATE_TIMESTAMP_CANONICALIZATION_AND_DST_FOLD_SEMANTICS",
+  "runtime_invocation_authorized": false,
+  "schema_version": 1,
+  "sign_flip_test_executed": false,
+  "source_m105_identity": "sha256:bf886ec62d3ba322833a2c6c824dde6dc918c24479996a21a6d06ebce5fc0633",
+  "source_m108_identity": "sha256:1acc2a9758cd34379efc419df8bcd7a7f1a86a239b3cf49e91b55232ea735064",
+  "terminal_disposition": "DIRECTION_DISCOVERY_FAIL_CLOSED_RAW_PRICE_DUPLICATE_TIMESTAMP_CANONICALIZATION_AUTHORITY_REQUIRED_OUTCOMES_UNINSPECTED"
+}
