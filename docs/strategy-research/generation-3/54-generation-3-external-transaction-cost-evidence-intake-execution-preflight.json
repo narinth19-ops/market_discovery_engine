@@ -1,0 +1,78 @@
+{
+  "evidence_classification": {
+    "empirical_or_methodological_assumptions": [
+      "observed_spread_distribution_or_sampling_rule",
+      "slippage_model_or_distribution"
+    ],
+    "quoted_or_contractual_facts": [
+      "instrument_and_contract_specification",
+      "commission_schedule",
+      "financing_or_swap_schedule_and_rules",
+      "broker_defined_spread_semantics_if_published"
+    ]
+  },
+  "execution_field": "cost_accounting_transaction_cost_authority",
+  "explicit_zero_requires_source_authority": [
+    "commission",
+    "financing"
+  ],
+  "external_transaction_cost_evidence_intake_execution_preflight_identity": "sha256:b9c26cbcb0d72bd6c9aa6ecb4c2b856eb7697d39fcf0507600663b49d58d8f25",
+  "feature": "GENERATION3_EXTERNAL_TRANSACTION_COST_EVIDENCE_INTAKE_EXECUTION_PREFLIGHT",
+  "generation3_execution_authorized": false,
+  "generation3_historical_evaluation": "NOT_AUTHORIZED",
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "minimum_next_action": "OBTAIN_OWNER_EXECUTION_CONTEXT_THEN_ACQUIRE_AND_VALIDATE_EXTERNAL_EVIDENCE",
+  "owner_execution_context_available": false,
+  "owner_slippage_policy_permitted_only_if_existing_contracts_allow_authority_class": true,
+  "position_sizing_authority": "GENERATION3_EXPLICIT_EX_ANTE_OWNER_CAPITAL_POLICY_V1",
+  "position_sizing_immutable": true,
+  "position_sizing_magnitude": "0.001",
+  "remaining_unresolved_execution_field_count": 2,
+  "remaining_unresolved_execution_fields": [
+    "timeout_maximum_holding_horizon",
+    "cost_accounting_transaction_cost_authority"
+  ],
+  "required_cost_components": [
+    "spread",
+    "commission",
+    "slippage",
+    "financing"
+  ],
+  "required_external_evidence_fields": [
+    "broker_or_venue_identity",
+    "account_type",
+    "instrument_identity_and_symbol",
+    "contract_size_lot_tick_and_value_semantics",
+    "quote_currency_and_price_precision",
+    "spread_semantics_source_and_observation_rule",
+    "commission_schedule_and_application_rule",
+    "financing_or_swap_treatment_and_application_rule",
+    "effective_date_or_observation_period",
+    "source_identity_and_provenance",
+    "immutable_content_identity",
+    "execution_accounting_mapping",
+    "result_independence_declaration"
+  ],
+  "required_owner_execution_context_inputs": [
+    "intended_broker_or_venue_identity",
+    "account_type_and_account_jurisdiction_if_applicable",
+    "exact_xauusd_instrument_or_symbol_specification"
+  ],
+  "schema_version": 1,
+  "selected_account_type": null,
+  "selected_broker_or_venue": null,
+  "selected_cost_model": null,
+  "selected_cost_values": null,
+  "selected_external_source": null,
+  "selected_instrument_specification": null,
+  "slippage_disposition": "UNRESOLVED_EXTERNAL_OR_SEPARATELY_PREREGISTERED_CONSERVATIVE_POLICY_REQUIRED",
+  "slippage_implementation_default_allowed": false,
+  "slippage_profitability_calibration_allowed": false,
+  "source_external_transaction_cost_evidence_availability_adjudication_identity": "sha256:e6d6fbcb860e989a2b7a5b564b0136803b66b2ce9c7ce3db0ea9650885e280aa",
+  "source_external_transaction_cost_evidence_intake_contract_identity": "sha256:7df412541f9281ee93ac6007f24c65bff0ac88ae95ef2c125e93ab76335a21b8",
+  "submitted_external_evidence_package": null,
+  "terminal_preflight_disposition": "OWNER_OR_EXTERNAL_EXECUTION_CONTEXT_AND_EVIDENCE_REQUIRED",
+  "timeout_maximum_holding_horizon_status": "UNRESOLVED_OUT_OF_SCOPE",
+  "transaction_cost_authority_resolved": false,
+  "validation_mode": "FAIL_CLOSED"
+}
