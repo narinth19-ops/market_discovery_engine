@@ -1,0 +1,651 @@
+{
+  "schema_version": 1,
+  "protocol_identities": {
+    "m103": "sha256:5450e8301ea89e17489a4e513418be2bf23ce7270f79148b6f76c3413cb3f34f",
+    "m105": "sha256:bf886ec62d3ba322833a2c6c824dde6dc918c24479996a21a6d06ebce5fc0633",
+    "m106": "sha256:498beab5e60a2efd154b6cb9633389592d0b42e5cd61fe2849a86c560ac00b9c",
+    "m95": "sha256:11626f76ba05eb2510c03de767da0bc93f5fa5255f70c95771ad13da3538f3db",
+    "m97": "sha256:c2e5ddf97defb566fcbce6f5dbfb0da1d3b6b6f5cb99b73bb690c85ef658e337"
+  },
+  "family_identity": "sha256:17c97d579a9893cc5de86a073fd93d24dcd0dbc6150b9acbf14b3adb5be5721a",
+  "raw_input_identities": [
+    {
+      "path": "data/cache/observations/observations_2015.parquet",
+      "sha256": "sha256:5a50e69354a9ef9f62e4acb767a0d7b88037c0d2cc197607371814c75372a292"
+    },
+    {
+      "path": "data/cache/observations/observations_2016.parquet",
+      "sha256": "sha256:915e7583b4cc9c76b3906ab1eefc729c0459ae1105daed6cac33de1a8105d940"
+    },
+    {
+      "path": "data/cache/observations/observations_2017.parquet",
+      "sha256": "sha256:065714e851813bc70ea8204a835d30b48fe2d1ff6052ffdf8afebc46ca973e08"
+    },
+    {
+      "path": "data/cache/observations/observations_2018.parquet",
+      "sha256": "sha256:9fbe48b6f354db4e35a3d776003ff9345f7a0baf7fe26b71de1b0ad750ebd07d"
+    },
+    {
+      "path": "data/cache/observations/observations_2019.parquet",
+      "sha256": "sha256:0fe8e09dc93dc8706ef01bbab5e8d2facf2d694a1d0d47c23cbc11a99c66bcc2"
+    },
+    {
+      "path": "data/cache/observations/observations_2020.parquet",
+      "sha256": "sha256:f74d66debf1b1376bbe9d49491bce6cd7406f1771d5d6202e0dacebdf4e9fade"
+    },
+    {
+      "path": "data/cache/observations/observations_2021.parquet",
+      "sha256": "sha256:c82d8a537520639df5275fe92ebaaf556f9103f9c759deed937cc23329c2478e"
+    },
+    {
+      "path": "data/cache/observations/observations_2022.parquet",
+      "sha256": "sha256:0f6979bd6599a430604b7439415a10eaccf16673bb5bd7368bcc3b2189e080c1"
+    },
+    {
+      "path": "data/cache/observations/observations_2023.parquet",
+      "sha256": "sha256:096962a2b4b720559466f7cd272697711916d3ac9051c2bcd43351bdef6b99dc"
+    },
+    {
+      "path": "data/cache/observations/observations_2024.parquet",
+      "sha256": "sha256:65d3d075cb44580a77dec1a7204b91609b92b802c6583daf3e93cc077365e6e6"
+    },
+    {
+      "path": "data/cache/observations/observations_2025.parquet",
+      "sha256": "sha256:bb6981b7acdd85bc67ae23c311754a0352b26550f89a79873c25388daf04a729"
+    },
+    {
+      "path": "data/unzipped/xauusd_2016/DAT_ASCII_XAUUSD_M1_2016.csv",
+      "sha256": "sha256:1934015f50b6d4fefdef5734bc06efcdefcaf67f138f7dd391a6febb6b166524"
+    },
+    {
+      "path": "data/unzipped/xauusd_2017/DAT_ASCII_XAUUSD_M1_2017.csv",
+      "sha256": "sha256:b97c6ecb8dbc0fa11f8f32082498573b36f0a0276e51c843b5609b16fdeb0ad7"
+    },
+    {
+      "path": "data/unzipped/xauusd_2018/DAT_ASCII_XAUUSD_M1_2018.csv",
+      "sha256": "sha256:dc736f1df7fa3cf1f4e61b415e116efa651cdf16afb7b01eed1f9070979e9095"
+    },
+    {
+      "path": "data/unzipped/xauusd_2019/DAT_ASCII_XAUUSD_M1_2019.csv",
+      "sha256": "sha256:3e36b6d016333fda2282f6937c33d6ef999402e19c80415b61d794168c3cc843"
+    },
+    {
+      "path": "data/unzipped/xauusd_2020/DAT_ASCII_XAUUSD_M1_2020.csv",
+      "sha256": "sha256:f1fbe3572f49246291d53fbac8825f9004b1a387f192edafeb7aef336eefbeec"
+    },
+    {
+      "path": "data/unzipped/xauusd_2021/DAT_ASCII_XAUUSD_M1_2021.csv",
+      "sha256": "sha256:d819ff95bf3615c32124cbe141edef5cfeaa71c58a4066b32cfe84938808972f"
+    },
+    {
+      "path": "data/unzipped/xauusd_2022/DAT_ASCII_XAUUSD_M1_2022.csv",
+      "sha256": "sha256:bf411f17611f5c8fa59b8a62baca8e63c095902c5720567346e7b4ae134c3390"
+    },
+    {
+      "path": "data/unzipped/xauusd_2023/DAT_ASCII_XAUUSD_M1_2023.csv",
+      "sha256": "sha256:74c909dc3140b2de4eccfbc57d1db9bbe9aa729afacfa4ce6446949c1f45224c"
+    },
+    {
+      "path": "data/unzipped/xauusd_2024/DAT_ASCII_XAUUSD_M1_2024.csv",
+      "sha256": "sha256:03dec44d8965c88eeba54e8ef5d13e31f28deca6f01fa727f9db55641bee5480"
+    },
+    {
+      "path": "data/unzipped/xauusd_2025/DAT_ASCII_XAUUSD_M1_2025.csv",
+      "sha256": "sha256:1b302280d4f95f9c8ecdbb293e5659ca8a86eed314a7a061635f9f73fe96c2bc"
+    },
+    {
+      "path": "data/unzipped/xauusd_2026/DAT_ASCII_XAUUSD_M1_2026.csv",
+      "sha256": "sha256:87d4c1da41d85923199744ca962ba015d54ee609bcf8882310770074dc5393d4"
+    }
+  ],
+  "runtime_implementation_identities": {
+    "bh": "sha256:62b51cf19fcad1f87937777016f0eab8d63c1031833f618e900372b3629bf32f",
+    "execution": "sha256:cb7e031efe26a8b8dc5a5b99e4deadd153660beaec0357ab6a5026df14f95e51",
+    "runtime": "sha256:357c0f567dd67b052eb43365d64836e41ca933357ef61e0d5bf751cd7127c5b4",
+    "sign_flip": "sha256:32c452807ecd52217e0da8ef573fb0ae7c0d1a4fd1092ee0bbe945d46b5214cf"
+  },
+  "execution_timestamp": "2026-08-27T09:11:19.871352+00:00",
+  "claim_boundary": "HISTORICAL_DIRECTION_DISCOVERY_CALIBRATION_NOT_INDEPENDENT_VALIDATION",
+  "hypotheses": [
+    {
+      "hypothesis_id": "G3_DESIGN_01_V1",
+      "event_counts_by_year": {
+        "2016": 28730,
+        "2017": 24146,
+        "2018": 23288,
+        "2019": 27383,
+        "2020": 32292,
+        "2021": 31636,
+        "2022": 31666,
+        "2023": 26298,
+        "2024": 32114,
+        "2025": 33844
+      },
+      "annual_scores_2016_2025": {
+        "2016": -2.1498888564545574e-06,
+        "2017": -2.2486105558352031e-07,
+        "2018": -7.680407234934233e-06,
+        "2019": 5.803176661873569e-06,
+        "2020": -7.1307402258433084e-06,
+        "2021": -5.598366557274241e-06,
+        "2022": -8.57197838242076e-06,
+        "2023": 5.576547651073833e-06,
+        "2024": 2.5766486175203744e-06,
+        "2025": 3.4760674126746643e-06
+      },
+      "supported": true,
+      "evaluable": true,
+      "estimand": -1.3923801969368178e-06,
+      "sign_flip_statistic": -1.3923801969368178e-06,
+      "raw_p_value": 0.443359375,
+      "exclusion_or_failure_reason": null,
+      "adjusted_p_value": 0.4876953125,
+      "bh_significant": false,
+      "direction_disposition": "UNRESOLVED",
+      "canonical_pattern": "breakout_strength_bucket=Q1",
+      "inadmissible_event_counts_by_year": {
+        "2016": 454,
+        "2017": 278,
+        "2018": 341,
+        "2019": 563,
+        "2020": 264,
+        "2021": 193,
+        "2022": 234,
+        "2023": 832,
+        "2024": 250,
+        "2025": 247
+      }
+    },
+    {
+      "hypothesis_id": "G3_DESIGN_02_V1",
+      "event_counts_by_year": {
+        "2016": 16992,
+        "2017": 16933,
+        "2018": 17619,
+        "2019": 16094,
+        "2020": 16377,
+        "2021": 17635,
+        "2022": 17133,
+        "2023": 15303,
+        "2024": 17383,
+        "2025": 16516
+      },
+      "annual_scores_2016_2025": {
+        "2016": -1.1797959728032644e-05,
+        "2017": -1.0331630125117869e-05,
+        "2018": -1.3216778193362965e-05,
+        "2019": -1.3865660836048731e-05,
+        "2020": -2.64321106223773e-05,
+        "2021": -2.575138238751391e-06,
+        "2022": -1.2282530378659786e-05,
+        "2023": -5.9608646674107566e-06,
+        "2024": 1.2131366251713903e-05,
+        "2025": -9.62909255701982e-06
+      },
+      "supported": true,
+      "evaluable": true,
+      "estimand": -9.396039909506736e-06,
+      "sign_flip_statistic": -9.396039909506736e-06,
+      "raw_p_value": 0.015625,
+      "exclusion_or_failure_reason": null,
+      "adjusted_p_value": 0.04296875,
+      "bh_significant": true,
+      "direction_disposition": "SHORT",
+      "canonical_pattern": "breakout_strength_bucket=Q2__pdh_distance_bucket=below",
+      "inadmissible_event_counts_by_year": {
+        "2016": 249,
+        "2017": 187,
+        "2018": 161,
+        "2019": 305,
+        "2020": 135,
+        "2021": 139,
+        "2022": 148,
+        "2023": 429,
+        "2024": 156,
+        "2025": 100
+      }
+    },
+    {
+      "hypothesis_id": "G3_DESIGN_03_V1",
+      "event_counts_by_year": {
+        "2016": 6954,
+        "2017": 6352,
+        "2018": 5727,
+        "2019": 6890,
+        "2020": 7575,
+        "2021": 7410,
+        "2022": 7280,
+        "2023": 5367,
+        "2024": 7387,
+        "2025": 7701
+      },
+      "annual_scores_2016_2025": {
+        "2016": -1.6119699967531138e-05,
+        "2017": -1.907656422778645e-06,
+        "2018": -1.445934074362018e-05,
+        "2019": 9.647184440629349e-06,
+        "2020": -1.4062572546371801e-05,
+        "2021": -3.819706583168454e-06,
+        "2022": -2.2926960866191125e-05,
+        "2023": -5.071007209382582e-06,
+        "2024": -1.2216408688922707e-05,
+        "2025": 8.2785927323537e-06
+      },
+      "supported": true,
+      "evaluable": true,
+      "estimand": -7.2657575854983575e-06,
+      "sign_flip_statistic": -7.265757585498358e-06,
+      "raw_p_value": 0.0625,
+      "exclusion_or_failure_reason": null,
+      "adjusted_p_value": 0.0859375,
+      "bh_significant": false,
+      "direction_disposition": "UNRESOLVED",
+      "canonical_pattern": "breakout_strength_bucket=Q1__session=London",
+      "inadmissible_event_counts_by_year": {
+        "2016": 7,
+        "2017": 4,
+        "2018": 2,
+        "2019": 11,
+        "2020": 9,
+        "2021": 5,
+        "2022": 0,
+        "2023": 279,
+        "2024": 0,
+        "2025": 4
+      }
+    },
+    {
+      "hypothesis_id": "G3_DESIGN_04_V1",
+      "event_counts_by_year": {
+        "2016": 3416,
+        "2017": 3555,
+        "2018": 3482,
+        "2019": 3632,
+        "2020": 3488,
+        "2021": 3518,
+        "2022": 3787,
+        "2023": 3460,
+        "2024": 3905,
+        "2025": 3553
+      },
+      "annual_scores_2016_2025": {
+        "2016": -7.187069202083227e-06,
+        "2017": -9.339600826641975e-06,
+        "2018": -4.269119061961098e-06,
+        "2019": -1.2534358811933554e-05,
+        "2020": -5.996425712779735e-05,
+        "2021": -4.018803158278356e-05,
+        "2022": -1.2087966573161478e-05,
+        "2023": -6.169572407091828e-06,
+        "2024": -6.681356297858987e-07,
+        "2025": -4.0444050855610665e-06
+      },
+      "supported": true,
+      "evaluable": true,
+      "estimand": -1.5645251630880104e-05,
+      "sign_flip_statistic": -1.5645251630880104e-05,
+      "raw_p_value": 0.001953125,
+      "exclusion_or_failure_reason": null,
+      "adjusted_p_value": 0.0107421875,
+      "bh_significant": true,
+      "direction_disposition": "SHORT",
+      "canonical_pattern": "breakout_strength_bucket=Q3__range_compression_regime=expanded__session=Asia",
+      "inadmissible_event_counts_by_year": {
+        "2016": 1,
+        "2017": 4,
+        "2018": 6,
+        "2019": 18,
+        "2020": 4,
+        "2021": 0,
+        "2022": 1,
+        "2023": 48,
+        "2024": 1,
+        "2025": 1
+      }
+    },
+    {
+      "hypothesis_id": "G3_DESIGN_05_V1",
+      "event_counts_by_year": {
+        "2016": 9772,
+        "2017": 3539,
+        "2018": 3823,
+        "2019": 6367,
+        "2020": 15002,
+        "2021": 8871,
+        "2022": 9838,
+        "2023": 4884,
+        "2024": 9224,
+        "2025": 14864
+      },
+      "annual_scores_2016_2025": {
+        "2016": -9.809913441861565e-06,
+        "2017": -8.810132408202558e-06,
+        "2018": 9.395212927821837e-06,
+        "2019": -3.3933346572250826e-05,
+        "2020": -3.6526396458287764e-05,
+        "2021": -1.4619355180070268e-05,
+        "2022": -2.1824360829441507e-05,
+        "2023": -7.0250108932534756e-06,
+        "2024": 1.4527424484251609e-05,
+        "2025": -1.056422551801128e-05
+      },
+      "supported": true,
+      "evaluable": true,
+      "estimand": -1.191901038893058e-05,
+      "sign_flip_statistic": -1.1919010388930581e-05,
+      "raw_p_value": 0.046875,
+      "exclusion_or_failure_reason": null,
+      "adjusted_p_value": 0.07366071428571429,
+      "bh_significant": false,
+      "direction_disposition": "UNRESOLVED",
+      "canonical_pattern": "breakout_strength_bucket=Q2__parkinson_volatility_regime=high",
+      "inadmissible_event_counts_by_year": {
+        "2016": 18,
+        "2017": 5,
+        "2018": 5,
+        "2019": 15,
+        "2020": 79,
+        "2021": 13,
+        "2022": 15,
+        "2023": 174,
+        "2024": 17,
+        "2025": 44
+      }
+    },
+    {
+      "hypothesis_id": "G3_DESIGN_06_V1",
+      "event_counts_by_year": {
+        "2016": 16823,
+        "2017": 16240,
+        "2018": 14523,
+        "2019": 17057,
+        "2020": 20249,
+        "2021": 16231,
+        "2022": 17146,
+        "2023": 14072,
+        "2024": 21064,
+        "2025": 23013
+      },
+      "annual_scores_2016_2025": {
+        "2016": 1.8938263064598802e-05,
+        "2017": -1.014158243176507e-05,
+        "2018": 1.1327302066886527e-06,
+        "2019": 1.4667453789196717e-05,
+        "2020": -2.383619718727526e-05,
+        "2021": -1.756245986568602e-05,
+        "2022": -7.614832120663885e-06,
+        "2023": 8.201758509711033e-06,
+        "2024": 6.4565195135793535e-06,
+        "2025": 2.165396794956066e-05
+      },
+      "supported": true,
+      "evaluable": true,
+      "estimand": 1.1895621427944984e-06,
+      "sign_flip_statistic": 1.1895621427944986e-06,
+      "raw_p_value": 0.8125,
+      "exclusion_or_failure_reason": null,
+      "adjusted_p_value": 0.8125,
+      "bh_significant": false,
+      "direction_disposition": "UNRESOLVED",
+      "canonical_pattern": "pdh_distance_bucket=above",
+      "inadmissible_event_counts_by_year": {
+        "2016": 316,
+        "2017": 282,
+        "2018": 219,
+        "2019": 361,
+        "2020": 237,
+        "2021": 142,
+        "2022": 230,
+        "2023": 601,
+        "2024": 268,
+        "2025": 221
+      }
+    },
+    {
+      "hypothesis_id": "G3_DESIGN_07_V1",
+      "event_counts_by_year": {
+        "2016": 26806,
+        "2017": 24077,
+        "2018": 27062,
+        "2019": 27083,
+        "2020": 27224,
+        "2021": 27741,
+        "2022": 27704,
+        "2023": 27038,
+        "2024": 28534,
+        "2025": 26600
+      },
+      "annual_scores_2016_2025": {
+        "2016": -7.053656056122075e-06,
+        "2017": -1.2284856296936864e-06,
+        "2018": -9.38734663058088e-06,
+        "2019": -1.379526988938922e-06,
+        "2020": -1.9838452387137132e-05,
+        "2021": -1.2403294474782312e-05,
+        "2022": -1.5094376544102913e-05,
+        "2023": -1.4911702075868067e-06,
+        "2024": 3.288956809829519e-06,
+        "2025": -3.872160748864194e-06
+      },
+      "supported": true,
+      "evaluable": true,
+      "estimand": -6.845951285797941e-06,
+      "sign_flip_statistic": -6.845951285797941e-06,
+      "raw_p_value": 0.015625,
+      "exclusion_or_failure_reason": null,
+      "adjusted_p_value": 0.04296875,
+      "bh_significant": true,
+      "direction_disposition": "SHORT",
+      "canonical_pattern": "pdh_distance_bucket=below__session=Asia",
+      "inadmissible_event_counts_by_year": {
+        "2016": 36,
+        "2017": 21,
+        "2018": 27,
+        "2019": 169,
+        "2020": 33,
+        "2021": 2,
+        "2022": 1,
+        "2023": 371,
+        "2024": 4,
+        "2025": 8
+      }
+    },
+    {
+      "hypothesis_id": "G3_DESIGN_08_V1",
+      "event_counts_by_year": {
+        "2016": 28064,
+        "2017": 9271,
+        "2018": 10499,
+        "2019": 17476,
+        "2020": 41684,
+        "2021": 25854,
+        "2022": 28992,
+        "2023": 13835,
+        "2024": 23438,
+        "2025": 37426
+      },
+      "annual_scores_2016_2025": {
+        "2016": -1.0538156632089827e-05,
+        "2017": 1.431210665113127e-05,
+        "2018": -9.486099413783807e-06,
+        "2019": -2.415438916655846e-05,
+        "2020": -3.090451409988241e-05,
+        "2021": -1.986615386634931e-05,
+        "2022": -2.2125330330925803e-05,
+        "2023": -6.832543634330056e-06,
+        "2024": -2.7494502133831984e-06,
+        "2025": -9.2069558830676e-06
+      },
+      "supported": true,
+      "evaluable": true,
+      "estimand": -1.215514865892392e-05,
+      "sign_flip_statistic": -1.215514865892392e-05,
+      "raw_p_value": 0.021484375,
+      "exclusion_or_failure_reason": null,
+      "adjusted_p_value": 0.047265625,
+      "bh_significant": true,
+      "direction_disposition": "SHORT",
+      "canonical_pattern": "parkinson_volatility_regime=high__pdh_distance_bucket=below",
+      "inadmissible_event_counts_by_year": {
+        "2016": 56,
+        "2017": 18,
+        "2018": 12,
+        "2019": 44,
+        "2020": 203,
+        "2021": 54,
+        "2022": 33,
+        "2023": 439,
+        "2024": 25,
+        "2025": 107
+      }
+    },
+    {
+      "hypothesis_id": "G3_DESIGN_09_V1",
+      "event_counts_by_year": {
+        "2016": 30745,
+        "2017": 27615,
+        "2018": 30709,
+        "2019": 31316,
+        "2020": 31715,
+        "2021": 31824,
+        "2022": 31669,
+        "2023": 30068,
+        "2024": 33207,
+        "2025": 32461
+      },
+      "annual_scores_2016_2025": {
+        "2016": -5.903056434374898e-06,
+        "2017": -1.183693767649915e-06,
+        "2018": -9.257610639799198e-06,
+        "2019": -1.0521195923366947e-07,
+        "2020": -2.08727556457103e-05,
+        "2021": -1.6555495519458978e-05,
+        "2022": -1.4870992717955047e-05,
+        "2023": -6.5900821347365405e-06,
+        "2024": 3.4759046847363487e-06,
+        "2025": 2.9109026507757602e-06
+      },
+      "supported": true,
+      "evaluable": true,
+      "estimand": -6.895209148340644e-06,
+      "sign_flip_statistic": -6.895209148340644e-06,
+      "raw_p_value": 0.029296875,
+      "exclusion_or_failure_reason": null,
+      "adjusted_p_value": 0.0537109375,
+      "bh_significant": false,
+      "direction_disposition": "UNRESOLVED",
+      "canonical_pattern": "session=Asia",
+      "inadmissible_event_counts_by_year": {
+        "2016": 39,
+        "2017": 23,
+        "2018": 28,
+        "2019": 174,
+        "2020": 38,
+        "2021": 2,
+        "2022": 5,
+        "2023": 439,
+        "2024": 4,
+        "2025": 8
+      }
+    },
+    {
+      "hypothesis_id": "G3_DESIGN_10_V1",
+      "event_counts_by_year": {
+        "2016": 10678,
+        "2017": 1917,
+        "2018": 2174,
+        "2019": 5622,
+        "2020": 20622,
+        "2021": 11483,
+        "2022": 13895,
+        "2023": 5168,
+        "2024": 9279,
+        "2025": 18707
+      },
+      "annual_scores_2016_2025": {
+        "2016": -1.494244607849063e-05,
+        "2017": -9.28956362985157e-06,
+        "2018": -1.8182218926584675e-05,
+        "2019": -1.2765799873293379e-05,
+        "2020": -3.442247830372827e-05,
+        "2021": -3.5378693037955026e-05,
+        "2022": -2.8855157600485658e-05,
+        "2023": -1.5993985658361978e-05,
+        "2024": -9.216915581643548e-06,
+        "2025": -5.731244222678597e-06
+      },
+      "supported": true,
+      "evaluable": true,
+      "estimand": -1.8477850291307334e-05,
+      "sign_flip_statistic": -1.8477850291307334e-05,
+      "raw_p_value": 0.001953125,
+      "exclusion_or_failure_reason": null,
+      "adjusted_p_value": 0.0107421875,
+      "bh_significant": true,
+      "direction_disposition": "SHORT",
+      "canonical_pattern": "parkinson_volatility_regime=high__session=Asia",
+      "inadmissible_event_counts_by_year": {
+        "2016": 1,
+        "2017": 0,
+        "2018": 0,
+        "2019": 1,
+        "2020": 19,
+        "2021": 0,
+        "2022": 3,
+        "2023": 76,
+        "2024": 1,
+        "2025": 8
+      }
+    },
+    {
+      "hypothesis_id": "G3_DESIGN_11_V1",
+      "event_counts_by_year": {
+        "2016": 38618,
+        "2017": 13476,
+        "2018": 14299,
+        "2019": 24204,
+        "2020": 58318,
+        "2021": 33972,
+        "2022": 38358,
+        "2023": 19040,
+        "2024": 34121,
+        "2025": 55484
+      },
+      "annual_scores_2016_2025": {
+        "2016": -1.953311732585587e-06,
+        "2017": -8.314589766777932e-07,
+        "2018": -1.7012205726960385e-06,
+        "2019": -1.2324840337537732e-05,
+        "2020": -3.103809773959906e-05,
+        "2021": -1.4460824321370549e-05,
+        "2022": -2.1360733208256586e-05,
+        "2023": 1.2651693083681497e-05,
+        "2024": -3.2491398112185353e-07,
+        "2025": 1.0738175406932084e-07
+      },
+      "supported": true,
+      "evaluable": true,
+      "estimand": -7.123632603209438e-06,
+      "sign_flip_statistic": -7.123632603209438e-06,
+      "raw_p_value": 0.07421875,
+      "exclusion_or_failure_reason": null,
+      "adjusted_p_value": 0.09071180555555555,
+      "bh_significant": false,
+      "direction_disposition": "UNRESOLVED",
+      "canonical_pattern": "parkinson_volatility_regime=high",
+      "inadmissible_event_counts_by_year": {
+        "2016": 84,
+        "2017": 24,
+        "2018": 27,
+        "2019": 66,
+        "2020": 317,
+        "2021": 57,
+        "2022": 56,
+        "2023": 618,
+        "2024": 49,
+        "2025": 166
+      }
+    }
+  ],
+  "direction_discovery_result_identity": "sha256:a85ba31887bf3596860384b07751b5ada004c7d65632ea06b22977efc42497d2"
+}

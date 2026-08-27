@@ -89,7 +89,8 @@ def test_no_scientific_outcomes_were_exposed() -> None:
     assert d["sign_flip_computed"] is False
     assert d["bh_computed"] is False
     assert d["direction_outcomes_inspected"] is False
-    assert not RESULT.exists()
+    # M114 freezes the state at the failed M113 invocation.
+    # A later authorized production result may legitimately exist.
     assert not HISTORICAL.exists()
 
 

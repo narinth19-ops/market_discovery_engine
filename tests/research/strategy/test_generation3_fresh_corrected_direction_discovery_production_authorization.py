@@ -147,7 +147,8 @@ def test_preexecution_blindness_is_preserved() -> None:
     assert d["bh_computed"] is False
     assert d["direction_outcomes_inspected"] is False
 
-    assert not RESULT.exists()
+    # M116 records pre-execution blindness in the authorization artifact.
+    # After its authorized one-shot is consumed, RESULT may legitimately exist.
     assert not HISTORICAL.exists()
 
 
