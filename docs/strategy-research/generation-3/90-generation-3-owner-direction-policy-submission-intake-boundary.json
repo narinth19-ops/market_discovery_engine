@@ -1,0 +1,36 @@
+{
+  "allowed_direction_values": [
+    "LONG",
+    "SHORT"
+  ],
+  "canonical_policy_identity_verification_required": true,
+  "complete_frozen_generation3_family_binding_required": true,
+  "direction_dependent_execution_authorized": false,
+  "direction_selected": false,
+  "exact_direction_validation_required": true,
+  "generation3_family_size": 11,
+  "generation3_historical_result_count": 0,
+  "historical_derived_direction_allowed": false,
+  "owner_direction_policy_submission_intake_boundary_identity": "sha256:fcafcd5aa9fe8636820f004dfbc6d5d2eeeca64d6cfba87e9bc836bae72848d3",
+  "policy_effective_period_verification_required": true,
+  "policy_identity_algorithm": "SHA256_CANONICAL_JSON_SORT_KEYS_COMPACT_SEPARATORS",
+  "policy_owner_identity_verification_required": true,
+  "policy_provenance_verification_required": true,
+  "policy_submission_identity": null,
+  "policy_submission_received": false,
+  "policy_submission_verified": false,
+  "required_submission_fields": [
+    "policy_owner_identity",
+    "policy_provenance",
+    "policy_effective_date_or_validity_period",
+    "declared_direction",
+    "generation3_family_identity",
+    "result_independence_declaration"
+  ],
+  "result_independence_verification_required": true,
+  "runtime_invocation_authorized": false,
+  "schema_version": 1,
+  "selected_direction": null,
+  "source_explicit_owner_direction_policy_intake_contract_identity": "sha256:26c4564b0da288865a721343dcc58348f6a300c565f07f0bff25d99c52345443",
+  "terminal_disposition": "OWNER_DIRECTION_POLICY_SUBMISSION_INTAKE_READY_SUBMISSION_REQUIRED"
+}
