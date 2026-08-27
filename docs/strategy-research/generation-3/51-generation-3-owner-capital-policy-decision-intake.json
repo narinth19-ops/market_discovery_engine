@@ -1,0 +1,52 @@
+{
+  "authority_class": "EXPLICIT_EX_ANTE_OWNER_CAPITAL_POLICY",
+  "decision_intake_status": "RECEIVED_PENDING_VALIDATION_AND_IDENTITY_FREEZE",
+  "execution_field": "position_sizing_magnitude",
+  "feature": "GENERATION3_OWNER_CAPITAL_POLICY_DECISION_INTAKE",
+  "future_sensitivity_experiment": {
+    "candidate_magnitudes": [
+      "0.001",
+      "0.0025",
+      "0.005"
+    ],
+    "preregistration_required": true,
+    "results_may_redefine_primary_value": false,
+    "status": "OUTSIDE_PRIMARY_EXPERIMENT_NOT_AUTHORIZED_BY_THIS_INTAKE"
+  },
+  "generation2_target_risk_fraction_authoritative_for_g3": false,
+  "generation2_target_risk_fraction_reference": "0.001",
+  "generation3_authority_source": "GENERATION3_EXPLICIT_EX_ANTE_OWNER_CAPITAL_POLICY_V1",
+  "generation3_execution_authorized": false,
+  "generation3_historical_evaluation": "NOT_AUTHORIZED",
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "historical_evaluation_authorized": false,
+  "numeric_equality_with_generation2_is_coincidental": true,
+  "owner_capital_policy_decision_intake_identity": "sha256:3eec2703482c43b6598d8b55dc05666b83a548076d329e368b2ae9280dd31ea3",
+  "owner_decision": {
+    "applicable_bounds_or_caps": null,
+    "capital_base_definition": "Normalized strategy capital base = 1.0 at the Generation-3 accounting boundary; target risk is expressed as a fraction of this normalized capital base per full-risk trade.",
+    "effective_date_or_validity_period": "Effective for the complete frozen Generation-3 primary historical evaluation until superseded by a separately preregistered future authority before any affected evaluation.",
+    "generation3_execution_mapping": "For every strategy in the complete frozen Generation-3 family, map the common positive position-sizing magnitude to target_risk_fraction = Decimal('0.001'); direction sign remains governed by separate frozen direction authority. No strategy-specific resizing, parameter search, or outcome-conditioned scaling is permitted.",
+    "policy_owner_identity": "MARKET_DISCOVERY_ENGINE_STRATEGY_OWNER",
+    "policy_provenance": "Explicit Generation-3 owner policy declared before Generation-3 historical evaluation; not inherited from Generation-2 and not selected from historical outcomes.",
+    "policy_source_identity": "GENERATION3_EXPLICIT_EX_ANTE_OWNER_CAPITAL_POLICY_V1",
+    "pre_evaluation_freeze_declaration": true,
+    "result_independence_declaration": true,
+    "sizing_magnitude_or_deterministic_formula": "0.001",
+    "sizing_unit": "fraction_of_normalized_capital_at_full_trade_risk"
+  },
+  "owner_policy_frozen": false,
+  "owner_policy_validated": false,
+  "position_sizing_magnitude_resolved": false,
+  "primary_experiment_position_sizing_magnitude": "0.001",
+  "remaining_unresolved_execution_field_count": 3,
+  "remaining_unresolved_execution_fields": [
+    "position_sizing_magnitude",
+    "timeout_maximum_holding_horizon",
+    "cost_accounting_transaction_cost_authority"
+  ],
+  "schema_version": 1,
+  "source_owner_capital_policy_decision_handoff_identity": "sha256:06b64917dcab752f774bef45a388133cf148a118bad67d12059d367224c43258",
+  "source_owner_capital_scale_authority_preflight_identity": "sha256:e79277fc5bfdd606560af4dd8bbe6ff4cf4960ca8515ed47fd630057bf5db84f",
+  "validation_mode": "FAIL_CLOSED"
+}
