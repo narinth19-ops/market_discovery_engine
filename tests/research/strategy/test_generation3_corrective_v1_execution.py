@@ -37,13 +37,30 @@ def test_corrective_v1_uses_separate_destination() -> None:
 
 
 def test_corrective_v1_import_preserves_original_result() -> None:
+    import hashlib
+
+    expected_original_sha = (
+        "d9724b6159fbf44870e944390f8e36644"
+        "e46044bf02ef2037cb697a2c8068fc0"
+    )
+    expected_corrective_sha = (
+        "b31f3880db7b498215880c5bc47eb6842"
+        "4b574ad7b1c8adfe2e88b9713cf4591"
+    )
+
     assert ORIGINAL.is_file()
-    assert not CORRECTIVE.exists()
+    assert CORRECTIVE.is_file()
+
+    original_before = hashlib.sha256(ORIGINAL.read_bytes()).hexdigest()
+    corrective_before = hashlib.sha256(CORRECTIVE.read_bytes()).hexdigest()
+
+    assert original_before == expected_original_sha
+    assert corrective_before == expected_corrective_sha
 
     _module()
 
-    assert ORIGINAL.is_file()
-    assert not CORRECTIVE.exists()
+    assert hashlib.sha256(ORIGINAL.read_bytes()).hexdigest() == original_before
+    assert hashlib.sha256(CORRECTIVE.read_bytes()).hexdigest() == corrective_before
 
 
 def test_corrective_v1_success_validates_and_exclusive_creates(
