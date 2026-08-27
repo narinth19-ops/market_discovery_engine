@@ -1,0 +1,49 @@
+{
+  "atr14_authority": {
+    "entry_bar_atr_use_allowed": false,
+    "missing_nonfinite_or_nonpositive_behavior": "FAIL_COMPLETE_INGRESS_MATERIALIZATION_CLOSED",
+    "recomputation_allowed": false,
+    "semantic_identity": "CONDITION_BAR_ATR14",
+    "source": "AUTHORIZED_OBSERVATION_ROW_ATR_COLUMN"
+  },
+  "direction": "SHORT",
+  "execution_semantics_unchanged": {"ambiguous_same_bar":"EXCLUDE_EXPLICITLY","cost_scenario_count":6,"entry":"EXACT_T_PLUS_ONE_CANONICAL_SOURCE_INTERVAL_OPEN","position_sizing":"0.001","stop_loss_atr14_multiple":0.9,"take_profit_atr14_multiple":1.25,"timeout_bars":10},
+  "historical_occurrence_atr_source_lineage_authority_identity": "sha256:8bbc7cc200e09a9b0937f40ecf9a1f268947e4ce06923e8582e8f4495d5d435c",
+  "historical_pnl_inspected": false,
+  "hypothesis_count": 5,
+  "m139_authorization_consumed": false,
+  "occurrence_authority": {
+    "deduplication": "PROHIBITED",
+    "membership": "M97_M104_EXACT_EQUALITY_CONJUNCTION_OF_COMPLETE_G3_REGISTRY_RECORD",
+    "one_occurrence_per_matching_authorized_observation_row": true,
+    "parent_candidate_predicates_added": false,
+    "simultaneous_distinct_hypothesis_occurrences_preserved": true,
+    "timestamp": "AUTHORIZED_OBSERVATION_ROW_TIMESTAMP",
+    "years": [2016,2017,2018,2019,2020,2021,2022,2023,2024,2025]
+  },
+  "runtime_ingress_implemented": false,
+  "runtime_invocation_authorized": false,
+  "schema_version": 1,
+  "source_lineage_bindings": [
+    {"canonical_pattern":"breakout_strength_bucket=Q2__pdh_distance_bucket=below","hypothesis_id":"G3_DESIGN_02_V1","source_candidate_identity":"sha256:f6902571446fb228545a792073cd6fb391f2b4ebc53807163f12b5fe9a74d602","source_edge_id":"CLUSTER_0008"},
+    {"canonical_pattern":"breakout_strength_bucket=Q3__range_compression_regime=expanded__session=Asia","hypothesis_id":"G3_DESIGN_04_V1","source_candidate_identity":"sha256:f6326b4515074116580a3e0cc293b525e79987bf9fb9a52e62bae0ff05750505","source_edge_id":"CLUSTER_0007"},
+    {"canonical_pattern":"pdh_distance_bucket=below__session=Asia","hypothesis_id":"G3_DESIGN_07_V1","source_candidate_identity":"sha256:94a618bbfc95bc6b5acbed754e0bb638bb922595fecb9352b0dfcfee339ac0ad","source_edge_id":"CLUSTER_0018"},
+    {"canonical_pattern":"parkinson_volatility_regime=high__pdh_distance_bucket=below","hypothesis_id":"G3_DESIGN_08_V1","source_candidate_identity":"sha256:deb389d2cab82302b263a738fa8eec4ca872151dd8e474d59aa20c3628df0fd6","source_edge_id":"CLUSTER_0002"},
+    {"canonical_pattern":"parkinson_volatility_regime=high__session=Asia","hypothesis_id":"G3_DESIGN_10_V1","source_candidate_identity":"sha256:dacd2393f861f748754aa198642959d9469b777855ac21c723195d12e3c36992","source_edge_id":"CLUSTER_0004"}
+  ],
+  "source_lineage_rule": {
+    "parent_candidate_is_runtime_membership_authority": false,
+    "parent_choice_required": false,
+    "runtime_scientific_unit": "FROZEN_G3_CANONICAL_HYPOTHESIS",
+    "source_candidate_identity": "SHA256_OF_CANONICAL_JSON_FROZEN_G3_REGISTRY_RECORD",
+    "source_edge_id": "FROZEN_CANONICAL_CLUSTER_ID"
+  },
+  "source_m104_identity": "sha256:0e8e8639f55e09c21d6fe8496ff7154b3d70bb0907f809d37f29e14ed10abdc4",
+  "source_m118_identity": "sha256:323aac72cacab9c6545b93701faafcc8dabd180fc343df6bd37c43a620516dfb",
+  "source_m139_identity": "sha256:793358790e58db93abcbf76e5a26ef4886dfe63237d298f3a795b6dc877f4f91",
+  "source_m141_identity": "sha256:7eec82dabf8780250f04fd5448714391702ed33dc18dc3cbc75b3a4be87ccf19",
+  "source_m97_identity": "sha256:c2e5ddf97defb566fcbce6f5dbfb0da1d3b6b6f5cb99b73bb690c85ef658e337",
+  "strategy_scope": "DIRECTION_QUALIFIED_GENERATION3_FAMILY",
+  "terminal_disposition": "GENERATION3_HISTORICAL_OCCURRENCE_ATR_SOURCE_LINEAGE_AUTHORITY_FROZEN_RUNTIME_INGRESS_IMPLEMENTATION_REQUIRED",
+  "trade_counts_inspected": false
+}
