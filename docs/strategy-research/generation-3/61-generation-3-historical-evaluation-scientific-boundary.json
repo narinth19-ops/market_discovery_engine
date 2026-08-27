@@ -1,0 +1,27 @@
+{
+  "HISTORICAL_ROBUSTNESS_EVALUATION_REQUIRES_BROKER_SPECIFIC_COST_AUTHORITY": false,
+  "HISTORICAL_ROBUSTNESS_EVALUATION_REQUIRES_TIMEOUT_AUTHORITY": true,
+  "blocker_classification": {
+    "cost_accounting_transaction_cost_authority": "BROKER_SPECIFIC_EXECUTION_AND_DEPLOYMENT_BLOCKER_NOT_SCIENTIFIC_ROBUSTNESS_BLOCKER",
+    "timeout_maximum_holding_horizon": "HISTORICAL_EVALUATION_AND_EXECUTION_BLOCKER"
+  },
+  "broker_agnostic_cost_robustness_sufficient_for_scientific_cost_boundary": true,
+  "broker_specific_cost_authority_classification": "DEPLOYMENT_AND_BROKER_SPECIFIC_CLAIM_BLOCKER_ONLY",
+  "feature": "GENERATION3_HISTORICAL_EVALUATION_SCIENTIFIC_BOUNDARY",
+  "generation3_execution_authorized": false,
+  "generation3_historical_evaluation": "NOT_AUTHORIZED",
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "historical_evaluation_authorized": false,
+  "historical_evaluation_scientific_boundary_identity": "sha256:adffd1bd17a921dd7bdda740ad77b66181978611ae160763296b68ea2f3d9cc7",
+  "historical_outcomes_inspected": false,
+  "parameter_search_used": false,
+  "position_sizing_frozen": true,
+  "position_sizing_magnitude": "0.001",
+  "schema_version": 1,
+  "source_cost_robustness_authority_freeze_identity": "sha256:98cf957a207b9a86218f743c1f69eb8a42b72da038a416ea0567703c97422e9a",
+  "source_execution_assignment_schema_identity": "sha256:9bfcbf2852f6be0f5229ed6301a9ae6e72656b91003c83e31f4af20dbe7d9343",
+  "source_timeout_authority_terminal_closure_identity": "sha256:0f7b414ca42151115bf9600cd810dd084e949dd613cabf076670b1fe6d5990d4",
+  "timeout_authority_available": false,
+  "timeout_requirement_basis": "FROZEN_EXECUTION_SCHEMA_REQUIRES_ONE_MAXIMUM_HOLDING_HORIZON_TO_DETERMINISTICALLY_CLOSE_UNRESOLVED_TRADES",
+  "validation_mode": "FAIL_CLOSED"
+}
