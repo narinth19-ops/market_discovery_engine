@@ -1,0 +1,49 @@
+{
+  "authority_layers": {
+    "deployment": "POST_VALIDATION_BROKER_SELECTION_AND_LIVE_EXECUTION_VALIDATION",
+    "primary_research": "ONE_PREREGISTERED_BROKER_INDEPENDENT_EXECUTION_COST_SPECIFICATION",
+    "primary_research_cost_is_live_broker_claim": false,
+    "robustness": "SEPARATE_PREREGISTERED_COST_SENSITIVITY_OR_TOLERANCE_EXPERIMENT",
+    "robustness_results_may_retroactively_select_primary_cost": false
+  },
+  "broker_may_be_selected_merely_to_unblock_research": false,
+  "broker_selection_required_before_primary_research_cost_freeze": false,
+  "broker_selection_stage": "AFTER_VALIDATED_STRATEGY",
+  "cost_robustness_experiment_required_separate_preregistration": true,
+  "cost_robustness_parameter_grid_selected": false,
+  "execution_field": "cost_accounting_transaction_cost_authority",
+  "feature": "GENERATION3_RESEARCH_TO_DEPLOYMENT_COST_AUTHORITY_ARCHITECTURE_FREEZE",
+  "generation3_execution_authorized": false,
+  "generation3_historical_evaluation": "NOT_AUTHORIZED",
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "generation3_strategy_research_broker_independent": true,
+  "historical_outcomes_may_select_primary_cost": false,
+  "m54_valid_and_immutable": true,
+  "owner_architecture_sequence": [
+    "EDGE",
+    "STRATEGY",
+    "COST_ROBUSTNESS",
+    "VALIDATED_STRATEGY",
+    "BROKER_SELECTION",
+    "LIVE_SYSTEM"
+  ],
+  "position_sizing_authority": "GENERATION3_EXPLICIT_EX_ANTE_OWNER_CAPITAL_POLICY_V1",
+  "position_sizing_immutable": true,
+  "position_sizing_magnitude": "0.001",
+  "primary_cost_optimization_allowed": false,
+  "primary_research_cost_numerically_selected": false,
+  "primary_research_cost_specification_required": true,
+  "remaining_unresolved_execution_field_count": 2,
+  "remaining_unresolved_execution_fields": [
+    "timeout_maximum_holding_horizon",
+    "cost_accounting_transaction_cost_authority"
+  ],
+  "research_to_deployment_cost_authority_architecture_freeze_identity": "sha256:2adbe0a267a8e8ae0d703bd121398f6ce12ed27b221f9f1b4ccf556ec91be2be",
+  "robustness_experiment_may_supply_primary_authority": false,
+  "schema_version": 1,
+  "source_external_transaction_cost_evidence_intake_execution_preflight_identity": "sha256:b9c26cbcb0d72bd6c9aa6ecb4c2b856eb7697d39fcf0507600663b49d58d8f25",
+  "terminal_readiness_authority_created": false,
+  "timeout_maximum_holding_horizon_status": "UNRESOLVED_OUT_OF_SCOPE",
+  "transaction_cost_authority_resolved": false,
+  "validation_mode": "FAIL_CLOSED"
+}
