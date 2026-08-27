@@ -1,0 +1,28 @@
+{
+  "allowed_direction_values": [
+    "LONG",
+    "SHORT"
+  ],
+  "complete_frozen_generation3_family_coverage_required": true,
+  "direction_dependent_execution_authorized": false,
+  "exact_direction_declaration_required": true,
+  "explicit_owner_direction_policy_intake_contract_identity": "sha256:26c4564b0da288865a721343dcc58348f6a300c565f07f0bff25d99c52345443",
+  "generation1_direction_inheritance_allowed": false,
+  "generation3_family_size": 11,
+  "generation3_historical_result_count": 0,
+  "historical_performance_direction_selection_allowed": false,
+  "owner_direction_policy_identity": null,
+  "owner_direction_policy_received": false,
+  "policy_effective_date_or_validity_period_required": true,
+  "policy_identity_algorithm": "SHA256_CANONICAL_JSON_SORT_KEYS_COMPACT_SEPARATORS",
+  "policy_identity_required": true,
+  "policy_owner_identity_required": true,
+  "policy_provenance_required": true,
+  "prior_generation_direction_may_substitute": false,
+  "result_independence_required": true,
+  "runtime_invocation_authorized": false,
+  "schema_version": 1,
+  "selected_direction": null,
+  "source_explicit_owner_direction_policy_preflight_identity": "sha256:a7548923c0557e66efad96dc89effac952a781ce88600233627d67bf2a5e693d",
+  "terminal_disposition": "EXPLICIT_OWNER_DIRECTION_POLICY_INTAKE_CONTRACT_FROZEN_POLICY_REQUIRED"
+}
