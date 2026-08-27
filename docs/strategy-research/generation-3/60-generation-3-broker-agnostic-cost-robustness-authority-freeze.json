@@ -1,0 +1,34 @@
+{
+  "authority_class": "BROKER_AGNOSTIC_COST_ROBUSTNESS",
+  "broker_agnostic_cost_robustness_authority_freeze_identity": "sha256:98cf957a207b9a86218f743c1f69eb8a42b72da038a416ea0567703c97422e9a",
+  "broker_selected": false,
+  "broker_specific_cost_values_selected": false,
+  "broker_specific_execution_authority_resolved": false,
+  "component_statuses": {
+    "commission": "EXPLICITLY_STRESSED",
+    "financing": "EXPLICITLY_STRESSED",
+    "slippage": "EXPLICITLY_STRESSED",
+    "spread": "EXPLICITLY_STRESSED"
+  },
+  "cost_robustness_historical_evaluation_authorized": false,
+  "feature": "GENERATION3_BROKER_AGNOSTIC_COST_ROBUSTNESS_AUTHORITY_FREEZE",
+  "generation3_execution_authorized": false,
+  "generation3_historical_evaluation": "NOT_AUTHORIZED",
+  "live_executability_claimed": false,
+  "position_sizing_frozen": true,
+  "position_sizing_magnitude": "0.001",
+  "remaining_unresolved_execution_field_count": 2,
+  "remaining_unresolved_execution_fields": [
+    "timeout_maximum_holding_horizon",
+    "cost_accounting_transaction_cost_authority"
+  ],
+  "scenario_count": 6,
+  "scenario_family_frozen": true,
+  "schema_version": 1,
+  "source_broker_agnostic_cost_robustness_boundary_identity": "sha256:e559e8eea7255742648883b7fb731de63654b6745f436927a540bc6b2bd32f61",
+  "source_broker_agnostic_cost_scenario_family_contract_identity": "sha256:b2159f58913c0e2228f6b0fb66bd114e41bb04ff851903f901c99dd659444124",
+  "terminal_disposition": "BROKER_AGNOSTIC_COST_ROBUSTNESS_AUTHORITY_FROZEN",
+  "timeout_disposition": "FAIL_CLOSED_EXTERNAL_OR_OWNER_AUTHORITY_REQUIRED",
+  "timeout_maximum_holding_horizon_resolved": false,
+  "validation_mode": "FAIL_CLOSED"
+}
