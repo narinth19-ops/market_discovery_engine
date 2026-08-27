@@ -1,0 +1,27 @@
+{
+  "alternative_horizon_tried": false,
+  "annual_effects_computed": false,
+  "bh_computed": false,
+  "corrected_execution_identity": "sha256:cb7e031efe26a8b8dc5a5b99e4deadd153660beaec0357ab6a5026df14f95e51",
+  "corrected_runtime_identity_refreeze_identity": "sha256:5ef0f0800c4ff7873f76b61ff711982050258fac1c0d41bd315b667798c678ae",
+  "direction_outcomes_inspected": false,
+  "forward_returns_materialized": false,
+  "horizon_source_bars": 10,
+  "new_execution_authorization_required": true,
+  "prior_execution_identity": "sha256:84534963daa1161f98987428b3fd8a7f317483ff13b608ca452b04b2f31774c0",
+  "prior_m108_authorization_reusable": false,
+  "runtime_implementation_identities": {
+    "scripts/run_generation3_direction_discovery.py": "sha256:39b95ad52a21bb563858b1dcdcd7c090babbfbb0a40ab592abd53c8e19b5a03d",
+    "src/research/statistics/benjamini_hochberg.py": "sha256:62b51cf19fcad1f87937777016f0eab8d63c1031833f618e900372b3629bf32f",
+    "src/research/statistics/exact_paired_sign_flip.py": "sha256:32c452807ecd52217e0da8ef573fb0ae7c0d1a4fd1092ee0bbe945d46b5214cf",
+    "src/research/strategy/generation3_direction_discovery_execution.py": "sha256:cb7e031efe26a8b8dc5a5b99e4deadd153660beaec0357ab6a5026df14f95e51",
+    "src/research/strategy/generation3_direction_discovery_runtime.py": "sha256:357c0f567dd67b052eb43365d64836e41ca933357ef61e0d5bf751cd7127c5b4",
+    "src/research/walk_forward/incremental.py": "sha256:9964f69b8db6172891ba9476e766967ed0253eef3be08d0ec7b16a5bc27180f8"
+  },
+  "runtime_invocation_authorized": false,
+  "schema_version": 1,
+  "sign_flip_computed": false,
+  "source_m110_identity": "sha256:53c2f0a6749081410a3134441972fc5160bf0423c21920046353f8ca79a4ba86",
+  "source_m111_head": "f48504ad6dfbb8db9ffad58943533f663ee6efbb",
+  "terminal_disposition": "CORRECTED_DIRECTION_DISCOVERY_RUNTIME_IDENTITIES_REFROZEN_NEW_EXECUTION_AUTHORIZATION_REQUIRED"
+}
