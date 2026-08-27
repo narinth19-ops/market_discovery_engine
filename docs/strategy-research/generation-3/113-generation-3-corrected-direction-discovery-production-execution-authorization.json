@@ -1,0 +1,126 @@
+{
+  "alternative_horizon_authorized": false,
+  "annual_effects_computed": false,
+  "authorization_cardinality": "EXACTLY_ONE_PRODUCTION_INVOCATION",
+  "authorized_execution_identity": "sha256:cb7e031efe26a8b8dc5a5b99e4deadd153660beaec0357ab6a5026df14f95e51",
+  "bh_computed": false,
+  "canonical_result_destination": "results/strategy_research/generation_3/direction_discovery_result.json",
+  "conflicting_duplicate_rule": "SAME_TIMESTAMP_AND_CONFLICTING_OHLCV_FAIL_CLOSED",
+  "corrected_production_execution_authorization_identity": "sha256:4c1cf968470ad386b615c35cd525705cb1cd3e5404daeac7f1fa078bc75ca260",
+  "direction_outcomes_inspected_by_this_artifact": false,
+  "fail_if_destination_exists": true,
+  "horizon_source_bars": 10,
+  "prior_execution_identity": "sha256:84534963daa1161f98987428b3fd8a7f317483ff13b608ca452b04b2f31774c0",
+  "prior_m108_authorization_reusable": false,
+  "production_forward_returns_materialized": false,
+  "production_input_bindings": [
+    {
+      "path": "data/cache/observations/observations_2015.parquet",
+      "sha256": "sha256:5a50e69354a9ef9f62e4acb767a0d7b88037c0d2cc197607371814c75372a292"
+    },
+    {
+      "path": "data/cache/observations/observations_2016.parquet",
+      "sha256": "sha256:915e7583b4cc9c76b3906ab1eefc729c0459ae1105daed6cac33de1a8105d940"
+    },
+    {
+      "path": "data/cache/observations/observations_2017.parquet",
+      "sha256": "sha256:065714e851813bc70ea8204a835d30b48fe2d1ff6052ffdf8afebc46ca973e08"
+    },
+    {
+      "path": "data/cache/observations/observations_2018.parquet",
+      "sha256": "sha256:9fbe48b6f354db4e35a3d776003ff9345f7a0baf7fe26b71de1b0ad750ebd07d"
+    },
+    {
+      "path": "data/cache/observations/observations_2019.parquet",
+      "sha256": "sha256:0fe8e09dc93dc8706ef01bbab5e8d2facf2d694a1d0d47c23cbc11a99c66bcc2"
+    },
+    {
+      "path": "data/cache/observations/observations_2020.parquet",
+      "sha256": "sha256:f74d66debf1b1376bbe9d49491bce6cd7406f1771d5d6202e0dacebdf4e9fade"
+    },
+    {
+      "path": "data/cache/observations/observations_2021.parquet",
+      "sha256": "sha256:c82d8a537520639df5275fe92ebaaf556f9103f9c759deed937cc23329c2478e"
+    },
+    {
+      "path": "data/cache/observations/observations_2022.parquet",
+      "sha256": "sha256:0f6979bd6599a430604b7439415a10eaccf16673bb5bd7368bcc3b2189e080c1"
+    },
+    {
+      "path": "data/cache/observations/observations_2023.parquet",
+      "sha256": "sha256:096962a2b4b720559466f7cd272697711916d3ac9051c2bcd43351bdef6b99dc"
+    },
+    {
+      "path": "data/cache/observations/observations_2024.parquet",
+      "sha256": "sha256:65d3d075cb44580a77dec1a7204b91609b92b802c6583daf3e93cc077365e6e6"
+    },
+    {
+      "path": "data/cache/observations/observations_2025.parquet",
+      "sha256": "sha256:bb6981b7acdd85bc67ae23c311754a0352b26550f89a79873c25388daf04a729"
+    },
+    {
+      "path": "data/unzipped/xauusd_2016/DAT_ASCII_XAUUSD_M1_2016.csv",
+      "sha256": "sha256:1934015f50b6d4fefdef5734bc06efcdefcaf67f138f7dd391a6febb6b166524"
+    },
+    {
+      "path": "data/unzipped/xauusd_2017/DAT_ASCII_XAUUSD_M1_2017.csv",
+      "sha256": "sha256:b97c6ecb8dbc0fa11f8f32082498573b36f0a0276e51c843b5609b16fdeb0ad7"
+    },
+    {
+      "path": "data/unzipped/xauusd_2018/DAT_ASCII_XAUUSD_M1_2018.csv",
+      "sha256": "sha256:dc736f1df7fa3cf1f4e61b415e116efa651cdf16afb7b01eed1f9070979e9095"
+    },
+    {
+      "path": "data/unzipped/xauusd_2019/DAT_ASCII_XAUUSD_M1_2019.csv",
+      "sha256": "sha256:3e36b6d016333fda2282f6937c33d6ef999402e19c80415b61d794168c3cc843"
+    },
+    {
+      "path": "data/unzipped/xauusd_2020/DAT_ASCII_XAUUSD_M1_2020.csv",
+      "sha256": "sha256:f1fbe3572f49246291d53fbac8825f9004b1a387f192edafeb7aef336eefbeec"
+    },
+    {
+      "path": "data/unzipped/xauusd_2021/DAT_ASCII_XAUUSD_M1_2021.csv",
+      "sha256": "sha256:d819ff95bf3615c32124cbe141edef5cfeaa71c58a4066b32cfe84938808972f"
+    },
+    {
+      "path": "data/unzipped/xauusd_2022/DAT_ASCII_XAUUSD_M1_2022.csv",
+      "sha256": "sha256:bf411f17611f5c8fa59b8a62baca8e63c095902c5720567346e7b4ae134c3390"
+    },
+    {
+      "path": "data/unzipped/xauusd_2023/DAT_ASCII_XAUUSD_M1_2023.csv",
+      "sha256": "sha256:74c909dc3140b2de4eccfbc57d1db9bbe9aa729afacfa4ce6446949c1f45224c"
+    },
+    {
+      "path": "data/unzipped/xauusd_2024/DAT_ASCII_XAUUSD_M1_2024.csv",
+      "sha256": "sha256:03dec44d8965c88eeba54e8ef5d13e31f28deca6f01fa727f9db55641bee5480"
+    },
+    {
+      "path": "data/unzipped/xauusd_2025/DAT_ASCII_XAUUSD_M1_2025.csv",
+      "sha256": "sha256:1b302280d4f95f9c8ecdbb293e5659ca8a86eed314a7a061635f9f73fe96c2bc"
+    },
+    {
+      "path": "data/unzipped/xauusd_2026/DAT_ASCII_XAUUSD_M1_2026.csv",
+      "sha256": "sha256:87d4c1da41d85923199744ca962ba015d54ee609bcf8882310770074dc5393d4"
+    }
+  ],
+  "protocol_identities": {
+    "m103": "sha256:5450e8301ea89e17489a4e513418be2bf23ce7270f79148b6f76c3413cb3f34f",
+    "m105": "sha256:bf886ec62d3ba322833a2c6c824dde6dc918c24479996a21a6d06ebce5fc0633",
+    "m106": "sha256:498beab5e60a2efd154b6cb9633389592d0b42e5cd61fe2849a86c560ac00b9c",
+    "m95": "sha256:11626f76ba05eb2510c03de767da0bc93f5fa5255f70c95771ad13da3538f3db",
+    "m97": "sha256:c2e5ddf97defb566fcbce6f5dbfb0da1d3b6b6f5cb99b73bb690c85ef658e337"
+  },
+  "raw_price_duplicate_rule": "SAME_TIMESTAMP_AND_EXACT_IDENTICAL_OHLCV_COLLAPSE_TO_ONE_CANONICAL_SOURCE_BAR",
+  "runtime_implementation_identities": {
+    "bh": "sha256:62b51cf19fcad1f87937777016f0eab8d63c1031833f618e900372b3629bf32f",
+    "execution": "sha256:cb7e031efe26a8b8dc5a5b99e4deadd153660beaec0357ab6a5026df14f95e51",
+    "runtime": "sha256:357c0f567dd67b052eb43365d64836e41ca933357ef61e0d5bf751cd7127c5b4",
+    "sign_flip": "sha256:32c452807ecd52217e0da8ef573fb0ae7c0d1a4fd1092ee0bbe945d46b5214cf"
+  },
+  "runtime_invocation_authorized": true,
+  "schema_version": 1,
+  "sign_flip_computed": false,
+  "source_m110_identity": "sha256:53c2f0a6749081410a3134441972fc5160bf0423c21920046353f8ca79a4ba86",
+  "source_m112_identity": "sha256:5ef0f0800c4ff7873f76b61ff711982050258fac1c0d41bd315b667798c678ae",
+  "terminal_disposition": "CORRECTED_DIRECTION_DISCOVERY_PRODUCTION_EXECUTION_AUTHORIZED_EXACTLY_ONE_INVOCATION_OUTCOMES_NOT_YET_INSPECTED"
+}
