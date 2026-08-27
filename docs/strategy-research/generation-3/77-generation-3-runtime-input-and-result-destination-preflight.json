@@ -1,0 +1,80 @@
+{
+  "authorized_cost_scenarios": [
+    "S00_EXPLICIT_ZERO",
+    "S01_SPREAD",
+    "S02_COMMISSION",
+    "S03_SLIPPAGE",
+    "S04_FINANCING",
+    "S05_JOINT"
+  ],
+  "authorized_strategy_scope": "COMPLETE_FROZEN_GENERATION3_FAMILY",
+  "broker_selected": false,
+  "broker_selection_authorized": false,
+  "canonical_result_destination": "results/strategy_research/generation_3/historical_evaluation_result.json",
+  "canonical_result_destination_frozen": true,
+  "deterministic_result_schema_required": true,
+  "existing_destination_must_fail_closed": true,
+  "feature": "GENERATION3_RUNTIME_INPUT_AND_RESULT_DESTINATION_PREFLIGHT",
+  "frozen_parameter_mutation_allowed": false,
+  "generation3_family_identity": "sha256:17c97d579a9893cc5de86a073fd93d24dcd0dbc6150b9acbf14b3adb5be5721a",
+  "generation3_historical_outcomes_evaluated": false,
+  "generation3_historical_result_count": 0,
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "historical_evaluation_invoked_by_this_artifact": false,
+  "live_execution_authorized": false,
+  "one_shot_execution": true,
+  "optimization_authorized": false,
+  "overwrite_allowed": false,
+  "position_sizing_magnitude": "0.001",
+  "result_identity_algorithm": "SHA256_CANONICAL_JSON_SORT_KEYS_COMPACT_SEPARATORS",
+  "result_identity_required": true,
+  "result_schema": [
+    "schema_version",
+    "generation3_family_identity",
+    "runtime_implementation_identity",
+    "runtime_input_identities",
+    "position_sizing_magnitude",
+    "timeout_maximum_holding_horizon",
+    "timeout_unit",
+    "cost_scenario_results",
+    "historical_evaluation_result_identity"
+  ],
+  "result_schema_frozen": true,
+  "runtime_input_and_result_destination_preflight_identity": "sha256:20de2f76dad62794afa6023e535b64a983098d1ea22e982802a94c115680169c",
+  "runtime_input_artifacts": [
+    {
+      "path": "docs/strategy-research/generation-3/04-generation-3-hypothesis-registry.json",
+      "sha256": "sha256:660ec2074e48a5d9c5506883b2361f1bb17b4b227dacd8c703430140606b9e1f"
+    },
+    {
+      "path": "docs/strategy-research/generation-3/52-generation-3-owner-capital-policy-authority-freeze.json",
+      "sha256": "sha256:ebeb8cae4c8667ca35fe86c271e2a00465cac5028da2e9a04dc604d71c91cdd8"
+    },
+    {
+      "path": "docs/strategy-research/generation-3/60-generation-3-broker-agnostic-cost-robustness-authority-freeze.json",
+      "sha256": "sha256:2a93f43433e7058c5df98afa177daaf6259048ee619cdd6a959beab022cc7c9b"
+    },
+    {
+      "path": "docs/strategy-research/generation-3/66-generation-3-timeout-owner-temporal-policy-authority-freeze.json",
+      "sha256": "sha256:c333dd4f5333fc8dce769e4129387e647a68ddf2da41ab8902379fb944028cec"
+    },
+    {
+      "path": "docs/strategy-research/generation-3/70-generation-3-historical-evaluation-invocation-contract.json",
+      "sha256": "sha256:8ad25fda28d72b153e1ed43108646d4e6d13fc2cccc4ced33d044ce3406ff445"
+    },
+    {
+      "path": "docs/strategy-research/generation-3/76-generation-3-runtime-implementation-identity-freeze.json",
+      "sha256": "sha256:3c3d1dec63b307feb96c17be82c2afa329557d7f210c671ed1c0d95d95309baf"
+    }
+  ],
+  "runtime_input_artifacts_frozen": true,
+  "runtime_input_identity_binding_required": true,
+  "runtime_invocation_authorized": false,
+  "schema_version": 1,
+  "separate_runtime_execution_authorization_required": true,
+  "source_runtime_implementation_identity_freeze_identity": "sha256:f60e1b5f8d236aea424e42fcd5246235f6724d4354f45f23480b58da20eb93b1",
+  "terminal_disposition": "GENERATION3_RUNTIME_INPUT_AND_RESULT_DESTINATION_PREFLIGHT_FROZEN",
+  "timeout_maximum_holding_horizon": 10,
+  "timeout_unit": "bars",
+  "validation_mode": "FAIL_CLOSED_TO_EXACT_RUNTIME_INPUT_AND_RESULT_DESTINATION_SCOPE"
+}
