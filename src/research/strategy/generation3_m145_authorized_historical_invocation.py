@@ -16,6 +16,21 @@ execution wiring is independently tested and frozen.
 
 from __future__ import annotations
 
+from dataclasses import asdict, is_dataclass
+from datetime import date, datetime
+from typing import Mapping, Sequence
+
+from .generation3_historical_runtime_ingress import (
+    build_canonical_bars,
+    build_result_payload,
+    generation3_cost_scenarios,
+    generation3_hypotheses,
+    materialize_occurrences,
+)
+from .generation3_historical_evaluation_runner import (
+    generation3_historical_backtest_evaluator,
+)
+
 from .generation3_historical_evaluation_authorized_launcher import (
     invoke_generation3_historical_evaluation_once,
 )
@@ -86,6 +101,89 @@ GENERATION3_RESULT_IDENTITY_REQUIRED_BEFORE_PUBLICATION = True
 
 GENERATION3_RESULT_EXCLUSIVE_CREATE_REQUIRED = True
 
+
+
+def _generation3_json_value(value: object) -> object:
+    """Convert frozen runtime values to deterministic JSON-compatible values."""
+    if is_dataclass(value):
+        return _generation3_json_value(asdict(value))
+
+    if isinstance(value, datetime):
+        return value.isoformat()
+
+    if isinstance(value, date):
+        return value.isoformat()
+
+    if isinstance(value, Mapping):
+        return {
+            str(key): _generation3_json_value(item)
+            for key, item in value.items()
+        }
+
+    if isinstance(value, (tuple, list)):
+        return [
+            _generation3_json_value(item)
+            for item in value
+        ]
+
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+
+    raise TypeError(
+        "unsupported Generation-3 historical result value: "
+        f"{type(value).__name__}"
+    )
+
+
+def build_generation3_m145_historical_result_payload(
+    *,
+    observation_rows: Sequence[Mapping[str, object]],
+    canonical_bar_rows: Sequence[Mapping[str, object]],
+    runtime_implementation_identity: str,
+    runtime_input_preflight_identity: str,
+) -> dict[str, object]:
+    """Evaluate explicit in-memory inputs without publication or authorization use."""
+    hypotheses = generation3_hypotheses()
+    occurrences = materialize_occurrences(observation_rows)
+    bars = build_canonical_bars(canonical_bar_rows)
+    costs_by_scenario = generation3_cost_scenarios()
+    evaluator = generation3_historical_backtest_evaluator()
+
+    hypothesis_results: list[object] = []
+
+    for hypothesis in hypotheses:
+        hypothesis_occurrences = tuple(
+            occurrence
+            for occurrence in occurrences
+            if (
+                occurrence.strategy_hypothesis_id
+                == hypothesis.strategy_hypothesis_id
+            )
+        )
+
+        for scenario_id in GENERATION3_AUTHORIZED_COST_SCENARIOS:
+            result = evaluator.evaluate(
+                bars=bars,
+                events=hypothesis_occurrences,
+                hypothesis=hypothesis,
+                costs=costs_by_scenario[scenario_id],
+            )
+
+            hypothesis_results.append(
+                {
+                    "strategy_hypothesis_id": (
+                        hypothesis.strategy_hypothesis_id
+                    ),
+                    "cost_scenario_id": scenario_id,
+                    "backtest_result": _generation3_json_value(result),
+                }
+            )
+
+    return build_result_payload(
+        hypothesis_results=hypothesis_results,
+        runtime_implementation_identity=runtime_implementation_identity,
+        runtime_input_preflight_identity=runtime_input_preflight_identity,
+    )
 
 def orchestrate_generation3_m145_historical_evaluation_once() -> None:
     """Production orchestration boundary; execution remains fail-closed.
