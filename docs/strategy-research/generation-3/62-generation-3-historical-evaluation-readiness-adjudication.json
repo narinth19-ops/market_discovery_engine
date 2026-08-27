@@ -1,0 +1,39 @@
+{
+  "HISTORICAL_ROBUSTNESS_EVALUATION_REQUIRES_BROKER_SPECIFIC_COST_AUTHORITY": false,
+  "HISTORICAL_ROBUSTNESS_EVALUATION_REQUIRES_TIMEOUT_AUTHORITY": true,
+  "broker_selected": false,
+  "broker_specific_cost_authority_status": "UNRESOLVED_DEPLOYMENT_AND_BROKER_SPECIFIC_EXECUTION_BLOCKER",
+  "feature": "GENERATION3_HISTORICAL_EVALUATION_READINESS_AND_AUTHORIZATION",
+  "generation3_execution_authorized": false,
+  "generation3_historical_evaluation": "NOT_AUTHORIZED",
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "historical_evaluation_authorized": false,
+  "historical_evaluation_blocker_count": 1,
+  "historical_evaluation_blockers": ["timeout_maximum_holding_horizon"],
+  "historical_evaluation_readiness_adjudication_identity": "sha256:8412f6dfadd49d7bf9476ac73a923f475d4bc01a08678976b2e9f345e416049d",
+  "remaining_primary_execution_blocker_count": 2,
+  "remaining_primary_execution_blockers": ["timeout_maximum_holding_horizon", "cost_accounting_transaction_cost_authority"],
+  "schema_version": 1,
+  "scientific_historical_evaluation_prerequisites": {
+    "broker_agnostic_cost_robustness": {
+      "authority_identity": "sha256:98cf957a207b9a86218f743c1f69eb8a42b72da038a416ea0567703c97422e9a",
+      "status": "SATISFIED"
+    },
+    "position_sizing_magnitude": {
+      "authority": "GENERATION3_EXPLICIT_EX_ANTE_OWNER_CAPITAL_POLICY_V1",
+      "status": "SATISFIED",
+      "value": "0.001"
+    },
+    "timeout_maximum_holding_horizon": {
+      "authority": null,
+      "status": "UNSATISFIED",
+      "value": null
+    }
+  },
+  "selected_timeout_maximum_holding_horizon": null,
+  "source_historical_evaluation_scientific_boundary_identity": "sha256:adffd1bd17a921dd7bdda740ad77b66181978611ae160763296b68ea2f3d9cc7",
+  "terminal_state": "HISTORICAL_EVALUATION_BLOCKED_ONLY_BY_TIMEOUT_AUTHORITY",
+  "timeout_value_frozen": false,
+  "timeout_value_selected": false,
+  "validation_mode": "FAIL_CLOSED"
+}
