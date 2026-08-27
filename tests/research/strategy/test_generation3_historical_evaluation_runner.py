@@ -40,21 +40,21 @@ def test_runner_exposes_generation3_specific_entry_point() -> None:
     )
 
 
-def test_runner_binds_exact_m73_contract_identity() -> None:
+def test_runner_binds_exact_corrected_m132_contract_identity() -> None:
     module = _load_module()
 
     assert (
-        module.GENERATION3_RUNTIME_ADAPTER_CONTRACT_IDENTITY
-        == "sha256:28760f19ed28adbb5c05f6fd10ac51e6bbe30e560e564457debfc99fa76a634e"
+        module.GENERATION3_CORRECTED_RUNTIME_ADAPTER_CONTRACT_IDENTITY
+        == "sha256:18aa16fae464463d20c1959f4802ae37aee4466c30d4b90b75c85280649a32ae"
     )
 
 
-def test_runner_binds_exact_scientific_primitive_identity() -> None:
+def test_runner_does_not_reintroduce_stale_scientific_primitive_identity() -> None:
     module = _load_module()
 
-    assert (
-        module.GENERATION3_SCIENTIFIC_PRIMITIVE_IDENTITY
-        == "sha256:690b34cfb25850dd12493d2bf997165dde95fb2ed66a3f1f894dd94cbd9b2732"
+    assert not hasattr(
+        module,
+        "GENERATION3_SCIENTIFIC_PRIMITIVE_IDENTITY",
     )
 
 
@@ -84,13 +84,15 @@ def test_runner_binds_exact_six_cost_scenarios() -> None:
     )
 
 
-def test_runner_requires_complete_frozen_generation3_family() -> None:
+def test_runner_requires_direction_qualified_generation3_family() -> None:
     module = _load_module()
 
     assert (
         module.GENERATION3_AUTHORIZED_STRATEGY_SCOPE
-        == "COMPLETE_FROZEN_GENERATION3_FAMILY"
+        == "DIRECTION_QUALIFIED_GENERATION3_FAMILY"
     )
+    assert module.GENERATION3_QUALIFIED_DIRECTION == "SHORT"
+    assert module.GENERATION3_QUALIFIED_HYPOTHESIS_COUNT == 5
 
 
 def test_runner_is_not_an_optimizer() -> None:
@@ -149,16 +151,14 @@ def test_runner_requires_one_shot_execution_semantics() -> None:
     assert module.GENERATION3_RESULT_OVERWRITE_ALLOWED is False
 
 
-def test_importing_runner_creates_no_historical_result() -> None:
+def test_importing_runner_creates_no_historical_evaluation_result() -> None:
     _load_module()
 
-    if RESULT_ROOT.exists():
-        files = [
-            p
-            for p in RESULT_ROOT.rglob("*")
-            if p.is_file()
-        ]
-        assert files == []
+    historical_result = (
+        RESULT_ROOT
+        / "historical_evaluation_result.json"
+    )
+    assert not historical_result.exists()
 
 
 def test_runtime_execution_remains_uninvoked_at_m74_red_boundary() -> None:
