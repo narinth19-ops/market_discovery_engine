@@ -296,10 +296,44 @@ def _load_raw_m1_partition(path: Path) -> list[dict[str, object]]:
                 "high": float(row.high),
                 "low": float(row.low),
                 "close": float(row.close),
+                "volume": float(row.volume),
             }
         )
 
     return rows
+
+
+def _canonicalize_exact_duplicate_rows_in_source_order(
+    rows: list[dict[str, object]],
+) -> list[dict[str, object]]:
+    """Apply M110 exact-copy reconciliation without reordering source rows."""
+    canonical: list[dict[str, object]] = []
+    by_timestamp: dict[object, dict[str, object]] = {}
+    payload_fields = ("open", "high", "low", "close", "volume")
+
+    for row in rows:
+        timestamp = row["timestamp"]
+        prior = by_timestamp.get(timestamp)
+
+        if prior is not None:
+            if any(
+                prior.get(field) != row.get(field)
+                for field in payload_fields
+            ):
+                raise RuntimeError(
+                    "Generation-3 conflicting duplicate timestamp"
+                )
+            continue
+
+        if canonical and canonical[-1]["timestamp"] >= timestamp:
+            raise RuntimeError(
+                "Generation-3 production raw bars are not strictly increasing"
+            )
+
+        canonical.append(row)
+        by_timestamp[timestamp] = row
+
+    return canonical
 
 
 def load_generation3_m145_production_canonical_bar_rows(
@@ -341,14 +375,17 @@ def load_generation3_m145_production_canonical_bar_rows(
 
         rows.extend(_load_raw_m1_partition(path))
 
-    timestamps = [row["timestamp"] for row in rows]
+    canonical = _canonicalize_exact_duplicate_rows_in_source_order(rows)
 
-    if any(
-        left >= right
-        for left, right in zip(timestamps, timestamps[1:])
-    ):
-        raise RuntimeError(
-            "Generation-3 production raw bars are not strictly increasing"
-        )
-
-    return tuple(rows)
+    # Volume participates in M110 exact-copy reconciliation but is not part of
+    # the established public canonical-bar row schema.
+    return tuple(
+        {
+            "timestamp": row["timestamp"],
+            "open": row["open"],
+            "high": row["high"],
+            "low": row["low"],
+            "close": row["close"],
+        }
+        for row in canonical
+    )

@@ -1,6 +1,7 @@
 from pathlib import Path
 import importlib
 import inspect
+from datetime import datetime, timedelta
 
 
 MODULE = (
@@ -213,3 +214,65 @@ def test_loader_import_still_does_not_consume_m145() -> None:
     assert m.GENERATION3_RESULT_MATERIALIZATION_AUTHORIZED is False
     assert m.GENERATION3_M145_AUTHORIZATION_CONSUMPTION_ALLOWED is False
     assert not RESULT.exists()
+
+
+def _bar(timestamp: datetime, close: float = 100.0) -> dict[str, object]:
+    return {
+        "timestamp": timestamp,
+        "open": close,
+        "high": close + 1.0,
+        "low": close - 1.0,
+        "close": close,
+        "volume": 0.0,
+    }
+
+
+def test_dst_fallback_exact_copy_is_collapsed_without_sorting() -> None:
+    m = _module()
+    start = datetime(2019, 10, 27, 19, 0)
+    first_hour = [
+        _bar(start + timedelta(minutes=i), 100.0 + i)
+        for i in range(60)
+    ]
+    after = _bar(datetime(2019, 10, 27, 20, 0), 200.0)
+
+    canonical = m._canonicalize_exact_duplicate_rows_in_source_order(
+        [*first_hour, *first_hour, after]
+    )
+
+    assert canonical == [*first_hour, after]
+    timestamps = [row["timestamp"] for row in canonical]
+    assert len(timestamps) == len(set(timestamps))
+    assert all(left < right for left, right in zip(timestamps, timestamps[1:]))
+
+
+def test_ordinary_rows_remain_in_original_order() -> None:
+    m = _module()
+    rows = [
+        _bar(datetime(2019, 10, 28, 10, i), 100.0 + i)
+        for i in range(3)
+    ]
+    assert m._canonicalize_exact_duplicate_rows_in_source_order(rows) == rows
+
+
+def test_conflicting_duplicate_timestamp_fails_closed() -> None:
+    m = _module()
+    timestamp = datetime(2019, 10, 27, 19, 0)
+    import pytest
+
+    with pytest.raises(RuntimeError, match="conflicting duplicate timestamp"):
+        m._canonicalize_exact_duplicate_rows_in_source_order(
+            [_bar(timestamp, 100.0), _bar(timestamp, 101.0)]
+        )
+
+
+def test_genuine_decrease_still_fails_closed_without_sorting() -> None:
+    m = _module()
+    rows = [
+        _bar(datetime(2019, 10, 27, 19, 1)),
+        _bar(datetime(2019, 10, 27, 19, 0)),
+    ]
+    import pytest
+
+    with pytest.raises(RuntimeError, match="not strictly increasing"):
+        m._canonicalize_exact_duplicate_rows_in_source_order(rows)
