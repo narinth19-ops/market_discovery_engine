@@ -1,0 +1,32 @@
+{
+  "actual_runtime_invocation_allowed": false,
+  "broker_selection_authorized": false,
+  "direction_dependent_execution_authorized": false,
+  "direction_selected_by_this_artifact": false,
+  "economic_direction_status": "UNRESOLVED",
+  "executable_contract_complete": false,
+  "feature": "GENERATION3_RUNTIME_AUTHORIZATION_CONSISTENCY_READJUDICATION",
+  "generation1_execution_contract_authoritative": false,
+  "generation1_execution_values_may_fill_gaps": false,
+  "generation3_historical_outcomes_evaluated": false,
+  "generation3_historical_result_count": 0,
+  "generation3_optimization": "NOT_AUTHORIZED",
+  "live_execution_authorized": false,
+  "m78_actual_invocation_authority_superseded": true,
+  "m78_historical_record_preserved": true,
+  "runtime_authorization_consistency_readjudication_identity": "sha256:320b3f88181192a1275f702c9593ab30c2b5d883de69675ba826de131a1c71ca",
+  "runtime_invocation_authorized": false,
+  "schema_version": 1,
+  "source_m78_execution_authorization_identity": "sha256:71f86f0e6fbb585dfaaeb24a338bfa6e432f9b669978c694c87941580cb7bf52",
+  "stop_loss_selected_by_this_artifact": false,
+  "take_profit_selected_by_this_artifact": false,
+  "terminal_disposition": "RUNTIME_AUTHORIZATION_INCOMPLETE_DIRECTION_DEPENDENT_EXECUTION_AUTHORITY_REQUIRED",
+  "unresolved_execution_fields": [
+    "direction",
+    "take_profit_atr_multiple",
+    "stop_loss_atr_multiple",
+    "direction_specific_gap_policy",
+    "direction_specific_return_convention"
+  ],
+  "validation_mode": "FAIL_CLOSED_UNTIL_DIRECTION_DEPENDENT_EXECUTION_AUTHORITY_RESOLVED"
+}
