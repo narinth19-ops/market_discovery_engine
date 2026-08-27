@@ -1,0 +1,26 @@
+{
+  "accounting_mapping": "net_return = gross_return - target_risk_fraction * (spread + commission + slippage + financing)",
+  "broker_agnostic_cost_scenario_family_contract_identity": "sha256:b2159f58913c0e2228f6b0fb66bd114e41bb04ff851903f901c99dd659444124",
+  "broker_selected": false,
+  "broker_specific_realism_claim": false,
+  "complete_frozen_generation3_family_covered": true,
+  "cost_unit": "fraction_of_full_trade_risk_budget_per_completed_trade",
+  "feature": "GENERATION3_BROKER_AGNOSTIC_COST_SCENARIO_FAMILY_CONTRACT",
+  "generation3_historical_evaluation": "NOT_AUTHORIZED",
+  "historical_outcomes_used": false,
+  "ordered_scenarios": [
+    {"components": {"spread": {"disposition": "EXPLICITLY_STRESSED", "value": "0", "zero_semantics": "EXPLICIT_SCENARIO_ASSUMPTION_NOT_EMPIRICAL_AUTHORITY"}, "commission": {"disposition": "EXPLICITLY_STRESSED", "value": "0", "zero_semantics": "EXPLICIT_SCENARIO_ASSUMPTION_NOT_EMPIRICAL_AUTHORITY"}, "slippage": {"disposition": "EXPLICITLY_STRESSED", "value": "0", "zero_semantics": "EXPLICIT_SCENARIO_ASSUMPTION_NOT_EMPIRICAL_AUTHORITY"}, "financing": {"disposition": "EXPLICITLY_STRESSED", "value": "0", "zero_semantics": "EXPLICIT_SCENARIO_ASSUMPTION_NOT_EMPIRICAL_AUTHORITY"}}, "scenario_id": "S00_EXPLICIT_ZERO", "total_cost_units": "0"},
+    {"components": {"spread": {"disposition": "EXPLICITLY_STRESSED", "value": "0.25"}, "commission": {"disposition": "EXPLICITLY_STRESSED", "value": "0", "zero_semantics": "EXPLICIT_SCENARIO_ASSUMPTION_NOT_EMPIRICAL_AUTHORITY"}, "slippage": {"disposition": "EXPLICITLY_STRESSED", "value": "0", "zero_semantics": "EXPLICIT_SCENARIO_ASSUMPTION_NOT_EMPIRICAL_AUTHORITY"}, "financing": {"disposition": "EXPLICITLY_STRESSED", "value": "0", "zero_semantics": "EXPLICIT_SCENARIO_ASSUMPTION_NOT_EMPIRICAL_AUTHORITY"}}, "scenario_id": "S01_SPREAD", "total_cost_units": "0.25"},
+    {"components": {"spread": {"disposition": "EXPLICITLY_STRESSED", "value": "0", "zero_semantics": "EXPLICIT_SCENARIO_ASSUMPTION_NOT_EMPIRICAL_AUTHORITY"}, "commission": {"disposition": "EXPLICITLY_STRESSED", "value": "0.25"}, "slippage": {"disposition": "EXPLICITLY_STRESSED", "value": "0", "zero_semantics": "EXPLICIT_SCENARIO_ASSUMPTION_NOT_EMPIRICAL_AUTHORITY"}, "financing": {"disposition": "EXPLICITLY_STRESSED", "value": "0", "zero_semantics": "EXPLICIT_SCENARIO_ASSUMPTION_NOT_EMPIRICAL_AUTHORITY"}}, "scenario_id": "S02_COMMISSION", "total_cost_units": "0.25"},
+    {"components": {"spread": {"disposition": "EXPLICITLY_STRESSED", "value": "0", "zero_semantics": "EXPLICIT_SCENARIO_ASSUMPTION_NOT_EMPIRICAL_AUTHORITY"}, "commission": {"disposition": "EXPLICITLY_STRESSED", "value": "0", "zero_semantics": "EXPLICIT_SCENARIO_ASSUMPTION_NOT_EMPIRICAL_AUTHORITY"}, "slippage": {"disposition": "EXPLICITLY_STRESSED", "value": "0.25"}, "financing": {"disposition": "EXPLICITLY_STRESSED", "value": "0", "zero_semantics": "EXPLICIT_SCENARIO_ASSUMPTION_NOT_EMPIRICAL_AUTHORITY"}}, "scenario_id": "S03_SLIPPAGE", "total_cost_units": "0.25"},
+    {"components": {"spread": {"disposition": "EXPLICITLY_STRESSED", "value": "0", "zero_semantics": "EXPLICIT_SCENARIO_ASSUMPTION_NOT_EMPIRICAL_AUTHORITY"}, "commission": {"disposition": "EXPLICITLY_STRESSED", "value": "0", "zero_semantics": "EXPLICIT_SCENARIO_ASSUMPTION_NOT_EMPIRICAL_AUTHORITY"}, "slippage": {"disposition": "EXPLICITLY_STRESSED", "value": "0", "zero_semantics": "EXPLICIT_SCENARIO_ASSUMPTION_NOT_EMPIRICAL_AUTHORITY"}, "financing": {"disposition": "EXPLICITLY_STRESSED", "value": "0.25"}}, "scenario_id": "S04_FINANCING", "total_cost_units": "0.25"},
+    {"components": {"spread": {"disposition": "EXPLICITLY_STRESSED", "value": "0.25"}, "commission": {"disposition": "EXPLICITLY_STRESSED", "value": "0.25"}, "slippage": {"disposition": "EXPLICITLY_STRESSED", "value": "0.25"}, "financing": {"disposition": "EXPLICITLY_STRESSED", "value": "0.25"}}, "scenario_id": "S05_JOINT", "total_cost_units": "1.00"}
+  ],
+  "scenario_family_frozen": false,
+  "scenario_order_frozen": true,
+  "scenario_selection_or_removal_after_results_allowed": false,
+  "schema_version": 1,
+  "source_broker_agnostic_cost_robustness_boundary_identity": "sha256:e559e8eea7255742648883b7fb731de63654b6745f436927a540bc6b2bd32f61",
+  "target_risk_fraction": "0.001",
+  "validation_mode": "FAIL_CLOSED"
+}
