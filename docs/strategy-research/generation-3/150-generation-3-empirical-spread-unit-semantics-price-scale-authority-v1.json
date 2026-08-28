@@ -1,0 +1,104 @@
+{
+  "conversion_formulas": {
+    "absolute_price_spread": "(ask_integer-bid_integer)/1000",
+    "ask_price": "ask_integer/1000",
+    "bid_price": "bid_integer/1000",
+    "contemporaneous_mid_price": "(ask_integer+bid_integer)/(2*1000)",
+    "relative_spread_return": "2*(ask_integer-bid_integer)/(ask_integer+bid_integer)",
+    "spread_bps": "relative_spread_return*10000",
+    "spread_pips": "(ask_integer-bid_integer)/10"
+  },
+  "converted_values_are_economic_costs": false,
+  "diagnostic_distributions": {
+    "absolute_xauusd_price": {
+      "maximum": 0.761,
+      "mean": 0.4896087353649423,
+      "median": 0.491,
+      "minimum": 0.001,
+      "p90": 0.59,
+      "p95": 0.614,
+      "p99": 0.657,
+      "time_weighted_mean": 0.49180663879919667,
+      "unit": "USD_PER_XAU"
+    },
+    "raw_provider_integer_units": {
+      "maximum": 761,
+      "mean": 489.6087353649423,
+      "median": 491.0,
+      "minimum": 1,
+      "p90": 590.0,
+      "p95": 614.0,
+      "p99": 657.0,
+      "time_weighted_mean": 491.8066387991967,
+      "unit": "RAW_UINT32_DIFFERENCE"
+    },
+    "relative_spread_return": {
+      "maximum": 0.0002879582191922072,
+      "mean": 0.00018523698464004948,
+      "median": 0.0001856319017685881,
+      "minimum": 3.7824279367101463e-07,
+      "p90": 0.00022319233126281464,
+      "p95": 0.0002324388475727365,
+      "p99": 0.0002487906106685504,
+      "time_weighted_mean": 0.00018608896002910572,
+      "unit": "DIMENSIONLESS_FRACTION_OF_CONTEMPORANEOUS_MID"
+    },
+    "spread_bps": {
+      "maximum": 2.8795821919220717,
+      "mean": 1.8523698464004947,
+      "median": 1.8563190176858808,
+      "minimum": 0.003782427936710146,
+      "p90": 2.2319233126281466,
+      "p95": 2.324388475727365,
+      "p99": 2.4879061066855037,
+      "time_weighted_mean": 1.860889600291057,
+      "unit": "BASIS_POINTS_OF_CONTEMPORANEOUS_MID"
+    }
+  },
+  "distribution_method": {
+    "percentiles": "LINEAR_INTERPOLATION_N_MINUS_1",
+    "quote_count": 12043,
+    "time_weighting": "CURRENT_TICK_VALUE_UNTIL_NEXT_TICK_LAST_TICK_TAIL_EXCLUDED",
+    "time_weighting_duration_ms": 3599657
+  },
+  "economic_evaluation_authorized": false,
+  "economic_evaluation_performed": false,
+  "extrapolation_authorized": false,
+  "feature": "GENERATION3_EMPIRICAL_SPREAD_UNIT_SEMANTICS_PRICE_SCALE_AUTHORITY_V1",
+  "price_scale_authority_identity": "sha256:8e0c7b7c6b929054182ff68bb9eb3b8499e072b2b2c631f2ee07a67ab9d46c80",
+  "provider_scale_evidence": {
+    "bi5_format_authority_url": "https://www.dukascopy.com/wiki/en/development/data-export/",
+    "bi5_semantics": "BIG_ENDIAN_UINT32_ASK_AND_BID_REQUIRE_INSTRUMENT_POINT_VALUE_SCALING",
+    "document_edition": "202408",
+    "document_page": 7,
+    "document_path": "data/external/generation3/empirical_spread/metadata/dukascopy_japan_commodity_cfd_guidebook_202408.pdf",
+    "document_provider": "DUKASCOPY_JAPAN_KK",
+    "instrument": "XAU/USD",
+    "metadata_byte_size": 980438,
+    "metadata_sha256": "450a74849852be51bf0971887e22ad8d25351b27b409792a2fcea5f029bf3084",
+    "minimum_quote_increment_pip": "0.1",
+    "minimum_quote_increment_price": "0.001",
+    "online_instrument_specification_url": "https://www.dukascopy.jp/cfd-services/commodity/",
+    "source_document_url": "https://jp-live.dukascopy.com/jpnrto/public/documents/guidebook-2_CFD.pdf"
+  },
+  "raw_bid_ask_order_validated": true,
+  "raw_source_bytes_modified": false,
+  "representative_for_2016_2025": false,
+  "schema_version": 1,
+  "source_empirical_spread_identity": "sha256:287764193283388f0ec4366ca872d205e54fc0e751e1da76077589917278f243",
+  "source_raw_sha256": "328cad4ec32717444971725998d0ca8a55c8261524e50426bf18f13676e6ce6e",
+  "source_spread_coverage_contract_identity": "sha256:a7e4379e6e9a620ded6d03725dd178270f369276e98137369a48995e19400d88",
+  "spread_coverage_status": "DIAGNOSTIC_ONLY",
+  "spread_unit_semantics": "RESOLVED",
+  "terminal_disposition": "SPREAD_UNIT_SEMANTICS_RESOLVED_DIAGNOSTIC_ONLY_ECONOMIC_EVALUATION_NOT_AUTHORIZED",
+  "unit_semantics": {
+    "one_pip_price": "0.01",
+    "one_raw_integer_unit_pips": "0.1",
+    "one_raw_integer_unit_price": "0.001",
+    "provider_minimum_quote_increment": "0.001_USD_PER_XAU_EQUALS_0.1_PIP",
+    "raw_encoding": "UINT32_INTEGER_PRICE",
+    "raw_quotes_already_normalized": false,
+    "raw_to_price_divisor": 1000
+  },
+  "validation_mode": "FAIL_CLOSED"
+}
