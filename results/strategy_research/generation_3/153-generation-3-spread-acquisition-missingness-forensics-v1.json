@@ -1,0 +1,2974 @@
+{
+  "acquired_cells": 5230,
+  "acquired_non_acquired_disjoint": true,
+  "cell_identity_unique": true,
+  "current_authority_90_percent_gate_attainable": "YES",
+  "disposition_counts": {
+    "EMPTY_SOURCE_OBJECT": 263,
+    "TRANSPORT_ConnectTimeout": 20,
+    "TRANSPORT_ConnectionError": 41,
+    "TRANSPORT_HTTPError": 8838,
+    "TRANSPORT_ReadTimeout": 8
+  },
+  "disposition_semantics": {
+    "EMPTY_SOURCE_OBJECT": "PROVIDER_RESPONSE_CONTAINED_NO_SOURCE_BYTES_NO_MARKET_DATA_CAUSE_NOT_INFERRED",
+    "TRANSPORT_ConnectTimeout": "CONNECT_TIMEOUT_AFTER_FIXED_RETRIES",
+    "TRANSPORT_ConnectionError": "CONNECTION_FAILURE_AFTER_FIXED_RETRIES",
+    "TRANSPORT_HTTPError": "REQUEST_FAILED_WITH_HTTP_ERROR_AFTER_FIXED_RETRIES_STATUS_CODE_NOT_PRESERVED",
+    "TRANSPORT_ReadTimeout": "READ_TIMEOUT_AFTER_FIXED_RETRIES"
+  },
+  "feature": "GENERATION3_MULTIPERIOD_SPREAD_ACQUISITION_MISSINGNESS_FORENSICS_V1",
+  "frozen_acquisition_evidence": {
+    "acquired_cell_universe": "EXACT_MANIFEST_STATUS_ACQUIRED_CELL_IDS",
+    "acquisition_result_sha256": "30cebb08992f2d9347647dfb76b35ea00c494177a58973a4dd9a043c89ff64c6",
+    "authority_file_sha256": "618b3bc2ee6e1c0c138ccc7c6a628cbf15b9921913aba8ca9778522cfa9716cb",
+    "authority_identity": "sha256:0ada10f38853f9cb7b3d2868d75eb93311f514f0255d9cc959b8e5a312887b46",
+    "manifest_sha256": "5d6ff98492e69deed1e265331bf4c2b16501707ff85842c095e8133b0c975cc7",
+    "planned_cell_universe": "EXACT_14400_SORTED_MANIFEST_CELL_IDS"
+  },
+  "frozen_evidence_modified": false,
+  "missingness_matrices": {
+    "month": [
+      {
+        "acquired_count": 403,
+        "completion_rate": 0.3358333333333333,
+        "month": 1,
+        "non_acquired_count": 797,
+        "planned_count": 1200
+      },
+      {
+        "acquired_count": 447,
+        "completion_rate": 0.3725,
+        "month": 2,
+        "non_acquired_count": 753,
+        "planned_count": 1200
+      },
+      {
+        "acquired_count": 437,
+        "completion_rate": 0.3641666666666667,
+        "month": 3,
+        "non_acquired_count": 763,
+        "planned_count": 1200
+      },
+      {
+        "acquired_count": 444,
+        "completion_rate": 0.37,
+        "month": 4,
+        "non_acquired_count": 756,
+        "planned_count": 1200
+      },
+      {
+        "acquired_count": 439,
+        "completion_rate": 0.36583333333333334,
+        "month": 5,
+        "non_acquired_count": 761,
+        "planned_count": 1200
+      },
+      {
+        "acquired_count": 461,
+        "completion_rate": 0.38416666666666666,
+        "month": 6,
+        "non_acquired_count": 739,
+        "planned_count": 1200
+      },
+      {
+        "acquired_count": 451,
+        "completion_rate": 0.37583333333333335,
+        "month": 7,
+        "non_acquired_count": 749,
+        "planned_count": 1200
+      },
+      {
+        "acquired_count": 412,
+        "completion_rate": 0.3433333333333333,
+        "month": 8,
+        "non_acquired_count": 788,
+        "planned_count": 1200
+      },
+      {
+        "acquired_count": 404,
+        "completion_rate": 0.33666666666666667,
+        "month": 9,
+        "non_acquired_count": 796,
+        "planned_count": 1200
+      },
+      {
+        "acquired_count": 448,
+        "completion_rate": 0.37333333333333335,
+        "month": 10,
+        "non_acquired_count": 752,
+        "planned_count": 1200
+      },
+      {
+        "acquired_count": 442,
+        "completion_rate": 0.36833333333333335,
+        "month": 11,
+        "non_acquired_count": 758,
+        "planned_count": 1200
+      },
+      {
+        "acquired_count": 442,
+        "completion_rate": 0.36833333333333335,
+        "month": 12,
+        "non_acquired_count": 758,
+        "planned_count": 1200
+      }
+    ],
+    "utc_hour": [
+      {
+        "acquired_count": 244,
+        "completion_rate": 0.4066666666666667,
+        "non_acquired_count": 356,
+        "planned_count": 600,
+        "utc_hour": 0
+      },
+      {
+        "acquired_count": 217,
+        "completion_rate": 0.3616666666666667,
+        "non_acquired_count": 383,
+        "planned_count": 600,
+        "utc_hour": 1
+      },
+      {
+        "acquired_count": 233,
+        "completion_rate": 0.3883333333333333,
+        "non_acquired_count": 367,
+        "planned_count": 600,
+        "utc_hour": 2
+      },
+      {
+        "acquired_count": 230,
+        "completion_rate": 0.38333333333333336,
+        "non_acquired_count": 370,
+        "planned_count": 600,
+        "utc_hour": 3
+      },
+      {
+        "acquired_count": 229,
+        "completion_rate": 0.38166666666666665,
+        "non_acquired_count": 371,
+        "planned_count": 600,
+        "utc_hour": 4
+      },
+      {
+        "acquired_count": 230,
+        "completion_rate": 0.38333333333333336,
+        "non_acquired_count": 370,
+        "planned_count": 600,
+        "utc_hour": 5
+      },
+      {
+        "acquired_count": 230,
+        "completion_rate": 0.38333333333333336,
+        "non_acquired_count": 370,
+        "planned_count": 600,
+        "utc_hour": 6
+      },
+      {
+        "acquired_count": 238,
+        "completion_rate": 0.39666666666666667,
+        "non_acquired_count": 362,
+        "planned_count": 600,
+        "utc_hour": 7
+      },
+      {
+        "acquired_count": 230,
+        "completion_rate": 0.38333333333333336,
+        "non_acquired_count": 370,
+        "planned_count": 600,
+        "utc_hour": 8
+      },
+      {
+        "acquired_count": 228,
+        "completion_rate": 0.38,
+        "non_acquired_count": 372,
+        "planned_count": 600,
+        "utc_hour": 9
+      },
+      {
+        "acquired_count": 229,
+        "completion_rate": 0.38166666666666665,
+        "non_acquired_count": 371,
+        "planned_count": 600,
+        "utc_hour": 10
+      },
+      {
+        "acquired_count": 240,
+        "completion_rate": 0.4,
+        "non_acquired_count": 360,
+        "planned_count": 600,
+        "utc_hour": 11
+      },
+      {
+        "acquired_count": 239,
+        "completion_rate": 0.3983333333333333,
+        "non_acquired_count": 361,
+        "planned_count": 600,
+        "utc_hour": 12
+      },
+      {
+        "acquired_count": 223,
+        "completion_rate": 0.37166666666666665,
+        "non_acquired_count": 377,
+        "planned_count": 600,
+        "utc_hour": 13
+      },
+      {
+        "acquired_count": 238,
+        "completion_rate": 0.39666666666666667,
+        "non_acquired_count": 362,
+        "planned_count": 600,
+        "utc_hour": 14
+      },
+      {
+        "acquired_count": 225,
+        "completion_rate": 0.375,
+        "non_acquired_count": 375,
+        "planned_count": 600,
+        "utc_hour": 15
+      },
+      {
+        "acquired_count": 215,
+        "completion_rate": 0.35833333333333334,
+        "non_acquired_count": 385,
+        "planned_count": 600,
+        "utc_hour": 16
+      },
+      {
+        "acquired_count": 234,
+        "completion_rate": 0.39,
+        "non_acquired_count": 366,
+        "planned_count": 600,
+        "utc_hour": 17
+      },
+      {
+        "acquired_count": 225,
+        "completion_rate": 0.375,
+        "non_acquired_count": 375,
+        "planned_count": 600,
+        "utc_hour": 18
+      },
+      {
+        "acquired_count": 223,
+        "completion_rate": 0.37166666666666665,
+        "non_acquired_count": 377,
+        "planned_count": 600,
+        "utc_hour": 19
+      },
+      {
+        "acquired_count": 216,
+        "completion_rate": 0.36,
+        "non_acquired_count": 384,
+        "planned_count": 600,
+        "utc_hour": 20
+      },
+      {
+        "acquired_count": 81,
+        "completion_rate": 0.135,
+        "non_acquired_count": 519,
+        "planned_count": 600,
+        "utc_hour": 21
+      },
+      {
+        "acquired_count": 140,
+        "completion_rate": 0.23333333333333334,
+        "non_acquired_count": 460,
+        "planned_count": 600,
+        "utc_hour": 22
+      },
+      {
+        "acquired_count": 193,
+        "completion_rate": 0.32166666666666666,
+        "non_acquired_count": 407,
+        "planned_count": 600,
+        "utc_hour": 23
+      }
+    ],
+    "weekday": [
+      {
+        "acquired_count": 955,
+        "completion_rate": 0.3315972222222222,
+        "non_acquired_count": 1925,
+        "planned_count": 2880,
+        "weekday": "FRIDAY"
+      },
+      {
+        "acquired_count": 1053,
+        "completion_rate": 0.365625,
+        "non_acquired_count": 1827,
+        "planned_count": 2880,
+        "weekday": "MONDAY"
+      },
+      {
+        "acquired_count": 1106,
+        "completion_rate": 0.3840277777777778,
+        "non_acquired_count": 1774,
+        "planned_count": 2880,
+        "weekday": "TUESDAY"
+      },
+      {
+        "acquired_count": 1034,
+        "completion_rate": 0.3590277777777778,
+        "non_acquired_count": 1846,
+        "planned_count": 2880,
+        "weekday": "THURSDAY"
+      },
+      {
+        "acquired_count": 1082,
+        "completion_rate": 0.37569444444444444,
+        "non_acquired_count": 1798,
+        "planned_count": 2880,
+        "weekday": "WEDNESDAY"
+      }
+    ],
+    "year": [
+      {
+        "acquired_count": 1310,
+        "completion_rate": 0.9097222222222222,
+        "non_acquired_count": 130,
+        "planned_count": 1440,
+        "year": 2016
+      },
+      {
+        "acquired_count": 1146,
+        "completion_rate": 0.7958333333333333,
+        "non_acquired_count": 294,
+        "planned_count": 1440,
+        "year": 2017
+      },
+      {
+        "acquired_count": 582,
+        "completion_rate": 0.4041666666666667,
+        "non_acquired_count": 858,
+        "planned_count": 1440,
+        "year": 2018
+      },
+      {
+        "acquired_count": 371,
+        "completion_rate": 0.25763888888888886,
+        "non_acquired_count": 1069,
+        "planned_count": 1440,
+        "year": 2019
+      },
+      {
+        "acquired_count": 207,
+        "completion_rate": 0.14375,
+        "non_acquired_count": 1233,
+        "planned_count": 1440,
+        "year": 2020
+      },
+      {
+        "acquired_count": 210,
+        "completion_rate": 0.14583333333333334,
+        "non_acquired_count": 1230,
+        "planned_count": 1440,
+        "year": 2021
+      },
+      {
+        "acquired_count": 408,
+        "completion_rate": 0.2833333333333333,
+        "non_acquired_count": 1032,
+        "planned_count": 1440,
+        "year": 2022
+      },
+      {
+        "acquired_count": 377,
+        "completion_rate": 0.26180555555555557,
+        "non_acquired_count": 1063,
+        "planned_count": 1440,
+        "year": 2023
+      },
+      {
+        "acquired_count": 331,
+        "completion_rate": 0.2298611111111111,
+        "non_acquired_count": 1109,
+        "planned_count": 1440,
+        "year": 2024
+      },
+      {
+        "acquired_count": 288,
+        "completion_rate": 0.2,
+        "non_acquired_count": 1152,
+        "planned_count": 1440,
+        "year": 2025
+      }
+    ],
+    "year_month": [
+      {
+        "acquired_count": 92,
+        "completion_rate": 0.7666666666666667,
+        "non_acquired_count": 28,
+        "planned_count": 120,
+        "year_month": "2016-01"
+      },
+      {
+        "acquired_count": 114,
+        "completion_rate": 0.95,
+        "non_acquired_count": 6,
+        "planned_count": 120,
+        "year_month": "2016-02"
+      },
+      {
+        "acquired_count": 110,
+        "completion_rate": 0.9166666666666666,
+        "non_acquired_count": 10,
+        "planned_count": 120,
+        "year_month": "2016-03"
+      },
+      {
+        "acquired_count": 112,
+        "completion_rate": 0.9333333333333333,
+        "non_acquired_count": 8,
+        "planned_count": 120,
+        "year_month": "2016-04"
+      },
+      {
+        "acquired_count": 110,
+        "completion_rate": 0.9166666666666666,
+        "non_acquired_count": 10,
+        "planned_count": 120,
+        "year_month": "2016-05"
+      },
+      {
+        "acquired_count": 112,
+        "completion_rate": 0.9333333333333333,
+        "non_acquired_count": 8,
+        "planned_count": 120,
+        "year_month": "2016-06"
+      },
+      {
+        "acquired_count": 107,
+        "completion_rate": 0.8916666666666667,
+        "non_acquired_count": 13,
+        "planned_count": 120,
+        "year_month": "2016-07"
+      },
+      {
+        "acquired_count": 109,
+        "completion_rate": 0.9083333333333333,
+        "non_acquired_count": 11,
+        "planned_count": 120,
+        "year_month": "2016-08"
+      },
+      {
+        "acquired_count": 109,
+        "completion_rate": 0.9083333333333333,
+        "non_acquired_count": 11,
+        "planned_count": 120,
+        "year_month": "2016-09"
+      },
+      {
+        "acquired_count": 112,
+        "completion_rate": 0.9333333333333333,
+        "non_acquired_count": 8,
+        "planned_count": 120,
+        "year_month": "2016-10"
+      },
+      {
+        "acquired_count": 113,
+        "completion_rate": 0.9416666666666667,
+        "non_acquired_count": 7,
+        "planned_count": 120,
+        "year_month": "2016-11"
+      },
+      {
+        "acquired_count": 110,
+        "completion_rate": 0.9166666666666666,
+        "non_acquired_count": 10,
+        "planned_count": 120,
+        "year_month": "2016-12"
+      },
+      {
+        "acquired_count": 85,
+        "completion_rate": 0.7083333333333334,
+        "non_acquired_count": 35,
+        "planned_count": 120,
+        "year_month": "2017-01"
+      },
+      {
+        "acquired_count": 100,
+        "completion_rate": 0.8333333333333334,
+        "non_acquired_count": 20,
+        "planned_count": 120,
+        "year_month": "2017-02"
+      },
+      {
+        "acquired_count": 91,
+        "completion_rate": 0.7583333333333333,
+        "non_acquired_count": 29,
+        "planned_count": 120,
+        "year_month": "2017-03"
+      },
+      {
+        "acquired_count": 93,
+        "completion_rate": 0.775,
+        "non_acquired_count": 27,
+        "planned_count": 120,
+        "year_month": "2017-04"
+      },
+      {
+        "acquired_count": 95,
+        "completion_rate": 0.7916666666666666,
+        "non_acquired_count": 25,
+        "planned_count": 120,
+        "year_month": "2017-05"
+      },
+      {
+        "acquired_count": 86,
+        "completion_rate": 0.7166666666666667,
+        "non_acquired_count": 34,
+        "planned_count": 120,
+        "year_month": "2017-06"
+      },
+      {
+        "acquired_count": 103,
+        "completion_rate": 0.8583333333333333,
+        "non_acquired_count": 17,
+        "planned_count": 120,
+        "year_month": "2017-07"
+      },
+      {
+        "acquired_count": 104,
+        "completion_rate": 0.8666666666666667,
+        "non_acquired_count": 16,
+        "planned_count": 120,
+        "year_month": "2017-08"
+      },
+      {
+        "acquired_count": 100,
+        "completion_rate": 0.8333333333333334,
+        "non_acquired_count": 20,
+        "planned_count": 120,
+        "year_month": "2017-09"
+      },
+      {
+        "acquired_count": 97,
+        "completion_rate": 0.8083333333333333,
+        "non_acquired_count": 23,
+        "planned_count": 120,
+        "year_month": "2017-10"
+      },
+      {
+        "acquired_count": 103,
+        "completion_rate": 0.8583333333333333,
+        "non_acquired_count": 17,
+        "planned_count": 120,
+        "year_month": "2017-11"
+      },
+      {
+        "acquired_count": 89,
+        "completion_rate": 0.7416666666666667,
+        "non_acquired_count": 31,
+        "planned_count": 120,
+        "year_month": "2017-12"
+      },
+      {
+        "acquired_count": 47,
+        "completion_rate": 0.39166666666666666,
+        "non_acquired_count": 73,
+        "planned_count": 120,
+        "year_month": "2018-01"
+      },
+      {
+        "acquired_count": 61,
+        "completion_rate": 0.5083333333333333,
+        "non_acquired_count": 59,
+        "planned_count": 120,
+        "year_month": "2018-02"
+      },
+      {
+        "acquired_count": 51,
+        "completion_rate": 0.425,
+        "non_acquired_count": 69,
+        "planned_count": 120,
+        "year_month": "2018-03"
+      },
+      {
+        "acquired_count": 43,
+        "completion_rate": 0.35833333333333334,
+        "non_acquired_count": 77,
+        "planned_count": 120,
+        "year_month": "2018-04"
+      },
+      {
+        "acquired_count": 50,
+        "completion_rate": 0.4166666666666667,
+        "non_acquired_count": 70,
+        "planned_count": 120,
+        "year_month": "2018-05"
+      },
+      {
+        "acquired_count": 54,
+        "completion_rate": 0.45,
+        "non_acquired_count": 66,
+        "planned_count": 120,
+        "year_month": "2018-06"
+      },
+      {
+        "acquired_count": 45,
+        "completion_rate": 0.375,
+        "non_acquired_count": 75,
+        "planned_count": 120,
+        "year_month": "2018-07"
+      },
+      {
+        "acquired_count": 45,
+        "completion_rate": 0.375,
+        "non_acquired_count": 75,
+        "planned_count": 120,
+        "year_month": "2018-08"
+      },
+      {
+        "acquired_count": 45,
+        "completion_rate": 0.375,
+        "non_acquired_count": 75,
+        "planned_count": 120,
+        "year_month": "2018-09"
+      },
+      {
+        "acquired_count": 45,
+        "completion_rate": 0.375,
+        "non_acquired_count": 75,
+        "planned_count": 120,
+        "year_month": "2018-10"
+      },
+      {
+        "acquired_count": 50,
+        "completion_rate": 0.4166666666666667,
+        "non_acquired_count": 70,
+        "planned_count": 120,
+        "year_month": "2018-11"
+      },
+      {
+        "acquired_count": 46,
+        "completion_rate": 0.38333333333333336,
+        "non_acquired_count": 74,
+        "planned_count": 120,
+        "year_month": "2018-12"
+      },
+      {
+        "acquired_count": 35,
+        "completion_rate": 0.2916666666666667,
+        "non_acquired_count": 85,
+        "planned_count": 120,
+        "year_month": "2019-01"
+      },
+      {
+        "acquired_count": 38,
+        "completion_rate": 0.31666666666666665,
+        "non_acquired_count": 82,
+        "planned_count": 120,
+        "year_month": "2019-02"
+      },
+      {
+        "acquired_count": 39,
+        "completion_rate": 0.325,
+        "non_acquired_count": 81,
+        "planned_count": 120,
+        "year_month": "2019-03"
+      },
+      {
+        "acquired_count": 52,
+        "completion_rate": 0.43333333333333335,
+        "non_acquired_count": 68,
+        "planned_count": 120,
+        "year_month": "2019-04"
+      },
+      {
+        "acquired_count": 39,
+        "completion_rate": 0.325,
+        "non_acquired_count": 81,
+        "planned_count": 120,
+        "year_month": "2019-05"
+      },
+      {
+        "acquired_count": 47,
+        "completion_rate": 0.39166666666666666,
+        "non_acquired_count": 73,
+        "planned_count": 120,
+        "year_month": "2019-06"
+      },
+      {
+        "acquired_count": 25,
+        "completion_rate": 0.20833333333333334,
+        "non_acquired_count": 95,
+        "planned_count": 120,
+        "year_month": "2019-07"
+      },
+      {
+        "acquired_count": 19,
+        "completion_rate": 0.15833333333333333,
+        "non_acquired_count": 101,
+        "planned_count": 120,
+        "year_month": "2019-08"
+      },
+      {
+        "acquired_count": 19,
+        "completion_rate": 0.15833333333333333,
+        "non_acquired_count": 101,
+        "planned_count": 120,
+        "year_month": "2019-09"
+      },
+      {
+        "acquired_count": 26,
+        "completion_rate": 0.21666666666666667,
+        "non_acquired_count": 94,
+        "planned_count": 120,
+        "year_month": "2019-10"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.13333333333333333,
+        "non_acquired_count": 104,
+        "planned_count": 120,
+        "year_month": "2019-11"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.13333333333333333,
+        "non_acquired_count": 104,
+        "planned_count": 120,
+        "year_month": "2019-12"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.13333333333333333,
+        "non_acquired_count": 104,
+        "planned_count": 120,
+        "year_month": "2020-01"
+      },
+      {
+        "acquired_count": 14,
+        "completion_rate": 0.11666666666666667,
+        "non_acquired_count": 106,
+        "planned_count": 120,
+        "year_month": "2020-02"
+      },
+      {
+        "acquired_count": 20,
+        "completion_rate": 0.16666666666666666,
+        "non_acquired_count": 100,
+        "planned_count": 120,
+        "year_month": "2020-03"
+      },
+      {
+        "acquired_count": 20,
+        "completion_rate": 0.16666666666666666,
+        "non_acquired_count": 100,
+        "planned_count": 120,
+        "year_month": "2020-04"
+      },
+      {
+        "acquired_count": 17,
+        "completion_rate": 0.14166666666666666,
+        "non_acquired_count": 103,
+        "planned_count": 120,
+        "year_month": "2020-05"
+      },
+      {
+        "acquired_count": 19,
+        "completion_rate": 0.15833333333333333,
+        "non_acquired_count": 101,
+        "planned_count": 120,
+        "year_month": "2020-06"
+      },
+      {
+        "acquired_count": 18,
+        "completion_rate": 0.15,
+        "non_acquired_count": 102,
+        "planned_count": 120,
+        "year_month": "2020-07"
+      },
+      {
+        "acquired_count": 19,
+        "completion_rate": 0.15833333333333333,
+        "non_acquired_count": 101,
+        "planned_count": 120,
+        "year_month": "2020-08"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.13333333333333333,
+        "non_acquired_count": 104,
+        "planned_count": 120,
+        "year_month": "2020-09"
+      },
+      {
+        "acquired_count": 14,
+        "completion_rate": 0.11666666666666667,
+        "non_acquired_count": 106,
+        "planned_count": 120,
+        "year_month": "2020-10"
+      },
+      {
+        "acquired_count": 19,
+        "completion_rate": 0.15833333333333333,
+        "non_acquired_count": 101,
+        "planned_count": 120,
+        "year_month": "2020-11"
+      },
+      {
+        "acquired_count": 15,
+        "completion_rate": 0.125,
+        "non_acquired_count": 105,
+        "planned_count": 120,
+        "year_month": "2020-12"
+      },
+      {
+        "acquired_count": 17,
+        "completion_rate": 0.14166666666666666,
+        "non_acquired_count": 103,
+        "planned_count": 120,
+        "year_month": "2021-01"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.13333333333333333,
+        "non_acquired_count": 104,
+        "planned_count": 120,
+        "year_month": "2021-02"
+      },
+      {
+        "acquired_count": 20,
+        "completion_rate": 0.16666666666666666,
+        "non_acquired_count": 100,
+        "planned_count": 120,
+        "year_month": "2021-03"
+      },
+      {
+        "acquired_count": 9,
+        "completion_rate": 0.075,
+        "non_acquired_count": 111,
+        "planned_count": 120,
+        "year_month": "2021-04"
+      },
+      {
+        "acquired_count": 20,
+        "completion_rate": 0.16666666666666666,
+        "non_acquired_count": 100,
+        "planned_count": 120,
+        "year_month": "2021-05"
+      },
+      {
+        "acquired_count": 15,
+        "completion_rate": 0.125,
+        "non_acquired_count": 105,
+        "planned_count": 120,
+        "year_month": "2021-06"
+      },
+      {
+        "acquired_count": 23,
+        "completion_rate": 0.19166666666666668,
+        "non_acquired_count": 97,
+        "planned_count": 120,
+        "year_month": "2021-07"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.13333333333333333,
+        "non_acquired_count": 104,
+        "planned_count": 120,
+        "year_month": "2021-08"
+      },
+      {
+        "acquired_count": 14,
+        "completion_rate": 0.11666666666666667,
+        "non_acquired_count": 106,
+        "planned_count": 120,
+        "year_month": "2021-09"
+      },
+      {
+        "acquired_count": 25,
+        "completion_rate": 0.20833333333333334,
+        "non_acquired_count": 95,
+        "planned_count": 120,
+        "year_month": "2021-10"
+      },
+      {
+        "acquired_count": 14,
+        "completion_rate": 0.11666666666666667,
+        "non_acquired_count": 106,
+        "planned_count": 120,
+        "year_month": "2021-11"
+      },
+      {
+        "acquired_count": 21,
+        "completion_rate": 0.175,
+        "non_acquired_count": 99,
+        "planned_count": 120,
+        "year_month": "2021-12"
+      },
+      {
+        "acquired_count": 22,
+        "completion_rate": 0.18333333333333332,
+        "non_acquired_count": 98,
+        "planned_count": 120,
+        "year_month": "2022-01"
+      },
+      {
+        "acquired_count": 28,
+        "completion_rate": 0.23333333333333334,
+        "non_acquired_count": 92,
+        "planned_count": 120,
+        "year_month": "2022-02"
+      },
+      {
+        "acquired_count": 26,
+        "completion_rate": 0.21666666666666667,
+        "non_acquired_count": 94,
+        "planned_count": 120,
+        "year_month": "2022-03"
+      },
+      {
+        "acquired_count": 30,
+        "completion_rate": 0.25,
+        "non_acquired_count": 90,
+        "planned_count": 120,
+        "year_month": "2022-04"
+      },
+      {
+        "acquired_count": 26,
+        "completion_rate": 0.21666666666666667,
+        "non_acquired_count": 94,
+        "planned_count": 120,
+        "year_month": "2022-05"
+      },
+      {
+        "acquired_count": 34,
+        "completion_rate": 0.2833333333333333,
+        "non_acquired_count": 86,
+        "planned_count": 120,
+        "year_month": "2022-06"
+      },
+      {
+        "acquired_count": 45,
+        "completion_rate": 0.375,
+        "non_acquired_count": 75,
+        "planned_count": 120,
+        "year_month": "2022-07"
+      },
+      {
+        "acquired_count": 32,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 88,
+        "planned_count": 120,
+        "year_month": "2022-08"
+      },
+      {
+        "acquired_count": 30,
+        "completion_rate": 0.25,
+        "non_acquired_count": 90,
+        "planned_count": 120,
+        "year_month": "2022-09"
+      },
+      {
+        "acquired_count": 47,
+        "completion_rate": 0.39166666666666666,
+        "non_acquired_count": 73,
+        "planned_count": 120,
+        "year_month": "2022-10"
+      },
+      {
+        "acquired_count": 43,
+        "completion_rate": 0.35833333333333334,
+        "non_acquired_count": 77,
+        "planned_count": 120,
+        "year_month": "2022-11"
+      },
+      {
+        "acquired_count": 45,
+        "completion_rate": 0.375,
+        "non_acquired_count": 75,
+        "planned_count": 120,
+        "year_month": "2022-12"
+      },
+      {
+        "acquired_count": 32,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 88,
+        "planned_count": 120,
+        "year_month": "2023-01"
+      },
+      {
+        "acquired_count": 31,
+        "completion_rate": 0.25833333333333336,
+        "non_acquired_count": 89,
+        "planned_count": 120,
+        "year_month": "2023-02"
+      },
+      {
+        "acquired_count": 34,
+        "completion_rate": 0.2833333333333333,
+        "non_acquired_count": 86,
+        "planned_count": 120,
+        "year_month": "2023-03"
+      },
+      {
+        "acquired_count": 29,
+        "completion_rate": 0.24166666666666667,
+        "non_acquired_count": 91,
+        "planned_count": 120,
+        "year_month": "2023-04"
+      },
+      {
+        "acquired_count": 35,
+        "completion_rate": 0.2916666666666667,
+        "non_acquired_count": 85,
+        "planned_count": 120,
+        "year_month": "2023-05"
+      },
+      {
+        "acquired_count": 37,
+        "completion_rate": 0.30833333333333335,
+        "non_acquired_count": 83,
+        "planned_count": 120,
+        "year_month": "2023-06"
+      },
+      {
+        "acquired_count": 40,
+        "completion_rate": 0.3333333333333333,
+        "non_acquired_count": 80,
+        "planned_count": 120,
+        "year_month": "2023-07"
+      },
+      {
+        "acquired_count": 28,
+        "completion_rate": 0.23333333333333334,
+        "non_acquired_count": 92,
+        "planned_count": 120,
+        "year_month": "2023-08"
+      },
+      {
+        "acquired_count": 32,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 88,
+        "planned_count": 120,
+        "year_month": "2023-09"
+      },
+      {
+        "acquired_count": 32,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 88,
+        "planned_count": 120,
+        "year_month": "2023-10"
+      },
+      {
+        "acquired_count": 21,
+        "completion_rate": 0.175,
+        "non_acquired_count": 99,
+        "planned_count": 120,
+        "year_month": "2023-11"
+      },
+      {
+        "acquired_count": 26,
+        "completion_rate": 0.21666666666666667,
+        "non_acquired_count": 94,
+        "planned_count": 120,
+        "year_month": "2023-12"
+      },
+      {
+        "acquired_count": 29,
+        "completion_rate": 0.24166666666666667,
+        "non_acquired_count": 91,
+        "planned_count": 120,
+        "year_month": "2024-01"
+      },
+      {
+        "acquired_count": 27,
+        "completion_rate": 0.225,
+        "non_acquired_count": 93,
+        "planned_count": 120,
+        "year_month": "2024-02"
+      },
+      {
+        "acquired_count": 31,
+        "completion_rate": 0.25833333333333336,
+        "non_acquired_count": 89,
+        "planned_count": 120,
+        "year_month": "2024-03"
+      },
+      {
+        "acquired_count": 32,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 88,
+        "planned_count": 120,
+        "year_month": "2024-04"
+      },
+      {
+        "acquired_count": 24,
+        "completion_rate": 0.2,
+        "non_acquired_count": 96,
+        "planned_count": 120,
+        "year_month": "2024-05"
+      },
+      {
+        "acquired_count": 31,
+        "completion_rate": 0.25833333333333336,
+        "non_acquired_count": 89,
+        "planned_count": 120,
+        "year_month": "2024-06"
+      },
+      {
+        "acquired_count": 22,
+        "completion_rate": 0.18333333333333332,
+        "non_acquired_count": 98,
+        "planned_count": 120,
+        "year_month": "2024-07"
+      },
+      {
+        "acquired_count": 23,
+        "completion_rate": 0.19166666666666668,
+        "non_acquired_count": 97,
+        "planned_count": 120,
+        "year_month": "2024-08"
+      },
+      {
+        "acquired_count": 25,
+        "completion_rate": 0.20833333333333334,
+        "non_acquired_count": 95,
+        "planned_count": 120,
+        "year_month": "2024-09"
+      },
+      {
+        "acquired_count": 26,
+        "completion_rate": 0.21666666666666667,
+        "non_acquired_count": 94,
+        "planned_count": 120,
+        "year_month": "2024-10"
+      },
+      {
+        "acquired_count": 30,
+        "completion_rate": 0.25,
+        "non_acquired_count": 90,
+        "planned_count": 120,
+        "year_month": "2024-11"
+      },
+      {
+        "acquired_count": 31,
+        "completion_rate": 0.25833333333333336,
+        "non_acquired_count": 89,
+        "planned_count": 120,
+        "year_month": "2024-12"
+      },
+      {
+        "acquired_count": 28,
+        "completion_rate": 0.23333333333333334,
+        "non_acquired_count": 92,
+        "planned_count": 120,
+        "year_month": "2025-01"
+      },
+      {
+        "acquired_count": 18,
+        "completion_rate": 0.15,
+        "non_acquired_count": 102,
+        "planned_count": 120,
+        "year_month": "2025-02"
+      },
+      {
+        "acquired_count": 15,
+        "completion_rate": 0.125,
+        "non_acquired_count": 105,
+        "planned_count": 120,
+        "year_month": "2025-03"
+      },
+      {
+        "acquired_count": 24,
+        "completion_rate": 0.2,
+        "non_acquired_count": 96,
+        "planned_count": 120,
+        "year_month": "2025-04"
+      },
+      {
+        "acquired_count": 23,
+        "completion_rate": 0.19166666666666668,
+        "non_acquired_count": 97,
+        "planned_count": 120,
+        "year_month": "2025-05"
+      },
+      {
+        "acquired_count": 26,
+        "completion_rate": 0.21666666666666667,
+        "non_acquired_count": 94,
+        "planned_count": 120,
+        "year_month": "2025-06"
+      },
+      {
+        "acquired_count": 23,
+        "completion_rate": 0.19166666666666668,
+        "non_acquired_count": 97,
+        "planned_count": 120,
+        "year_month": "2025-07"
+      },
+      {
+        "acquired_count": 17,
+        "completion_rate": 0.14166666666666666,
+        "non_acquired_count": 103,
+        "planned_count": 120,
+        "year_month": "2025-08"
+      },
+      {
+        "acquired_count": 14,
+        "completion_rate": 0.11666666666666667,
+        "non_acquired_count": 106,
+        "planned_count": 120,
+        "year_month": "2025-09"
+      },
+      {
+        "acquired_count": 24,
+        "completion_rate": 0.2,
+        "non_acquired_count": 96,
+        "planned_count": 120,
+        "year_month": "2025-10"
+      },
+      {
+        "acquired_count": 33,
+        "completion_rate": 0.275,
+        "non_acquired_count": 87,
+        "planned_count": 120,
+        "year_month": "2025-11"
+      },
+      {
+        "acquired_count": 43,
+        "completion_rate": 0.35833333333333334,
+        "non_acquired_count": 77,
+        "planned_count": 120,
+        "year_month": "2025-12"
+      }
+    ],
+    "year_utc_hour": [
+      {
+        "acquired_count": 57,
+        "completion_rate": 0.95,
+        "non_acquired_count": 3,
+        "planned_count": 60,
+        "year_utc_hour": "2016-00"
+      },
+      {
+        "acquired_count": 57,
+        "completion_rate": 0.95,
+        "non_acquired_count": 3,
+        "planned_count": 60,
+        "year_utc_hour": "2016-01"
+      },
+      {
+        "acquired_count": 56,
+        "completion_rate": 0.9333333333333333,
+        "non_acquired_count": 4,
+        "planned_count": 60,
+        "year_utc_hour": "2016-02"
+      },
+      {
+        "acquired_count": 58,
+        "completion_rate": 0.9666666666666667,
+        "non_acquired_count": 2,
+        "planned_count": 60,
+        "year_utc_hour": "2016-03"
+      },
+      {
+        "acquired_count": 58,
+        "completion_rate": 0.9666666666666667,
+        "non_acquired_count": 2,
+        "planned_count": 60,
+        "year_utc_hour": "2016-04"
+      },
+      {
+        "acquired_count": 58,
+        "completion_rate": 0.9666666666666667,
+        "non_acquired_count": 2,
+        "planned_count": 60,
+        "year_utc_hour": "2016-05"
+      },
+      {
+        "acquired_count": 59,
+        "completion_rate": 0.9833333333333333,
+        "non_acquired_count": 1,
+        "planned_count": 60,
+        "year_utc_hour": "2016-06"
+      },
+      {
+        "acquired_count": 56,
+        "completion_rate": 0.9333333333333333,
+        "non_acquired_count": 4,
+        "planned_count": 60,
+        "year_utc_hour": "2016-07"
+      },
+      {
+        "acquired_count": 59,
+        "completion_rate": 0.9833333333333333,
+        "non_acquired_count": 1,
+        "planned_count": 60,
+        "year_utc_hour": "2016-08"
+      },
+      {
+        "acquired_count": 55,
+        "completion_rate": 0.9166666666666666,
+        "non_acquired_count": 5,
+        "planned_count": 60,
+        "year_utc_hour": "2016-09"
+      },
+      {
+        "acquired_count": 59,
+        "completion_rate": 0.9833333333333333,
+        "non_acquired_count": 1,
+        "planned_count": 60,
+        "year_utc_hour": "2016-10"
+      },
+      {
+        "acquired_count": 57,
+        "completion_rate": 0.95,
+        "non_acquired_count": 3,
+        "planned_count": 60,
+        "year_utc_hour": "2016-11"
+      },
+      {
+        "acquired_count": 59,
+        "completion_rate": 0.9833333333333333,
+        "non_acquired_count": 1,
+        "planned_count": 60,
+        "year_utc_hour": "2016-12"
+      },
+      {
+        "acquired_count": 58,
+        "completion_rate": 0.9666666666666667,
+        "non_acquired_count": 2,
+        "planned_count": 60,
+        "year_utc_hour": "2016-13"
+      },
+      {
+        "acquired_count": 58,
+        "completion_rate": 0.9666666666666667,
+        "non_acquired_count": 2,
+        "planned_count": 60,
+        "year_utc_hour": "2016-14"
+      },
+      {
+        "acquired_count": 58,
+        "completion_rate": 0.9666666666666667,
+        "non_acquired_count": 2,
+        "planned_count": 60,
+        "year_utc_hour": "2016-15"
+      },
+      {
+        "acquired_count": 59,
+        "completion_rate": 0.9833333333333333,
+        "non_acquired_count": 1,
+        "planned_count": 60,
+        "year_utc_hour": "2016-16"
+      },
+      {
+        "acquired_count": 58,
+        "completion_rate": 0.9666666666666667,
+        "non_acquired_count": 2,
+        "planned_count": 60,
+        "year_utc_hour": "2016-17"
+      },
+      {
+        "acquired_count": 55,
+        "completion_rate": 0.9166666666666666,
+        "non_acquired_count": 5,
+        "planned_count": 60,
+        "year_utc_hour": "2016-18"
+      },
+      {
+        "acquired_count": 57,
+        "completion_rate": 0.95,
+        "non_acquired_count": 3,
+        "planned_count": 60,
+        "year_utc_hour": "2016-19"
+      },
+      {
+        "acquired_count": 57,
+        "completion_rate": 0.95,
+        "non_acquired_count": 3,
+        "planned_count": 60,
+        "year_utc_hour": "2016-20"
+      },
+      {
+        "acquired_count": 20,
+        "completion_rate": 0.3333333333333333,
+        "non_acquired_count": 40,
+        "planned_count": 60,
+        "year_utc_hour": "2016-21"
+      },
+      {
+        "acquired_count": 34,
+        "completion_rate": 0.5666666666666667,
+        "non_acquired_count": 26,
+        "planned_count": 60,
+        "year_utc_hour": "2016-22"
+      },
+      {
+        "acquired_count": 48,
+        "completion_rate": 0.8,
+        "non_acquired_count": 12,
+        "planned_count": 60,
+        "year_utc_hour": "2016-23"
+      },
+      {
+        "acquired_count": 51,
+        "completion_rate": 0.85,
+        "non_acquired_count": 9,
+        "planned_count": 60,
+        "year_utc_hour": "2017-00"
+      },
+      {
+        "acquired_count": 47,
+        "completion_rate": 0.7833333333333333,
+        "non_acquired_count": 13,
+        "planned_count": 60,
+        "year_utc_hour": "2017-01"
+      },
+      {
+        "acquired_count": 52,
+        "completion_rate": 0.8666666666666667,
+        "non_acquired_count": 8,
+        "planned_count": 60,
+        "year_utc_hour": "2017-02"
+      },
+      {
+        "acquired_count": 48,
+        "completion_rate": 0.8,
+        "non_acquired_count": 12,
+        "planned_count": 60,
+        "year_utc_hour": "2017-03"
+      },
+      {
+        "acquired_count": 51,
+        "completion_rate": 0.85,
+        "non_acquired_count": 9,
+        "planned_count": 60,
+        "year_utc_hour": "2017-04"
+      },
+      {
+        "acquired_count": 51,
+        "completion_rate": 0.85,
+        "non_acquired_count": 9,
+        "planned_count": 60,
+        "year_utc_hour": "2017-05"
+      },
+      {
+        "acquired_count": 52,
+        "completion_rate": 0.8666666666666667,
+        "non_acquired_count": 8,
+        "planned_count": 60,
+        "year_utc_hour": "2017-06"
+      },
+      {
+        "acquired_count": 51,
+        "completion_rate": 0.85,
+        "non_acquired_count": 9,
+        "planned_count": 60,
+        "year_utc_hour": "2017-07"
+      },
+      {
+        "acquired_count": 53,
+        "completion_rate": 0.8833333333333333,
+        "non_acquired_count": 7,
+        "planned_count": 60,
+        "year_utc_hour": "2017-08"
+      },
+      {
+        "acquired_count": 50,
+        "completion_rate": 0.8333333333333334,
+        "non_acquired_count": 10,
+        "planned_count": 60,
+        "year_utc_hour": "2017-09"
+      },
+      {
+        "acquired_count": 48,
+        "completion_rate": 0.8,
+        "non_acquired_count": 12,
+        "planned_count": 60,
+        "year_utc_hour": "2017-10"
+      },
+      {
+        "acquired_count": 56,
+        "completion_rate": 0.9333333333333333,
+        "non_acquired_count": 4,
+        "planned_count": 60,
+        "year_utc_hour": "2017-11"
+      },
+      {
+        "acquired_count": 55,
+        "completion_rate": 0.9166666666666666,
+        "non_acquired_count": 5,
+        "planned_count": 60,
+        "year_utc_hour": "2017-12"
+      },
+      {
+        "acquired_count": 50,
+        "completion_rate": 0.8333333333333334,
+        "non_acquired_count": 10,
+        "planned_count": 60,
+        "year_utc_hour": "2017-13"
+      },
+      {
+        "acquired_count": 48,
+        "completion_rate": 0.8,
+        "non_acquired_count": 12,
+        "planned_count": 60,
+        "year_utc_hour": "2017-14"
+      },
+      {
+        "acquired_count": 52,
+        "completion_rate": 0.8666666666666667,
+        "non_acquired_count": 8,
+        "planned_count": 60,
+        "year_utc_hour": "2017-15"
+      },
+      {
+        "acquired_count": 48,
+        "completion_rate": 0.8,
+        "non_acquired_count": 12,
+        "planned_count": 60,
+        "year_utc_hour": "2017-16"
+      },
+      {
+        "acquired_count": 48,
+        "completion_rate": 0.8,
+        "non_acquired_count": 12,
+        "planned_count": 60,
+        "year_utc_hour": "2017-17"
+      },
+      {
+        "acquired_count": 41,
+        "completion_rate": 0.6833333333333333,
+        "non_acquired_count": 19,
+        "planned_count": 60,
+        "year_utc_hour": "2017-18"
+      },
+      {
+        "acquired_count": 52,
+        "completion_rate": 0.8666666666666667,
+        "non_acquired_count": 8,
+        "planned_count": 60,
+        "year_utc_hour": "2017-19"
+      },
+      {
+        "acquired_count": 49,
+        "completion_rate": 0.8166666666666667,
+        "non_acquired_count": 11,
+        "planned_count": 60,
+        "year_utc_hour": "2017-20"
+      },
+      {
+        "acquired_count": 19,
+        "completion_rate": 0.31666666666666665,
+        "non_acquired_count": 41,
+        "planned_count": 60,
+        "year_utc_hour": "2017-21"
+      },
+      {
+        "acquired_count": 30,
+        "completion_rate": 0.5,
+        "non_acquired_count": 30,
+        "planned_count": 60,
+        "year_utc_hour": "2017-22"
+      },
+      {
+        "acquired_count": 44,
+        "completion_rate": 0.7333333333333333,
+        "non_acquired_count": 16,
+        "planned_count": 60,
+        "year_utc_hour": "2017-23"
+      },
+      {
+        "acquired_count": 29,
+        "completion_rate": 0.48333333333333334,
+        "non_acquired_count": 31,
+        "planned_count": 60,
+        "year_utc_hour": "2018-00"
+      },
+      {
+        "acquired_count": 25,
+        "completion_rate": 0.4166666666666667,
+        "non_acquired_count": 35,
+        "planned_count": 60,
+        "year_utc_hour": "2018-01"
+      },
+      {
+        "acquired_count": 26,
+        "completion_rate": 0.43333333333333335,
+        "non_acquired_count": 34,
+        "planned_count": 60,
+        "year_utc_hour": "2018-02"
+      },
+      {
+        "acquired_count": 31,
+        "completion_rate": 0.5166666666666667,
+        "non_acquired_count": 29,
+        "planned_count": 60,
+        "year_utc_hour": "2018-03"
+      },
+      {
+        "acquired_count": 27,
+        "completion_rate": 0.45,
+        "non_acquired_count": 33,
+        "planned_count": 60,
+        "year_utc_hour": "2018-04"
+      },
+      {
+        "acquired_count": 23,
+        "completion_rate": 0.38333333333333336,
+        "non_acquired_count": 37,
+        "planned_count": 60,
+        "year_utc_hour": "2018-05"
+      },
+      {
+        "acquired_count": 31,
+        "completion_rate": 0.5166666666666667,
+        "non_acquired_count": 29,
+        "planned_count": 60,
+        "year_utc_hour": "2018-06"
+      },
+      {
+        "acquired_count": 26,
+        "completion_rate": 0.43333333333333335,
+        "non_acquired_count": 34,
+        "planned_count": 60,
+        "year_utc_hour": "2018-07"
+      },
+      {
+        "acquired_count": 21,
+        "completion_rate": 0.35,
+        "non_acquired_count": 39,
+        "planned_count": 60,
+        "year_utc_hour": "2018-08"
+      },
+      {
+        "acquired_count": 22,
+        "completion_rate": 0.36666666666666664,
+        "non_acquired_count": 38,
+        "planned_count": 60,
+        "year_utc_hour": "2018-09"
+      },
+      {
+        "acquired_count": 31,
+        "completion_rate": 0.5166666666666667,
+        "non_acquired_count": 29,
+        "planned_count": 60,
+        "year_utc_hour": "2018-10"
+      },
+      {
+        "acquired_count": 25,
+        "completion_rate": 0.4166666666666667,
+        "non_acquired_count": 35,
+        "planned_count": 60,
+        "year_utc_hour": "2018-11"
+      },
+      {
+        "acquired_count": 25,
+        "completion_rate": 0.4166666666666667,
+        "non_acquired_count": 35,
+        "planned_count": 60,
+        "year_utc_hour": "2018-12"
+      },
+      {
+        "acquired_count": 26,
+        "completion_rate": 0.43333333333333335,
+        "non_acquired_count": 34,
+        "planned_count": 60,
+        "year_utc_hour": "2018-13"
+      },
+      {
+        "acquired_count": 28,
+        "completion_rate": 0.4666666666666667,
+        "non_acquired_count": 32,
+        "planned_count": 60,
+        "year_utc_hour": "2018-14"
+      },
+      {
+        "acquired_count": 21,
+        "completion_rate": 0.35,
+        "non_acquired_count": 39,
+        "planned_count": 60,
+        "year_utc_hour": "2018-15"
+      },
+      {
+        "acquired_count": 22,
+        "completion_rate": 0.36666666666666664,
+        "non_acquired_count": 38,
+        "planned_count": 60,
+        "year_utc_hour": "2018-16"
+      },
+      {
+        "acquired_count": 23,
+        "completion_rate": 0.38333333333333336,
+        "non_acquired_count": 37,
+        "planned_count": 60,
+        "year_utc_hour": "2018-17"
+      },
+      {
+        "acquired_count": 28,
+        "completion_rate": 0.4666666666666667,
+        "non_acquired_count": 32,
+        "planned_count": 60,
+        "year_utc_hour": "2018-18"
+      },
+      {
+        "acquired_count": 24,
+        "completion_rate": 0.4,
+        "non_acquired_count": 36,
+        "planned_count": 60,
+        "year_utc_hour": "2018-19"
+      },
+      {
+        "acquired_count": 27,
+        "completion_rate": 0.45,
+        "non_acquired_count": 33,
+        "planned_count": 60,
+        "year_utc_hour": "2018-20"
+      },
+      {
+        "acquired_count": 8,
+        "completion_rate": 0.13333333333333333,
+        "non_acquired_count": 52,
+        "planned_count": 60,
+        "year_utc_hour": "2018-21"
+      },
+      {
+        "acquired_count": 12,
+        "completion_rate": 0.2,
+        "non_acquired_count": 48,
+        "planned_count": 60,
+        "year_utc_hour": "2018-22"
+      },
+      {
+        "acquired_count": 21,
+        "completion_rate": 0.35,
+        "non_acquired_count": 39,
+        "planned_count": 60,
+        "year_utc_hour": "2018-23"
+      },
+      {
+        "acquired_count": 17,
+        "completion_rate": 0.2833333333333333,
+        "non_acquired_count": 43,
+        "planned_count": 60,
+        "year_utc_hour": "2019-00"
+      },
+      {
+        "acquired_count": 17,
+        "completion_rate": 0.2833333333333333,
+        "non_acquired_count": 43,
+        "planned_count": 60,
+        "year_utc_hour": "2019-01"
+      },
+      {
+        "acquired_count": 15,
+        "completion_rate": 0.25,
+        "non_acquired_count": 45,
+        "planned_count": 60,
+        "year_utc_hour": "2019-02"
+      },
+      {
+        "acquired_count": 13,
+        "completion_rate": 0.21666666666666667,
+        "non_acquired_count": 47,
+        "planned_count": 60,
+        "year_utc_hour": "2019-03"
+      },
+      {
+        "acquired_count": 20,
+        "completion_rate": 0.3333333333333333,
+        "non_acquired_count": 40,
+        "planned_count": 60,
+        "year_utc_hour": "2019-04"
+      },
+      {
+        "acquired_count": 14,
+        "completion_rate": 0.23333333333333334,
+        "non_acquired_count": 46,
+        "planned_count": 60,
+        "year_utc_hour": "2019-05"
+      },
+      {
+        "acquired_count": 13,
+        "completion_rate": 0.21666666666666667,
+        "non_acquired_count": 47,
+        "planned_count": 60,
+        "year_utc_hour": "2019-06"
+      },
+      {
+        "acquired_count": 22,
+        "completion_rate": 0.36666666666666664,
+        "non_acquired_count": 38,
+        "planned_count": 60,
+        "year_utc_hour": "2019-07"
+      },
+      {
+        "acquired_count": 10,
+        "completion_rate": 0.16666666666666666,
+        "non_acquired_count": 50,
+        "planned_count": 60,
+        "year_utc_hour": "2019-08"
+      },
+      {
+        "acquired_count": 18,
+        "completion_rate": 0.3,
+        "non_acquired_count": 42,
+        "planned_count": 60,
+        "year_utc_hour": "2019-09"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 44,
+        "planned_count": 60,
+        "year_utc_hour": "2019-10"
+      },
+      {
+        "acquired_count": 11,
+        "completion_rate": 0.18333333333333332,
+        "non_acquired_count": 49,
+        "planned_count": 60,
+        "year_utc_hour": "2019-11"
+      },
+      {
+        "acquired_count": 22,
+        "completion_rate": 0.36666666666666664,
+        "non_acquired_count": 38,
+        "planned_count": 60,
+        "year_utc_hour": "2019-12"
+      },
+      {
+        "acquired_count": 18,
+        "completion_rate": 0.3,
+        "non_acquired_count": 42,
+        "planned_count": 60,
+        "year_utc_hour": "2019-13"
+      },
+      {
+        "acquired_count": 20,
+        "completion_rate": 0.3333333333333333,
+        "non_acquired_count": 40,
+        "planned_count": 60,
+        "year_utc_hour": "2019-14"
+      },
+      {
+        "acquired_count": 23,
+        "completion_rate": 0.38333333333333336,
+        "non_acquired_count": 37,
+        "planned_count": 60,
+        "year_utc_hour": "2019-15"
+      },
+      {
+        "acquired_count": 15,
+        "completion_rate": 0.25,
+        "non_acquired_count": 45,
+        "planned_count": 60,
+        "year_utc_hour": "2019-16"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 44,
+        "planned_count": 60,
+        "year_utc_hour": "2019-17"
+      },
+      {
+        "acquired_count": 13,
+        "completion_rate": 0.21666666666666667,
+        "non_acquired_count": 47,
+        "planned_count": 60,
+        "year_utc_hour": "2019-18"
+      },
+      {
+        "acquired_count": 19,
+        "completion_rate": 0.31666666666666665,
+        "non_acquired_count": 41,
+        "planned_count": 60,
+        "year_utc_hour": "2019-19"
+      },
+      {
+        "acquired_count": 11,
+        "completion_rate": 0.18333333333333332,
+        "non_acquired_count": 49,
+        "planned_count": 60,
+        "year_utc_hour": "2019-20"
+      },
+      {
+        "acquired_count": 7,
+        "completion_rate": 0.11666666666666667,
+        "non_acquired_count": 53,
+        "planned_count": 60,
+        "year_utc_hour": "2019-21"
+      },
+      {
+        "acquired_count": 11,
+        "completion_rate": 0.18333333333333332,
+        "non_acquired_count": 49,
+        "planned_count": 60,
+        "year_utc_hour": "2019-22"
+      },
+      {
+        "acquired_count": 10,
+        "completion_rate": 0.16666666666666666,
+        "non_acquired_count": 50,
+        "planned_count": 60,
+        "year_utc_hour": "2019-23"
+      },
+      {
+        "acquired_count": 13,
+        "completion_rate": 0.21666666666666667,
+        "non_acquired_count": 47,
+        "planned_count": 60,
+        "year_utc_hour": "2020-00"
+      },
+      {
+        "acquired_count": 7,
+        "completion_rate": 0.11666666666666667,
+        "non_acquired_count": 53,
+        "planned_count": 60,
+        "year_utc_hour": "2020-01"
+      },
+      {
+        "acquired_count": 11,
+        "completion_rate": 0.18333333333333332,
+        "non_acquired_count": 49,
+        "planned_count": 60,
+        "year_utc_hour": "2020-02"
+      },
+      {
+        "acquired_count": 9,
+        "completion_rate": 0.15,
+        "non_acquired_count": 51,
+        "planned_count": 60,
+        "year_utc_hour": "2020-03"
+      },
+      {
+        "acquired_count": 9,
+        "completion_rate": 0.15,
+        "non_acquired_count": 51,
+        "planned_count": 60,
+        "year_utc_hour": "2020-04"
+      },
+      {
+        "acquired_count": 10,
+        "completion_rate": 0.16666666666666666,
+        "non_acquired_count": 50,
+        "planned_count": 60,
+        "year_utc_hour": "2020-05"
+      },
+      {
+        "acquired_count": 9,
+        "completion_rate": 0.15,
+        "non_acquired_count": 51,
+        "planned_count": 60,
+        "year_utc_hour": "2020-06"
+      },
+      {
+        "acquired_count": 7,
+        "completion_rate": 0.11666666666666667,
+        "non_acquired_count": 53,
+        "planned_count": 60,
+        "year_utc_hour": "2020-07"
+      },
+      {
+        "acquired_count": 10,
+        "completion_rate": 0.16666666666666666,
+        "non_acquired_count": 50,
+        "planned_count": 60,
+        "year_utc_hour": "2020-08"
+      },
+      {
+        "acquired_count": 9,
+        "completion_rate": 0.15,
+        "non_acquired_count": 51,
+        "planned_count": 60,
+        "year_utc_hour": "2020-09"
+      },
+      {
+        "acquired_count": 6,
+        "completion_rate": 0.1,
+        "non_acquired_count": 54,
+        "planned_count": 60,
+        "year_utc_hour": "2020-10"
+      },
+      {
+        "acquired_count": 9,
+        "completion_rate": 0.15,
+        "non_acquired_count": 51,
+        "planned_count": 60,
+        "year_utc_hour": "2020-11"
+      },
+      {
+        "acquired_count": 8,
+        "completion_rate": 0.13333333333333333,
+        "non_acquired_count": 52,
+        "planned_count": 60,
+        "year_utc_hour": "2020-12"
+      },
+      {
+        "acquired_count": 8,
+        "completion_rate": 0.13333333333333333,
+        "non_acquired_count": 52,
+        "planned_count": 60,
+        "year_utc_hour": "2020-13"
+      },
+      {
+        "acquired_count": 7,
+        "completion_rate": 0.11666666666666667,
+        "non_acquired_count": 53,
+        "planned_count": 60,
+        "year_utc_hour": "2020-14"
+      },
+      {
+        "acquired_count": 8,
+        "completion_rate": 0.13333333333333333,
+        "non_acquired_count": 52,
+        "planned_count": 60,
+        "year_utc_hour": "2020-15"
+      },
+      {
+        "acquired_count": 9,
+        "completion_rate": 0.15,
+        "non_acquired_count": 51,
+        "planned_count": 60,
+        "year_utc_hour": "2020-16"
+      },
+      {
+        "acquired_count": 12,
+        "completion_rate": 0.2,
+        "non_acquired_count": 48,
+        "planned_count": 60,
+        "year_utc_hour": "2020-17"
+      },
+      {
+        "acquired_count": 11,
+        "completion_rate": 0.18333333333333332,
+        "non_acquired_count": 49,
+        "planned_count": 60,
+        "year_utc_hour": "2020-18"
+      },
+      {
+        "acquired_count": 8,
+        "completion_rate": 0.13333333333333333,
+        "non_acquired_count": 52,
+        "planned_count": 60,
+        "year_utc_hour": "2020-19"
+      },
+      {
+        "acquired_count": 9,
+        "completion_rate": 0.15,
+        "non_acquired_count": 51,
+        "planned_count": 60,
+        "year_utc_hour": "2020-20"
+      },
+      {
+        "acquired_count": 4,
+        "completion_rate": 0.06666666666666667,
+        "non_acquired_count": 56,
+        "planned_count": 60,
+        "year_utc_hour": "2020-21"
+      },
+      {
+        "acquired_count": 7,
+        "completion_rate": 0.11666666666666667,
+        "non_acquired_count": 53,
+        "planned_count": 60,
+        "year_utc_hour": "2020-22"
+      },
+      {
+        "acquired_count": 7,
+        "completion_rate": 0.11666666666666667,
+        "non_acquired_count": 53,
+        "planned_count": 60,
+        "year_utc_hour": "2020-23"
+      },
+      {
+        "acquired_count": 8,
+        "completion_rate": 0.13333333333333333,
+        "non_acquired_count": 52,
+        "planned_count": 60,
+        "year_utc_hour": "2021-00"
+      },
+      {
+        "acquired_count": 6,
+        "completion_rate": 0.1,
+        "non_acquired_count": 54,
+        "planned_count": 60,
+        "year_utc_hour": "2021-01"
+      },
+      {
+        "acquired_count": 9,
+        "completion_rate": 0.15,
+        "non_acquired_count": 51,
+        "planned_count": 60,
+        "year_utc_hour": "2021-02"
+      },
+      {
+        "acquired_count": 8,
+        "completion_rate": 0.13333333333333333,
+        "non_acquired_count": 52,
+        "planned_count": 60,
+        "year_utc_hour": "2021-03"
+      },
+      {
+        "acquired_count": 6,
+        "completion_rate": 0.1,
+        "non_acquired_count": 54,
+        "planned_count": 60,
+        "year_utc_hour": "2021-04"
+      },
+      {
+        "acquired_count": 6,
+        "completion_rate": 0.1,
+        "non_acquired_count": 54,
+        "planned_count": 60,
+        "year_utc_hour": "2021-05"
+      },
+      {
+        "acquired_count": 8,
+        "completion_rate": 0.13333333333333333,
+        "non_acquired_count": 52,
+        "planned_count": 60,
+        "year_utc_hour": "2021-06"
+      },
+      {
+        "acquired_count": 9,
+        "completion_rate": 0.15,
+        "non_acquired_count": 51,
+        "planned_count": 60,
+        "year_utc_hour": "2021-07"
+      },
+      {
+        "acquired_count": 10,
+        "completion_rate": 0.16666666666666666,
+        "non_acquired_count": 50,
+        "planned_count": 60,
+        "year_utc_hour": "2021-08"
+      },
+      {
+        "acquired_count": 15,
+        "completion_rate": 0.25,
+        "non_acquired_count": 45,
+        "planned_count": 60,
+        "year_utc_hour": "2021-09"
+      },
+      {
+        "acquired_count": 8,
+        "completion_rate": 0.13333333333333333,
+        "non_acquired_count": 52,
+        "planned_count": 60,
+        "year_utc_hour": "2021-10"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 44,
+        "planned_count": 60,
+        "year_utc_hour": "2021-11"
+      },
+      {
+        "acquired_count": 5,
+        "completion_rate": 0.08333333333333333,
+        "non_acquired_count": 55,
+        "planned_count": 60,
+        "year_utc_hour": "2021-12"
+      },
+      {
+        "acquired_count": 8,
+        "completion_rate": 0.13333333333333333,
+        "non_acquired_count": 52,
+        "planned_count": 60,
+        "year_utc_hour": "2021-13"
+      },
+      {
+        "acquired_count": 9,
+        "completion_rate": 0.15,
+        "non_acquired_count": 51,
+        "planned_count": 60,
+        "year_utc_hour": "2021-14"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 44,
+        "planned_count": 60,
+        "year_utc_hour": "2021-15"
+      },
+      {
+        "acquired_count": 9,
+        "completion_rate": 0.15,
+        "non_acquired_count": 51,
+        "planned_count": 60,
+        "year_utc_hour": "2021-16"
+      },
+      {
+        "acquired_count": 14,
+        "completion_rate": 0.23333333333333334,
+        "non_acquired_count": 46,
+        "planned_count": 60,
+        "year_utc_hour": "2021-17"
+      },
+      {
+        "acquired_count": 8,
+        "completion_rate": 0.13333333333333333,
+        "non_acquired_count": 52,
+        "planned_count": 60,
+        "year_utc_hour": "2021-18"
+      },
+      {
+        "acquired_count": 9,
+        "completion_rate": 0.15,
+        "non_acquired_count": 51,
+        "planned_count": 60,
+        "year_utc_hour": "2021-19"
+      },
+      {
+        "acquired_count": 9,
+        "completion_rate": 0.15,
+        "non_acquired_count": 51,
+        "planned_count": 60,
+        "year_utc_hour": "2021-20"
+      },
+      {
+        "acquired_count": 1,
+        "completion_rate": 0.016666666666666666,
+        "non_acquired_count": 59,
+        "planned_count": 60,
+        "year_utc_hour": "2021-21"
+      },
+      {
+        "acquired_count": 3,
+        "completion_rate": 0.05,
+        "non_acquired_count": 57,
+        "planned_count": 60,
+        "year_utc_hour": "2021-22"
+      },
+      {
+        "acquired_count": 10,
+        "completion_rate": 0.16666666666666666,
+        "non_acquired_count": 50,
+        "planned_count": 60,
+        "year_utc_hour": "2021-23"
+      },
+      {
+        "acquired_count": 17,
+        "completion_rate": 0.2833333333333333,
+        "non_acquired_count": 43,
+        "planned_count": 60,
+        "year_utc_hour": "2022-00"
+      },
+      {
+        "acquired_count": 21,
+        "completion_rate": 0.35,
+        "non_acquired_count": 39,
+        "planned_count": 60,
+        "year_utc_hour": "2022-01"
+      },
+      {
+        "acquired_count": 22,
+        "completion_rate": 0.36666666666666664,
+        "non_acquired_count": 38,
+        "planned_count": 60,
+        "year_utc_hour": "2022-02"
+      },
+      {
+        "acquired_count": 17,
+        "completion_rate": 0.2833333333333333,
+        "non_acquired_count": 43,
+        "planned_count": 60,
+        "year_utc_hour": "2022-03"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 44,
+        "planned_count": 60,
+        "year_utc_hour": "2022-04"
+      },
+      {
+        "acquired_count": 23,
+        "completion_rate": 0.38333333333333336,
+        "non_acquired_count": 37,
+        "planned_count": 60,
+        "year_utc_hour": "2022-05"
+      },
+      {
+        "acquired_count": 18,
+        "completion_rate": 0.3,
+        "non_acquired_count": 42,
+        "planned_count": 60,
+        "year_utc_hour": "2022-06"
+      },
+      {
+        "acquired_count": 10,
+        "completion_rate": 0.16666666666666666,
+        "non_acquired_count": 50,
+        "planned_count": 60,
+        "year_utc_hour": "2022-07"
+      },
+      {
+        "acquired_count": 18,
+        "completion_rate": 0.3,
+        "non_acquired_count": 42,
+        "planned_count": 60,
+        "year_utc_hour": "2022-08"
+      },
+      {
+        "acquired_count": 17,
+        "completion_rate": 0.2833333333333333,
+        "non_acquired_count": 43,
+        "planned_count": 60,
+        "year_utc_hour": "2022-09"
+      },
+      {
+        "acquired_count": 17,
+        "completion_rate": 0.2833333333333333,
+        "non_acquired_count": 43,
+        "planned_count": 60,
+        "year_utc_hour": "2022-10"
+      },
+      {
+        "acquired_count": 20,
+        "completion_rate": 0.3333333333333333,
+        "non_acquired_count": 40,
+        "planned_count": 60,
+        "year_utc_hour": "2022-11"
+      },
+      {
+        "acquired_count": 18,
+        "completion_rate": 0.3,
+        "non_acquired_count": 42,
+        "planned_count": 60,
+        "year_utc_hour": "2022-12"
+      },
+      {
+        "acquired_count": 19,
+        "completion_rate": 0.31666666666666665,
+        "non_acquired_count": 41,
+        "planned_count": 60,
+        "year_utc_hour": "2022-13"
+      },
+      {
+        "acquired_count": 22,
+        "completion_rate": 0.36666666666666664,
+        "non_acquired_count": 38,
+        "planned_count": 60,
+        "year_utc_hour": "2022-14"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 44,
+        "planned_count": 60,
+        "year_utc_hour": "2022-15"
+      },
+      {
+        "acquired_count": 14,
+        "completion_rate": 0.23333333333333334,
+        "non_acquired_count": 46,
+        "planned_count": 60,
+        "year_utc_hour": "2022-16"
+      },
+      {
+        "acquired_count": 12,
+        "completion_rate": 0.2,
+        "non_acquired_count": 48,
+        "planned_count": 60,
+        "year_utc_hour": "2022-17"
+      },
+      {
+        "acquired_count": 21,
+        "completion_rate": 0.35,
+        "non_acquired_count": 39,
+        "planned_count": 60,
+        "year_utc_hour": "2022-18"
+      },
+      {
+        "acquired_count": 14,
+        "completion_rate": 0.23333333333333334,
+        "non_acquired_count": 46,
+        "planned_count": 60,
+        "year_utc_hour": "2022-19"
+      },
+      {
+        "acquired_count": 17,
+        "completion_rate": 0.2833333333333333,
+        "non_acquired_count": 43,
+        "planned_count": 60,
+        "year_utc_hour": "2022-20"
+      },
+      {
+        "acquired_count": 5,
+        "completion_rate": 0.08333333333333333,
+        "non_acquired_count": 55,
+        "planned_count": 60,
+        "year_utc_hour": "2022-21"
+      },
+      {
+        "acquired_count": 13,
+        "completion_rate": 0.21666666666666667,
+        "non_acquired_count": 47,
+        "planned_count": 60,
+        "year_utc_hour": "2022-22"
+      },
+      {
+        "acquired_count": 21,
+        "completion_rate": 0.35,
+        "non_acquired_count": 39,
+        "planned_count": 60,
+        "year_utc_hour": "2022-23"
+      },
+      {
+        "acquired_count": 20,
+        "completion_rate": 0.3333333333333333,
+        "non_acquired_count": 40,
+        "planned_count": 60,
+        "year_utc_hour": "2023-00"
+      },
+      {
+        "acquired_count": 13,
+        "completion_rate": 0.21666666666666667,
+        "non_acquired_count": 47,
+        "planned_count": 60,
+        "year_utc_hour": "2023-01"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 44,
+        "planned_count": 60,
+        "year_utc_hour": "2023-02"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 44,
+        "planned_count": 60,
+        "year_utc_hour": "2023-03"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 44,
+        "planned_count": 60,
+        "year_utc_hour": "2023-04"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 44,
+        "planned_count": 60,
+        "year_utc_hour": "2023-05"
+      },
+      {
+        "acquired_count": 15,
+        "completion_rate": 0.25,
+        "non_acquired_count": 45,
+        "planned_count": 60,
+        "year_utc_hour": "2023-06"
+      },
+      {
+        "acquired_count": 21,
+        "completion_rate": 0.35,
+        "non_acquired_count": 39,
+        "planned_count": 60,
+        "year_utc_hour": "2023-07"
+      },
+      {
+        "acquired_count": 13,
+        "completion_rate": 0.21666666666666667,
+        "non_acquired_count": 47,
+        "planned_count": 60,
+        "year_utc_hour": "2023-08"
+      },
+      {
+        "acquired_count": 15,
+        "completion_rate": 0.25,
+        "non_acquired_count": 45,
+        "planned_count": 60,
+        "year_utc_hour": "2023-09"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 44,
+        "planned_count": 60,
+        "year_utc_hour": "2023-10"
+      },
+      {
+        "acquired_count": 19,
+        "completion_rate": 0.31666666666666665,
+        "non_acquired_count": 41,
+        "planned_count": 60,
+        "year_utc_hour": "2023-11"
+      },
+      {
+        "acquired_count": 20,
+        "completion_rate": 0.3333333333333333,
+        "non_acquired_count": 40,
+        "planned_count": 60,
+        "year_utc_hour": "2023-12"
+      },
+      {
+        "acquired_count": 14,
+        "completion_rate": 0.23333333333333334,
+        "non_acquired_count": 46,
+        "planned_count": 60,
+        "year_utc_hour": "2023-13"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 44,
+        "planned_count": 60,
+        "year_utc_hour": "2023-14"
+      },
+      {
+        "acquired_count": 11,
+        "completion_rate": 0.18333333333333332,
+        "non_acquired_count": 49,
+        "planned_count": 60,
+        "year_utc_hour": "2023-15"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 44,
+        "planned_count": 60,
+        "year_utc_hour": "2023-16"
+      },
+      {
+        "acquired_count": 24,
+        "completion_rate": 0.4,
+        "non_acquired_count": 36,
+        "planned_count": 60,
+        "year_utc_hour": "2023-17"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 44,
+        "planned_count": 60,
+        "year_utc_hour": "2023-18"
+      },
+      {
+        "acquired_count": 17,
+        "completion_rate": 0.2833333333333333,
+        "non_acquired_count": 43,
+        "planned_count": 60,
+        "year_utc_hour": "2023-19"
+      },
+      {
+        "acquired_count": 13,
+        "completion_rate": 0.21666666666666667,
+        "non_acquired_count": 47,
+        "planned_count": 60,
+        "year_utc_hour": "2023-20"
+      },
+      {
+        "acquired_count": 9,
+        "completion_rate": 0.15,
+        "non_acquired_count": 51,
+        "planned_count": 60,
+        "year_utc_hour": "2023-21"
+      },
+      {
+        "acquired_count": 14,
+        "completion_rate": 0.23333333333333334,
+        "non_acquired_count": 46,
+        "planned_count": 60,
+        "year_utc_hour": "2023-22"
+      },
+      {
+        "acquired_count": 11,
+        "completion_rate": 0.18333333333333332,
+        "non_acquired_count": 49,
+        "planned_count": 60,
+        "year_utc_hour": "2023-23"
+      },
+      {
+        "acquired_count": 14,
+        "completion_rate": 0.23333333333333334,
+        "non_acquired_count": 46,
+        "planned_count": 60,
+        "year_utc_hour": "2024-00"
+      },
+      {
+        "acquired_count": 12,
+        "completion_rate": 0.2,
+        "non_acquired_count": 48,
+        "planned_count": 60,
+        "year_utc_hour": "2024-01"
+      },
+      {
+        "acquired_count": 15,
+        "completion_rate": 0.25,
+        "non_acquired_count": 45,
+        "planned_count": 60,
+        "year_utc_hour": "2024-02"
+      },
+      {
+        "acquired_count": 23,
+        "completion_rate": 0.38333333333333336,
+        "non_acquired_count": 37,
+        "planned_count": 60,
+        "year_utc_hour": "2024-03"
+      },
+      {
+        "acquired_count": 14,
+        "completion_rate": 0.23333333333333334,
+        "non_acquired_count": 46,
+        "planned_count": 60,
+        "year_utc_hour": "2024-04"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 44,
+        "planned_count": 60,
+        "year_utc_hour": "2024-05"
+      },
+      {
+        "acquired_count": 9,
+        "completion_rate": 0.15,
+        "non_acquired_count": 51,
+        "planned_count": 60,
+        "year_utc_hour": "2024-06"
+      },
+      {
+        "acquired_count": 20,
+        "completion_rate": 0.3333333333333333,
+        "non_acquired_count": 40,
+        "planned_count": 60,
+        "year_utc_hour": "2024-07"
+      },
+      {
+        "acquired_count": 23,
+        "completion_rate": 0.38333333333333336,
+        "non_acquired_count": 37,
+        "planned_count": 60,
+        "year_utc_hour": "2024-08"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 44,
+        "planned_count": 60,
+        "year_utc_hour": "2024-09"
+      },
+      {
+        "acquired_count": 17,
+        "completion_rate": 0.2833333333333333,
+        "non_acquired_count": 43,
+        "planned_count": 60,
+        "year_utc_hour": "2024-10"
+      },
+      {
+        "acquired_count": 13,
+        "completion_rate": 0.21666666666666667,
+        "non_acquired_count": 47,
+        "planned_count": 60,
+        "year_utc_hour": "2024-11"
+      },
+      {
+        "acquired_count": 11,
+        "completion_rate": 0.18333333333333332,
+        "non_acquired_count": 49,
+        "planned_count": 60,
+        "year_utc_hour": "2024-12"
+      },
+      {
+        "acquired_count": 9,
+        "completion_rate": 0.15,
+        "non_acquired_count": 51,
+        "planned_count": 60,
+        "year_utc_hour": "2024-13"
+      },
+      {
+        "acquired_count": 14,
+        "completion_rate": 0.23333333333333334,
+        "non_acquired_count": 46,
+        "planned_count": 60,
+        "year_utc_hour": "2024-14"
+      },
+      {
+        "acquired_count": 10,
+        "completion_rate": 0.16666666666666666,
+        "non_acquired_count": 50,
+        "planned_count": 60,
+        "year_utc_hour": "2024-15"
+      },
+      {
+        "acquired_count": 11,
+        "completion_rate": 0.18333333333333332,
+        "non_acquired_count": 49,
+        "planned_count": 60,
+        "year_utc_hour": "2024-16"
+      },
+      {
+        "acquired_count": 15,
+        "completion_rate": 0.25,
+        "non_acquired_count": 45,
+        "planned_count": 60,
+        "year_utc_hour": "2024-17"
+      },
+      {
+        "acquired_count": 23,
+        "completion_rate": 0.38333333333333336,
+        "non_acquired_count": 37,
+        "planned_count": 60,
+        "year_utc_hour": "2024-18"
+      },
+      {
+        "acquired_count": 11,
+        "completion_rate": 0.18333333333333332,
+        "non_acquired_count": 49,
+        "planned_count": 60,
+        "year_utc_hour": "2024-19"
+      },
+      {
+        "acquired_count": 14,
+        "completion_rate": 0.23333333333333334,
+        "non_acquired_count": 46,
+        "planned_count": 60,
+        "year_utc_hour": "2024-20"
+      },
+      {
+        "acquired_count": 3,
+        "completion_rate": 0.05,
+        "non_acquired_count": 57,
+        "planned_count": 60,
+        "year_utc_hour": "2024-21"
+      },
+      {
+        "acquired_count": 6,
+        "completion_rate": 0.1,
+        "non_acquired_count": 54,
+        "planned_count": 60,
+        "year_utc_hour": "2024-22"
+      },
+      {
+        "acquired_count": 12,
+        "completion_rate": 0.2,
+        "non_acquired_count": 48,
+        "planned_count": 60,
+        "year_utc_hour": "2024-23"
+      },
+      {
+        "acquired_count": 18,
+        "completion_rate": 0.3,
+        "non_acquired_count": 42,
+        "planned_count": 60,
+        "year_utc_hour": "2025-00"
+      },
+      {
+        "acquired_count": 12,
+        "completion_rate": 0.2,
+        "non_acquired_count": 48,
+        "planned_count": 60,
+        "year_utc_hour": "2025-01"
+      },
+      {
+        "acquired_count": 11,
+        "completion_rate": 0.18333333333333332,
+        "non_acquired_count": 49,
+        "planned_count": 60,
+        "year_utc_hour": "2025-02"
+      },
+      {
+        "acquired_count": 7,
+        "completion_rate": 0.11666666666666667,
+        "non_acquired_count": 53,
+        "planned_count": 60,
+        "year_utc_hour": "2025-03"
+      },
+      {
+        "acquired_count": 12,
+        "completion_rate": 0.2,
+        "non_acquired_count": 48,
+        "planned_count": 60,
+        "year_utc_hour": "2025-04"
+      },
+      {
+        "acquired_count": 13,
+        "completion_rate": 0.21666666666666667,
+        "non_acquired_count": 47,
+        "planned_count": 60,
+        "year_utc_hour": "2025-05"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 44,
+        "planned_count": 60,
+        "year_utc_hour": "2025-06"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 44,
+        "planned_count": 60,
+        "year_utc_hour": "2025-07"
+      },
+      {
+        "acquired_count": 13,
+        "completion_rate": 0.21666666666666667,
+        "non_acquired_count": 47,
+        "planned_count": 60,
+        "year_utc_hour": "2025-08"
+      },
+      {
+        "acquired_count": 11,
+        "completion_rate": 0.18333333333333332,
+        "non_acquired_count": 49,
+        "planned_count": 60,
+        "year_utc_hour": "2025-09"
+      },
+      {
+        "acquired_count": 11,
+        "completion_rate": 0.18333333333333332,
+        "non_acquired_count": 49,
+        "planned_count": 60,
+        "year_utc_hour": "2025-10"
+      },
+      {
+        "acquired_count": 14,
+        "completion_rate": 0.23333333333333334,
+        "non_acquired_count": 46,
+        "planned_count": 60,
+        "year_utc_hour": "2025-11"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 44,
+        "planned_count": 60,
+        "year_utc_hour": "2025-12"
+      },
+      {
+        "acquired_count": 13,
+        "completion_rate": 0.21666666666666667,
+        "non_acquired_count": 47,
+        "planned_count": 60,
+        "year_utc_hour": "2025-13"
+      },
+      {
+        "acquired_count": 16,
+        "completion_rate": 0.26666666666666666,
+        "non_acquired_count": 44,
+        "planned_count": 60,
+        "year_utc_hour": "2025-14"
+      },
+      {
+        "acquired_count": 10,
+        "completion_rate": 0.16666666666666666,
+        "non_acquired_count": 50,
+        "planned_count": 60,
+        "year_utc_hour": "2025-15"
+      },
+      {
+        "acquired_count": 12,
+        "completion_rate": 0.2,
+        "non_acquired_count": 48,
+        "planned_count": 60,
+        "year_utc_hour": "2025-16"
+      },
+      {
+        "acquired_count": 12,
+        "completion_rate": 0.2,
+        "non_acquired_count": 48,
+        "planned_count": 60,
+        "year_utc_hour": "2025-17"
+      },
+      {
+        "acquired_count": 9,
+        "completion_rate": 0.15,
+        "non_acquired_count": 51,
+        "planned_count": 60,
+        "year_utc_hour": "2025-18"
+      },
+      {
+        "acquired_count": 12,
+        "completion_rate": 0.2,
+        "non_acquired_count": 48,
+        "planned_count": 60,
+        "year_utc_hour": "2025-19"
+      },
+      {
+        "acquired_count": 10,
+        "completion_rate": 0.16666666666666666,
+        "non_acquired_count": 50,
+        "planned_count": 60,
+        "year_utc_hour": "2025-20"
+      },
+      {
+        "acquired_count": 5,
+        "completion_rate": 0.08333333333333333,
+        "non_acquired_count": 55,
+        "planned_count": 60,
+        "year_utc_hour": "2025-21"
+      },
+      {
+        "acquired_count": 10,
+        "completion_rate": 0.16666666666666666,
+        "non_acquired_count": 50,
+        "planned_count": 60,
+        "year_utc_hour": "2025-22"
+      },
+      {
+        "acquired_count": 9,
+        "completion_rate": 0.15,
+        "non_acquired_count": 51,
+        "planned_count": 60,
+        "year_utc_hour": "2025-23"
+      }
+    ]
+  },
+  "network_access_performed": false,
+  "non_acquired_cells": 9170,
+  "planned_cells": 14400,
+  "planned_equals_acquired_plus_non_acquired": true,
+  "recoverability_counts": {
+    "RECOVERABILITY_UNKNOWN": 0,
+    "RETRY_POTENTIALLY_RECOVERABLE": 8907,
+    "STRUCTURALLY_UNAVAILABLE": 263
+  },
+  "recoverability_rule": {
+    "EMPTY_SOURCE_OBJECT": "STRUCTURALLY_UNAVAILABLE",
+    "TRANSPORT_ConnectTimeout": "RETRY_POTENTIALLY_RECOVERABLE",
+    "TRANSPORT_ConnectionError": "RETRY_POTENTIALLY_RECOVERABLE",
+    "TRANSPORT_HTTPError": "RETRY_POTENTIALLY_RECOVERABLE",
+    "TRANSPORT_ReadTimeout": "RETRY_POTENTIALLY_RECOVERABLE"
+  },
+  "retry_authorized_by_this_artifact": false,
+  "schema_version": 1,
+  "scientific_claim_boundary": {
+    "acquired_empirical_observations_preserved_as_evidence": true,
+    "coverage_gate": "INSUFFICIENT",
+    "economic_evaluation_authorized": false,
+    "representativeness": "NOT_ASSESSED",
+    "spread_cost_estimate_authorized": false
+  },
+  "spread_acquisition_missingness_forensics_identity": "sha256:e7a5c9432e31093ef3529438f66ee9cb6813151f570da952dbeda553a3e9becc",
+  "spread_magnitudes_inspected": false,
+  "structural_missingness_diagnostics": {
+    "approximately_dispersed_claim": "NOT_ESTABLISHED",
+    "completely_unavailable_years": [],
+    "contiguous_historical_cutoff": "NOT_OBSERVED_ALL_TEN_YEARS_HAVE_ACQUIRED_CELLS",
+    "dominant_non_acquisition_reason": "TRANSPORT_HTTPError",
+    "dominant_provider_or_execution_structure": "TRANSPORT_EXECUTION_FAILURES_DOMINATE_NON_ACQUISITION",
+    "interpretation": "TEMPORAL_MATRICES_ARE_DESCRIPTIVE_PROVIDER_AND_EXECUTION_MISSINGNESS_DIAGNOSTICS_ONLY",
+    "mar_mcar_mnar_claim": "NOT_MADE",
+    "partially_available_years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "systematic_zero_completion_utc_hours": [],
+    "systematic_zero_completion_weekdays": []
+  },
+  "terminal_disposition": "SPREAD_ACQUISITION_MISSINGNESS_FORENSICS_FROZEN_COVERAGE_INSUFFICIENT_RETRY_NOT_AUTHORIZED",
+  "theoretical_maximum_acquired_cells": 14137,
+  "theoretical_maximum_completion_rate": 0.9817361111111111
+}
