@@ -1,0 +1,65 @@
+{
+  "coverage_sufficient_for_final_economic_evaluation": false,
+  "economic_evaluation_authorized": false,
+  "economic_evaluation_performed": false,
+  "empirical_spread_result_materialized": false,
+  "empirical_spread_source_identity": "sha256:287764193283388f0ec4366ca872d205e54fc0e751e1da76077589917278f243",
+  "execution_context": {
+    "account_context": "PUBLIC_HISTORICAL_FEED_NOT_ACCOUNT_SPECIFIC",
+    "environment": "LIVE_HISTORICAL_DATA",
+    "provider": "DUKASCOPY_BANK_SA",
+    "venue": "SWFX_SWISS_FOREX_MARKETPLACE"
+  },
+  "feature": "GENERATION3_EMPIRICAL_SPREAD_SOURCE_ACQUISITION_V1",
+  "result_independence": {
+    "break_even_expectancy_used": false,
+    "generation3_profitability_inspected_for_selection": false,
+    "source_tuned_or_compared_for_profitability": false,
+    "stress_0_00025_used_as_empirical_spread": false
+  },
+  "schema_version": 1,
+  "source_economic_feasibility_v1_contract_identity": "sha256:52f9d25e24f62016bbdb6f5b6e079e699e0b5322ca58bf4446da33e8c0cd0d38",
+  "source_empirical_cost_source_authority_identity": "sha256:952ae2965e266d432c71414eb7b36e790e42b9d4325c48dd6f1bf826b32c3099",
+  "source_file": {
+    "byte_size": 46640,
+    "compression": "LZMA_ALONE",
+    "decompressed_byte_size": 240860,
+    "path": "data/external/generation3/empirical_spread/dukascopy_xauusd_2025-01-02_12h_ticks.bi5",
+    "sha256": "328cad4ec32717444971725998d0ca8a55c8261524e50426bf18f13676e6ce6e",
+    "source_file_identity": "sha256:328cad4ec32717444971725998d0ca8a55c8261524e50426bf18f13676e6ce6e"
+  },
+  "source_provenance": {
+    "acquired_at": "2026-08-28T07:03:57+07:00",
+    "acquisition_method": "HTTPS_DIRECT_RAW_PROVIDER_FILE",
+    "acquisition_url": "https://datafeed.dukascopy.com/datafeed/XAUUSD/2025/00/02/12h_ticks.bi5",
+    "provider_historical_export_url": "https://www.dukascopy.com/swiss/english/marketwatch/historical/",
+    "provider_historical_semantics_url": "https://www.dukascopy.com/wiki/en/development/strategy-api/historical-data/overview-historical-data/",
+    "provider_timestamp_authority_url": "https://www.dukascopy.com/swiss/english/forex/jforex/forum/viewtopic.php?f=65&t=56268",
+    "retrieval_transport": "HTTPS"
+  },
+  "source_semantics": {
+    "ask_bid_order_validated": true,
+    "coverage_end": "2025-01-02T12:59:59.717000Z",
+    "coverage_start": "2025-01-02T12:00:00.060000Z",
+    "data_type": "BID_ASK_TICK",
+    "fields": [
+      "milliseconds_from_hour_start",
+      "ask_integer",
+      "bid_integer",
+      "ask_volume",
+      "bid_volume"
+    ],
+    "instrument": "XAUUSD",
+    "price_scale_applied": false,
+    "raw_record_encoding": "BIG_ENDIAN_UINT32_UINT32_UINT32_FLOAT32_FLOAT32",
+    "record_count": 12043,
+    "sampling_frequency": "EVENT_DRIVEN_TICK_BY_TICK_IRREGULAR",
+    "spread_inferred_from_ohlc": false,
+    "timestamp_order_validated": true,
+    "timestamps_transformed": false,
+    "timezone": "UTC"
+  },
+  "spread_source_status": "AVAILABLE",
+  "terminal_disposition": "EMPIRICAL_SPREAD_SOURCE_AVAILABLE_LIMITED_COVERAGE_ECONOMIC_EVALUATION_NOT_AUTHORIZED",
+  "validation_mode": "FAIL_CLOSED"
+}
