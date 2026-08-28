@@ -9,9 +9,15 @@ _execute_retry_network().
 
 from __future__ import annotations
 
+import hashlib
 import json
+import lzma
+import struct
+import time
 from pathlib import Path
 from typing import Iterable
+
+import requests
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
@@ -45,6 +51,15 @@ GENERATION3_RETRY_RESULT_PATH = Path(
     "results/strategy_research/generation_3/"
     "155-generation-3-spread-acquisition-controlled-retry-execution-v1.json"
 )
+
+GENERATION3_RETRY_RAW_ROOT = Path(
+    "data/external/generation3/empirical_spread/"
+    "multiperiod_retry_v1/raw"
+)
+
+GENERATION3_RETRY_REQUEST_TIMEOUT_SECONDS = 45
+GENERATION3_RETRY_ATTEMPTS = 4
+GENERATION3_RETRY_USER_AGENT = "MarketDiscoveryEngine-M154-Retry/1.0"
 
 GENERATION3_REPRESENTATIVENESS_ASSESSMENT_AUTHORIZED = False
 GENERATION3_SPREAD_DISTRIBUTION_COMPUTATION_AUTHORIZED = False
@@ -256,20 +271,496 @@ def _authorized_retry_cell_ids() -> tuple[str, ...]:
 
 
 
+def _canonical_hash(document: object) -> str:
+    encoded = json.dumps(
+        document,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    ).encode("utf-8")
+
+    return "sha256:" + hashlib.sha256(encoded).hexdigest()
+
+
+def _transport_session() -> requests.Session:
+    """Construct the provider HTTP session only when transport is invoked."""
+    return requests.Session()
+
+
+def _validate_retry_payload(
+    payload: bytes,
+) -> tuple[bool, int, str | None]:
+    """Apply the exact M152 BI5 structural validation semantics."""
+    try:
+        decoded = lzma.decompress(payload)
+    except lzma.LZMAError as exc:
+        return (
+            False,
+            0,
+            f"LZMA_ERROR:{type(exc).__name__}",
+        )
+
+    if not decoded or len(decoded) % 20:
+        return (
+            False,
+            0,
+            "EMPTY_OR_NON_20_BYTE_RECORD_PAYLOAD",
+        )
+
+    previous = -1
+    count = 0
+
+    for count, offset in enumerate(
+        range(0, len(decoded), 20),
+        1,
+    ):
+        millis, ask, bid, _, _ = struct.unpack(
+            ">IIIff",
+            decoded[offset : offset + 20],
+        )
+
+        if millis < previous or millis >= 3_600_000:
+            return (
+                False,
+                count - 1,
+                "TIMESTAMP_OUT_OF_ORDER_OR_OUTSIDE_HOUR",
+            )
+
+        if ask < bid:
+            return (
+                False,
+                count - 1,
+                "ASK_BELOW_BID",
+            )
+
+        previous = millis
+
+    return True, count, None
+
+
+def _retry_raw_path(cell_id: str) -> Path:
+    """Map the frozen cell identity to the separate retry raw destination."""
+    if (
+        len(cell_id) != 20
+        or cell_id[4] != "-"
+        or cell_id[7] != "-"
+        or cell_id[10] != "T"
+        or cell_id[13:] != ":00:00Z"
+    ):
+        raise ValueError("invalid authorized retry cell identity")
+
+    year = cell_id[0:4]
+    month = cell_id[5:7]
+    day = cell_id[8:10]
+    hour = cell_id[11:13]
+
+    return (
+        _repository_path(GENERATION3_RETRY_RAW_ROOT)
+        / year
+        / month
+        / day
+        / f"{hour}h_ticks.bi5"
+    )
+
+
+def _retry_authority_document() -> dict:
+    authority = _load_json(
+        GENERATION3_M154_AUTHORITY_PATH
+    )
+
+    if (
+        authority.get(
+            "spread_acquisition_controlled_retry_authority_identity"
+        )
+        != EXPECTED_M154_AUTHORITY_IDENTITY
+    ):
+        raise ValueError(
+            "M154 controlled retry authority identity mismatch"
+        )
+
+    authorization = authority.get("authorization")
+
+    if not isinstance(authorization, dict):
+        raise ValueError(
+            "M154 authorization object missing or invalid"
+        )
+
+    if authorization.get("network_retry_authorized") is not True:
+        raise ValueError(
+            "M154 does not authorize network retry"
+        )
+
+    if (
+        authorization.get(
+            "authorized_cell_scope"
+        )
+        != AUTHORIZED_CELL_SCOPE
+    ):
+        raise ValueError(
+            "M154 authorized retry cell scope mismatch"
+        )
+
+    if (
+        authorization.get(
+            "retry_may_expand_cell_universe"
+        )
+        is not False
+    ):
+        raise ValueError(
+            "M154 retry cell universe expansion is not prohibited"
+        )
+
+    if (
+        authorization.get(
+            "spread_values_may_influence_retry_selection"
+        )
+        is not False
+    ):
+        raise ValueError(
+            "M154 spread-based retry selection is not prohibited"
+        )
+
+    if (
+        authorization.get(
+            "profitability_may_influence_retry_selection"
+        )
+        is not False
+    ):
+        raise ValueError(
+            "M154 profitability-based retry selection is not prohibited"
+        )
+
+    if (
+        authorization.get(
+            "representativeness_assessment_authorized"
+        )
+        is not False
+    ):
+        raise ValueError(
+            "M154 unexpectedly authorizes "
+            "representativeness assessment"
+        )
+
+    if (
+        authorization.get(
+            "spread_distribution_computation_authorized"
+        )
+        is not False
+    ):
+        raise ValueError(
+            "M154 unexpectedly authorizes "
+            "spread distribution computation"
+        )
+
+    if (
+        authorization.get(
+            "economic_evaluation_authorized"
+        )
+        is not False
+    ):
+        raise ValueError(
+            "M154 unexpectedly authorizes economic evaluation"
+        )
+
+    return authority
+
+
+def _authorized_predecessor_row(
+    cell_id: str,
+) -> dict:
+    """
+    Resolve an authorized retry cell from frozen M154 + M152 evidence.
+
+    Source URL is never reconstructed here.
+    """
+    authority = _retry_authority_document()
+
+    retry_universe = authority.get("retry_universe")
+
+    if not isinstance(retry_universe, dict):
+        raise ValueError(
+            "M154 retry universe object missing or invalid"
+        )
+
+    retry_cell_ids = retry_universe.get(
+        "retry_cell_ids"
+    )
+
+    if not isinstance(retry_cell_ids, list):
+        raise ValueError(
+            "M154 retry_cell_ids unavailable"
+        )
+
+    if cell_id not in retry_cell_ids:
+        raise ValueError(
+            "cell is outside authorized retry universe"
+        )
+
+    predecessor_rows = _load_manifest(
+        GENERATION3_M152_MANIFEST_PATH
+    )
+
+    matching = [
+        row
+        for row in predecessor_rows
+        if row.get("cell_id") == cell_id
+    ]
+
+    if len(matching) != 1:
+        raise ValueError(
+            "authorized retry cell predecessor row mismatch"
+        )
+
+    predecessor = matching[0]
+
+    if predecessor.get("status") != "REJECTED":
+        raise ValueError(
+            "authorized retry predecessor is not rejected"
+        )
+
+    source_url = predecessor.get("source_url")
+
+    if not isinstance(source_url, str) or not source_url:
+        raise ValueError(
+            "authorized retry predecessor source URL unavailable"
+        )
+
+    return predecessor
+
+
+def _retry_row(
+    *,
+    cell_id: str,
+    source_url: str,
+    status: str,
+    raw_path: str | None,
+    raw_sha256: str | None,
+    byte_count: int,
+    record_count: int,
+    response_headers_identity: str | None,
+    reason: str | None,
+) -> dict:
+    return {
+        "cell_id": cell_id,
+        "source_url": source_url,
+        "status": status,
+        "raw_path": raw_path,
+        "raw_sha256": raw_sha256,
+        "byte_count": byte_count,
+        "record_count": record_count,
+        "response_headers_identity": (
+            response_headers_identity
+        ),
+        "reason": reason,
+    }
+
+
+def _retry_one_authorized_cell(
+    *,
+    cell_id: str,
+) -> dict:
+    predecessor = _authorized_predecessor_row(
+        cell_id
+    )
+
+    source_url = predecessor["source_url"]
+    raw_path = _retry_raw_path(cell_id)
+
+    # Retry evidence is exclusively created in the retry tree.
+    # Existing bytes are never silently replaced.
+    if raw_path.exists():
+        raise RuntimeError(
+            "retry raw destination already exists"
+        )
+
+    session = _transport_session()
+    last_reason: str | None = None
+
+    for attempt in range(
+        GENERATION3_RETRY_ATTEMPTS
+    ):
+        try:
+            response = session.get(
+                source_url,
+                timeout=(
+                    GENERATION3_RETRY_REQUEST_TIMEOUT_SECONDS
+                ),
+                headers={
+                    "User-Agent": (
+                        GENERATION3_RETRY_USER_AGENT
+                    ),
+                    "Accept": "application/octet-stream",
+                },
+            )
+
+            if response.status_code == 404:
+                return _retry_row(
+                    cell_id=cell_id,
+                    source_url=source_url,
+                    status="UNAVAILABLE",
+                    raw_path=None,
+                    raw_sha256=None,
+                    byte_count=0,
+                    record_count=0,
+                    response_headers_identity=None,
+                    reason="HTTP_404",
+                )
+
+            if response.status_code >= 400:
+                last_reason = (
+                    f"HTTP_{response.status_code}"
+                )
+                raise requests.HTTPError(
+                    last_reason
+                )
+
+            payload = response.content
+
+            headers = {
+                key.lower(): value
+                for key, value in response.headers.items()
+                if key.lower()
+                in {
+                    "content-length",
+                    "last-modified",
+                    "etag",
+                    "content-type",
+                }
+            }
+
+            headers_identity = _canonical_hash(
+                headers
+            )
+
+            if not payload:
+                return _retry_row(
+                    cell_id=cell_id,
+                    source_url=source_url,
+                    status="UNAVAILABLE",
+                    raw_path=None,
+                    raw_sha256=None,
+                    byte_count=0,
+                    record_count=0,
+                    response_headers_identity=(
+                        headers_identity
+                    ),
+                    reason="EMPTY_SOURCE_OBJECT",
+                )
+
+            valid, record_count, reason = (
+                _validate_retry_payload(payload)
+            )
+
+            payload_sha256 = hashlib.sha256(
+                payload
+            ).hexdigest()
+
+            if not valid:
+                return _retry_row(
+                    cell_id=cell_id,
+                    source_url=source_url,
+                    status="INVALID",
+                    raw_path=None,
+                    raw_sha256=payload_sha256,
+                    byte_count=len(payload),
+                    record_count=record_count,
+                    response_headers_identity=(
+                        headers_identity
+                    ),
+                    reason=reason,
+                )
+
+            # Exclusive raw publication: never replace prior retry evidence.
+            raw_path.parent.mkdir(
+                parents=True,
+                exist_ok=True,
+            )
+
+            try:
+                with raw_path.open("xb") as handle:
+                    handle.write(payload)
+            except FileExistsError as exc:
+                raise RuntimeError(
+                    "retry raw destination already exists"
+                ) from exc
+
+            try:
+                relative_raw_path = (
+                    raw_path.relative_to(
+                        REPOSITORY_ROOT
+                    ).as_posix()
+                )
+            except ValueError:
+                # Tests may deliberately redirect the retry root.
+                relative_raw_path = (
+                    raw_path.as_posix()
+                )
+
+            return _retry_row(
+                cell_id=cell_id,
+                source_url=source_url,
+                status="ACQUIRED",
+                raw_path=relative_raw_path,
+                raw_sha256=payload_sha256,
+                byte_count=len(payload),
+                record_count=record_count,
+                response_headers_identity=(
+                    headers_identity
+                ),
+                reason=None,
+            )
+
+        except (
+            requests.RequestException,
+        ) as exc:
+            last_reason = (
+                f"TRANSPORT_{type(exc).__name__}"
+            )
+
+        if (
+            attempt
+            < GENERATION3_RETRY_ATTEMPTS - 1
+        ):
+            time.sleep(1 + attempt)
+
+    return _retry_row(
+        cell_id=cell_id,
+        source_url=source_url,
+        status="REJECTED",
+        raw_path=None,
+        raw_sha256=None,
+        byte_count=0,
+        record_count=0,
+        response_headers_identity=None,
+        reason=last_reason,
+    )
+
+
 def _execute_retry_network(
     *,
     retry_cell_ids: Iterable[str],
 ) -> list[dict]:
-    """Network seam for the authorized retry.
-
-    M155 boundary construction does not yet implement or invoke the real
-    provider transport.  A later explicit production-execution step may
-    replace this boundary only after its transport semantics are reviewed
-    and frozen.
     """
-    raise RuntimeError(
-        "real controlled retry transport not installed"
-    )
+    Execute transport only for the exact caller-supplied authorized universe.
+
+    The canonical production caller supplies the exact M154-authorized tuple.
+    No sampling, substitution, expansion, or scientific inference occurs.
+    """
+    retry_ids = tuple(retry_cell_ids)
+
+    if len(set(retry_ids)) != len(
+        retry_ids
+    ):
+        raise ValueError(
+            "retry cell universe contains duplicates"
+        )
+
+    return [
+        _retry_one_authorized_cell(
+            cell_id=cell_id,
+        )
+        for cell_id in retry_ids
+    ]
 
 
 def _publish_retry_artifacts(
