@@ -1,0 +1,128 @@
+{
+  "classification_rules": {
+    "DIAGNOSTIC_ONLY": "VALID_EMPIRICAL_QUOTES_RESTRICTED_TO_A_SINGLE_DAY_OR_TIME_SLICE_WITHOUT_TEMPORAL_STRATIFICATION_SUPPORT",
+    "PARTIAL_EMPIRICAL": "MORE_THAN_ONE_VALUE_OBSERVED_ON_EVERY_REQUIRED_STRATIFICATION_AXIS_BUT_AT_LEAST_ONE_SUFFICIENT_COVERAGE_REQUIREMENT_UNMET",
+    "SUFFICIENT_FOR_EVALUATION": "ALL_MINIMUM_SUFFICIENT_COVERAGE_REQUIREMENTS_MET_AND_VALIDATED"
+  },
+  "condition_stratification": {
+    "labels_must_precede_expanded_source_distribution_inspection": true,
+    "required_basis": "EXOGENOUS_CALENDAR_OR_PREREGISTERED_MARKET_STATE",
+    "stress_may_be_defined_from_profitability": false,
+    "stress_may_be_selected_from_high_observed_spreads": false
+  },
+  "coverage_status_domain": [
+    "DIAGNOSTIC_ONLY",
+    "PARTIAL_EMPIRICAL",
+    "SUFFICIENT_FOR_EVALUATION"
+  ],
+  "economic_evaluation_authorized": false,
+  "economic_evaluation_performed": false,
+  "extrapolation_to_2016_2025_authorized": false,
+  "feature": "GENERATION3_EMPIRICAL_SPREAD_COVERAGE_REPRESENTATIVENESS_V1_CONTRACT",
+  "interpolation_authorized": false,
+  "minimum_sufficient_coverage": {
+    "frozen_trade_quote_mapping_coverage": "100_PERCENT",
+    "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "seasons": [
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4"
+    ],
+    "sessions": [
+      "ASIA",
+      "LONDON",
+      "NEW_YORK",
+      "ROLLOVER_WINDOW"
+    ],
+    "spread_conditions": [
+      "NORMAL",
+      "STRESSED"
+    ],
+    "weekdays": [
+      "MONDAY",
+      "TUESDAY",
+      "WEDNESDAY",
+      "THURSDAY",
+      "FRIDAY"
+    ],
+    "years": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ]
+  },
+  "observed_coverage": {
+    "coverage_end": "2025-01-02T12:59:59.717000Z",
+    "coverage_start": "2025-01-02T12:00:00.060000Z",
+    "distinct_days": 1,
+    "months": [
+      1
+    ],
+    "normal_stressed_classification": "NOT_AVAILABLE",
+    "seasons": [
+      "Q1"
+    ],
+    "sessions": [
+      "UNADJUDICATED_PROVIDER_ACCOUNT_SESSION"
+    ],
+    "utc_hours": [
+      12
+    ],
+    "weekdays": [
+      "THURSDAY"
+    ],
+    "years": [
+      2025
+    ]
+  },
+  "observed_spread_distribution": {
+    "invalid_spread_definition": "ASK_INTEGER_LESS_THAN_BID_INTEGER",
+    "invalid_spread_proportion": 0.0,
+    "maximum": 761,
+    "mean": 489.6087353649423,
+    "median": 491,
+    "minimum": 1,
+    "p90": 590.0,
+    "p95": 614.0,
+    "p99": 657.0,
+    "percentile_method": "LINEAR_INTERPOLATION_N_MINUS_1",
+    "quote_count": 12043,
+    "time_weighting_method": "CURRENT_TICK_SPREAD_WEIGHTED_UNTIL_NEXT_TICK_LAST_TICK_TAIL_EXCLUDED",
+    "time_weighted_duration_ms": 3599657,
+    "time_weighted_mean": 491.8066387991967,
+    "unit": "RAW_PROVIDER_PRICE_INTEGER_UNIT",
+    "zero_or_invalid_spread_proportion": 0.0,
+    "zero_spread_definition": "ASK_INTEGER_EQUALS_BID_INTEGER",
+    "zero_spread_proportion": 0.0
+  },
+  "raw_source_transformed": false,
+  "representative_for_2016_2025": false,
+  "schema_version": 1,
+  "source_empirical_spread_identity": "sha256:287764193283388f0ec4366ca872d205e54fc0e751e1da76077589917278f243",
+  "source_raw_sha256": "328cad4ec32717444971725998d0ca8a55c8261524e50426bf18f13676e6ce6e",
+  "spread_coverage_contract_identity": "sha256:a7e4379e6e9a620ded6d03725dd178270f369276e98137369a48995e19400d88",
+  "spread_coverage_status": "DIAGNOSTIC_ONLY",
+  "terminal_disposition": "EMPIRICAL_SPREAD_COVERAGE_DIAGNOSTIC_ONLY_NOT_REPRESENTATIVE_ECONOMIC_EVALUATION_NOT_AUTHORIZED",
+  "validation_mode": "FAIL_CLOSED"
+}
