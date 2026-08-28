@@ -1,0 +1,30 @@
+{
+  "contract_version": 1,
+  "authority_namespace": "MDE_GENERATION3_SPREAD_ACQUISITION_PRODUCTION_RETRY_SOURCE_AUTHORITY_V1",
+  "authorized_source_count": 3,
+  "authorized_sources": [
+    {
+      "path": "src/research/strategy/generation3_spread_acquisition_controlled_retry_execution_v1.py",
+      "sha256": "1d6aaa883c2c8e9fb8d0d86a5ec2f5dc6cdada908fe871de0e610cb938ccc06d"
+    },
+    {
+      "path": "src/research/strategy/generation3_spread_acquisition_production_retry_invocation_v1.py",
+      "sha256": "69162cfd6be6d71cb523695c110568aadb352e8186776b02bc123c017d836a2b"
+    },
+    {
+      "path": "src/research/strategy/generation3_spread_acquisition_production_retry_pre_execution_gate_v1.py",
+      "sha256": "e362b710cd3211dbee56ad151d71396363767af2d2918446de51cda5ef032db3"
+    }
+  ],
+  "m154_authority_identity": "sha256:5ae6ec9a2a05b7dfdd2554fbd6b22a8399591bcd455c65d445fc7402ca8e5149",
+  "m152_manifest_sha256": "5d6ff98492e69deed1e265331bf4c2b16501707ff85842c095e8133b0c975cc7",
+  "authorized_retry_cell_count": 8907,
+  "authorized_cell_scope": "EXACT_RETRY_UNIVERSE_ONLY",
+  "retry_manifest_path": "data/external/generation3/empirical_spread/multiperiod_retry_v1/acquisition_manifest.jsonl",
+  "retry_result_path": "results/strategy_research/generation_3/155-generation-3-spread-acquisition-controlled-retry-execution-v1.json",
+  "network_retry_authorized": true,
+  "representativeness_assessment_authorized": false,
+  "spread_distribution_computation_authorized": false,
+  "economic_evaluation_authorized": false,
+  "authority_identity": "sha256:08e8ba904d7eb7a12bf89d906737100d05632347052e44a54979e63b1d86174e"
+}
