@@ -1,0 +1,106 @@
+{
+  "acquisition_priority": {
+    "tier_1": [
+      "spread",
+      "commission"
+    ],
+    "tier_2": [
+      "slippage",
+      "financing"
+    ]
+  },
+  "authority_independence": {
+    "break_even_expectancy_may_supply_source": false,
+    "gross_result_may_supply_cost": false,
+    "profitability_may_select_source": false,
+    "stress_0_00025_may_supply_cost": false,
+    "stress_0_001_joint_may_supply_cost": false
+  },
+  "components": {
+    "spread": {
+      "availability_reason": "NO_ADMISSIBLE_EMPIRICAL_QUOTE_SOURCE_SUBMITTED",
+      "coverage": null,
+      "coverage_requirements": {
+        "effective_period_required": true,
+        "entry_and_exit_quote_mapping_required": true,
+        "sampling_rule_required": true
+      },
+      "required_evidence": "EMPIRICAL_BID_ASK_OR_EQUIVALENT_QUOTE_SOURCE",
+      "source_identity": null,
+      "source_provenance": null,
+      "source_sha256": null,
+      "source_timezone": null,
+      "status": "UNAVAILABLE"
+    },
+    "commission": {
+      "availability_reason": "NO_VENUE_ACCOUNT_FEE_SCHEDULE_SUBMITTED",
+      "coverage": null,
+      "coverage_requirements": {
+        "account_type_required": true,
+        "effective_period_required": true,
+        "instrument_contract_mapping_required": true,
+        "venue_identity_required": true
+      },
+      "required_evidence": "EXPLICIT_VENUE_ACCOUNT_FEE_SCHEDULE",
+      "source_identity": null,
+      "source_provenance": null,
+      "source_sha256": null,
+      "status": "UNAVAILABLE"
+    },
+    "slippage": {
+      "availability_reason": "NO_EMPIRICAL_EXECUTION_SLIPPAGE_OBSERVATIONS_SUBMITTED",
+      "coverage": null,
+      "coverage_requirements": {
+        "execution_population_required": true,
+        "observation_period_required": true,
+        "order_and_fill_semantics_required": true
+      },
+      "required_evidence": "EMPIRICAL_EXECUTION_SLIPPAGE_OBSERVATIONS",
+      "source_identity": null,
+      "source_provenance": null,
+      "source_sha256": null,
+      "source_timezone": null,
+      "status": "UNAVAILABLE"
+    },
+    "financing": {
+      "application_rule": "ONLY_TRADES_CROSSING_ACTUAL_ROLLOVER_BOUNDARY",
+      "availability_reason": "NO_EMPIRICAL_SWAP_ROLLOVER_SCHEDULE_SUBMITTED",
+      "coverage": null,
+      "coverage_requirements": {
+        "effective_period_required": true,
+        "holiday_and_weekend_rules_required": true,
+        "instrument_and_direction_mapping_required": true
+      },
+      "required_evidence": "EMPIRICAL_SWAP_ROLLOVER_SCHEDULE",
+      "rollover_boundary": null,
+      "rollover_timezone": null,
+      "source_identity": null,
+      "source_provenance": null,
+      "source_sha256": null,
+      "status": "UNAVAILABLE"
+    }
+  },
+  "economic_evaluation_authorized": false,
+  "economic_evaluation_performed": false,
+  "empirical_cost_source_authority_identity": "sha256:952ae2965e266d432c71414eb7b36e790e42b9d4325c48dd6f1bf826b32c3099",
+  "empirical_cost_values": null,
+  "feature": "GENERATION3_EMPIRICAL_COST_SOURCE_MANIFEST_AUTHORITY",
+  "final_economic_evaluator_implemented": false,
+  "manifest_status_domain": [
+    "AVAILABLE",
+    "UNAVAILABLE"
+  ],
+  "repository_native_source_adjudication": {
+    "admissible_source_found": false,
+    "external_evidence_package_submitted": false,
+    "owner_execution_context_available": false,
+    "repository_native_search_reopened": false,
+    "source_selection_authorized_without_execution_context": false
+  },
+  "schema_version": 1,
+  "source_economic_feasibility_v1_contract_identity": "sha256:52f9d25e24f62016bbdb6f5b6e079e699e0b5322ca58bf4446da33e8c0cd0d38",
+  "source_external_evidence_availability_adjudication_identity": "sha256:e6d6fbcb860e989a2b7a5b564b0136803b66b2ce9c7ce3db0ea9650885e280aa",
+  "source_external_evidence_intake_preflight_identity": "sha256:b9c26cbcb0d72bd6c9aa6ecb4c2b856eb7697d39fcf0507600663b49d58d8f25",
+  "terminal_disposition": "EMPIRICAL_COST_SOURCE_AUTHORITY_FROZEN_ALL_COMPONENTS_UNAVAILABLE",
+  "validation_mode": "FAIL_CLOSED"
+}
