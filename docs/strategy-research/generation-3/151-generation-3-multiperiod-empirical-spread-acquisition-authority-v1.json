@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "feature": "GENERATION3_MULTIPERIOD_EMPIRICAL_SPREAD_ACQUISITION_AUTHORITY_V1",
+  "multiperiod_spread_acquisition_authority_identity": "sha256:0ada10f38853f9cb7b3d2868d75eb93311f514f0255d9cc959b8e5a312887b46",
+  "source_economic_feasibility_contract_identity": "sha256:52f9d25e24f62016bbdb6f5b6e079e699e0b5322ca58bf4446da33e8c0cd0d38",
+  "source_empirical_spread_identity": "sha256:287764193283388f0ec4366ca872d205e54fc0e751e1da76077589917278f243",
+  "source_spread_coverage_contract_identity": "sha256:a7e4379e6e9a620ded6d03725dd178270f369276e98137369a48995e19400d88",
+  "source_price_scale_authority_identity": "sha256:8e0c7b7c6b929054182ff68bb9eb3b8499e072b2b2c631f2ee07a67ab9d46c80",
+  "source_provider": {
+    "provider": "DUKASCOPY_BANK_SA_SWFX_PUBLIC_HISTORICAL_DATAFEED",
+    "provider_family_must_match_m148": true,
+    "instrument": "XAUUSD",
+    "instrument_semantics": "XAU_USD_COMMODITY_CFD_BID_ASK_QUOTES",
+    "file_format": "HOURLY_LZMA_BI5_BIG_ENDIAN_20_BYTE_TICK_RECORDS",
+    "url_template": "https://datafeed.dukascopy.com/datafeed/XAUUSD/{YYYY}/{ZERO_BASED_MM}/{DD}/{HH}h_ticks.bi5",
+    "timestamp_semantics": "UTC_MILLISECONDS_FROM_REQUESTED_HOUR_START",
+    "bid_ask_semantics": "RAW_UINT32_ASK_THEN_BID",
+    "raw_to_price_divisor": 1000,
+    "one_raw_integer_unit_price": "0.001_USD_PER_XAU",
+    "one_raw_integer_unit_pips": "0.1"
+  },
+  "availability_adjudication": {
+    "method": "METADATA_ONLY_HTTP_HEAD_PROBES_NO_QUOTE_PAYLOAD_ACQUISITION",
+    "probe_timestamp_utc_date": "2026-08-28",
+    "probes": [
+      {"requested_hour": "2016-06-15T12:00:00Z", "http_status": 200, "interpretation": "HISTORICAL_OBJECT_VERIFIED"},
+      {"requested_hour": "2017-06-15T12:00:00Z", "http_status": 503, "interpretation": "INDETERMINATE_SERVICE_UNAVAILABLE"},
+      {"requested_hour": "2018-06-15T12:00:00Z", "http_status": 503, "interpretation": "INDETERMINATE_SERVICE_UNAVAILABLE"},
+      {"requested_hour": "2019-06-17T12:00:00Z", "http_status": 503, "interpretation": "INDETERMINATE_SERVICE_UNAVAILABLE"},
+      {"requested_hour": "2020-06-15T12:00:00Z", "http_status": 503, "interpretation": "INDETERMINATE_SERVICE_UNAVAILABLE"},
+      {"requested_hour": "2021-06-15T12:00:00Z", "http_status": 503, "interpretation": "INDETERMINATE_SERVICE_UNAVAILABLE"}
+    ],
+    "payload_downloaded": false,
+    "conclusion": "AT_LEAST_ONE_HISTORICAL_YEAR_VERIFIED_REMAINING_REQUESTED_YEARS_NOT_ESTABLISHED",
+    "absence_inferred_from_503": false
+  },
+  "historical_spread_source_status": "SOURCE_PARTIALLY_AVAILABLE",
+  "requested_coverage": {
+    "start": "2016-01-01T00:00:00Z",
+    "end_exclusive": "2026-01-01T00:00:00Z",
+    "scientific_basis": "MAXIMUM_CONTEMPORANEOUS_OVERLAP_WINDOW_REQUESTED_TO_TEST_TEMPORAL_VARIATION_AND_TRANSPORT_SUBJECT_TO_EMPIRICAL_AVAILABILITY",
+    "requested_because_gross_backtest_has_same_dates": false,
+    "unavailable_years_may_be_silently_dropped": false
+  },
+  "deterministic_sampling_rule": {
+    "date_rule": "FIRST_OCCURRENCE_OF_EACH_UTC_WEEKDAY_IN_EACH_REQUESTED_YEAR_MONTH",
+    "weekdays": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
+    "utc_hours": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+    "planned_hourly_cells": 14400,
+    "calendar_rule_is_fixed_before_spread_inspection": true,
+    "spread_values_may_influence_selection": false,
+    "profitability_may_influence_selection": false,
+    "missing_file_replacement": "NONE_RECORD_MISSING",
+    "existing_one_hour_sample_may_substitute": false,
+    "cherry_picking_authorized": false
+  },
+  "inclusion_exclusion_rules": {
+    "include": "EVERY_VALID_BID_ASK_TICK_IN_EACH SUCCESSFULLY_ACQUIRED_PLANNED_HOURLY_FILE",
+    "exclude": ["MALFORMED_RECORD", "ASK_BELOW_BID", "TIMESTAMP_OUTSIDE_REQUESTED_UTC_HOUR"],
+    "zero_spread": "INCLUDE_AND_FLAG",
+    "weekend_files": "NOT_REQUESTED_BY_WEEKDAY_SAMPLING_RULE",
+    "holiday_or_closed_market": "RECORD_MISSING_WITHOUT_SUBSTITUTION",
+    "exclusions_must_be_reported_by_REASON": true
+  },
+  "record_handling": {
+    "raw_file_key": "INSTRUMENT_UTC_HOUR",
+    "duplicate_raw_file_key": "ACCEPT_ONLY_BYTE_IDENTICAL_SHA256_AND_COUNT_ONCE_OTHERWISE_FAIL_CLOSED",
+    "same_timestamp_ticks": "PRESERVE_SOURCE_ORDER_ZERO_DURATION_EXCEPT_LAST",
+    "out_of_order_ticks": "FAIL_FILE_VALIDATION",
+    "interpolation": "PROHIBITED",
+    "extrapolation": "PROHIBITED",
+    "manufactured_quotes": "PROHIBITED",
+    "cross_gap_carry_forward": "PROHIBITED"
+  },
+  "missing_period_handling": {
+    "http_404_or_empty_object": "MISSING_SOURCE_PERIOD",
+    "transport_or_5xx": "INDETERMINATE_RETRY_UNDER_FIXED_ACQUISITION_RETRY_POLICY_THEN_RECORD_UNRESOLVED",
+    "silent_substitution": false,
+    "existing_2025_one_hour_sample_substitution": false,
+    "missingness_matrix_required": true
+  },
+  "required_stratification_axes": {
+    "calendar_years": "ONLY_YEARS_WITH_VALID_EMPIRICAL_FILES_REPORTED_INDIVIDUALLY",
+    "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    "weekdays": ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"],
+    "utc_hours": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23],
+    "derived_sessions": ["ASIA", "LONDON", "NEW_YORK", "OTHER"],
+    "session_mapping": {"ASIA": "UTC_00_TO_07", "LONDON": "UTC_08_TO_12", "NEW_YORK": "UTC_13_TO_21", "OTHER": "UTC_22_TO_23"},
+    "session_mapping_basis": "PRE_EXISTING_REPOSITORY_OBSERVATION_SESSION_MAPPING_NOT_PROVIDER_ACCOUNT_ROLLOVER_AUTHORITY"
+  },
+  "ordinary_and_wide_spread_method": {
+    "ordinary_definition": "SPREAD_BPS_BELOW_POOLED_EMPIRICAL_P95",
+    "wide_threshold": "POOLED_EMPIRICAL_SPREAD_BPS_P95",
+    "wide_definition": "SPREAD_BPS_AT_OR_ABOVE_POOLED_EMPIRICAL_P95",
+    "purpose": "DESCRIPTIVE_TAIL_REPRESENTATION_DIAGNOSTIC_ONLY",
+    "classification_may_select_source_periods": false,
+    "classification_may_remove_wide_periods": false,
+    "exogenous_stress_regime_claim": "NOT_ESTABLISHED_BY_SPREAD_QUANTILE"
+  },
+  "minimum_coverage_requirement": {
+    "distinct_calendar_years": 5,
+    "minimum_year_span": 4,
+    "all_months_required": true,
+    "all_weekdays_required": true,
+    "all_utc_hours_required": true,
+    "each_required_axis_cell_must_have_valid_quotes": true,
+    "planned_cell_completion_fraction": "AT_LEAST_0.90",
+    "missingness_must_be_reported_per_year_month_weekday_hour": true,
+    "rationale": "MULTIYEAR_MINIMUM_TESTS_YEAR_TO_YEAR_TRANSPORT_WHILE_FULL_GROSS_PERIOD_COVERAGE_IS_NOT_ASSUMED_NECESSARY"
+  },
+  "representativeness_criteria": {
+    "coverage_requirement_must_pass": true,
+    "distribution_must_be_reported_FOR_EACH_REQUIRED_AXIS": true,
+    "wide_tail_must_be_retained": true,
+    "source_missingness_must_NOT_BE_ASSOCIATED_WITH_UNOBSERVED_SPREAD_VALUES": "CANNOT_BE_PROVEN_REQUIRE_EXPLICIT_LIMITATION",
+    "profitability_may_not_define_pass": true,
+    "final_representativeness_decision_requires_separate_post_acquisition_authority": true
+  },
+  "aggregation_methodology": {
+    "units": ["RAW_PROVIDER_INTEGER_UNITS", "USD_PER_XAU", "RELATIVE_RETURN", "BASIS_POINTS"],
+    "statistics": ["COUNT", "MEAN", "MEDIAN", "P90", "P95", "P99", "MINIMUM", "MAXIMUM", "TIME_WEIGHTED_MEAN"],
+    "percentile_method": "LINEAR_INTERPOLATION_N_MINUS_1",
+    "primary_summary": "TIME_WEIGHTED_DISTRIBUTION_WITH_QUOTE_WEIGHTED_DIAGNOSTICS",
+    "pooling": "REPORT_STRATA_AND_POOLED_VALUES_NO_PROFITABILITY_WEIGHTING"
+  },
+  "time_weighting_methodology": {
+    "method": "CURRENT_TICK_VALUE_UNTIL_NEXT_TICK",
+    "last_tick_tail": "EXCLUDED",
+    "weight_across_hour_file_boundary": false,
+    "weight_across_market_or_missing_gap": false,
+    "zero_duration_same_timestamp_tick": "ZERO_WEIGHT_UNLESS_IT_IS_LAST_THEN_EXCLUDED"
+  },
+  "output_schema": {
+    "raw_file_manifest_fields": ["instrument", "requested_utc_hour", "source_url", "retrieval_timestamp_utc", "http_status", "response_headers_identity", "byte_count", "raw_sha256", "parse_status", "record_count", "first_tick_utc", "last_tick_utc", "missing_reason"],
+    "tick_fields": ["source_file_sha256", "source_record_index", "timestamp_utc", "ask_integer", "bid_integer", "ask_volume", "bid_volume", "spread_raw", "spread_usd_per_xau", "spread_relative_return", "spread_bps"],
+    "coverage_outputs": ["SOURCE_AVAILABILITY_MATRIX", "MISSINGNESS_MATRIX", "STRATIFIED_DISTRIBUTIONS", "POOLED_DISTRIBUTION", "VALIDATION_FAILURES"]
+  },
+  "provenance_and_hashing": {
+    "raw_bytes_preserved": true,
+    "raw_file_sha256_required": true,
+    "source_url_required": true,
+    "response_headers_identity_required": true,
+    "retrieval_timestamp_required": true,
+    "parser_source_identity_required": true,
+    "ordered_manifest_sha256_required": true,
+    "canonical_json": "UTF8_SORTED_KEYS_COMPACT_SEPARATORS_NO_NAN"
+  },
+  "status_domain": ["SOURCE_AVAILABLE", "SOURCE_PARTIALLY_AVAILABLE", "SOURCE_UNAVAILABLE", "COVERAGE_INSUFFICIENT", "REPRESENTATIVENESS_NOT_ESTABLISHED", "REPRESENTATIVENESS_ESTABLISHED"],
+  "inference_scope": {
+    "empirical_inference_limited_to_observed_cost_data_horizon": true,
+    "automatic_transport_to_2016_2025": false,
+    "transport_beyond_observed_horizon_requires_separate_authority": true,
+    "gross_backtest_period_does_not_define_cost_data_sufficiency": true
+  },
+  "actual_acquisition_performed": false,
+  "acquired_output_created": false,
+  "representativeness_for_economic_inference": "NOT_YET_ESTABLISHED",
+  "economic_evaluation_authorized": false,
+  "economic_evaluation_performed": false,
+  "commission_introduced": false,
+  "slippage_introduced": false,
+  "financing_introduced": false,
+  "gross_scientific_artifacts_modified": false,
+  "validation_mode": "FAIL_CLOSED",
+  "terminal_disposition": "MULTIPERIOD_SPREAD_ACQUISITION_AUTHORITY_FROZEN_ACTUAL_ACQUISITION_NOT_YET_PERFORMED"
+}
